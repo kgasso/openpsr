@@ -68,11 +68,19 @@ def parse_status(data: bytes) -> dict:
     return out
 
 
+# Display codes outside ASCII, and the plain character that stands in for each:
+# arrow pointing right, arrow pointing left, small square (a scan list not enabled).
+LCD_MARKS = {0xF6: ">", 0xF7: "<", 0xCD: "."}
+
+
 def parse_lcd(data: bytes) -> Tuple[str, Tuple[int, int]]:
-    """Return (64 display characters (4 rows of 16), (icon0, icon1))."""
+    """Return (64 display characters (4 rows of 16), (icon0, icon1)).
+
+    LCD_MARKS stand in for the scanner's own marks, "?" for any other non-ASCII code.
+    """
     if len(data) != 66:
         raise ValueError(f"LCD payload must be 66 bytes, got {len(data)}")
-    text = "".join(chr(b) if 32 <= b < 127 else "." for b in data[:64])
+    text = "".join(chr(b) if 32 <= b < 127 else LCD_MARKS.get(b, "?") for b in data[:64])
     return text, (data[64], data[65])
 
 
@@ -119,45 +127,49 @@ def parse_blocks(raw: bytes) -> Tuple[bytes, int, int]:
 
 # --------------------------------------------------------------------- serial
 
-def transact(s, pkt: bytes, expect_len: int, wait: float = 1.0) -> Tuple[bytes, bool]:
-    """Send pkt, collect the reply, stripping local echo if the cable echoes."""
+def transact(s, pkt: bytes, expect_len: int, wait: float = 1.0, done=None) -> Tuple[bytes, bool]:
+    """Send pkt, collect the reply, stripping local echo if the cable echoes.
+
+    Stops as soon as `done` accepts what has arrived; otherwise after `wait` seconds,
+    or once enough bytes for an echo and the reply are in.
+    """
     s.reset_input_buffer()
     s.write(pkt)
     s.flush()
     buf = bytearray()
     end = time.time() + wait
-    while time.time() < end and len(buf) < expect_len + len(pkt):
-        buf += s.read(512)
+    while time.time() < end and len(buf) < expect_len + len(pkt) and not (done and done(bytes(buf))):
+        waiting = getattr(s, "in_waiting", None)  # ask for what is there, so a read does not sit out its timeout
+        buf += s.read(512 if waiting is None else max(1, waiting))
     echoed = buf.startswith(pkt)
     if echoed:
         buf = buf[len(pkt):]
     return bytes(buf), echoed
 
 
+def _request(s, code: bytes, data_len: int, wait: float = 1.0) -> Optional[bytes]:
+    """Send a request and return the data of its reply, as soon as one with a good checksum is in."""
+    buf, _ = transact(s, frame(code), data_len + 4, wait, lambda got: find_frame(got, code, data_len)[1])
+    data, ok = find_frame(buf, code, data_len)
+    return data if ok else None
+
+
 def get_status(s) -> Optional[dict]:
     """Send Get Status. Returns the parsed status, or None if no valid reply."""
-    buf, _ = transact(s, frame(b"A"), 20)
-    data, ok = find_frame(buf, b"A", 16)
-    if data is None or not ok:
-        return None
-    return parse_status(data)
+    data = _request(s, b"A", 16)
+    return None if data is None else parse_status(data)
 
 
 def get_lcd(s) -> Optional[Tuple[str, Tuple[int, int]]]:
-    buf, _ = transact(s, frame(b"L"), 70)
-    data, ok = find_frame(buf, b"L", 66)
-    if data is None or not ok:
-        return None
-    return parse_lcd(data)
+    data = _request(s, b"L", 66)
+    return None if data is None else parse_lcd(data)
 
 
 def wait_for_scanner(s, timeout: float = 20.0) -> bool:
     """Poll Get Status until the scanner answers (e.g. after an upload)."""
     end = time.time() + timeout
     while time.time() < end:
-        buf, _ = transact(s, frame(b"A"), 20, wait=0.5)
-        data, ok = find_frame(buf, b"A", 16)
-        if data is not None and ok:
+        if _request(s, b"A", 16, wait=0.5) is not None:
             return True
         time.sleep(0.5)
     return False

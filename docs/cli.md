@@ -38,13 +38,14 @@ full path as above. Replace `COM3` with [your port](cable.md#which-port-is-it).
 
 ## Commands
 
-Only the first four talk to the scanner. All the others work on image files, and
+Only the first five talk to the scanner. All the others work on image files, and
 those that change anything write a **new** file: the input is never modified.
 
 | Command | What it does |
 |---|---|
-| `openpsr status COM3` | Link test: asks the scanner for its status |
-| `openpsr lcd COM3` | Shows what is on the scanner's display |
+| `openpsr status COM3` | Link test: shows mode, frequency, squelch, signal and power |
+| `openpsr lcd COM3` | Shows the scanner's display and its icons |
+| `openpsr key COM3 SCAN` | [Presses keys](#remote-control) and shows the display |
 | `openpsr download COM3 -o mine.bin` | Saves the scanner's memory to a file. Writes nothing to the scanner |
 | `openpsr upload COM3 new.bin` | Backs up, writes a file to the scanner, reads back and compares |
 | `openpsr list mine.bin` | Lists the conventional channels |
@@ -93,6 +94,32 @@ openpsr download COM3 -o mine.bin
 
 Reading takes about 8 seconds. Keep `mine.bin` somewhere safe: it is your way
 back. Wait about 10 seconds before starting another transfer.
+
+## Remote control
+
+`status` and `lcd` only ask. `key` presses keys on the scanner and shows the
+display after each one:
+
+```powershell
+openpsr key COM3 MAN
+```
+
+```powershell
+openpsr key COM3 FUNC+WX
+```
+
+`openpsr key --help` lists the key names; give several to press them in turn,
+half a second apart (`--gap`). `FUNC+KEY` presses the function printed above a
+key: the second key is only sent once the display shows the **F** icon, so a
+missed FUNC cannot turn it into the key's ordinary action.
+
+**Keys act like the scanner's own.** Some change its programming (for example
+L/OUT, PRI, ATT, or anything under PROG), with no backup and no read-back. The
+scanner does not answer a key press; look at the display to see what happened.
+
+SCAN, MAN, WX, DIM and FUNC have been tried on a PRO-652. The other key codes
+come from GRE's published table. On the display, `>` and `<` stand for the
+scanner's arrows, and `.` in the scan list rows is a list that is not enabled.
 
 ## Editing channels in a spreadsheet
 

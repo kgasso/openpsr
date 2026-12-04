@@ -1,0 +1,604 @@
+{
+ "keys": [
+  {
+   "name": "SCAN",
+   "code": 15,
+   "frameHex": "024b0f035d"
+  },
+  {
+   "name": "DIM",
+   "code": 32,
+   "frameHex": "024b20036e"
+  },
+  {
+   "name": "FUNC",
+   "code": 1,
+   "frameHex": "024b01034f"
+  },
+  {
+   "name": "MAN",
+   "code": 3,
+   "frameHex": "024b030351"
+  },
+  {
+   "name": "PRI",
+   "code": 11,
+   "frameHex": "024b0b0359"
+  },
+  {
+   "name": "WX",
+   "code": 17,
+   "frameHex": "024b11035f"
+  },
+  {
+   "name": "PROG",
+   "code": 12,
+   "frameHex": "024b0c035a"
+  },
+  {
+   "name": "SRCH",
+   "code": 10,
+   "frameHex": "024b0a0358"
+  },
+  {
+   "name": "TUNE",
+   "code": 16,
+   "frameHex": "024b10035e"
+  },
+  {
+   "name": "PAUSE",
+   "code": 6,
+   "frameHex": "024b060354"
+  },
+  {
+   "name": "L/OUT",
+   "code": 5,
+   "frameHex": "024b050353"
+  },
+  {
+   "name": "ATT",
+   "code": 26,
+   "frameHex": "024b1a0368"
+  },
+  {
+   "name": "FAV",
+   "code": 4,
+   "frameHex": "024b040352"
+  },
+  {
+   "name": "CLR",
+   "code": 36,
+   "frameHex": "024b240372"
+  },
+  {
+   "name": "F1",
+   "code": 31,
+   "frameHex": "024b1f036d"
+  },
+  {
+   "name": "F2",
+   "code": 25,
+   "frameHex": "024b190367"
+  },
+  {
+   "name": "F3",
+   "code": 19,
+   "frameHex": "024b130361"
+  },
+  {
+   "name": "UP",
+   "code": 7,
+   "frameHex": "024b070355"
+  },
+  {
+   "name": "DOWN",
+   "code": 9,
+   "frameHex": "024b090357"
+  },
+  {
+   "name": "LEFT",
+   "code": 14,
+   "frameHex": "024b0e035c"
+  },
+  {
+   "name": "RIGHT",
+   "code": 2,
+   "frameHex": "024b020350"
+  },
+  {
+   "name": "SEL",
+   "code": 8,
+   "frameHex": "024b080356"
+  },
+  {
+   "name": "0",
+   "code": 30,
+   "frameHex": "024b1e036c"
+  },
+  {
+   "name": "1",
+   "code": 33,
+   "frameHex": "024b21036f"
+  },
+  {
+   "name": "2",
+   "code": 27,
+   "frameHex": "024b1b0369"
+  },
+  {
+   "name": "3",
+   "code": 21,
+   "frameHex": "024b150363"
+  },
+  {
+   "name": "4",
+   "code": 34,
+   "frameHex": "024b220370"
+  },
+  {
+   "name": "5",
+   "code": 28,
+   "frameHex": "024b1c036a"
+  },
+  {
+   "name": "6",
+   "code": 22,
+   "frameHex": "024b160364"
+  },
+  {
+   "name": "7",
+   "code": 35,
+   "frameHex": "024b230371"
+  },
+  {
+   "name": "8",
+   "code": 29,
+   "frameHex": "024b1d036b"
+  },
+  {
+   "name": "9",
+   "code": 23,
+   "frameHex": "024b170365"
+  },
+  {
+   "name": ".",
+   "code": 24,
+   "frameHex": "024b180366"
+  },
+  {
+   "name": "ENT",
+   "code": 18,
+   "frameHex": "024b120360"
+  }
+ ],
+ "spellings": [
+  {
+   "typed": "scan",
+   "name": "SCAN"
+  },
+  {
+   "typed": " Wx ",
+   "name": "WX"
+  },
+  {
+   "typed": "light",
+   "name": "DIM"
+  },
+  {
+   "typed": "pgm",
+   "name": "PROG"
+  },
+  {
+   "typed": "pse",
+   "name": "PAUSE"
+  },
+  {
+   "typed": "cl",
+   "name": "CLR"
+  },
+  {
+   "typed": "lout",
+   "name": "L/OUT"
+  },
+  {
+   "typed": "l/out",
+   "name": "L/OUT"
+  },
+  {
+   "typed": "dot",
+   "name": "."
+  },
+  {
+   "typed": "search",
+   "name": "SRCH"
+  }
+ ],
+ "notKeys": [
+  "",
+  "VOLUME",
+  "SQ",
+  "10",
+  "FUNC+WX",
+  "F4"
+ ],
+ "status": [
+  {
+   "name": "scanning, nothing heard, desktop on external power",
+   "dataHex": "01208c83c3007101000000c0b7bb0801",
+   "expected": {
+    "mode": "scan",
+    "battery": 908,
+    "rssi": 195,
+    "zeromatic": 369,
+    "led": [
+     0,
+     0,
+     0
+    ],
+    "frequencyHz": 146520000,
+    "rxMode": 1,
+    "rfSquelch": false,
+    "unmuted": false,
+    "imbe": false,
+    "hd2": false,
+    "tone": false,
+    "desktop": true,
+    "dimmed": false,
+    "externalPower": true
+   }
+  },
+  {
+   "name": "FM signal with a tone",
+   "dataHex": "01338c8372013c0100000fc0b7bb0801",
+   "expected": {
+    "mode": "scan",
+    "battery": 908,
+    "rssi": 370,
+    "zeromatic": 316,
+    "led": [
+     0,
+     0,
+     15
+    ],
+    "frequencyHz": 146520000,
+    "rxMode": 1,
+    "rfSquelch": true,
+    "unmuted": true,
+    "imbe": false,
+    "hd2": false,
+    "tone": true,
+    "desktop": true,
+    "dimmed": false,
+    "externalPower": true
+   }
+  },
+  {
+   "name": "digital signal, manual mode",
+   "dataHex": "02378d83b7013a0100000f946bb93201",
+   "expected": {
+    "mode": "manual",
+    "battery": 909,
+    "rssi": 439,
+    "zeromatic": 314,
+    "led": [
+     0,
+     0,
+     15
+    ],
+    "frequencyHz": 851012500,
+    "rxMode": 1,
+    "rfSquelch": true,
+    "unmuted": true,
+    "imbe": true,
+    "hd2": false,
+    "tone": true,
+    "desktop": true,
+    "dimmed": false,
+    "externalPower": true
+   }
+  },
+  {
+   "name": "backlight dimmed",
+   "dataHex": "02608d8396002c01000000c0b7bb0801",
+   "expected": {
+    "mode": "manual",
+    "battery": 909,
+    "rssi": 150,
+    "zeromatic": 300,
+    "led": [
+     0,
+     0,
+     0
+    ],
+    "frequencyHz": 146520000,
+    "rxMode": 1,
+    "rfSquelch": false,
+    "unmuted": false,
+    "imbe": false,
+    "hd2": false,
+    "tone": false,
+    "desktop": true,
+    "dimmed": true,
+    "externalPower": true
+   }
+  },
+  {
+   "name": "weather",
+   "dataHex": "05238f832c0140010000000007ae0901",
+   "expected": {
+    "mode": "wx",
+    "battery": 911,
+    "rssi": 300,
+    "zeromatic": 320,
+    "led": [
+     0,
+     0,
+     0
+    ],
+    "frequencyHz": 162400000,
+    "rxMode": 1,
+    "rfSquelch": true,
+    "unmuted": true,
+    "imbe": false,
+    "hd2": false,
+    "tone": false,
+    "desktop": true,
+    "dimmed": false,
+    "externalPower": true
+   }
+  },
+  {
+   "name": "tune, handheld on batteries",
+   "dataHex": "0008200200000000000000c0b7bb0800",
+   "expected": {
+    "mode": "tune",
+    "battery": 544,
+    "rssi": 0,
+    "zeromatic": 0,
+    "led": [
+     0,
+     0,
+     0
+    ],
+    "frequencyHz": 146520000,
+    "rxMode": 0,
+    "rfSquelch": false,
+    "unmuted": false,
+    "imbe": false,
+    "hd2": true,
+    "tone": false,
+    "desktop": false,
+    "dimmed": false,
+    "externalPower": false
+   }
+  },
+  {
+   "name": "program",
+   "dataHex": "03200080010002000102030000000000",
+   "expected": {
+    "mode": "program",
+    "battery": 0,
+    "rssi": 1,
+    "zeromatic": 2,
+    "led": [
+     1,
+     2,
+     3
+    ],
+    "frequencyHz": 0,
+    "rxMode": 0,
+    "rfSquelch": false,
+    "unmuted": false,
+    "imbe": false,
+    "hd2": false,
+    "tone": false,
+    "desktop": true,
+    "dimmed": false,
+    "externalPower": true
+   }
+  },
+  {
+   "name": "search",
+   "dataHex": "0420ff7fffff341200000000286bee07",
+   "expected": {
+    "mode": "search",
+    "battery": 32767,
+    "rssi": 65535,
+    "zeromatic": 4660,
+    "led": [
+     0,
+     0,
+     0
+    ],
+    "frequencyHz": 4000000000,
+    "rxMode": 7,
+    "rfSquelch": false,
+    "unmuted": false,
+    "imbe": false,
+    "hd2": false,
+    "tone": false,
+    "desktop": true,
+    "dimmed": false,
+    "externalPower": false
+   }
+  },
+  {
+   "name": "a mode not seen yet",
+   "dataHex": "09000000000000000000000000000000",
+   "expected": {
+    "mode": null,
+    "battery": 0,
+    "rssi": 0,
+    "zeromatic": 0,
+    "led": [
+     0,
+     0,
+     0
+    ],
+    "frequencyHz": 0,
+    "rxMode": 0,
+    "rfSquelch": false,
+    "unmuted": false,
+    "imbe": false,
+    "hd2": false,
+    "tone": false,
+    "desktop": false,
+    "dimmed": false,
+    "externalPower": false
+   }
+  }
+ ],
+ "icons": [
+  {
+   "name": "nothing lit",
+   "first": 0,
+   "second": 0,
+   "expected": {
+    "signalBars": 0,
+    "s": false,
+    "battery": false,
+    "batteryBlinking": false,
+    "f": false,
+    "g": false,
+    "a": false,
+    "t": false,
+    "up": false,
+    "down": false,
+    "backlight": false
+   }
+  },
+  {
+   "name": "full signal",
+   "first": 13,
+   "second": 70,
+   "expected": {
+    "signalBars": 5,
+    "s": true,
+    "battery": false,
+    "batteryBlinking": false,
+    "f": false,
+    "g": true,
+    "a": true,
+    "t": false,
+    "up": false,
+    "down": false,
+    "backlight": true
+   }
+  },
+  {
+   "name": "FUNC",
+   "first": 1,
+   "second": 71,
+   "expected": {
+    "signalBars": 1,
+    "s": false,
+    "battery": false,
+    "batteryBlinking": false,
+    "f": true,
+    "g": true,
+    "a": true,
+    "t": false,
+    "up": false,
+    "down": false,
+    "backlight": true
+   }
+  },
+  {
+   "name": "up arrow",
+   "first": 0,
+   "second": 86,
+   "expected": {
+    "signalBars": 0,
+    "s": false,
+    "battery": false,
+    "batteryBlinking": false,
+    "f": false,
+    "g": true,
+    "a": true,
+    "t": false,
+    "up": true,
+    "down": false,
+    "backlight": true
+   }
+  },
+  {
+   "name": "down arrow, light off",
+   "first": 0,
+   "second": 32,
+   "expected": {
+    "signalBars": 0,
+    "s": false,
+    "battery": false,
+    "batteryBlinking": false,
+    "f": false,
+    "g": false,
+    "a": false,
+    "t": false,
+    "up": false,
+    "down": true,
+    "backlight": false
+   }
+  },
+  {
+   "name": "battery blinking and T",
+   "first": 51,
+   "second": 8,
+   "expected": {
+    "signalBars": 3,
+    "s": false,
+    "battery": true,
+    "batteryBlinking": true,
+    "f": false,
+    "g": false,
+    "a": false,
+    "t": true,
+    "up": false,
+    "down": false,
+    "backlight": false
+   }
+  }
+ ],
+ "lights": [
+  {
+   "name": "bright",
+   "sq": 32,
+   "second": 70,
+   "expected": "bright"
+  },
+  {
+   "name": "dim",
+   "sq": 96,
+   "second": 70,
+   "expected": "dim"
+  },
+  {
+   "name": "off",
+   "sq": 32,
+   "second": 6,
+   "expected": "off"
+  },
+  {
+   "name": "handheld on",
+   "sq": 0,
+   "second": 64,
+   "expected": "bright"
+  },
+  {
+   "name": "dim flag means nothing on a handheld",
+   "sq": 64,
+   "second": 64,
+   "expected": "bright"
+  }
+ ],
+ "screens": [
+  {
+   "name": "scanning with the scanner's own marks",
+   "dataHex": "f6f620205363616e6e696e672020f7f731cdcdcdcdcdcdcdcdcd202070726920cdcdcdcdcdcdcdcdcdcd2020202020204558414d504c4520007fff20202020200146",
+   "text": ">>  Scanning  <<1.........  pri ..........      EXAMPLE ???     ",
+   "icons": [
+    1,
+    70
+   ]
+  }
+ ]
+}

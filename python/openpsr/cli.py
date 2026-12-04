@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import textwrap
 import time
 from pathlib import Path
 from typing import List, Optional
@@ -15,8 +16,10 @@ from .radios.psr500.csvio import CsvError, export_csv, import_csv
 from .radios.psr500 import advanced as adv
 from .radios.psr500 import trunking as trunk
 from .radios.psr500 import general as gen
+from .radios.psr500 import remote
 from .radios.psr500.image import Image, ImageError
 from .radios.psr500.radio import PSR500
+from .radios.psr500.transport import STATUS_FIELDS
 from .upload import safe_upload
 
 RADIO = PSR500  # the only radio type; a second would need a way to choose here
@@ -54,8 +57,18 @@ def cmd_status(a) -> int:
         print("No valid status reply. Check the crossover cable (scanner tip = TX, "
               "ring = RX) and the baud rate.")
         return 1
-    for k, v in st.items():
-        print(f"  {k:9s} {v if k == 'freq_raw' else f'0x{v:02x}'}")
+    info = remote.describe_status(st)
+    heard = [label for key, label in (("rf_squelch", "squelch open"), ("unmuted", "audio on"),
+                                      ("tone", "tone or code"), ("imbe", "digital voice"), ("hd2", "HD2")) if info[key]]
+    rows = (("mode", info["mode"] or f"unknown ({st['mode']})"),
+            ("frequency", f"{info['frequency_hz'] / 1e6:.6f} MHz"),
+            ("squelch", ", ".join(heard) or "closed"),
+            ("signal", f"{info['rssi']} (ZeroMatic {info['zeromatic']})"),
+            ("LED", " ".join(str(v) for v in info["led"])),
+            ("power", f"{'external' if info['external_power'] else 'battery'} (reading {info['battery']})"))
+    for name, value in rows:
+        print(f"  {name:9s} {value}")
+    print("  raw       " + " ".join(f"{st[name]:02x}" for name in STATUS_FIELDS))
     print("Scanner is talking. Link confirmed.")
     return 0
 
@@ -69,11 +82,59 @@ def cmd_lcd(a) -> int:
     if r is None:
         print("No valid LCD reply.")
         return 1
-    text, icons = r
-    print("display:")
+    _print_screen(r)
+    print(f"icon bytes: 0x{r[1][0]:02x} 0x{r[1][1]:02x}")
+    return 0
+
+
+def _print_screen(lcd) -> None:
+    text, icons = lcd
     for row in range(4):
         print(f"  |{text[row * 16:(row + 1) * 16]}|")
-    print(f"icons: 0x{icons[0]:02x} 0x{icons[1]:02x}")
+    i = remote.describe_icons(icons)
+    lit = [label for key, label in (("f", "F"), ("t", "T"), ("g", "G"), ("a", "A"), ("s", "S"), ("battery", "battery"),
+                                    ("up", "up"), ("down", "down")) if i[key]]
+    print(f"  icons: {' '.join(lit) or 'none'}; signal {i['signal_bars']}/5; "
+          f"backlight {'on' if i['backlight'] else 'off'}")
+
+
+def _key_step(typed: str):
+    """("SCAN", False) for a key, ("WX", True) for FUNC+WX. Raises ValueError."""
+    first, plus, second = typed.partition("+")
+    if not plus:
+        return remote.key_name(typed), False
+    name = remote.key_name(second)
+    if remote.key_name(first) != "FUNC" or name == "FUNC":
+        raise ValueError(f'"{typed}": only FUNC+KEY can be combined')
+    return name, True
+
+
+def cmd_key(a) -> int:
+    try:
+        steps = [_key_step(k) for k in a.keys]
+    except ValueError as e:
+        print(f"error: {e}; nothing was sent")
+        return 2
+    s = _open(a)
+    try:
+        if RADIO.get_lcd(s) is None:
+            print("No reply from the scanner; nothing was sent.")
+            return 1
+        for name, func in steps:
+            try:
+                (RADIO.send_func_key if func else RADIO.send_key)(s, name)
+            except TransportError as e:
+                print(f"error: {e}")
+                return 1
+            time.sleep(a.gap)
+            screen = RADIO.get_lcd(s)
+            print(f"sent {'FUNC+' if func else ''}{name}")
+            if screen is None:
+                print("No reply from the scanner after that key; stopping.")
+                return 1
+            _print_screen(screen)
+    finally:
+        s.close()
     return 0
 
 
@@ -396,6 +457,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     hw("status", cmd_status, "link test: send Get Status")
     hw("lcd", cmd_lcd, "read the scanner display")
+    p = hw("key", cmd_key, "press keys on the scanner and show the display")
+    p.add_argument("keys", nargs="+", metavar="KEY",
+                   help="key name, or FUNC+KEY for the function printed above a key")
+    p.add_argument("--gap", type=float, default=0.5, help="seconds to wait after each key (default 0.5)")
+    p.formatter_class = argparse.RawDescriptionHelpFormatter
+    p.epilog = ("keys:\n  " + "\n  ".join(textwrap.wrap(" ".join(remote.KEY_CODES), 72)) +
+                "\n\nKeys act like the scanner's own. Some change its programming (for example\n"
+                "L/OUT, PRI, ATT, or anything under PROG), with no backup and no read-back.")
     p = hw("download", cmd_download, "read the memory image from the scanner")
     p.add_argument("-o", "--out", help="output file (default openpsr_<timestamp>.bin)")
     p.add_argument("--force", action="store_true", help="overwrite an existing --out file")

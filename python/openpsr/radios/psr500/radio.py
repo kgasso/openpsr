@@ -7,6 +7,7 @@ from ...link import SerialSettings
 from ..base import RadioDefinition
 from .checks import write_blockers
 from .image import validate
+from .remote import send_func_key, send_key
 from .transport import (DEFAULT_BAUD, DEFAULT_UPLOAD_GAP_S, IMAGE_SIZE, get_lcd, get_status,
                         read_image, wait_for_scanner, write_image)
 
@@ -21,6 +22,8 @@ PSR500 = RadioDefinition(
     write_blockers=write_blockers,
     get_status=get_status,
     get_lcd=get_lcd,
+    send_key=send_key,
+    send_func_key=send_func_key,
     read_image=read_image,
     write_image=write_image,
     wait_for_scanner=wait_for_scanner,

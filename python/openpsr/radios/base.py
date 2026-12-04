@@ -26,6 +26,8 @@ class RadioDefinition:
     write_blockers: Callable[[bytes], List[str]]  # reasons data must not be written (includes validate's)
     get_status: Callable
     get_lcd: Callable
+    send_key: Callable              # press a key: no reply
+    send_func_key: Callable         # FUNC, then a key, once the F icon shows
     read_image: Callable
     write_image: Callable            # the bare write: no backup, no read-back
     wait_for_scanner: Callable
