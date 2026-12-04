@@ -53,7 +53,7 @@
    "faults": []
   },
   {
-   "name": "unrecognised header",
+   "name": "unrecognized header",
    "header": "0000",
    "table": {
     "5": "ff1f"

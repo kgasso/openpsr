@@ -36,7 +36,7 @@ export class ImageStore {
   private lastMerge: { key: string; at: number } | null = null;
   private cache: { version: number; image: ScannerImage } | null = null;
 
-  /** Bumped on every change; components key their memoised decodes on it. */
+  /** Bumped on every change; components key their memoized decodes on it. */
   version = 0;
   /** Bumped by `load()` only; views of the previous image start afresh when it changes. */
   loads = 0;
@@ -87,7 +87,7 @@ export class ImageStore {
     this.listeners.forEach((l) => l());
   }
 
-  /** Replace everything with `bytes`. Throws (ImageError) when it is not a recognised image. */
+  /** Replace everything with `bytes`. Throws (ImageError) when it is not a recognized image. */
   load(bytes: Uint8Array, label: string, opts: LoadOptions = {}): void {
     const img = new ScannerImage(bytes); // validates
     this.history = [img.toBytes()];

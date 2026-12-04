@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * Faults that make an image one that must not be written to a scanner: it is not recognised, or it
+ * Faults that make an image one that must not be written to a scanner: it is not recognized, or it
  * holds an object that cannot be decoded or a talkgroup with no system. Doubtful but well-formed
  * settings are not faults. Both implementations report the same faults (vectors: checks.json).
  */
@@ -17,7 +17,7 @@ export interface ImageFault {
 
 export function imageFaults(data: Uint8Array): ImageFault[] {
   const out: ImageFault[] = validateImage(data).map((p) => ({ area: "general", message: `Image check: ${p}` }));
-  if (out.length) return out; // nothing below means anything in an unrecognised image
+  if (out.length) return out; // nothing below means anything in an unrecognized image
 
   const decoding = (area: FaultArea, what: string, decode: () => void) => {
     try {

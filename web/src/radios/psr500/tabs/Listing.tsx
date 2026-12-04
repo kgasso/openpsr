@@ -88,7 +88,7 @@ export function Listing() {
       <header>
         <div class="grow">
           <h2>Scanlist listing</h2>
-          <p>Every scannable object in one place, by scan list or by search. Tick rows to change their lists and alerts, clear their hit counts, remove them from a list, or delete them.</p>
+          <p>Every scannable object in one place, by scan list or by search. Check rows to change their lists and alerts, clear their hit counts, remove them from a list, or delete them.</p>
         </div>
       </header>
 
@@ -133,16 +133,16 @@ export function Listing() {
             <Button small variant="primary" disabled={!picked.length} onClick={() => setDlg("batch")}>
               Edit lists and alerts…
             </Button>
-            <Button small disabled={!picked.length || !removal} onClick={removeFromList} title={removal ? "Take the ticked objects off the list being shown" : "Choose a scan list, Favorites or Skywarn first"}>
+            <Button small disabled={!picked.length || !removal} onClick={removeFromList} title={removal ? "Take the checked objects off the list being shown" : "Choose a scan list, Favorites or Skywarn first"}>
               Remove from this list
             </Button>
-            <Button small disabled={!counted.length} onClick={clearHits} title={counted.length ? "Reset the hit counts of the ticked objects to 0" : "Tick objects that have hits"}>
+            <Button small disabled={!counted.length} onClick={clearHits} title={counted.length ? "Reset the hit counts of the checked objects to 0" : "Check objects that have hits"}>
               Clear hit counts
             </Button>
             <Button small variant="danger" disabled={!picked.length} onClick={() => setDlg("delete")}>
               Delete
             </Button>
-            <Button small disabled={!view.length} onClick={copy} title="Copy the ticked rows, or all shown, as tab-separated text">
+            <Button small disabled={!view.length} onClick={copy} title="Copy the checked rows, or all shown, as tab-separated text">
               Copy
             </Button>
           </>
@@ -188,7 +188,7 @@ export function Listing() {
             setDlg(null);
           }}
         >
-          <p>Delete {plural(picked.length, "ticked object")}? You can undo this.</p>
+          <p>Delete {plural(picked.length, "checked object")}? You can undo this.</p>
         </ConfirmDialog>
       ) : null}
     </>
@@ -350,7 +350,7 @@ function BatchDialog(props: { rows: Row[]; names: string[]; onClose: () => void;
       }
     >
       {error ? <div class="banner error" role="alert">{error}</div> : null}
-      <p class="muted small">Only the parts you tick are changed, on every selected object.</p>
+      <p class="muted small">Only the parts you check are changed, on every selected object.</p>
       <section class="section">
         {part("lists", "Change scan lists")}
         <Select

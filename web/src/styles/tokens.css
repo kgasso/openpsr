@@ -1,5 +1,5 @@
 /* Design tokens. Everything visual is driven from here, so a re-theme is a one-file change.
-   Palette: signal teal on cool grey, amber for warnings, the scanner's orange backlit LCD for the display preview. */
+   Palette: signal teal on cool gray, amber for warnings, the scanner's orange backlit LCD for the display preview. */
 :root {
   color-scheme: light;
   --radius: 14px;

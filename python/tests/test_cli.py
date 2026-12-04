@@ -14,10 +14,10 @@ def test_list(image_file, capsys):
     assert cli.main(["list", str(image_file)]) == 0
     out = capsys.readouterr().out
     assert "4 conventional channel(s)" in out and "TEST REPEATER" in out and "CTCSS 100.0" in out
-    assert "unrecognised" not in out
+    assert "unrecognized" not in out
 
 
-def test_list_counts_the_other_kinds_instead_of_calling_them_unrecognised(image_file, tmp_path, capsys):
+def test_list_counts_the_other_kinds_instead_of_calling_them_unrecognized(image_file, tmp_path, capsys):
     image = Image.load(image_file)
     image.add_talkgroup(image.default_talkgroup(image.add_trunk_system(TrunkSystem(tag="TEST SYSTEM", system_type=4))))
     image.data[0x0980 + 2 * 1000:0x0980 + 2 * 1000 + 2] = bytes([0xFF, 0x5F])  # a kind nothing is known about
@@ -27,7 +27,7 @@ def test_list_counts_the_other_kinds_instead_of_calling_them_unrecognised(image_
     out = capsys.readouterr().out
     assert "4 conventional channel(s)" in out
     assert "also in this image, not listed here: 1 talkgroup, 1 trunking system (" in out
-    assert "1 object table entry with an unrecognised value (first: 1000)" in out
+    assert "1 object table entry with an unrecognized value (first: 1000)" in out
 
 
 def test_list_refuses_bad_image(tmp_path, capsys):

@@ -11,7 +11,7 @@
  *    deletes its talkgroups.
  *
  * Every function returns a new image and never changes its input. Duplicating a search object or
- * sweeper has no observed behaviour to follow; it copies the chain
+ * sweeper has no observed behavior to follow; it copies the chain
  * to the two lowest free slots.
  */
 import { IMAGE_SIZE } from "./transport";
@@ -419,7 +419,7 @@ function duplicateChain(image: Uint8Array, head: number, kind: number): { image:
   return { image: out, head: chain[0]! };
 }
 
-/** A copy (hit count 0) in the two lowest free slots; there is no observed behaviour to compare with. */
+/** A copy (hit count 0) in the two lowest free slots; there is no observed behavior to compare with. */
 export const duplicateSearchObject = (image: Uint8Array, head: number) => duplicateChain(image, head, KIND_SEARCH);
 export const duplicateSweeper = (image: Uint8Array, head: number) => duplicateChain(image, head, KIND_SWEEPER);
 

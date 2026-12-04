@@ -47,7 +47,7 @@ package.
 | Backup before writing | on by default, can be turned off | always | `safe_upload`: required unless skipped explicitly |
 | Read back and compare | on by default, can be turned off | on unless `--no-verify` | `safe_upload`: on unless `verify=False` |
 | Asks before writing, showing how many bytes differ | when a backup is taken | yes, unless `-y` | through its `confirm` callback |
-| Refuses an unrecognised or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
+| Refuses an unrecognized or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
 | Warnings and notes about doubtful settings | Problems tab | no | no |
 
 ## Files

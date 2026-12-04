@@ -25,7 +25,7 @@ describe("ImageStore", () => {
     expect(s.loaded && !s.dirty && !s.canUndo && !s.canRedo).toBe(true);
   });
 
-  it("rejects an unrecognised image without disturbing the current one", () => {
+  it("rejects an unrecognized image without disturbing the current one", () => {
     const s = new ImageStore();
     s.load(blank(), "a");
     expect(() => s.load(new Uint8Array(10), "bad")).toThrow();
@@ -274,7 +274,7 @@ describe("findProblems for search objects and sweepers", () => {
     const s = new ImageStore();
     s.load(blank(), "a");
     s.edit("add", (i) => {
-      i.addSearchObject({ ...defaultLimitSearch(), tag: "BACKWARDS", lowHz: 200_000_000, highHz: 100_000_000 });
+      i.addSearchObject({ ...defaultLimitSearch(), tag: "BACKWARD", lowHz: 200_000_000, highHz: 100_000_000 });
       i.addSearchObject({ ...defaultServiceSearch(), tag: "NONE", enabled: [] });
       i.addSweeper({ ...defaultSweeper(), tag: "EMPTY", allBands: [] });
       i.addSearchObject({ ...defaultLimitSearch(), tag: "FINE" });
@@ -282,7 +282,7 @@ describe("findProblems for search objects and sweepers", () => {
     const p = findProblems(s.bytes!);
     const msgs = (area: string) => p.filter((x) => x.area === area).map((x) => x.message);
     expect(msgs("search")).toHaveLength(2);
-    expect(msgs("search").join(" ")).toMatch(/BACKWARDS/);
+    expect(msgs("search").join(" ")).toMatch(/BACKWARD/);
     expect(msgs("search").join(" ")).toMatch(/NONE/);
     expect(msgs("search").join(" ")).not.toMatch(/FINE/);
     expect(msgs("sweepers")[0]).toMatch(/EMPTY/);
@@ -290,7 +290,7 @@ describe("findProblems for search objects and sweepers", () => {
 });
 
 describe("write-to-radio helpers", () => {
-  it("blocks an image the checks do not recognise and lets a normal one through", async () => {
+  it("blocks an image the checks do not recognize and lets a normal one through", async () => {
     const { writeBlockers } = await import("../src/shell/lib/write");
     expect(writeBlockers(new Uint8Array(10))[0]).toMatch(/Image check/);
     const bad = blank();
@@ -358,7 +358,7 @@ describe("background-tab transfer timer", () => {
     return w;
   };
 
-  it("runs sleeps through the worker and stops it afterwards", async () => {
+  it("runs sleeps through the worker and stops it afterward", async () => {
     const { createTransferTimer } = await import("../src/shell/lib/transfer");
     const w = fakeWorker();
     const t = createTransferTimer(() => w);

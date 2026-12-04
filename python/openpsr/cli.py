@@ -157,7 +157,7 @@ def cmd_upload(a) -> int:
     finally:
         s.close()
 
-    if result.status in ("unchanged", "cancelled"):
+    if result.status in ("unchanged", "canceled"):
         print(result.message)
         return 0 if result.status == "unchanged" else 1
     if result.status == "verified":
@@ -197,10 +197,10 @@ def cmd_list(a) -> int:
     present = ", ".join(f"{n} {name}{'' if n == 1 else 's'}" for n, name in others if n)
     if present:
         print(f"also in this image, not listed here: {present} ('openpsr trunking' shows systems and talkgroups, 'openpsr search' the rest)")
-    odd = image.unrecognised_entries()
+    odd = image.unrecognized_entries()
     if odd:
         print(f"note: {len(odd)} object table entr{'y' if len(odd) == 1 else 'ies'} "
-              f"with an unrecognised value (first: {odd[0]}); left untouched")
+              f"with an unrecognized value (first: {odd[0]}); left untouched")
     return 0
 
 

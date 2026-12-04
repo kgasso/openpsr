@@ -3,7 +3,7 @@
 images, take a fresh backup and hand it to the caller to keep (unless the caller
 explicitly opts out with `skip_backup`), write, then read the scanner back and
 compare (unless the caller opts out with `verify=False`). The upload protocol has
-no acknowledgements, so the read-back is the only proof that the scanner kept
+no acknowledgments, so the read-back is the only proof that the scanner kept
 what it was sent; without it the result is "unverified".
 
 The TypeScript library's `safeUpload` behaves the same way.
@@ -26,7 +26,7 @@ class UploadRefused(ValueError):
 
 @dataclass(frozen=True)
 class UploadResult:
-    # "unchanged": already matches, nothing written    "cancelled": declined, nothing written
+    # "unchanged": already matches, nothing written    "canceled": declined, nothing written
     # "verified": written and read back identical      "mismatch": written, read-back differs
     # "unverified": written, but not read back
     status: str
@@ -73,7 +73,7 @@ def safe_upload(radio: RadioDefinition, s, image: bytes, *,
         if changed == 0:
             return UploadResult("unchanged", changed, "Scanner already matches this image; nothing to do.")
     if confirm is not None and not confirm(changed):
-        return UploadResult("cancelled", changed, "Cancelled; nothing was written.")
+        return UploadResult("canceled", changed, "Canceled; nothing was written.")
     time.sleep(SETTLE_S)
 
     phase("write")

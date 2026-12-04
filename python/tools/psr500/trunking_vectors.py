@@ -124,7 +124,7 @@ SYSTEM_EDITS = [
      {0x134: "d4", 0x135: "c6", 0x136: "14"}),
     # B (EDACS Standard, 4 objects): R[1] = 0x04 | 0x08 audio boost = 0x0C, R[0x74] = 0x50 (AGC, NFM)
     ("B edacs narrow", B["head"], dict(systemType=5), {1: "0d"}),
-    # Saved images: ticking "EDACS Narrow Invert" on a new EDACS Narrow system changed R[1] 0x05 -> 0x85 only
+    # Saved images: checking "EDACS Narrow Invert" on a new EDACS Narrow system changed R[1] 0x05 -> 0x85 only
     ("B narrow invert bit", B["head"], dict(edacsNarrowInvert=True), {1: "8c"}),
     ("B narrow + invert", B["head"], dict(systemType=5, edacsNarrowInvert=True), {1: "8d"}),
     ("B lcn 3", B["head"], dict(frequenciesHz=freqs(B, l3=851_050_000)), {0x19: "10", 0x1A: "c7", 0x1B: "14"}),

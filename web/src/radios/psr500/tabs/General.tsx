@@ -30,7 +30,7 @@ const opts = (names: readonly string[]) => names.map((label, value) => ({ value,
 const hex2 = (n: number) => n.toString(16).padStart(2, "0");
 
 // A few settings are used only by the handheld models or only by the desktop ones. Both sets are in every
-// memory image, so all are editable and the groups are labelled.
+// memory image, so all are editable and the groups are labeled.
 const DESKTOPS = "PSR-600, PSR-600C, PRO-197, PRO-652, WS1065";
 const HANDHELDS = "PSR-500, PSR-500C, PRO-106, PRO-651, WS1040";
 

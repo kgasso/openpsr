@@ -71,7 +71,7 @@ count, not a truncated transfer.
 - Our upload blocks are byte-identical to what PSREdit500 sends.
 - Full hardware round trip: backup, upload original image, read-back verify OK; PSREdit500 independently confirmed the restored channel.
 - Round trip with the Python CLI after the editor work (PRO-652, FTDI cable): two downloads were byte-identical; an image with one scan list renamed (13 bytes changed, checksum refreshed by the codec) wrote and read back identical; writing the original back and downloading again was byte-identical to the first download. Note: a download started within a second or two of the previous one found no data; waiting about 8 seconds fixed it (the scanner needs a moment after a transfer).
-- Web Serial round trip (Chrome, same PRO-652): read from radio, rename scan list 20, Write to radio (backup kept, confirm, write, read-back verified), then write the original back; a CLI download afterwards was byte-identical to the original image.
+- Web Serial round trip (Chrome, same PRO-652): read from radio, rename scan list 20, Write to radio (backup kept, confirm, write, read-back verified), then write the original back; a CLI download afterward was byte-identical to the original image.
 - Background tab (PRO-652, Chrome, Web Serial, 2026-12-02, reported by the owner): a read and a write both ran at the normal pace with the tab backgrounded and with the whole browser backgrounded, using the Web Worker timer and Web Lock in `web/src/shell/lib/transfer.ts`.
 - Larger write (PRO-652, CLI): an image differing in 326 bytes from the original (conventional, trunking Motorola and EDACS with talkgroups, limit and service search, sweeper, lockout list, Quick Text) wrote and read back identical; writing the original back and downloading again was byte-identical to the first download.
 - Objects created by OpenPSR (PRO-652, reported by the owner, 2026-12-04): the radio works correctly with them.
@@ -90,5 +90,5 @@ editor can be used to produce single-change files without the scanner.
 
 FTDI bulk-IN transfers carry 2 modem-status bytes (`01 60`) at the start of
 **every 64-byte USB packet**. Strip them (see `tools/stream.py`) before
-analysing captures. OUT transfers have no such header. This only matters for
+analyzing captures. OUT transfers have no such header. This only matters for
 capture analysis; serial APIs (including Web Serial) never show those bytes.

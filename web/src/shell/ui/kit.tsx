@@ -543,7 +543,7 @@ export function Segmented<T extends string>(props: {
 
 /**
  * `off` is the reason a section does not apply right now (shown instead of the note). Its controls are
- * then greyed out and cannot be used, but still show their values.
+ * then grayed out and cannot be used, but still show their values.
  */
 export function Section(props: { title: string; children: ComponentChildren; note?: ComponentChildren; class?: string; off?: string }) {
   return (

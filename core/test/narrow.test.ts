@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // "EDACS Narrow Invert" is bit 7 of R[1] (the system type byte). Replayed from two
-// saved images (local only): a new EDACS Narrow system, then the same file with the box ticked.
+// saved images (local only): a new EDACS Narrow system, then the same file with the box checked.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -23,7 +23,7 @@ describe.skipIf(!have)("EDACS Narrow Invert matches the saved reference output",
     expect([s.systemType, s.edacsNarrowInvert, s.roamHigh, s.roamLow]).toEqual([3, true, 95, 75]);
   });
 
-  it("is the only thing the tick box changed", () => {
+  it("is the only thing the checkbox changed", () => {
     const a = load("00_narrow");
     const b = load("01_narrow_invert");
     const [head] = listTrunkSystems(a);

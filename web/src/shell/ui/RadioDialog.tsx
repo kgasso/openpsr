@@ -12,7 +12,7 @@ type Line = { text: string; kind: "" | "ok" | "err" };
 
 /**
  * Read from the scanner: choose the port, confirm the link, download, keep a backup copy,
- * and load the result. The port is closed afterwards so the scanner is not held open.
+ * and load the result. The port is closed afterward so the scanner is not held open.
  */
 export function RadioDialog(props: { onClose: () => void; onLoaded: () => void }) {
   const serial = (navigator as unknown as { serial?: WebSerialLike }).serial;

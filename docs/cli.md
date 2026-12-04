@@ -214,7 +214,7 @@ The file holds `general` (including scan list names and Quick Text), `advanced`
   `version` lines. Anything left out stays as it is.
 - `apply` changes objects that exist. Use `add` and `delete` to make or remove
   them.
-- Types are checked: a tick box takes `true` or `false`, not `"yes"`.
+- Types are checked: a checkbox takes `true` or `false`, not `"yes"`.
 - Changing a system's `system_type` also picks a trunking table the new type
   allows, unless you set one.
 - Custom fleet map blocks are written exactly as given. Sizes S12 to S14 cover
@@ -234,7 +234,7 @@ openpsr upload COM3 new.bin
 
 What happens:
 
-1. The file is checked. An unrecognised size or header is refused, and so is an
+1. The file is checked. An unrecognized size or header is refused, and so is an
    image holding something broken: a talkgroup whose system does not exist, or a
    system, search or sweeper that cannot be decoded. The scanner is not contacted.
 2. The scanner's current memory is saved to `backups/` (change the folder with
@@ -253,7 +253,7 @@ What happens:
 | `--gap SECONDS` | Time per block, if you need to change the default |
 
 The command exits with status 0 on success (or when there was nothing to do),
-and non-zero if it was cancelled or anything failed.
+and non-zero if it was canceled or anything failed.
 
 ## Restoring a backup
 

@@ -31,7 +31,7 @@ export type FieldKey =
 export interface FieldDef {
   key: FieldKey;
   header: string;
-  /** Normalised header spellings that map to this field (see `norm`). */
+  /** Normalized header spellings that map to this field (see `norm`). */
   names: string[];
 }
 

@@ -21,7 +21,7 @@ stays on your computer.
 2. Open the app, choose **Read from radio**, then **Choose port and read**, and
    pick your adapter. Reading takes about 8 seconds and never changes the
    scanner.
-3. Use **Save ▾** to save a file straight away, and keep it somewhere safe. This
+3. Use **Save ▾** to save a file right away, and keep it somewhere safe. This
    is your way back.
 4. Edit.
 5. Choose **Write to radio** (see [Writing](#writing-to-the-scanner)).
@@ -59,7 +59,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 
 | Tab | What you can do there |
 |---|---|
-| General | Welcome text (with a preview and left, center or right alignment), global and priority options, sound, blink times, backlight, battery, Quick Text, LED color presets. Settings used only by desktop or only by handheld scanners are grouped and labelled. |
+| General | Welcome text (with a preview and left, center or right alignment), global and priority options, sound, blink times, backlight, battery, Quick Text, LED color presets. Settings used only by desktop or only by handheld scanners are grouped and labeled. |
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
@@ -81,7 +81,7 @@ select it for **Duplicate** or **Delete**.
 Pick a system, then work on its talkgroups:
 
 - **Add**, **Add wildcard**, **Duplicate** and **Delete**.
-- Tick talkgroups to **Copy to** or **Move to** another system, **Renumber**
+- Check talkgroups to **Copy to** or **Move to** another system, **Renumber**
   their object IDs, or **Cut**, **Copy** and **Paste** them.
 - **Find duplicates** lists talkgroups with the same ID and type and lets you
   delete the extra copies.
@@ -90,13 +90,13 @@ Duplicating a system does not copy its talkgroups.
 
 ### Talkgroups from a spreadsheet (CSV)
 
-**Export CSV** saves the current system's talkgroups (only the ticked ones, if
-any are ticked). **Import CSV** takes a file or pasted rows, guesses which column
+**Export CSV** saves the current system's talkgroups (only the checked ones, if
+any are checked). **Import CSV** takes a file or pasted rows, guesses which column
 is which, lets you correct the guess, and **adds** the rows as new talkgroups.
 Existing talkgroups are never changed, and by default IDs already in the system
 are skipped.
 
-The columns an export writes, which an import recognises by name:
+The columns an export writes, which an import recognizes by name:
 
 | Column | Values |
 |---|---|
@@ -142,16 +142,16 @@ browser.
 2. Leave both safety options on unless you have a reason not to:
    - **Back up the scanner's current memory first** (about 8 seconds). The backup
      is kept in the browser and also downloaded as a file.
-   - **Read the scanner back afterwards to check it** (about 8 seconds). The
+   - **Read the scanner back afterward to check it** (about 8 seconds). The
      scanner does not acknowledge a write, so this is the only proof that it kept
      the data.
-3. Tick the box saying you understand, then **Choose port and write**.
+3. Check the box saying you understand, then **Choose port and write**.
 4. With a backup, the app shows how many bytes differ and waits for you to
    confirm.
 5. Writing takes about 25 seconds. Do not touch the scanner or the cable.
 
 The app remembers your two safety choices. It will not write an image whose size
-or header it does not recognise, or one with errors on the Problems tab (the
+or header it does not recognize, or one with errors on the Problems tab (the
 command line refuses the same ones).
 
 ![The write dialog](images/write.png)

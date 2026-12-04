@@ -5,6 +5,8 @@ your scanner, open a web page, download the memory, edit it and write
 it back, with a backup and read-back verification on every write unless you turn either off. It runs
 entirely in your browser using the Web Serial API; nothing is uploaded.
 
+**[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, or Opera on a computer.
+
 > **Status: pre-alpha.** Only the RadioShack PRO-652 has been tried on hardware.
 > The serial protocol and the General, Weather, Advanced, conventional channel,
 > trunking, search and sweeper data are mapped, and the web app edits all of the
@@ -72,7 +74,7 @@ on the PRO-652 only.
 | `web/` | The browser app (Vite and Preact): `src/shell/` plus each type's editor in `src/radios/`. Uses `core/`. |
 | `spec/vectors/` | Language-neutral test vectors (JSON), one folder per radio type. Every implementation must reproduce them. |
 | `docs/` | User guides (`web-app.md`, `cli.md`, `cable.md`), how the two tools differ (`cli-parity.md`) and screenshots. |
-| `docs/radios/` | What we know about each radio type (`psr500/protocol.md`, `psr500/memory-map.md`), and [how types are organised](docs/radios/README.md). |
+| `docs/radios/` | What we know about each radio type (`psr500/protocol.md`, `psr500/memory-map.md`), and [how types are organized](docs/radios/README.md). |
 | `python/` | Reference implementation and CLI (`openpsr` command), used as a test oracle and for offline work. |
 | `tools/` | Research scripts for USB captures and the original probe prototype. |
 | `research/` | Local-only real images and captures (gitignored; see its README). |
@@ -102,7 +104,7 @@ On Linux or macOS use `python3` and `.venv/bin/python`.
 Web Serial and the service worker need a secure context: `localhost` for
 development, HTTPS when deployed. The built site uses relative paths, so it can
 sit under any sub-path (serve it with a trailing slash, as static hosts do). To
-try the offline behaviour locally, `npm run build` and then
+try the offline behavior locally, `npm run build` and then
 `npm run preview -w web`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the clean-room rule and
 how vectors are generated.
 
@@ -122,7 +124,7 @@ repository owner has to set up:
    apply it.
 
 The site appears at `https://<account>.github.io/<repository>/`, over HTTPS (for
-a custom domain, also tick **Enforce HTTPS**). All Pages sites of one account on
+a custom domain, also check **Enforce HTTPS**). All Pages sites of one account on
 `github.io` share one browser origin, so they can read each other's browser
 storage, where the app keeps its autosave and radio backups (your programming).
 If the account hosts other sites you don't fully control, give OpenPSR its own
@@ -133,7 +135,7 @@ domain or account.
 - The web app writes through `safeUpload`: validate the image, read and keep a fresh backup (on by default; you can turn it off in the write dialog), write, then read the scanner back and compare (also on by default; you can turn it off for quick small edits, and the write is then reported as unverified). If the backup step fails, nothing is written. The read-back is the only proof the scanner kept the data, because it does not acknowledge an upload.
 - `openpsr upload` always takes a backup first, and reads back unless you pass
   `--no-verify`.
-- Both refuse an image they do not recognise, or one holding something broken,
+- Both refuse an image they do not recognize, or one holding something broken,
   such as a talkgroup whose system does not exist.
 - Unknown bytes are preserved exactly: records are edited in place over the
   original bytes, and decode then encode is byte-identical.

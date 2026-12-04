@@ -64,7 +64,7 @@ def _kind(value) -> str:
 
 def _coerce(old, new, path: str):
     """`new` (from JSON) in the type that `old` (from the codec) has. Types are checked
-    strictly: a codec would happily read the text "no" as a ticked box."""
+    strictly: a codec would happily read the text "no" as a checked box."""
     def wrong(expected):
         raise ConfigError(f"{path}: expected {expected}, got {new!r}")
     if old is None:
