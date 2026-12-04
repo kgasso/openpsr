@@ -1,0 +1,195 @@
+# Using the web app
+
+The web app reads your scanner's whole memory, lets you edit a copy in the
+browser, and writes it back. Nothing is uploaded anywhere: your programming
+stays on your computer.
+
+> **Pre-alpha.** Only the RadioShack PRO-652 has been tried on hardware, and
+> writing has had limited testing. Save your own copy of what was on the scanner
+> before you write to it.
+
+## What you need
+
+- **Chrome, Edge or Opera on a computer.** Talking to the scanner uses Web
+  Serial, which Firefox, Safari and phone browsers do not have. You can still
+  open and edit image files without it.
+- A suitable cable: see [Cable, connection and troubleshooting](cable.md).
+
+## Your first session
+
+1. Connect the cable and leave the scanner on its normal scan or hold screen.
+2. Open the app, choose **Read from radio**, then **Choose port and read**, and
+   pick your adapter. Reading takes about 8 seconds and never changes the
+   scanner.
+3. Use **Save ▾** to save a file straight away, and keep it somewhere safe. This
+   is your way back.
+4. Edit.
+5. Choose **Write to radio** (see [Writing](#writing-to-the-scanner)).
+
+![The General tab with made-up data](images/general.png)
+
+## Files
+
+**Open file** (or drag a file onto the page) accepts:
+
+- a plain memory image, 65,408 bytes;
+- a PSREdit500 `.bin`, 67,452 bytes.
+
+Anything else is refused. **Save ▾** writes either format, so you can move files
+between the two programs.
+
+An image holds the scanner's whole memory. Treat your saved files as private if
+your programming is.
+
+## Editing
+
+Edits change only the copy in your browser until you write it to the scanner.
+
+- **Undo** and **Redo** are in the toolbar (also Ctrl+Z and Ctrl+Y when you are
+  not typing in a box). Undo history is lost when the page is reloaded.
+- A value that will not fit is marked in red with a message, and stays in the box
+  until you correct it. Meanwhile a dialog will not save, and on a tab you cannot
+  save to a file, write to the scanner or switch tabs. On a tab, where changes
+  apply as you type, the setting may hold the last part of your entry that did
+  fit: correct it, or use **Undo**.
+- The status line says **Unsaved changes** until you save to a file.
+- The app keeps a working copy in the browser. After a reload or a crash it
+  offers to **Restore** it.
+- Bytes the app does not understand are written back exactly as they were read.
+
+| Tab | What you can do there |
+|---|---|
+| General | Welcome text (with a preview and left, center or right alignment), global and priority options, sound, blink times, backlight, battery, Quick Text, LED color presets. Settings used only by desktop or only by handheld scanners are grouped and labelled. |
+| Scan lists | Name and enable the 20 scan lists, and choose the default list. |
+| Weather | Weather channel options and the SAME alert entries. |
+| Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
+| Conventional | Add, edit, duplicate and delete channels, or do all of that from a CSV file. |
+| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups. |
+| Search | Limit and service searches, and the lockout list shared by searches and sweepers. |
+| Sweepers | Add, edit, duplicate and delete sweepers. |
+| Scanlist listing | Everything scannable in one table, by list, with search and changes to several objects at once. |
+| Problems | Checks on the current image. Errors stop a write; warnings and notes do not. |
+
+In the tables, type in the filter box to narrow the rows, click a column heading
+to sort, double-click a row (or press its pencil) to edit it, and click a row to
+select it for **Duplicate** or **Delete**.
+
+### Talkgroups
+
+![The Trunking tab with made-up data](images/trunking.png)
+
+Pick a system, then work on its talkgroups:
+
+- **Add**, **Add wildcard**, **Duplicate** and **Delete**.
+- Tick talkgroups to **Copy to** or **Move to** another system, **Renumber**
+  their object IDs, or **Cut**, **Copy** and **Paste** them.
+- **Find duplicates** lists talkgroups with the same ID and type and lets you
+  delete the extra copies.
+
+Duplicating a system does not copy its talkgroups.
+
+### Talkgroups from a spreadsheet (CSV)
+
+**Export CSV** saves the current system's talkgroups (only the ticked ones, if
+any are ticked). **Import CSV** takes a file or pasted rows, guesses which column
+is which, lets you correct the guess, and **adds** the rows as new talkgroups.
+Existing talkgroups are never changed, and by default IDs already in the system
+are skipped.
+
+The columns an export writes, which an import recognises by name:
+
+| Column | Values |
+|---|---|
+| Talkgroup/Radio ID | A decimal ID; `AA-FFS` on EDACS or `A-HH-UUU` on LTR; or `Wildcard`. This is the one column an import needs. |
+| Object Type | `Group` or `Private` |
+| Alpha Tag | Up to 16 characters |
+| Delay | `Yes` or `No` |
+| Delay Time | Seconds, for example `2.0` |
+| Priority, Lock-Out, Audio Boost | `Yes` or `No` |
+| Scan Lists | 22 characters: one for each list 1 to 20 (the last digit of its number, or `-`), then `F` for Favorites and `S` for Skywarn (or `-`) |
+| Alarm Type, Backlight Mode | The names shown in the talkgroup editor |
+| LED Color | A color preset number, `0` to `7`, as the presets' colors can be changed. An import also reads the factory color names (`Off`, `Red`, `Yellow`, `Green`, `Aqua`, `Blue`, `Magenta`, `White`) as 0 to 7, whatever color that preset is now. |
+| LED Latch, LED Flash | `Yes` or `No` |
+
+Easiest way to get the format right: export first and edit that file.
+
+The command line tool reads and writes the same file
+([talkgroups in a spreadsheet](cli.md#talkgroups-in-a-spreadsheet)).
+
+### Channels from a spreadsheet (CSV)
+
+On the Conventional tab, **Export CSV** saves the channels and **Import CSV**
+takes a file or pasted rows (with the header row). A row with an object number
+changes that channel, a row with a blank object number adds one (it needs a
+frequency), and a column named `delete` holding `yes` deletes it. The app shows
+what will change before you apply it, and nothing is applied while any row is
+wrong. The columns are listed in the
+[command line guide](cli.md#editing-channels-in-a-spreadsheet).
+
+### Hit counts
+
+The scanner counts how often each object has been active, if the option is on.
+**Clear** in an object's editor, or **Clear hit counts** in the Scanlist listing,
+sets them back to zero. Like every edit, it reaches the scanner when you write.
+
+## Writing to the scanner
+
+Writing replaces **everything** programmed in the scanner with the image in the
+browser.
+
+1. Choose **Write to radio**. Only the PRO-652 has been validated, and the
+   window says so.
+2. Leave both safety options on unless you have a reason not to:
+   - **Back up the scanner's current memory first** (about 8 seconds). The backup
+     is kept in the browser and also downloaded as a file.
+   - **Read the scanner back afterwards to check it** (about 8 seconds). The
+     scanner does not acknowledge a write, so this is the only proof that it kept
+     the data.
+3. Tick the box saying you understand, then **Choose port and write**.
+4. With a backup, the app shows how many bytes differ and waits for you to
+   confirm.
+5. Writing takes about 25 seconds. Do not touch the scanner or the cable.
+
+The app remembers your two safety choices. It will not write an image whose size
+or header it does not recognise, or one with errors on the Problems tab (the
+command line refuses the same ones).
+
+![The write dialog](images/write.png)
+
+| Result | Meaning |
+|---|---|
+| Written and verified | The scanner's memory matches your image. |
+| Scanner already matches | There was nothing to change, so nothing was written. |
+| Written, but not verified | You turned the read-back off, or it could not be done. Read the scanner and compare before relying on it. |
+| Read back differently | The scanner does not hold what was sent. Put your backup back. |
+
+### Getting your old programming back
+
+- Open **Recent downloads**, choose the entry called *scanner backup before
+  write …*, **Open** it, then **Write to radio**.
+- Or **Open file** on the backup file that was downloaded, then write it.
+
+**Recent downloads** keeps the 20 newest reads and backups. It lives in the
+browser's storage, which can be cleared, so files you save yourself are the only
+copy you can count on.
+
+## Installing and offline use
+
+The **Install app** button (or the install button in the address bar) installs
+the app. Once opened, it also works without a network connection. When a newer
+version has downloaded, the app says so and keeps running the old one until you
+choose **Update now**; it never reloads by itself.
+
+## Privacy
+
+The app has no server side and sends nothing anywhere. Your working copy and
+**Recent downloads** are stored by your browser for the domain the app is served
+from. Other pages on the same domain could read them, which matters if you host
+your own copy next to other sites.
+
+## Reporting results and problems
+
+Reports are very welcome, especially from models other than the PRO-652. Please
+give your scanner model, the **version** shown at the foot of the page, your browser and operating
+system, and what the dialog's message log said. Do not attach your memory image
+unless you are happy for its contents to be public.

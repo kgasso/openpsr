@@ -1,0 +1,83 @@
+name: Compatibility report
+description: Tell us whether OpenPSR works with your scanner model
+title: "[Compat] <model>"
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! Reports from the web app and from the command line
+        tool are both useful. Please **do not attach your memory image** if it
+        contains personal programming. The details below are enough.
+  - type: input
+    id: model
+    attributes:
+      label: Scanner model
+      description: Brand and model, e.g. "Whistler WS1065".
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware / version
+      description: Shown on the scanner's startup or version screen.
+    validations:
+      required: true
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool did you use?
+      options:
+        - "Web app"
+        - "Command line (openpsr)"
+        - "Both"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OpenPSR version
+      description: "Web app: shown at the foot of the page. Command line: the output of `openpsr --version`."
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system, and browser or Python version
+      placeholder: "Windows 11, Edge 140"
+    validations:
+      required: true
+  - type: textarea
+    id: link
+    attributes:
+      label: What the tool said when you connected
+      description: "Web app: the message log from the Read from radio window. Command line: the output of `openpsr status`."
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: download
+    attributes:
+      label: Did reading the scanner succeed?
+      options:
+        - "Yes, 65,408 bytes, and what it showed matched the scanner"
+        - "Yes, but something looked wrong (details below)"
+        - "No (details below)"
+    validations:
+      required: true
+  - type: dropdown
+    id: roundtrip
+    attributes:
+      label: Did a write verify?
+      description: Only try this with a backup you trust. A gentle test is to change one channel name, write, then write your backup back. (An unchanged image is not written at all.)
+      options:
+        - "Not attempted"
+        - "Yes, written and read back identical"
+        - "No, mismatch or error (details below)"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Error messages, your cable, whether the scanner behaves as programmed after a write, and anything that differs from the PRO-652.

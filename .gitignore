@@ -1,0 +1,33 @@
+# Node / web
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+
+# Pre-write backups and downloads made by the CLI (contain personal programming)
+backups/
+openpsr_*.bin
+*.raw
+
+# Local research data: real scanner images and USB captures contain the
+# owner's personal programming. Never commit these. Use synthetic fixtures
+# (tests/synthetic.py) for anything that needs to be shared.
+research/*
+!research/README.md
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

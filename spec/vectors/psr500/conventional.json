@@ -1,0 +1,2726 @@
+{
+ "decode": [
+  {
+   "name": "simplex, delay on, agc on",
+   "rawHex": "0001000053494d504c455820324d202020202020004200140000c09303830000",
+   "fields": {
+    "tag": "SIMPLEX 2M",
+    "frequencyHz": 146520000,
+    "mode": 3,
+    "superTrack": true,
+    "squelchType": 0,
+    "squelchValue": 0,
+    "scanLists": [
+     1
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 0,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 20,
+    "audioBoost": false,
+    "alarm": 0,
+    "ledLatch": false,
+    "ledColor": 0,
+    "ledFlash": false
+   }
+  },
+  {
+   "name": "FM, CTCSS 100.0, priority, backlight on",
+   "rawHex": "0003000054455354205245504541544552202020004b00140000a09803110d00",
+   "fields": {
+    "tag": "TEST REPEATER",
+    "frequencyHz": 147300000,
+    "mode": 1,
+    "superTrack": false,
+    "squelchType": 1,
+    "squelchValue": 13,
+    "scanLists": [
+     1,
+     2
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 1,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 20,
+    "audioBoost": false,
+    "alarm": 0,
+    "ledLatch": false,
+    "ledColor": 0,
+    "ledFlash": false
+   }
+  },
+  {
+   "name": "NFM, DCS index 6",
+   "rawHex": "000100004443532054455354202020202020202000420014000048c503220600",
+   "fields": {
+    "tag": "DCS TEST",
+    "frequencyHz": 154445000,
+    "mode": 2,
+    "superTrack": false,
+    "squelchType": 2,
+    "squelchValue": 6,
+    "scanLists": [
+     1
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 0,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 20,
+    "audioBoost": false,
+    "alarm": 0,
+    "ledLatch": false,
+    "ledColor": 0,
+    "ledFlash": false
+   }
+  },
+  {
+   "name": "P25 NAC 293, every flag, DTMF alarm",
+   "rawHex": "000100385032352054455354202020202020202000ffdffa0000d4c614b39302",
+   "fields": {
+    "tag": "P25 TEST",
+    "frequencyHz": 851012500,
+    "mode": 3,
+    "superTrack": true,
+    "squelchType": 3,
+    "squelchValue": 659,
+    "scanLists": [
+     1,
+     20
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 3,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 250,
+    "audioBoost": true,
+    "alarm": 7,
+    "ledLatch": true,
+    "ledColor": 5,
+    "ledFlash": true
+   }
+  }
+ ],
+ "edits": [
+  {
+   "name": "mode AM",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "mode": 0
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004200140000c09303800000",
+   "expectBytes": {
+    "29": "80"
+   }
+  },
+  {
+   "name": "mode NFM",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "mode": 2
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004200140000c09303820000",
+   "expectBytes": {
+    "29": "82"
+   }
+  },
+  {
+   "name": "priority",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "priority": true
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004300140000c09303830000",
+   "expectBytes": {
+    "21": "43"
+   }
+  },
+  {
+   "name": "lockout",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "lockout": true
+   },
+   "expectedHex": "0001000054455354202020202020202020202020006200140000c09303830000",
+   "expectBytes": {
+    "21": "62"
+   }
+  },
+  {
+   "name": "super track off",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "superTrack": false
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004200140000c09303030000",
+   "expectBytes": {
+    "29": "03"
+   }
+  },
+  {
+   "name": "audio boost",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "audioBoost": true
+   },
+   "expectedHex": "000100005445535420202020202020202020202000c200140000c09303830000",
+   "expectBytes": {
+    "21": "c2"
+   }
+  },
+  {
+   "name": "digital agc off",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "digitalAgc": false
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004000140000c09303830000",
+   "expectBytes": {
+    "21": "40"
+   }
+  },
+  {
+   "name": "attenuator",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "attenuator": true
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004600140000c09303830000",
+   "expectBytes": {
+    "21": "46"
+   }
+  },
+  {
+   "name": "backlight flash",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "backlight": 2
+   },
+   "expectedHex": "0001000054455354202020202020202020202020005200140000c09303830000",
+   "expectBytes": {
+    "21": "52"
+   }
+  },
+  {
+   "name": "backlight on",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "backlight": 1
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004a00140000c09303830000",
+   "expectBytes": {
+    "21": "4a"
+   }
+  },
+  {
+   "name": "alarm DTMF",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "alarm": 7
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004207140000c09303830000",
+   "expectBytes": {
+    "22": "07"
+   }
+  },
+  {
+   "name": "led color 5",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "ledColor": 5
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004250140000c09303830000",
+   "expectBytes": {
+    "22": "50"
+   }
+  },
+  {
+   "name": "led latch",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "ledLatch": true
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004208140000c09303830000",
+   "expectBytes": {
+    "22": "08"
+   }
+  },
+  {
+   "name": "led flash",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "ledFlash": true
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004280140000c09303830000",
+   "expectBytes": {
+    "22": "80"
+   }
+  },
+  {
+   "name": "delay 25.0 s",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "delayTenths": 250
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004200fa0000c09303830000",
+   "expectBytes": {
+    "23": "fa"
+   }
+  },
+  {
+   "name": "delay off",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "delayEnabled": false
+   },
+   "expectedHex": "0001000054455354202020202020202020202020000200140000c09303830000",
+   "expectBytes": {
+    "21": "02"
+   }
+  },
+  {
+   "name": "ctcss 100.0",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "squelchType": 1,
+    "squelchValue": 13
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004200140000c09303930d00",
+   "expectBytes": {
+    "29": "93",
+    "30": "0d",
+    "31": "00"
+   }
+  },
+  {
+   "name": "dcs index 6",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "squelchType": 2,
+    "squelchValue": 6
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004200140000c09303a30600",
+   "expectBytes": {
+    "29": "a3",
+    "30": "06"
+   }
+  },
+  {
+   "name": "nac 293",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "squelchType": 3,
+    "squelchValue": 659
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004200140000c09303b39302",
+   "expectBytes": {
+    "29": "b3",
+    "30": "93",
+    "31": "02"
+   }
+  },
+  {
+   "name": "lists 2, 20, sky, fav",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "scanLists": [
+     2,
+     20
+    ],
+    "favorites": true,
+    "skywarn": true
+   },
+   "expectedHex": "0002003854455354202020202020202020202020004200140000c09303830000",
+   "expectBytes": {
+    "0": "00",
+    "1": "02",
+    "2": "00",
+    "3": "38"
+   }
+  },
+  {
+   "name": "list 20 only",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "scanLists": [
+     20
+    ]
+   },
+   "expectedHex": "0000000854455354202020202020202020202020004200140000c09303830000",
+   "expectBytes": {
+    "0": "00",
+    "1": "00",
+    "2": "00",
+    "3": "08"
+   }
+  },
+  {
+   "name": "lists 1, 9, 16",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "scanLists": [
+     1,
+     9,
+     16
+    ]
+   },
+   "expectedHex": "0001810054455354202020202020202020202020004200140000c09303830000",
+   "expectBytes": {
+    "0": "00",
+    "1": "01",
+    "2": "81",
+    "3": "00"
+   }
+  },
+  {
+   "name": "list 12 only",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "scanLists": [
+     12
+    ]
+   },
+   "expectedHex": "0000080054455354202020202020202020202020004200140000c09303830000",
+   "expectBytes": {
+    "0": "00",
+    "1": "00",
+    "2": "08",
+    "3": "00"
+   }
+  },
+  {
+   "name": "frequency 147.300",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "frequencyHz": 147300000
+   },
+   "expectedHex": "0001000054455354202020202020202020202020004200140000a09803830000",
+   "expectBytes": {
+    "26": "a0",
+    "27": "98",
+    "28": "03"
+   }
+  },
+  {
+   "name": "tag",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "tag": "NEW NAME"
+   },
+   "expectedHex": "000100004e4557204e414d452020202020202020004200140000c09303830000",
+   "expectBytes": {
+    "4": "4e"
+   }
+  }
+ ],
+ "invalid": [
+  {
+   "name": "tag too long",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "tag": "XXXXXXXXXXXXXXXXX"
+   }
+  },
+  {
+   "name": "tag not ascii",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "tag": "caf\u00e9"
+   }
+  },
+  {
+   "name": "frequency not multiple of 625",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "frequencyHz": 146520001
+   }
+  },
+  {
+   "name": "mode out of range",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "mode": 4
+   }
+  },
+  {
+   "name": "scan list 21",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "scanLists": [
+     21
+    ]
+   }
+  },
+  {
+   "name": "scan list 0",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "scanLists": [
+     0
+    ]
+   }
+  },
+  {
+   "name": "led color out of range",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "ledColor": 8
+   }
+  },
+  {
+   "name": "delay out of range",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "delayTenths": 256
+   }
+  },
+  {
+   "name": "backlight out of range",
+   "baseHex": "0001000054455354202020202020202020202020004200140000c09303830000",
+   "changes": {
+    "backlight": 4
+   }
+  }
+ ],
+ "fuzz": [
+  {
+   "rawHex": "cace4e2492951be7fc7f9af7704bcb3fd4b11d26ab14ce3b42f472312a8f432a",
+   "fields": {
+    "tag": "\ufffd\ufffd\u001b\ufffd\ufffd\u007f\ufffd\ufffdpK\ufffd?\ufffd\ufffd\u001d&",
+    "frequencyHz": 1728231250,
+    "mode": 3,
+    "superTrack": true,
+    "squelchType": 0,
+    "squelchValue": 10819,
+    "scanLists": [
+     2,
+     3,
+     4,
+     7,
+     8,
+     10,
+     11,
+     12,
+     15,
+     19
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 59,
+    "audioBoost": false,
+    "alarm": 6,
+    "ledLatch": true,
+    "ledColor": 4,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "12b353fe8c3f3fffce9f4d1174f427e485fec5ed4153d21527c7c53a6471eb23",
+   "fields": {
+    "tag": "\ufffd??\ufffd\ufffd\ufffdM\u0011t\ufffd'\ufffd\ufffd\ufffd\ufffd\ufffd",
+    "frequencyHz": 4105403125,
+    "mode": 1,
+    "superTrack": false,
+    "squelchType": 7,
+    "squelchValue": 9195,
+    "scanLists": [
+     1,
+     2,
+     5,
+     6,
+     8,
+     9,
+     10,
+     13,
+     15,
+     18,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 2,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 21,
+    "audioBoost": false,
+    "alarm": 2,
+    "ledLatch": false,
+    "ledColor": 5,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "040e805230cca3f40939f9e21ac3c90974ece1d36366407470d96fd754d3c92c",
+   "fields": {
+    "tag": "0\ufffd\ufffd\ufffd\t9\ufffd\ufffd\u001a\ufffd\ufffd\tt\ufffd\ufffd\ufffd",
+    "frequencyHz": 3475109375,
+    "mode": 3,
+    "superTrack": true,
+    "squelchType": 5,
+    "squelchValue": 11465,
+    "scanLists": [
+     2,
+     3,
+     4,
+     16,
+     18
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 0,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 116,
+    "audioBoost": false,
+    "alarm": 0,
+    "ledLatch": false,
+    "ledColor": 4,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "b35af39f4ea046a92bc0c1183b3cfc4d8d6935c88d2b162a87e23fdc0618fb89",
+   "fields": {
+    "tag": "N\ufffdF\ufffd+\ufffd\ufffd\u0018;<\ufffdM\ufffdi5\ufffd",
+    "frequencyHz": 280999375,
+    "mode": 0,
+    "superTrack": false,
+    "squelchType": 1,
+    "squelchValue": 35323,
+    "scanLists": [
+     2,
+     4,
+     5,
+     7,
+     9,
+     10,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 1,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 42,
+    "audioBoost": false,
+    "alarm": 6,
+    "ledLatch": false,
+    "ledColor": 1,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "3e39049b9a2f828e581930f5f788eaa53aeb5554cbf40399a360898d98df55d7",
+   "fields": {
+    "tag": "\ufffd/\ufffd\ufffdX\u00190\ufffd\ufffd\ufffd\ufffd\ufffd:\ufffdUT",
+    "frequencyHz": 6248565625,
+    "mode": 3,
+    "superTrack": true,
+    "squelchType": 5,
+    "squelchValue": 55125,
+    "scanLists": [
+     1,
+     4,
+     5,
+     6,
+     11,
+     17,
+     18,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 153,
+    "audioBoost": true,
+    "alarm": 3,
+    "ledLatch": false,
+    "ledColor": 0,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "c178a8d77fc402b8b0878240984a30658857d6eb845b9277d0e8fc9c6ec37694",
+   "fields": {
+    "tag": "\u007f\ufffd\u0002\ufffd\ufffd\ufffd\ufffd@\ufffdJ0e\ufffdW\ufffd\ufffd",
+    "frequencyHz": 4530717500,
+    "mode": 3,
+    "superTrack": true,
+    "squelchType": 4,
+    "squelchValue": 38006,
+    "scanLists": [
+     4,
+     5,
+     6,
+     7,
+     12,
+     14,
+     16,
+     17,
+     18,
+     19
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 3,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 119,
+    "audioBoost": false,
+    "alarm": 2,
+    "ledLatch": false,
+    "ledColor": 1,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "ce550e96b4a51b1b38b1da82b328545d3081ef8ccbeeaa70d8580c074288cbb8",
+   "fields": {
+    "tag": "\ufffd\ufffd\u001b\u001b8\ufffd\ufffd\ufffd\ufffd(T]0\ufffd\ufffd\ufffd",
+    "frequencyHz": 2704487500,
+    "mode": 0,
+    "superTrack": true,
+    "squelchType": 0,
+    "squelchValue": 47307,
+    "scanLists": [
+     1,
+     3,
+     5,
+     7,
+     10,
+     11,
+     12,
+     18,
+     19
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 112,
+    "audioBoost": true,
+    "alarm": 2,
+    "ledLatch": true,
+    "ledColor": 2,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "346615bb8bf00844386bc04fe15694f4878628ddf2e9892ee7018be36b3f906c",
+   "fields": {
+    "tag": "\ufffd\ufffd\bD8k\ufffdO\ufffdV\ufffd\ufffd\ufffd\ufffd(\ufffd",
+    "frequencyHz": 4419126875,
+    "mode": 3,
+    "superTrack": false,
+    "squelchType": 3,
+    "squelchValue": 27792,
+    "scanLists": [
+     2,
+     3,
+     6,
+     7,
+     9,
+     11,
+     13,
+     17,
+     18,
+     20
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": false,
+    "backlight": 1,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 46,
+    "audioBoost": true,
+    "alarm": 1,
+    "ledLatch": true,
+    "ledColor": 0,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "75a1d508166d6966cd5f349fc1b6365783178a2dd3bd634e2c93217d652fcf1e",
+   "fields": {
+    "tag": "\u0016mif\ufffd_4\ufffd\ufffd\ufffd6W\ufffd\u0017\ufffd-",
+    "frequencyHz": 4156980625,
+    "mode": 3,
+    "superTrack": false,
+    "squelchType": 2,
+    "squelchValue": 7887,
+    "scanLists": [
+     1,
+     6,
+     8,
+     9,
+     11,
+     13,
+     15,
+     16,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 3,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 78,
+    "audioBoost": true,
+    "alarm": 3,
+    "ledLatch": false,
+    "ledColor": 6,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "03d0eb277bdf2e81159400f6df162c603bdedaa1029ce2effba3bf52bd1512ad",
+   "fields": {
+    "tag": "{\ufffd.\ufffd\u0015\ufffd\u0000\ufffd\ufffd\u0016,`;\ufffd\ufffd\ufffd",
+    "frequencyHz": 7754679375,
+    "mode": 1,
+    "superTrack": false,
+    "squelchType": 1,
+    "squelchValue": 44306,
+    "scanLists": [
+     5,
+     7,
+     8,
+     9,
+     10,
+     12,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 3,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 239,
+    "audioBoost": true,
+    "alarm": 2,
+    "ledLatch": false,
+    "ledColor": 6,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "d14422a8ce1fb065692e8dde3a153e2e7937c7358b29c8824b0f082cadd441e1",
+   "fields": {
+    "tag": "\ufffd\u001f\ufffdei.\ufffd\ufffd:\u0015>.y7\ufffd5",
+    "frequencyHz": 7093125000,
+    "mode": 0,
+    "superTrack": true,
+    "squelchType": 5,
+    "squelchValue": 57665,
+    "scanLists": [
+     3,
+     7,
+     10,
+     14,
+     20
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": false,
+    "backlight": 1,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 130,
+    "audioBoost": false,
+    "alarm": 0,
+    "ledLatch": true,
+    "ledColor": 4,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "8f5d3ea8fc6012459d2b05a70c60116719e228dd33969269e20668d8e7d89c3b",
+   "fields": {
+    "tag": "\ufffd`\u0012E\ufffd+\u0005\ufffd\f`\u0011g\u0019\ufffd(\ufffd",
+    "frequencyHz": 9496385000,
+    "mode": 0,
+    "superTrack": true,
+    "squelchType": 5,
+    "squelchValue": 15260,
+    "scanLists": [
+     1,
+     3,
+     4,
+     5,
+     7,
+     10,
+     11,
+     12,
+     13,
+     14,
+     20
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 105,
+    "audioBoost": true,
+    "alarm": 2,
+    "ledLatch": false,
+    "ledColor": 1,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "12fbdee145dffcd0bb322a8b9ee1e594e907af20e475bb896c5162fc2f3260e8",
+   "fields": {
+    "tag": "E\ufffd\ufffd\ufffd\ufffd2*\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\u0007\ufffd",
+    "frequencyHz": 1965501250,
+    "mode": 2,
+    "superTrack": false,
+    "squelchType": 3,
+    "squelchValue": 59488,
+    "scanLists": [
+     1,
+     2,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10,
+     11,
+     12,
+     13,
+     15,
+     16,
+     17
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 137,
+    "audioBoost": false,
+    "alarm": 3,
+    "ledLatch": true,
+    "ledColor": 3,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "3cb4e448b26425e9bcb1e47695148dfb2cb2ac0b93d7da39dde97150b063b11d",
+   "fields": {
+    "tag": "\ufffdd%\ufffd\ufffd\ufffd\ufffdv\ufffd\u0014\ufffd\ufffd,\ufffd\ufffd\u000b",
+    "frequencyHz": 7221830625,
+    "mode": 3,
+    "superTrack": false,
+    "squelchType": 6,
+    "squelchValue": 7601,
+    "scanLists": [
+     3,
+     5,
+     6,
+     8,
+     11,
+     14,
+     15,
+     16,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 57,
+    "audioBoost": true,
+    "alarm": 2,
+    "ledLatch": true,
+    "ledColor": 5,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "9336d19e4a8022d56fad171408dc3687128d3ec12bacd6f429edb2dc77f470f9",
+   "fields": {
+    "tag": "J\ufffd\"\ufffdo\ufffd\u0017\u0014\b\ufffd6\ufffd\u0012\ufffd>\ufffd",
+    "frequencyHz": 4909551250,
+    "mode": 0,
+    "superTrack": true,
+    "squelchType": 7,
+    "squelchValue": 63856,
+    "scanLists": [
+     2,
+     3,
+     5,
+     6,
+     9,
+     13,
+     15,
+     16,
+     18,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 244,
+    "audioBoost": true,
+    "alarm": 6,
+    "ledLatch": false,
+    "ledColor": 5,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "427558ae11aaa8c9bf6241cb428816ef55eddcb5c1720490b17dde52455bd887",
+   "fields": {
+    "tag": "\u0011\ufffd\ufffd\ufffd\ufffdbA\ufffdB\ufffd\u0016\ufffdU\ufffd\ufffd\ufffd",
+    "frequencyHz": 2839498750,
+    "mode": 3,
+    "superTrack": false,
+    "squelchType": 5,
+    "squelchValue": 34776,
+    "scanLists": [
+     1,
+     3,
+     5,
+     6,
+     7,
+     12,
+     13,
+     15,
+     18,
+     19,
+     20
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 2,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 144,
+    "audioBoost": false,
+    "alarm": 4,
+    "ledLatch": false,
+    "ledColor": 0,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "09bae03150770f55f31c521ae423ff53b7c2d6b4359c4178ccb2bd92414b711d",
+   "fields": {
+    "tag": "Pw\u000fU\ufffd\u001cR\u001a\ufffd#\ufffdS\ufffd\ufffd\ufffd\ufffd",
+    "frequencyHz": 2685878125,
+    "mode": 3,
+    "superTrack": false,
+    "squelchType": 4,
+    "squelchValue": 7537,
+    "scanLists": [
+     2,
+     4,
+     5,
+     6,
+     8,
+     14,
+     15,
+     16,
+     17
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 3,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 120,
+    "audioBoost": true,
+    "alarm": 1,
+    "ledLatch": false,
+    "ledColor": 4,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "e3247b71d80fa33e10ab534150e31b861569c492d800ec73c38e1a3672b595f2",
+   "fields": {
+    "tag": "\ufffd\u000f\ufffd>\u0010\ufffdSAP\ufffd\u001b\ufffd\u0015i\ufffd\ufffd",
+    "frequencyHz": 4678096250,
+    "mode": 1,
+    "superTrack": true,
+    "squelchType": 3,
+    "squelchValue": 62101,
+    "scanLists": [
+     3,
+     6,
+     9,
+     10,
+     12,
+     13,
+     14,
+     15,
+     17
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": false,
+    "backlight": 0,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 115,
+    "audioBoost": false,
+    "alarm": 4,
+    "ledLatch": true,
+    "ledColor": 6,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "367969b4da7090b0a1d96e73227af33c0431d4406d76601acb6e502d4641b49f",
+   "fields": {
+    "tag": "\ufffdp\ufffd\ufffd\ufffd\ufffdns\"z\ufffd<\u00041\ufffd@",
+    "frequencyHz": 2874450000,
+    "mode": 1,
+    "superTrack": false,
+    "squelchType": 4,
+    "squelchValue": 40884,
+    "scanLists": [
+     1,
+     4,
+     5,
+     6,
+     7,
+     9,
+     12,
+     14,
+     15,
+     19
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 26,
+    "audioBoost": false,
+    "alarm": 0,
+    "ledLatch": false,
+    "ledColor": 6,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "55e61f347b1faa1ea84fb67c3165d9eb4c2fd9052f1023a8aedc063244fac16d",
+   "fields": {
+    "tag": "{\u001f\ufffd\u001e\ufffdO\ufffd|1e\ufffd\ufffdL/\ufffd\u0005",
+    "frequencyHz": 2793283750,
+    "mode": 2,
+    "superTrack": true,
+    "squelchType": 7,
+    "squelchValue": 28097,
+    "scanLists": [
+     2,
+     3,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     19
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": false,
+    "backlight": 2,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 168,
+    "audioBoost": false,
+    "alarm": 3,
+    "ledLatch": false,
+    "ledColor": 2,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "94ca31bf631f38132160d5ac398ebd97f7d486fba03621f300e0e516c65eb1de",
+   "fields": {
+    "tag": "c\u001f8\u0013!`\ufffd\ufffd9\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd",
+    "frequencyHz": 8113743125,
+    "mode": 2,
+    "superTrack": false,
+    "squelchType": 5,
+    "squelchValue": 57009,
+    "scanLists": [
+     2,
+     4,
+     7,
+     8,
+     9,
+     13,
+     14,
+     17,
+     18,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 243,
+    "audioBoost": false,
+    "alarm": 1,
+    "ledLatch": false,
+    "ledColor": 2,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "198a0af06f172f52915e42b497c33556a9ce94a828cb247a7a6986d80bfb7092",
+   "fields": {
+    "tag": "o\u0017/R\ufffd^B\ufffd\ufffd\ufffd5V\ufffd\ufffd\ufffd\ufffd",
+    "frequencyHz": 485203750,
+    "mode": 3,
+    "superTrack": true,
+    "squelchType": 7,
+    "squelchValue": 37488,
+    "scanLists": [
+     2,
+     4,
+     8,
+     10,
+     12
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 1,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 122,
+    "audioBoost": true,
+    "alarm": 4,
+    "ledLatch": false,
+    "ledColor": 2,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "8531747ca9bb0e5630f8cfbcf25ca6e4303cb623e38ccd9891bd17e490e6e62f",
+   "fields": {
+    "tag": "\ufffd\ufffd\u000eV0\ufffd\ufffd\ufffd\ufffd\\\ufffd\ufffd0<\ufffd#",
+    "frequencyHz": 5934734375,
+    "mode": 2,
+    "superTrack": true,
+    "squelchType": 6,
+    "squelchValue": 12262,
+    "scanLists": [
+     1,
+     5,
+     6,
+     11,
+     13,
+     14,
+     15,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 152,
+    "audioBoost": true,
+    "alarm": 5,
+    "ledLatch": true,
+    "ledColor": 4,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "f84cb73c3a8e8ecf989a7d18a4038017808123494cdfb91014a633881646807d",
+   "fields": {
+    "tag": ":\ufffd\ufffd\ufffd\ufffd\ufffd}\u0018\ufffd\u0003\ufffd\u0017\ufffd\ufffd#I",
+    "frequencyHz": 922911875,
+    "mode": 2,
+    "superTrack": false,
+    "squelchType": 4,
+    "squelchValue": 32128,
+    "scanLists": [
+     3,
+     4,
+     7,
+     9,
+     10,
+     11,
+     13,
+     14,
+     16,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 3,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 16,
+    "audioBoost": true,
+    "alarm": 1,
+    "ledLatch": true,
+    "ledColor": 3,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "b59b4c4d29e41d0a0b797e72cc207fc5877ff0b234237ef04bc2a7883688a7ec",
+   "fields": {
+    "tag": ")\ufffd\u001d\n\u000by~r\ufffd \u007f\ufffd\ufffd\u007f\ufffd\ufffd",
+    "frequencyHz": 2233704375,
+    "mode": 0,
+    "superTrack": true,
+    "squelchType": 0,
+    "squelchValue": 60583,
+    "scanLists": [
+     1,
+     2,
+     4,
+     5,
+     8,
+     11,
+     12,
+     15,
+     17,
+     19,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 0,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 240,
+    "audioBoost": false,
+    "alarm": 6,
+    "ledLatch": true,
+    "ledColor": 7,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "a476a888077976701ee54a888fbfbc852659d97b9e22a209b5d75e6e5c5a5031",
+   "fields": {
+    "tag": "\u0007yvp\u001e\ufffdJ\ufffd\ufffd\ufffd\ufffd\ufffd&Y\ufffd{",
+    "frequencyHz": 3785978750,
+    "mode": 2,
+    "superTrack": false,
+    "squelchType": 5,
+    "squelchValue": 12624,
+    "scanLists": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     12,
+     14,
+     16,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 0,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 9,
+    "audioBoost": false,
+    "alarm": 2,
+    "ledLatch": false,
+    "ledColor": 2,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "b931906e89724a3f7cf9e63c3e5d67c7151e276517c258ac2d063d5ffbc1eed6",
+   "fields": {
+    "tag": "\ufffdrJ?|\ufffd\ufffd<>]g\ufffd\u0015\u001e'e",
+    "frequencyHz": 10296198125,
+    "mode": 1,
+    "superTrack": true,
+    "squelchType": 4,
+    "squelchValue": 55022,
+    "scanLists": [
+     1,
+     5,
+     6,
+     13,
+     16,
+     18,
+     19,
+     20
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 0,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 172,
+    "audioBoost": true,
+    "alarm": 0,
+    "ledLatch": true,
+    "ledColor": 5,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "489aed3ff6df07e7e2f05282b1931dcec7db53534ab97dd26ba8a120553c925a",
+   "fields": {
+    "tag": "\ufffd\ufffd\u0007\ufffd\ufffd\ufffdR\ufffd\ufffd\ufffd\u001d\ufffd\ufffd\ufffdSS",
+    "frequencyHz": 3486820625,
+    "mode": 0,
+    "superTrack": false,
+    "squelchType": 3,
+    "squelchValue": 23186,
+    "scanLists": [
+     2,
+     4,
+     5,
+     8,
+     9,
+     11,
+     12,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": false,
+    "backlight": 3,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 210,
+    "audioBoost": true,
+    "alarm": 5,
+    "ledLatch": true,
+    "ledColor": 7,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "16551a4b84af9c148e0d293949981b5eb3e3d6d045ee04c815478ae2a254aeca",
+   "fields": {
+    "tag": "\ufffd\ufffd\ufffd\u0014\ufffd\r)9I\ufffd\u001b^\ufffd\ufffd\ufffd\ufffd",
+    "frequencyHz": 6671766250,
+    "mode": 0,
+    "superTrack": false,
+    "squelchType": 5,
+    "squelchValue": 51886,
+    "scanLists": [
+     1,
+     3,
+     5,
+     7,
+     10,
+     12,
+     13,
+     17,
+     18,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 200,
+    "audioBoost": true,
+    "alarm": 4,
+    "ledLatch": false,
+    "ledColor": 0,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "6667010805786a43d115e10459cf69860f3a2448bc0b90bd2a5ea74d5a35a75a",
+   "fields": {
+    "tag": "\u0005xjC\ufffd\u0015\ufffd\u0004Y\ufffdi\ufffd\u000f:$H",
+    "frequencyHz": 3698824375,
+    "mode": 1,
+    "superTrack": false,
+    "squelchType": 3,
+    "squelchValue": 23207,
+    "scanLists": [
+     1,
+     2,
+     3,
+     6,
+     7,
+     9,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 1,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 189,
+    "audioBoost": false,
+    "alarm": 0,
+    "ledLatch": false,
+    "ledColor": 1,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "35469f63c38c8a25c03eab426cd642d7b45ff2abe38f5442c6378c7f5a47bb0f",
+   "fields": {
+    "tag": "\ufffd\ufffd\ufffd%\ufffd>\ufffdBl\ufffdB\ufffd\ufffd_\ufffd\ufffd",
+    "frequencyHz": 3706807500,
+    "mode": 3,
+    "superTrack": false,
+    "squelchType": 4,
+    "squelchValue": 4027,
+    "scanLists": [
+     2,
+     3,
+     7,
+     9,
+     10,
+     11,
+     12,
+     13,
+     16,
+     17,
+     18
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 66,
+    "audioBoost": true,
+    "alarm": 4,
+    "ledLatch": false,
+    "ledColor": 5,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "97607ad0937d9a14df57d6d9b73f08338432efb9748e32699130231beee58fff",
+   "fields": {
+    "tag": "\ufffd}\ufffd\u0014\ufffdW\ufffd\ufffd\ufffd?\b3\ufffd2\ufffd\ufffd",
+    "frequencyHz": 9752821875,
+    "mode": 1,
+    "superTrack": true,
+    "squelchType": 6,
+    "squelchValue": 65423,
+    "scanLists": [
+     6,
+     7,
+     10,
+     12,
+     13,
+     14,
+     15
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 105,
+    "audioBoost": true,
+    "alarm": 2,
+    "ledLatch": false,
+    "ledColor": 3,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "ca3422d3916579d65b3b505419d5d88a178ecae41b2fba541ab83af00595dc40",
+   "fields": {
+    "tag": "\ufffdey\ufffd[;PT\u0019\ufffd\ufffd\ufffd\u0017\ufffd\ufffd\ufffd",
+    "frequencyHz": 243236250,
+    "mode": 1,
+    "superTrack": true,
+    "squelchType": 1,
+    "squelchValue": 16604,
+    "scanLists": [
+     3,
+     5,
+     6,
+     10,
+     14,
+     17,
+     18
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 84,
+    "audioBoost": false,
+    "alarm": 2,
+    "ledLatch": true,
+    "ledColor": 3,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "609f84c84bd4ee7a522464f87d742c84a927f9616cac3a907fec27f318a2a647",
+   "fields": {
+    "tag": "K\ufffd\ufffdzR$d\ufffd}t,\ufffd\ufffd'\ufffda",
+    "frequencyHz": 1021944375,
+    "mode": 2,
+    "superTrack": true,
+    "squelchType": 2,
+    "squelchValue": 18342,
+    "scanLists": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     8,
+     11,
+     16,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 144,
+    "audioBoost": true,
+    "alarm": 2,
+    "ledLatch": true,
+    "ledColor": 3,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "96bfae687bd7c37287667ed037747d9825c4468a987f8c9002dbd9628b336677",
+   "fields": {
+    "tag": "{\ufffd\ufffdr\ufffdf~\ufffd7t}\ufffd%\ufffdF\ufffd",
+    "frequencyHz": 5709255625,
+    "mode": 3,
+    "superTrack": false,
+    "squelchType": 3,
+    "squelchValue": 30566,
+    "scanLists": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8,
+     10,
+     11,
+     12,
+     14,
+     16,
+     20
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 3,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 144,
+    "audioBoost": false,
+    "alarm": 4,
+    "ledLatch": true,
+    "ledColor": 0,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "2672b0cd234d676dbf51d5b456be3f9f4673a6207c503611684f9f03040189e9",
+   "fields": {
+    "tag": "#Mgm\ufffdQ\ufffd\ufffdV\ufffd?\ufffdFs\ufffd",
+    "frequencyHz": 164419375,
+    "mode": 1,
+    "superTrack": false,
+    "squelchType": 0,
+    "squelchValue": 59785,
+    "scanLists": [
+     2,
+     5,
+     6,
+     7,
+     13,
+     14,
+     16,
+     17,
+     19,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": false,
+    "backlight": 2,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 17,
+    "audioBoost": false,
+    "alarm": 6,
+    "ledLatch": false,
+    "ledColor": 3,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "9ed6241d226c408358a5d00283fb905b1c4bd27cbd79d8ab5ac1f3aedf33c147",
+   "fields": {
+    "tag": "\"l@\ufffdX\ufffd\ufffd\u0002\ufffd\ufffd\ufffd[\u001cK\ufffd|",
+    "frequencyHz": 9162071875,
+    "mode": 3,
+    "superTrack": false,
+    "squelchType": 3,
+    "squelchValue": 18369,
+    "scanLists": [
+     2,
+     3,
+     5,
+     7,
+     8,
+     11,
+     14,
+     17,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": false,
+    "backlight": 3,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 171,
+    "audioBoost": false,
+    "alarm": 0,
+    "ledLatch": true,
+    "ledColor": 5,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "8fecbc8aef76861cfc1dd98793a08f2fa83cf9fd8a52c9e4e3600ed209dbe788",
+   "fields": {
+    "tag": "\ufffdv\ufffd\u001c\ufffd\u001d\ufffd\ufffd\ufffd\ufffd\ufffd/\ufffd<\ufffd\ufffd",
+    "frequencyHz": 402248750,
+    "mode": 3,
+    "superTrack": true,
+    "squelchType": 5,
+    "squelchValue": 35047,
+    "scanLists": [
+     3,
+     4,
+     6,
+     7,
+     8,
+     11,
+     12,
+     13,
+     14,
+     16,
+     18,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 2,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 228,
+    "audioBoost": false,
+    "alarm": 1,
+    "ledLatch": true,
+    "ledColor": 4,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "87b15fe2d0a4ec6a27d184775e3a79e6ed688e5629c48b94847ff7cd767bcaba",
+   "fields": {
+    "tag": "\ufffd\ufffd\ufffdj'\ufffd\ufffdw^:y\ufffd\ufffdh\ufffdV",
+    "frequencyHz": 4866234375,
+    "mode": 3,
+    "superTrack": false,
+    "squelchType": 7,
+    "squelchValue": 47818,
+    "scanLists": [
+     1,
+     5,
+     6,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     15,
+     18
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 0,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 148,
+    "audioBoost": true,
+    "alarm": 3,
+    "ledLatch": true,
+    "ledColor": 0,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "6c21c861a490e63d0c406eff082918d5d76b365f93fbda2fc241c6ed4b55e823",
+   "fields": {
+    "tag": "\ufffd\ufffd\ufffd=\f@n\ufffd\b)\u0018\ufffd\ufffdk6_",
+    "frequencyHz": 3110043750,
+    "mode": 1,
+    "superTrack": false,
+    "squelchType": 5,
+    "squelchValue": 9192,
+    "scanLists": [
+     1,
+     6,
+     12,
+     15,
+     16,
+     17
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 3,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 47,
+    "audioBoost": true,
+    "alarm": 2,
+    "ledLatch": true,
+    "ledColor": 5,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "19070d1cf60dd21ebb723f1901b4c089d4a82d970c37a25146c73e74da36b69b",
+   "fields": {
+    "tag": "\ufffd\r\ufffd\u001e\ufffdr?\u0019\u0001\ufffd\ufffd\ufffd\ufffd\ufffd-\ufffd",
+    "frequencyHz": 8947878750,
+    "mode": 2,
+    "superTrack": false,
+    "squelchType": 3,
+    "squelchValue": 39862,
+    "scanLists": [
+     1,
+     2,
+     3,
+     9,
+     11,
+     12,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 81,
+    "audioBoost": false,
+    "alarm": 2,
+    "ledLatch": false,
+    "ledColor": 2,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "9aaeb161fb8dfc7bc8a5a47f81a233815df3518969a7a631713daae8f6a1218a",
+   "fields": {
+    "tag": "\ufffd\ufffd\ufffd{\ufffd\ufffd\ufffd\u007f\ufffd\ufffd3\ufffd]\ufffdQ\ufffd",
+    "frequencyHz": 10113386250,
+    "mode": 1,
+    "superTrack": true,
+    "squelchType": 2,
+    "squelchValue": 35361,
+    "scanLists": [
+     2,
+     3,
+     4,
+     6,
+     8,
+     9,
+     13,
+     14,
+     16,
+     17
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 0,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 49,
+    "audioBoost": true,
+    "alarm": 6,
+    "ledLatch": false,
+    "ledColor": 2,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "588a594ef89713d5a3f8622450af01f30fd8fb5189fffd89cd462e59faade65c",
+   "fields": {
+    "tag": "\ufffd\ufffd\u0013\ufffd\ufffd\ufffdb$P\ufffd\u0001\ufffd\u000f\ufffd\ufffdQ",
+    "frequencyHz": 10254268750,
+    "mode": 1,
+    "superTrack": true,
+    "squelchType": 2,
+    "squelchValue": 23782,
+    "scanLists": [
+     2,
+     4,
+     8,
+     9,
+     12,
+     13,
+     15,
+     18,
+     19,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 3,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 137,
+    "audioBoost": true,
+    "alarm": 5,
+    "ledLatch": true,
+    "ledColor": 7,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "82761c5bd1832ab7789046d8518d69027d4d22c8a1299f0b5501db5d083ae8cd",
+   "fields": {
+    "tag": "\ufffd\ufffd*\ufffdx\ufffdF\ufffdQ\ufffdi\u0002}M\"\ufffd",
+    "frequencyHz": 342696875,
+    "mode": 2,
+    "superTrack": false,
+    "squelchType": 3,
+    "squelchValue": 52712,
+    "scanLists": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     11,
+     12,
+     13,
+     17,
+     18,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": false,
+    "backlight": 1,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 11,
+    "audioBoost": false,
+    "alarm": 7,
+    "ledLatch": true,
+    "ledColor": 1,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "3556b79bea05d62c60fae9de536d4a3307601f1cb9dd662a6ec00fea50182cd6",
+   "fields": {
+    "tag": "\ufffd\u0005\ufffd,`\ufffd\ufffd\ufffdSmJ3\u0007`\u001f\u001c",
+    "frequencyHz": 3314249375,
+    "mode": 0,
+    "superTrack": false,
+    "squelchType": 1,
+    "squelchValue": 54828,
+    "scanLists": [
+     2,
+     3,
+     5,
+     7,
+     9,
+     10,
+     11,
+     13,
+     14,
+     16,
+     17,
+     18,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 3,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 42,
+    "audioBoost": true,
+    "alarm": 6,
+    "ledLatch": false,
+    "ledColor": 6,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "406e03e601ae606b0614d8ce32949db5cf5e242414ba80128bef9036a383a64f",
+   "fields": {
+    "tag": "\u0001\ufffd`k\u0006\u0014\ufffd\ufffd2\ufffd\ufffd\ufffd\ufffd^$$",
+    "frequencyHz": 6685210000,
+    "mode": 3,
+    "superTrack": true,
+    "squelchType": 0,
+    "squelchValue": 20390,
+    "scanLists": [
+     2,
+     3,
+     4,
+     6,
+     7,
+     9,
+     10,
+     18,
+     19
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 3,
+    "lockout": true,
+    "delayEnabled": false,
+    "delayTenths": 18,
+    "audioBoost": true,
+    "alarm": 0,
+    "ledLatch": false,
+    "ledColor": 0,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "45bbf9c13796a44d89a2043f14089366ac467db04112371632c63bd7962b8b2a",
+   "fields": {
+    "tag": "7\ufffd\ufffdM\ufffd\ufffd\u0004?\u0014\b\ufffdf\ufffdF}\ufffd",
+    "frequencyHz": 6178436875,
+    "mode": 3,
+    "superTrack": false,
+    "squelchType": 2,
+    "squelchValue": 10891,
+    "scanLists": [
+     1,
+     2,
+     4,
+     5,
+     6,
+     8,
+     9,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 2,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 22,
+    "audioBoost": false,
+    "alarm": 7,
+    "ledLatch": false,
+    "ledColor": 3,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "775f4d9ae7e7a08e0d3706a7e5f625939c16bbc4e07be2f8a49edc4a7fbe0928",
+   "fields": {
+    "tag": "\ufffd\ufffd\ufffd\ufffd\r7\u0006\ufffd\ufffd\ufffd%\ufffd\ufffd\u0016\ufffd\ufffd",
+    "frequencyHz": 5213897500,
+    "mode": 2,
+    "superTrack": true,
+    "squelchType": 3,
+    "squelchValue": 10249,
+    "scanLists": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7,
+     9,
+     11,
+     12,
+     15,
+     18,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 3,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 248,
+    "audioBoost": false,
+    "alarm": 2,
+    "ledLatch": false,
+    "ledColor": 6,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "06a1c792a2c86ebdd2a3fdcf2f9b24c7dceab3fc68758bdcc18cec72dea4164c",
+   "fields": {
+    "tag": "\ufffd\ufffdn\ufffd\ufffd\ufffd\ufffd\ufffd/\ufffd$\ufffd\ufffd\ufffd\ufffd\ufffd",
+    "frequencyHz": 9111507500,
+    "mode": 0,
+    "superTrack": true,
+    "squelchType": 2,
+    "squelchValue": 19478,
+    "scanLists": [
+     1,
+     6,
+     8,
+     9,
+     10,
+     11,
+     15,
+     16,
+     18
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 220,
+    "audioBoost": false,
+    "alarm": 3,
+    "ledLatch": true,
+    "ledColor": 0,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "f47de50e7b50d498ae485b10275176144e38fe0b848cd30e903c6231b49ba7e4",
+   "fields": {
+    "tag": "{P\ufffd\ufffd\ufffdH[\u0010'Qv\u0014N8\ufffd\u000b",
+    "frequencyHz": 7380701250,
+    "mode": 3,
+    "superTrack": true,
+    "squelchType": 1,
+    "squelchValue": 58535,
+    "scanLists": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     9,
+     11,
+     14,
+     15,
+     16,
+     18,
+     19,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 14,
+    "audioBoost": true,
+    "alarm": 3,
+    "ledLatch": false,
+    "ledColor": 5,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "70c03a5387d8f925a527a022ab1f205a7a6cf096f9f72b3c0258bee141d69c45",
+   "fields": {
+    "tag": "\ufffd\ufffd\ufffd%\ufffd'\ufffd\"\ufffd\u001f Zzl\ufffd\ufffd",
+    "frequencyHz": 2698518750,
+    "mode": 2,
+    "superTrack": true,
+    "squelchType": 5,
+    "squelchValue": 17820,
+    "scanLists": [
+     7,
+     8,
+     10,
+     12,
+     13,
+     14,
+     17,
+     18
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 60,
+    "audioBoost": true,
+    "alarm": 3,
+    "ledLatch": true,
+    "ledColor": 2,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "f9f2cf9f66c3e49d7b006ba40f48f984958be0b2f2f5696314a6879bffbdef06",
+   "fields": {
+    "tag": "f\ufffd\ufffd\ufffd{\u0000k\ufffd\u000fH\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd",
+    "frequencyHz": 10469684375,
+    "mode": 1,
+    "superTrack": true,
+    "squelchType": 3,
+    "squelchValue": 1775,
+    "scanLists": [
+     2,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 99,
+    "audioBoost": true,
+    "alarm": 1,
+    "ledLatch": true,
+    "ledColor": 6,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "b89159433f31d7469355e52ccb0f55c2da7963206a6cb0dd388bd75611153f44",
+   "fields": {
+    "tag": "?1\ufffdF\ufffdU\ufffd,\ufffd\u000fU\ufffd\ufffdyc",
+    "frequencyHz": 710214375,
+    "mode": 1,
+    "superTrack": false,
+    "squelchType": 1,
+    "squelchValue": 17471,
+    "scanLists": [
+     1,
+     5,
+     8,
+     9,
+     12,
+     13,
+     15,
+     17,
+     18
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 221,
+    "audioBoost": false,
+    "alarm": 0,
+    "ledLatch": false,
+    "ledColor": 3,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "9a1ec699ec6572e972b8b925d604368a0d37dae8190e2c3631ec4d9718106544",
+   "fields": {
+    "tag": "\ufffder\ufffdr\ufffd\ufffd%\ufffd\u00046\ufffd\r7\ufffd\ufffd",
+    "frequencyHz": 1007248125,
+    "mode": 0,
+    "superTrack": false,
+    "squelchType": 1,
+    "squelchValue": 17509,
+    "scanLists": [
+     2,
+     3,
+     4,
+     5,
+     10,
+     11,
+     15,
+     16,
+     17,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 54,
+    "audioBoost": false,
+    "alarm": 4,
+    "ledLatch": true,
+    "ledColor": 2,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "d3f810238df156aedaad1c168fecdb319b3c623ab974abae3d7af323e968e08e",
+   "fields": {
+    "tag": "\ufffd\ufffdV\ufffd\ufffd\ufffd\u001c\u0016\ufffd\ufffd\ufffd1\ufffd<b:",
+    "frequencyHz": 9549431875,
+    "mode": 0,
+    "superTrack": false,
+    "squelchType": 6,
+    "squelchValue": 36576,
+    "scanLists": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     13,
+     17,
+     18
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 2,
+    "lockout": true,
+    "delayEnabled": true,
+    "delayTenths": 174,
+    "audioBoost": false,
+    "alarm": 3,
+    "ledLatch": true,
+    "ledColor": 2,
+    "ledFlash": true
+   }
+  },
+  {
+   "rawHex": "45d503a02a49409ad073ebfd64aafed9859479fe958733601a14e54ee269c342",
+   "fields": {
+    "tag": "*I@\ufffd\ufffds\ufffd\ufffdd\ufffd\ufffd\ufffd\ufffd\ufffdy\ufffd",
+    "frequencyHz": 9269583125,
+    "mode": 1,
+    "superTrack": false,
+    "squelchType": 6,
+    "squelchValue": 17091,
+    "scanLists": [
+     1,
+     3,
+     5,
+     7,
+     8,
+     9,
+     10
+    ],
+    "favorites": false,
+    "skywarn": true,
+    "priority": true,
+    "digitalAgc": true,
+    "attenuator": true,
+    "backlight": 0,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 96,
+    "audioBoost": true,
+    "alarm": 3,
+    "ledLatch": false,
+    "ledColor": 3,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "f1c17bdfc9d066fe65fa7600094c367b50c3c383469d61aaeb55d1d849ed05d5",
+   "fields": {
+    "tag": "\ufffd\ufffdf\ufffde\ufffdv\u0000\tL6{P\ufffd\ufffd\ufffd",
+    "frequencyHz": 3024770625,
+    "mode": 1,
+    "superTrack": true,
+    "squelchType": 6,
+    "squelchValue": 54533,
+    "scanLists": [
+     1,
+     7,
+     8,
+     9,
+     10,
+     12,
+     13,
+     14,
+     15,
+     17,
+     18,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": true,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 3,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 170,
+    "audioBoost": true,
+    "alarm": 1,
+    "ledLatch": false,
+    "ledColor": 6,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "35429ecdfb88f46603c0a2dc2174b052eb062a8b655209d59f27a047f8f939f2",
+   "fields": {
+    "tag": "\ufffd\ufffd\ufffdf\u0003\ufffd\ufffd\ufffd!t\ufffdR\ufffd\u0006*\ufffd",
+    "frequencyHz": 10169540000,
+    "mode": 1,
+    "superTrack": true,
+    "squelchType": 7,
+    "squelchValue": 62009,
+    "scanLists": [
+     2,
+     7,
+     10,
+     11,
+     12,
+     13,
+     16,
+     17,
+     19,
+     20
+    ],
+    "favorites": false,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": true,
+    "attenuator": false,
+    "backlight": 2,
+    "lockout": false,
+    "delayEnabled": true,
+    "delayTenths": 213,
+    "audioBoost": false,
+    "alarm": 1,
+    "ledLatch": true,
+    "ledColor": 0,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "40c75b9fd3701f69810a8172524be7d02b787d722a0c1682a067df9b83d865c3",
+   "fields": {
+    "tag": "\ufffdp\u001fi\ufffd\n\ufffdrRK\ufffd\ufffd+x}r",
+    "frequencyHz": 5390699375,
+    "mode": 0,
+    "superTrack": true,
+    "squelchType": 5,
+    "squelchValue": 50021,
+    "scanLists": [
+     1,
+     2,
+     3,
+     7,
+     8,
+     9,
+     10,
+     12,
+     13,
+     15,
+     17,
+     18,
+     19,
+     20
+    ],
+    "favorites": true,
+    "skywarn": false,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": true,
+    "backlight": 1,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 130,
+    "audioBoost": false,
+    "alarm": 6,
+    "ledLatch": false,
+    "ledColor": 1,
+    "ledFlash": false
+   }
+  },
+  {
+   "rawHex": "ed294cb5611f7cfc7d2ace80756ee9fba939d30f6d18126f4bbc28de20f03e67",
+   "fields": {
+    "tag": "a\u001f|\ufffd}*\ufffd\ufffdun\ufffd\ufffd\ufffd9\ufffd\u000f",
+    "frequencyHz": 1346265000,
+    "mode": 0,
+    "superTrack": true,
+    "squelchType": 7,
+    "squelchValue": 26430,
+    "scanLists": [
+     1,
+     4,
+     6,
+     11,
+     12,
+     15,
+     17,
+     19
+    ],
+    "favorites": true,
+    "skywarn": true,
+    "priority": false,
+    "digitalAgc": false,
+    "attenuator": false,
+    "backlight": 3,
+    "lockout": false,
+    "delayEnabled": false,
+    "delayTenths": 111,
+    "audioBoost": false,
+    "alarm": 2,
+    "ledLatch": false,
+    "ledColor": 1,
+    "ledFlash": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@openpsr/core",
+  "version": "0.1.0-dev.0",
+  "description": "OpenPSR core: serial protocol, memory image and record codecs for GRE PSR-500-family scanners",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./psr500": "./src/radios/psr500/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.0",
+    "@types/node": "^22.0.0"
+  }
+}

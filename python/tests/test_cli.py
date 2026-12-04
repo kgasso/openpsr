@@ -1,0 +1,189 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import dataclasses
+
+import pytest
+
+from openpsr import cli
+from openpsr.radios.psr500.radio import PSR500
+from openpsr.radios.psr500 import transport
+from openpsr.radios.psr500.image import Image
+from openpsr.radios.psr500.trunking import TrunkSystem
+
+
+def test_list(image_file, capsys):
+    assert cli.main(["list", str(image_file)]) == 0
+    out = capsys.readouterr().out
+    assert "4 conventional channel(s)" in out and "TEST REPEATER" in out and "CTCSS 100.0" in out
+    assert "unrecognised" not in out
+
+
+def test_list_counts_the_other_kinds_instead_of_calling_them_unrecognised(image_file, tmp_path, capsys):
+    image = Image.load(image_file)
+    image.add_talkgroup(image.default_talkgroup(image.add_trunk_system(TrunkSystem(tag="TEST SYSTEM", system_type=4))))
+    image.data[0x0980 + 2 * 1000:0x0980 + 2 * 1000 + 2] = bytes([0xFF, 0x5F])  # a kind nothing is known about
+    p = tmp_path / "mixed.bin"
+    image.save(p)
+    assert cli.main(["list", str(p)]) == 0
+    out = capsys.readouterr().out
+    assert "4 conventional channel(s)" in out
+    assert "also in this image, not listed here: 1 talkgroup, 1 trunking system (" in out
+    assert "1 object table entry with an unrecognised value (first: 1000)" in out
+
+
+def test_list_refuses_bad_image(tmp_path, capsys):
+    p = tmp_path / "bad.bin"
+    p.write_bytes(b"\x00" * 100)
+    assert cli.main(["list", str(p)]) == 1
+    assert "size is 100 bytes" in capsys.readouterr().out
+
+
+def test_export_import_cycle(image_file, tmp_path, capsys):
+    csv_path = tmp_path / "ch.csv"
+    assert cli.main(["export", str(image_file), "-o", str(csv_path)]) == 0
+    text = csv_path.read_text(encoding="utf-8").replace("SIMPLEX 2M", "RENAMED")
+    csv_path.write_text(text, encoding="utf-8")
+    out = tmp_path / "edited.bin"
+    assert cli.main(["import", str(image_file), str(csv_path), "-o", str(out)]) == 0
+    assert Image.load(out).get_conventional(0).tag == "RENAMED"
+    # source is never modified
+    assert Image.load(image_file).get_conventional(0).tag == "SIMPLEX 2M"
+
+
+def test_import_refuses_to_overwrite_input(image_file, tmp_path, capsys):
+    csv_path = tmp_path / "ch.csv"
+    csv_path.write_text("object,tag\n0,X\n", encoding="utf-8")
+    assert cli.main(["import", str(image_file), str(csv_path), "-o", str(image_file)]) == 1
+    assert "Refusing" in capsys.readouterr().out
+
+
+def test_import_error_writes_nothing(image_file, tmp_path, capsys):
+    csv_path = tmp_path / "ch.csv"
+    csv_path.write_text("object,mode\n0,SSB\n", encoding="utf-8")
+    out = tmp_path / "edited.bin"
+    assert cli.main(["import", str(image_file), str(csv_path), "-o", str(out)]) == 1
+    assert not out.exists()
+
+
+def test_upload_refuses_bad_file_before_opening_port(tmp_path, monkeypatch, capsys):
+    p = tmp_path / "bad.bin"
+    p.write_bytes(b"\x00" * transport.IMAGE_SIZE)  # right size, wrong header
+    monkeypatch.setattr(cli, "open_port", lambda *a, **k: (_ for _ in ()).throw(
+        AssertionError("port must not be opened")))
+    assert cli.main(["upload", "COM1", str(p)]) == 1
+    assert "Refusing" in capsys.readouterr().out
+
+
+def test_general_command(tmp_path, capsys):
+    from synthetic import build_image, general_header
+    from openpsr.radios.psr500.general import GENERAL_LEN
+    data = bytearray(build_image())
+    data[:GENERAL_LEN] = general_header()
+    p = tmp_path / "g.bin"
+    p.write_bytes(bytes(data))
+    assert cli.main(["general", str(p)]) == 0
+    out = capsys.readouterr().out
+    assert "Welcome text:" in out and "contrast 16" in out and "Checksum: OK" in out
+    assert "LED color presets (number and RGB): 0 #" in out and ", 7 #" in out
+    assert "Scan lists enabled: 1; default list 1" in out
+
+
+def test_stream_file_round_trip(image_file, tmp_path):
+    csv_path = tmp_path / "ch.csv"
+    csv_path.write_text("object,tag\n0,NEW TAG\n", encoding="utf-8")
+    out = tmp_path / "edited_stream.bin"
+    assert cli.main(["import", str(image_file), str(csv_path), "-o", str(out), "--psredit"]) == 0
+    assert out.stat().st_size == 67452
+    assert Image.load(out).get_conventional(0).tag == "NEW TAG"      # loader accepts both formats
+    assert Image.load(out).to_stream_bytes() == out.read_bytes()
+
+
+class _Port:
+    def close(self):
+        pass
+
+
+@pytest.fixture
+def never_open(monkeypatch):
+    def fail(*a, **k):
+        raise AssertionError("port must not be opened")
+    monkeypatch.setattr(cli, "open_port", fail)
+
+
+def test_there_is_no_model_option(never_open, capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["download", "COM1", "--radio", "pro-652"])
+    assert "unrecognized arguments" in capsys.readouterr().err
+
+
+def test_upload_reaches_the_port_with_the_radios_serial_settings(image_file, monkeypatch):
+    opened = []
+
+    def opening(port, settings, baud=None):
+        opened.append((port, settings.baudrate, baud))
+        raise OSError("stop here")
+    monkeypatch.setattr(cli, "open_port", opening)
+    assert cli.main(["upload", "COM9", str(image_file), "-y"]) == 1
+    assert opened == [("COM9", 115200, None)]
+
+
+def test_upload_says_what_has_been_validated_before_asking(image_file, tmp_path, monkeypatch, capsys):
+    current = bytearray(image_file.read_bytes())
+    current[0x1804] ^= 1  # a scanner that differs from the file by one byte
+    wrote = []
+    monkeypatch.setattr(cli, "RADIO", dataclasses.replace(
+        PSR500, read_image=lambda s, progress=None: bytes(current), write_image=lambda *a, **k: wrote.append(a)))
+    monkeypatch.setattr(cli, "open_port", lambda *a, **k: _Port())
+    asked = []
+
+    def reply(prompt):
+        asked.append(capsys.readouterr().out)  # what was on screen when the question came
+        return "n"
+    monkeypatch.setattr("builtins.input", reply)
+    assert cli.main(["upload", "COM1", str(image_file), "--backup-dir", str(tmp_path / "b")]) == 1
+    assert "only the RadioShack PRO-652 has been validated" in asked[0]
+    assert "1 bytes will change" in asked[0] and not wrote
+    assert [p.name.startswith("openpsr_backup_2") for p in (tmp_path / "b").iterdir()] == [True]
+
+
+def test_import_counts_changed_bytes_of_the_image_inside_a_stream_file(image_file, tmp_path, capsys):
+    stream, nothing = tmp_path / "stream.bin", tmp_path / "none.csv"
+    Image.load(image_file).save_stream(stream)
+    nothing.write_text("object\n", encoding="utf-8")
+    assert cli.main(["import", str(stream), str(nothing), "-o", str(tmp_path / "out.bin")]) == 0
+    assert "0 byte(s) changed" in capsys.readouterr().out
+
+
+def test_upload_refuses_an_orphaned_talkgroup_before_opening_the_port(image_file, tmp_path, never_open, capsys):
+    image = Image.load(image_file)
+    head = image.add_trunk_system(TrunkSystem(tag="TEST SYSTEM", system_type=4))
+    n = image.add_talkgroup(image.default_talkgroup(head))
+    image.set_talkgroup(n, dataclasses.replace(image.get_talkgroup(n), system_index=1500))
+    broken = tmp_path / "orphan.bin"
+    image.save(broken)
+    assert cli.main(["upload", "COM1", str(broken), "-y"]) == 1
+    out = capsys.readouterr().out
+    assert "Refusing to write this image" in out and "does not exist" in out
+
+
+@pytest.mark.parametrize("extra,keeps,code,said", [
+    ([], True, 0, "verify OK"),
+    ([], False, 1, "MISMATCH"),
+    (["--no-verify"], True, 0, "Skipped verification"),
+])
+def test_upload_writes_and_reports(image_file, tmp_path, monkeypatch, capsys, extra, keeps, code, said):
+    current = bytearray(image_file.read_bytes())
+    current[0x1804] ^= 1
+    memory = [bytes(current)]
+
+    def write(s, image, gap=None, progress=None):
+        if keeps:
+            memory[0] = bytes(image)
+    monkeypatch.setattr(cli, "RADIO", dataclasses.replace(
+        PSR500, read_image=lambda s, progress=None: memory[0], write_image=write, wait_for_scanner=lambda s: True))
+    monkeypatch.setattr(cli, "open_port", lambda *a, **k: _Port())
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    folder = tmp_path / "b"
+    assert cli.main(["upload", "COM1", str(image_file), "-y", "--backup-dir", str(folder), *extra]) == code
+    out = capsys.readouterr().out
+    assert said in out and "1 bytes will change" in out
+    assert [p.read_bytes() for p in folder.iterdir()] == [bytes(current)]

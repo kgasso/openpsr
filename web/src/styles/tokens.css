@@ -1,0 +1,105 @@
+/* Design tokens. Everything visual is driven from here, so a re-theme is a one-file change.
+   Palette: signal teal on cool grey, amber for warnings, the scanner's orange backlit LCD for the display preview. */
+:root {
+  color-scheme: light;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+
+  --bg: #edf1f2;
+  --surface: #ffffff;
+  --surface-2: #e4ebed;
+  --surface-3: #f5f8f8;
+  --border: #cdd8db;
+  --text: #162226;
+  --muted: #51636a;
+
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #d5f0ec;
+  --accent-text: #ffffff;
+  --accent-strong-text: #0b4f49;
+  --focus: #14b8a6;
+
+  --ok: #1a7f4b;
+  --ok-soft: #dcf3e5;
+  --warn: #9a4a07;
+  --warn-soft: #fdf0d9;
+  --danger: #b3261e;
+  --danger-soft: #fbe4e2;
+  --info-soft: #dbeaf3;
+  --info: #1f5f86;
+
+  --lcd-bg: #ee8200;
+  --lcd-fg: #140b00;
+
+  --shadow: 0 10px 30px -22px rgb(10 40 45 / 0.45);
+  --shadow-modal: 0 24px 60px -20px rgb(0 0 0 / 0.5);
+  --scrim: rgb(10 20 24 / 0.55);
+
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+
+  --gap: 1rem;
+  --header-h: 3.5rem;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1416;
+  --surface: #172023;
+  --surface-2: #212c30;
+  --surface-3: #1b2528;
+  --border: #34434a;
+  --text: #e8f0f1;
+  --muted: #9fb2b8;
+
+  --accent: #5eead4;
+  --accent-hover: #99f6e4;
+  --accent-soft: #123c37;
+  --accent-text: #06201c;
+  --accent-strong-text: #a7f3e7;
+  --focus: #5eead4;
+
+  --ok: #6fcf97;
+  --ok-soft: #14301f;
+  --warn: #f1c27a;
+  --warn-soft: #3a2c12;
+  --danger: #f2877f;
+  --danger-soft: #3b1d1b;
+  --info-soft: #14303f;
+  --info: #8cc4e6;
+
+  --shadow: 0 10px 30px -22px rgb(0 0 0 / 0.8);
+  --scrim: rgb(0 0 0 / 0.65);
+}
+
+/* No explicit choice: follow the system setting. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e1416;
+    --surface: #172023;
+    --surface-2: #212c30;
+    --surface-3: #1b2528;
+    --border: #34434a;
+    --text: #e8f0f1;
+    --muted: #9fb2b8;
+    --accent: #5eead4;
+    --accent-hover: #99f6e4;
+    --accent-soft: #123c37;
+    --accent-text: #06201c;
+    --accent-strong-text: #a7f3e7;
+    --focus: #5eead4;
+    --ok: #6fcf97;
+    --ok-soft: #14301f;
+    --warn: #f1c27a;
+    --warn-soft: #3a2c12;
+    --danger: #f2877f;
+    --danger-soft: #3b1d1b;
+    --info-soft: #14303f;
+    --info: #8cc4e6;
+    --shadow: 0 10px 30px -22px rgb(0 0 0 / 0.8);
+    --scrim: rgb(0 0 0 / 0.65);
+  }
+}

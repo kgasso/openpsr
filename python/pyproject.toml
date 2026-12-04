@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openpsr"
+version = "0.1.0.dev0"
+description = "Python reference implementation and CLI for OpenPSR (GRE PSR-500-family scanners)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Kameron Gasso" }]
+keywords = ["scanner", "radio", "psr-500", "pro-652", "programming"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Topic :: Communications :: Ham Radio",
+]
+dependencies = ["pyserial>=3.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+openpsr = "openpsr.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["openpsr*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

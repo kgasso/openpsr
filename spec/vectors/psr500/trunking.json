@@ -1,0 +1,9626 @@
+{
+ "imageSize": 65408,
+ "tableOffset": 2432,
+ "poolOffset": 6144,
+ "objectCount": 1852,
+ "scenes": {
+  "clean": {
+   "table": {
+    "2": "0320",
+    "3": "0420",
+    "4": "ff27",
+    "5": "ff1f",
+    "6": "ff1f",
+    "7": "ff0f",
+    "900": "ff1f",
+    "1841": "0228",
+    "1842": "ff27",
+    "1843": "3227",
+    "1844": "3327",
+    "1845": "3427",
+    "1846": "3527",
+    "1847": "3627",
+    "1848": "3727",
+    "1849": "3827",
+    "1850": "3927",
+    "1851": "3a2f"
+   },
+   "objects": {
+    "2": "c714000000000000000000000000000000000000000000000000000000000000",
+    "3": "0000000000000000000000000000000000000000000000000000000000000000",
+    "4": "0000000000000000000000000000000000000005500000000000000000000000",
+    "5": "010100005447204f4e45202020202020202020200040001400003b07d2040000",
+    "6": "0102081850524956415445202020202020202020008bdf0000003107ffff0000",
+    "7": "0000000000000000000000000000000000000000000000000000000000000000",
+    "900": "0101000057494c444341524420202020202020200040001400003b07ffffff00",
+    "1841": "020c5453595320422020202020202020202000e8c614fcc61400000000000038",
+    "1842": "0000000000000000000000000000000000000000000000110102030405060708",
+    "1843": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1844": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1845": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1846": "000000000000000a001400500000409ca0ff0a00000000000000000000000000",
+    "1847": "d4c614e803ff0328000064002002150000000000000000000000000000000000",
+    "1848": "00000000000000000000000000000000ac2a1503c45d4e6400c8001400000700",
+    "1849": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1850": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1851": "02235453595320412020202020202020202000d4c61400000000000000000000"
+   }
+  },
+  "noise": {
+   "table": {
+    "2": "0320",
+    "3": "0420",
+    "4": "ff27",
+    "5": "ff1f",
+    "6": "ff1f",
+    "7": "ff0f",
+    "900": "ff1f",
+    "1841": "0228",
+    "1842": "ff27",
+    "1843": "3227",
+    "1844": "3327",
+    "1845": "3427",
+    "1846": "3527",
+    "1847": "3627",
+    "1848": "3727",
+    "1849": "3827",
+    "1850": "3927",
+    "1851": "3a2f"
+   },
+   "objects": {
+    "2": "c714000000000000000000000000000000000000000000000000000000000000",
+    "3": "0000000000000000000000000000000000000000000000000000000000000000",
+    "4": "00000000000000000000000000000000000000055000004aea177f5db6a85af4",
+    "5": "010100405447204f4e4520202020202020202020a4400014f9c63b07d2040044",
+    "6": "01020818505249564154452020202020202020207d8bdf00beac3107ffff00fb",
+    "7": "ff27d73814084f922cf6e09b7377925198ee758ee0f5e0faff33649fe289da1c",
+    "900": "0101004057494c444341524420202020202020201d400014b4763b07ffffff85",
+    "1841": "020c5453595320422020202020202020202001e8c614fcc61400000000000038",
+    "1842": "0000000000860000000000000000000000ad0000000000110102030405060708",
+    "1843": "002b00000000000000000000003a000000000000000000000089000000000000",
+    "1844": "0000000000000000004c00000000000000000000004100000000000000000000",
+    "1845": "0000000000700000000000000000000000eb0000000000000000000000040000",
+    "1846": "009700000000000a001400500071409ca0ff0a000000000000b6000000000000",
+    "1847": "d4c614e803ff0328007e6400200215000000000000c400000000000000000000",
+    "1848": "00000000000000000000000000000000ac2a1503c45d4e6400c8001400180700",
+    "1849": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1850": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1851": "0223545359532041202020202020202020208fd4c61400000000000000000000"
+   }
+  }
+ },
+ "damagedScenes": {
+  "loop": {
+   "table": {
+    "2": "0320",
+    "3": "0420",
+    "4": "ff27",
+    "5": "ff1f",
+    "6": "ff1f",
+    "7": "ff0f",
+    "900": "ff1f",
+    "1841": "0228",
+    "1842": "3b27",
+    "1843": "3227",
+    "1844": "3327",
+    "1845": "3427",
+    "1846": "3527",
+    "1847": "3627",
+    "1848": "3727",
+    "1849": "3827",
+    "1850": "3927",
+    "1851": "3a2f"
+   },
+   "objects": {
+    "2": "c714000000000000000000000000000000000000000000000000000000000000",
+    "3": "0000000000000000000000000000000000000000000000000000000000000000",
+    "4": "0000000000000000000000000000000000000005500000000000000000000000",
+    "5": "010100005447204f4e45202020202020202020200040001400003b07d2040000",
+    "6": "0102081850524956415445202020202020202020008bdf0000003107ffff0000",
+    "7": "0000000000000000000000000000000000000000000000000000000000000000",
+    "900": "0101000057494c444341524420202020202020200040001400003b07ffffff00",
+    "1841": "020c5453595320422020202020202020202000e8c614fcc61400000000000038",
+    "1842": "0000000000000000000000000000000000000000000000110102030405060708",
+    "1843": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1844": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1845": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1846": "000000000000000a001400500000409ca0ff0a00000000000000000000000000",
+    "1847": "d4c614e803ff0328000064002002150000000000000000000000000000000000",
+    "1848": "00000000000000000000000000000000ac2a1503c45d4e6400c8001400000700",
+    "1849": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1850": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1851": "02235453595320412020202020202020202000d4c61400000000000000000000"
+   }
+  },
+  "continuation of another kind": {
+   "table": {
+    "2": "0320",
+    "3": "0420",
+    "4": "ff27",
+    "5": "ff1f",
+    "6": "ff1f",
+    "7": "ff0f",
+    "900": "ff1f",
+    "1841": "0228",
+    "1842": "ff27",
+    "1843": "3227",
+    "1844": "3327",
+    "1845": "3427",
+    "1846": "ff0f",
+    "1847": "3627",
+    "1848": "3727",
+    "1849": "3827",
+    "1850": "3927",
+    "1851": "3a2f"
+   },
+   "objects": {
+    "2": "c714000000000000000000000000000000000000000000000000000000000000",
+    "3": "0000000000000000000000000000000000000000000000000000000000000000",
+    "4": "0000000000000000000000000000000000000005500000000000000000000000",
+    "5": "010100005447204f4e45202020202020202020200040001400003b07d2040000",
+    "6": "0102081850524956415445202020202020202020008bdf0000003107ffff0000",
+    "7": "0000000000000000000000000000000000000000000000000000000000000000",
+    "900": "0101000057494c444341524420202020202020200040001400003b07ffffff00",
+    "1841": "020c5453595320422020202020202020202000e8c614fcc61400000000000038",
+    "1842": "0000000000000000000000000000000000000000000000110102030405060708",
+    "1843": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1844": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1845": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1846": "000000000000000a001400500000409ca0ff0a00000000000000000000000000",
+    "1847": "d4c614e803ff0328000064002002150000000000000000000000000000000000",
+    "1848": "00000000000000000000000000000000ac2a1503c45d4e6400c8001400000700",
+    "1849": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1850": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1851": "02235453595320412020202020202020202000d4c61400000000000000000000"
+   }
+  },
+  "head flag inside a chain": {
+   "table": {
+    "2": "0320",
+    "3": "0420",
+    "4": "ff27",
+    "5": "ff1f",
+    "6": "ff1f",
+    "7": "ff0f",
+    "900": "ff1f",
+    "1841": "0228",
+    "1842": "ff27",
+    "1843": "3227",
+    "1844": "3327",
+    "1845": "3427",
+    "1846": "3527",
+    "1847": "362f",
+    "1848": "3727",
+    "1849": "3827",
+    "1850": "3927",
+    "1851": "3a2f"
+   },
+   "objects": {
+    "2": "c714000000000000000000000000000000000000000000000000000000000000",
+    "3": "0000000000000000000000000000000000000000000000000000000000000000",
+    "4": "0000000000000000000000000000000000000005500000000000000000000000",
+    "5": "010100005447204f4e45202020202020202020200040001400003b07d2040000",
+    "6": "0102081850524956415445202020202020202020008bdf0000003107ffff0000",
+    "7": "0000000000000000000000000000000000000000000000000000000000000000",
+    "900": "0101000057494c444341524420202020202020200040001400003b07ffffff00",
+    "1841": "020c5453595320422020202020202020202000e8c614fcc61400000000000038",
+    "1842": "0000000000000000000000000000000000000000000000110102030405060708",
+    "1843": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1844": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1845": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1846": "000000000000000a001400500000409ca0ff0a00000000000000000000000000",
+    "1847": "d4c614e803ff0328000064002002150000000000000000000000000000000000",
+    "1848": "00000000000000000000000000000000ac2a1503c45d4e6400c8001400000700",
+    "1849": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1850": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1851": "02235453595320412020202020202020202000d4c61400000000000000000000"
+   }
+  },
+  "link out of range": {
+   "table": {
+    "2": "0320",
+    "3": "0420",
+    "4": "ff27",
+    "5": "ff1f",
+    "6": "ff1f",
+    "7": "ff0f",
+    "900": "ff1f",
+    "1841": "0228",
+    "1842": "ff27",
+    "1843": "3227",
+    "1844": "3327",
+    "1845": "3427",
+    "1846": "3527",
+    "1847": "3627",
+    "1848": "3727",
+    "1849": "3827",
+    "1850": "3927",
+    "1851": "6c2f"
+   },
+   "objects": {
+    "2": "c714000000000000000000000000000000000000000000000000000000000000",
+    "3": "0000000000000000000000000000000000000000000000000000000000000000",
+    "4": "0000000000000000000000000000000000000005500000000000000000000000",
+    "5": "010100005447204f4e45202020202020202020200040001400003b07d2040000",
+    "6": "0102081850524956415445202020202020202020008bdf0000003107ffff0000",
+    "7": "0000000000000000000000000000000000000000000000000000000000000000",
+    "900": "0101000057494c444341524420202020202020200040001400003b07ffffff00",
+    "1841": "020c5453595320422020202020202020202000e8c614fcc61400000000000038",
+    "1842": "0000000000000000000000000000000000000000000000110102030405060708",
+    "1843": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1844": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1845": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1846": "000000000000000a001400500000409ca0ff0a00000000000000000000000000",
+    "1847": "d4c614e803ff0328000064002002150000000000000000000000000000000000",
+    "1848": "00000000000000000000000000000000ac2a1503c45d4e6400c8001400000700",
+    "1849": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1850": "0000000000000000000000000000000000000000000000000000000000000000",
+    "1851": "02235453595320412020202020202020202000d4c61400000000000000000000"
+   }
+  }
+ },
+ "decode": [
+  {
+   "name": "scene (clean)",
+   "scene": "clean",
+   "systems": {
+    "1851": {
+     "tag": "TSYS A",
+     "systemType": 3,
+     "audioBoost": false,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": false,
+     "multiSiteMode": 1,
+     "frequenciesHz": [
+      851012500,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      866987500
+     ],
+     "ccDwell": 3,
+     "superTrack": true,
+     "digitalAgc": true,
+     "lockout": false,
+     "nfm": false,
+     "attenuator": false,
+     "trunkingTable": 1,
+     "scanAllControlChannels": false,
+     "roamHigh": 93,
+     "roamLow": 78,
+     "fleetPreset": 17,
+     "fleetCustom": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "customTables": [
+      {
+       "chLo": 100,
+       "chHi": 200,
+       "stepHz": 12500,
+       "offset": 7,
+       "baseHz": 851012500
+      },
+      {
+       "chLo": 1000,
+       "chHi": 1023,
+       "stepHz": 25000,
+       "offset": 100,
+       "baseHz": 860500000
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 10,
+       "chHi": 20,
+       "stepHz": 50000,
+       "offset": 40000,
+       "baseHz": 450500000
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      }
+     ]
+    },
+    "1841": {
+     "tag": "TSYS B",
+     "systemType": 4,
+     "audioBoost": true,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": false,
+     "multiSiteMode": 0,
+     "frequenciesHz": [
+      851025000,
+      851037500,
+      0,
+      0,
+      851075000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "ccDwell": 5,
+     "superTrack": false,
+     "digitalAgc": true,
+     "lockout": false,
+     "nfm": true,
+     "attenuator": false,
+     "trunkingTable": 0,
+     "scanAllControlChannels": false,
+     "roamHigh": 0,
+     "roamLow": 0,
+     "fleetPreset": null,
+     "fleetCustom": null,
+     "customTables": null
+    }
+   },
+   "talkgroups": {
+    "5": {
+     "tag": "TG ONE",
+     "scanLists": [
+      1
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 0,
+     "objectType": 0,
+     "delayTenths": 20,
+     "alarm": 0,
+     "ledLatch": false,
+     "ledColor": 0,
+     "ledFlash": false,
+     "systemIndex": 1851,
+     "talkgroupId": 1234,
+     "wildcard": false
+    },
+    "6": {
+     "tag": "PRIVATE",
+     "scanLists": [
+      2,
+      12,
+      20
+     ],
+     "favorites": true,
+     "skywarn": false,
+     "priority": true,
+     "lockout": false,
+     "delayEnabled": false,
+     "audioBoost": true,
+     "backlight": 1,
+     "objectType": 1,
+     "delayTenths": 0,
+     "alarm": 7,
+     "ledLatch": true,
+     "ledColor": 5,
+     "ledFlash": true,
+     "systemIndex": 1841,
+     "talkgroupId": 65535,
+     "wildcard": false
+    },
+    "900": {
+     "tag": "WILDCARD",
+     "scanLists": [
+      1
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 0,
+     "objectType": 0,
+     "delayTenths": 20,
+     "alarm": 0,
+     "ledLatch": false,
+     "ledColor": 0,
+     "ledFlash": false,
+     "systemIndex": 1851,
+     "talkgroupId": 65535,
+     "wildcard": true
+    }
+   },
+   "listSystems": [
+    1841,
+    1851
+   ],
+   "listTalkgroups": [
+    5,
+    6,
+    900
+   ],
+   "chains": {
+    "1851": [
+     1851,
+     1850,
+     1849,
+     1848,
+     1847,
+     1846,
+     1845,
+     1844,
+     1843,
+     1842
+    ],
+    "1841": [
+     1841,
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "name": "scene (noise)",
+   "scene": "noise",
+   "systems": {
+    "1851": {
+     "tag": "TSYS A",
+     "systemType": 3,
+     "audioBoost": false,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": false,
+     "multiSiteMode": 1,
+     "frequenciesHz": [
+      851012500,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      866987500
+     ],
+     "ccDwell": 3,
+     "superTrack": true,
+     "digitalAgc": true,
+     "lockout": false,
+     "nfm": false,
+     "attenuator": false,
+     "trunkingTable": 1,
+     "scanAllControlChannels": false,
+     "roamHigh": 93,
+     "roamLow": 78,
+     "fleetPreset": 17,
+     "fleetCustom": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "customTables": [
+      {
+       "chLo": 100,
+       "chHi": 200,
+       "stepHz": 12500,
+       "offset": 7,
+       "baseHz": 851012500
+      },
+      {
+       "chLo": 1000,
+       "chHi": 1023,
+       "stepHz": 25000,
+       "offset": 100,
+       "baseHz": 860500000
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 10,
+       "chHi": 20,
+       "stepHz": 50000,
+       "offset": 40000,
+       "baseHz": 450500000
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      },
+      {
+       "chLo": 0,
+       "chHi": 0,
+       "stepHz": 0,
+       "offset": 0,
+       "baseHz": 0
+      }
+     ]
+    },
+    "1841": {
+     "tag": "TSYS B",
+     "systemType": 4,
+     "audioBoost": true,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": false,
+     "multiSiteMode": 0,
+     "frequenciesHz": [
+      851025000,
+      851037500,
+      0,
+      0,
+      851075000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "ccDwell": 5,
+     "superTrack": false,
+     "digitalAgc": true,
+     "lockout": false,
+     "nfm": true,
+     "attenuator": false,
+     "trunkingTable": 0,
+     "scanAllControlChannels": false,
+     "roamHigh": 0,
+     "roamLow": 0,
+     "fleetPreset": null,
+     "fleetCustom": null,
+     "customTables": null
+    }
+   },
+   "talkgroups": {
+    "5": {
+     "tag": "TG ONE",
+     "scanLists": [
+      1
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 0,
+     "objectType": 0,
+     "delayTenths": 20,
+     "alarm": 0,
+     "ledLatch": false,
+     "ledColor": 0,
+     "ledFlash": false,
+     "systemIndex": 1851,
+     "talkgroupId": 1234,
+     "wildcard": false
+    },
+    "6": {
+     "tag": "PRIVATE",
+     "scanLists": [
+      2,
+      12,
+      20
+     ],
+     "favorites": true,
+     "skywarn": false,
+     "priority": true,
+     "lockout": false,
+     "delayEnabled": false,
+     "audioBoost": true,
+     "backlight": 1,
+     "objectType": 1,
+     "delayTenths": 0,
+     "alarm": 7,
+     "ledLatch": true,
+     "ledColor": 5,
+     "ledFlash": true,
+     "systemIndex": 1841,
+     "talkgroupId": 65535,
+     "wildcard": false
+    },
+    "900": {
+     "tag": "WILDCARD",
+     "scanLists": [
+      1
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 0,
+     "objectType": 0,
+     "delayTenths": 20,
+     "alarm": 0,
+     "ledLatch": false,
+     "ledColor": 0,
+     "ledFlash": false,
+     "systemIndex": 1851,
+     "talkgroupId": 65535,
+     "wildcard": true
+    }
+   },
+   "listSystems": [
+    1841,
+    1851
+   ],
+   "listTalkgroups": [
+    5,
+    6,
+    900
+   ],
+   "chains": {
+    "1851": [
+     1851,
+     1850,
+     1849,
+     1848,
+     1847,
+     1846,
+     1845,
+     1844,
+     1843,
+     1842
+    ],
+    "1841": [
+     1841,
+     2,
+     3,
+     4
+    ]
+   }
+  }
+ ],
+ "edits": [
+  {
+   "name": "tag",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "tag": "NEWSYS"
+   },
+   "expectedDiff": {
+    "65378": "4e",
+    "65379": "45",
+    "65380": "57",
+    "65382": "59",
+    "65383": "53"
+   },
+   "expectBytes": {
+    "65378": "4e",
+    "65379": "45",
+    "65380": "57",
+    "65381": "53",
+    "65382": "59",
+    "65383": "53",
+    "65384": "20"
+   },
+   "allowedChangedOffsets": [
+    65378,
+    65379,
+    65380,
+    65381,
+    65382,
+    65383,
+    65384,
+    65385,
+    65386,
+    65387,
+    65388,
+    65389,
+    65390,
+    65391,
+    65392,
+    65393
+   ]
+  },
+  {
+   "name": "type VHF/UHF",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "systemType": 1
+   },
+   "expectedDiff": {
+    "65377": "21"
+   },
+   "expectBytes": {
+    "65377": "21"
+   },
+   "allowedChangedOffsets": [
+    65377
+   ]
+  },
+  {
+   "name": "audio boost",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "audioBoost": true
+   },
+   "expectedDiff": {
+    "65377": "2b"
+   },
+   "expectBytes": {
+    "65377": "2b"
+   },
+   "allowedChangedOffsets": [
+    65377
+   ]
+  },
+  {
+   "name": "ltr auto-hr bit",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "ltrAutoHr": true
+   },
+   "expectedDiff": {
+    "65377": "33"
+   },
+   "expectBytes": {
+    "65377": "33"
+   },
+   "allowedChangedOffsets": [
+    65377
+   ]
+  },
+  {
+   "name": "multi site STAT",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "multiSiteMode": 2
+   },
+   "expectedDiff": {
+    "65377": "43"
+   },
+   "expectBytes": {
+    "65377": "43"
+   },
+   "allowedChangedOffsets": [
+    65377
+   ]
+  },
+  {
+   "name": "multi site Off",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "multiSiteMode": 0
+   },
+   "expectedDiff": {
+    "65377": "03"
+   },
+   "expectBytes": {
+    "65377": "03"
+   },
+   "allowedChangedOffsets": [
+    65377
+   ]
+  },
+  {
+   "name": "lcn 1 = 851.025",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "frequenciesHz": [
+     851025000,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     866987500
+    ]
+   },
+   "expectedDiff": {
+    "65395": "e8"
+   },
+   "expectBytes": {
+    "65395": "e8",
+    "65396": "c6",
+    "65397": "14"
+   },
+   "allowedChangedOffsets": [
+    65395,
+    65396,
+    65397
+   ]
+  },
+  {
+   "name": "lcn 5 straddles two objects",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "frequenciesHz": [
+     851012500,
+     0,
+     0,
+     0,
+     851062500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     866987500
+    ]
+   },
+   "expectedDiff": {
+    "65344": "c7",
+    "65345": "14",
+    "65407": "24"
+   },
+   "expectBytes": {
+    "65407": "24",
+    "65344": "c7",
+    "65345": "14"
+   },
+   "allowedChangedOffsets": [
+    65344,
+    65345,
+    65407
+   ]
+  },
+  {
+   "name": "lcn 32 = 851.0125",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "frequenciesHz": [
+     851012500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     851012500
+    ]
+   },
+   "expectedDiff": {
+    "65296": "d4",
+    "65297": "c6",
+    "65298": "14"
+   },
+   "expectBytes": {
+    "65296": "d4",
+    "65297": "c6",
+    "65298": "14"
+   },
+   "allowedChangedOffsets": [
+    65296,
+    65297,
+    65298
+   ]
+  },
+  {
+   "name": "lcn 32 cleared",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "frequenciesHz": [
+     851012500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expectedDiff": {
+    "65296": "00",
+    "65297": "00",
+    "65298": "00"
+   },
+   "expectBytes": {
+    "65296": "00",
+    "65297": "00",
+    "65298": "00"
+   },
+   "allowedChangedOffsets": [
+    65296,
+    65297,
+    65298
+   ]
+  },
+  {
+   "name": "cc dwell 7",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "ccDwell": 7
+   },
+   "expectedDiff": {
+    "65299": "07"
+   },
+   "expectBytes": {
+    "65299": "07"
+   },
+   "allowedChangedOffsets": [
+    65299
+   ]
+  },
+  {
+   "name": "super track off",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "superTrack": false
+   },
+   "expectedDiff": {
+    "65300": "44"
+   },
+   "expectBytes": {
+    "65300": "44"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "digital agc off",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "digitalAgc": false
+   },
+   "expectedDiff": {
+    "65300": "84"
+   },
+   "expectBytes": {
+    "65300": "84"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "lockout",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "lockout": true
+   },
+   "expectedDiff": {
+    "65300": "e4"
+   },
+   "expectBytes": {
+    "65300": "e4"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "nfm",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "nfm": true
+   },
+   "expectedDiff": {
+    "65300": "d4"
+   },
+   "expectBytes": {
+    "65300": "d4"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "attenuator",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "attenuator": true
+   },
+   "expectedDiff": {
+    "65300": "c5"
+   },
+   "expectBytes": {
+    "65300": "c5"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "trunking table custom",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "trunkingTable": 2
+   },
+   "expectedDiff": {
+    "65300": "c8"
+   },
+   "expectBytes": {
+    "65300": "c8"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "trunking table normal",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "trunkingTable": 0
+   },
+   "expectedDiff": {
+    "65300": "c0"
+   },
+   "expectBytes": {
+    "65300": "c0"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "scan all control channels",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "scanAllControlChannels": true
+   },
+   "expectedDiff": {
+    "65300": "c6"
+   },
+   "expectBytes": {
+    "65300": "c6"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "scan all + custom table",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "scanAllControlChannels": true,
+    "trunkingTable": 2
+   },
+   "expectedDiff": {
+    "65300": "ca"
+   },
+   "expectBytes": {
+    "65300": "ca"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "roam high 100",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "roamHigh": 100
+   },
+   "expectedDiff": {
+    "65301": "64"
+   },
+   "expectBytes": {
+    "65301": "64"
+   },
+   "allowedChangedOffsets": [
+    65301
+   ]
+  },
+  {
+   "name": "roam low 60",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "roamLow": 60
+   },
+   "expectedDiff": {
+    "65302": "3c"
+   },
+   "expectBytes": {
+    "65302": "3c"
+   },
+   "allowedChangedOffsets": [
+    65302
+   ]
+  },
+  {
+   "name": "fleet preset E1P5",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "fleetPreset": 5
+   },
+   "expectedDiff": {
+    "65111": "05"
+   },
+   "expectBytes": {
+    "65111": "05"
+   },
+   "allowedChangedOffsets": [
+    65111
+   ]
+  },
+  {
+   "name": "fleet custom blocks",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "fleetCustom": [
+     8,
+     7,
+     6,
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expectedDiff": {
+    "65112": "08",
+    "65113": "07",
+    "65114": "06",
+    "65115": "05",
+    "65116": "04",
+    "65117": "03",
+    "65118": "02",
+    "65119": "01"
+   },
+   "expectBytes": {
+    "65112": "08",
+    "65113": "07",
+    "65114": "06",
+    "65115": "05",
+    "65116": "04",
+    "65117": "03",
+    "65118": "02",
+    "65119": "01"
+   },
+   "allowedChangedOffsets": [
+    65112,
+    65113,
+    65114,
+    65115,
+    65116,
+    65117,
+    65118,
+    65119
+   ]
+  },
+  {
+   "name": "table row 2 as saved",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 1,
+      "chHi": 2,
+      "stepHz": 6250,
+      "offset": 300,
+      "baseHz": 100000000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65263": "01",
+    "65265": "02",
+    "65267": "0a",
+    "65270": "2c",
+    "65271": "01",
+    "65273": "71",
+    "65274": "02"
+   },
+   "expectBytes": {
+    "65263": "01",
+    "65265": "02",
+    "65267": "0a",
+    "65270": "2c",
+    "65271": "01",
+    "65273": "71",
+    "65274": "02"
+   },
+   "allowedChangedOffsets": [
+    65263,
+    65265,
+    65267,
+    65270,
+    65271,
+    65273,
+    65274
+   ]
+  },
+  {
+   "name": "table row 0 step 25 kHz",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 25000,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65307": "28"
+   },
+   "expectBytes": {
+    "65307": "28"
+   },
+   "allowedChangedOffsets": [
+    65307
+   ]
+  },
+  {
+   "name": "table row 0 step 160 kHz is 16-bit",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 160000,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65307": "00",
+    "65308": "01"
+   },
+   "expectBytes": {
+    "65307": "00",
+    "65308": "01"
+   },
+   "allowedChangedOffsets": [
+    65307,
+    65308
+   ]
+  },
+  {
+   "name": "table row 1 step 200 kHz",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 200000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65255": "40",
+    "65256": "01"
+   },
+   "expectBytes": {
+    "65255": "40",
+    "65256": "01"
+   },
+   "allowedChangedOffsets": [
+    65255,
+    65256
+   ]
+  },
+  {
+   "name": "table row 3 channels",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 3,
+      "chHi": 4,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65275": "03",
+    "65277": "04"
+   },
+   "expectBytes": {
+    "65275": "03",
+    "65277": "04"
+   },
+   "allowedChangedOffsets": [
+    65275,
+    65277
+   ]
+  },
+  {
+   "name": "table row 4 offset 300",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 300,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65230": "2c",
+    "65231": "01"
+   },
+   "expectBytes": {
+    "65230": "2c",
+    "65231": "01"
+   },
+   "allowedChangedOffsets": [
+    65230,
+    65231
+   ]
+  },
+  {
+   "name": "table row 15 base 851.0125",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 851012500
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65108": "d4",
+    "65109": "c6",
+    "65110": "14"
+   },
+   "expectBytes": {
+    "65108": "d4",
+    "65109": "c6",
+    "65110": "14"
+   },
+   "allowedChangedOffsets": [
+    65108,
+    65109,
+    65110
+   ]
+  },
+  {
+   "name": "B edacs narrow",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "systemType": 5
+   },
+   "expectedDiff": {
+    "65057": "0d"
+   },
+   "expectBytes": {
+    "65057": "0d"
+   },
+   "allowedChangedOffsets": [
+    65057
+   ]
+  },
+  {
+   "name": "B narrow invert bit",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "edacsNarrowInvert": true
+   },
+   "expectedDiff": {
+    "65057": "8c"
+   },
+   "expectBytes": {
+    "65057": "8c"
+   },
+   "allowedChangedOffsets": [
+    65057
+   ]
+  },
+  {
+   "name": "B narrow + invert",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "systemType": 5,
+    "edacsNarrowInvert": true
+   },
+   "expectedDiff": {
+    "65057": "8d"
+   },
+   "expectBytes": {
+    "65057": "8d"
+   },
+   "allowedChangedOffsets": [
+    65057
+   ]
+  },
+  {
+   "name": "B lcn 3",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "frequenciesHz": [
+     851025000,
+     851037500,
+     851050000,
+     0,
+     851075000,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expectedDiff": {
+    "65081": "10",
+    "65082": "c7",
+    "65083": "14"
+   },
+   "expectBytes": {
+    "65081": "10",
+    "65082": "c7",
+    "65083": "14"
+   },
+   "allowedChangedOffsets": [
+    65081,
+    65082,
+    65083
+   ]
+  },
+  {
+   "name": "B cc dwell 2",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "ccDwell": 2
+   },
+   "expectedDiff": {
+    "6291": "02"
+   },
+   "expectBytes": {
+    "6291": "02"
+   },
+   "allowedChangedOffsets": [
+    6291
+   ]
+  },
+  {
+   "name": "B super track on",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "superTrack": true
+   },
+   "expectedDiff": {
+    "6292": "d0"
+   },
+   "expectBytes": {
+    "6292": "d0"
+   },
+   "allowedChangedOffsets": [
+    6292
+   ]
+  },
+  {
+   "name": "B audio boost off",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "audioBoost": false
+   },
+   "expectedDiff": {
+    "65057": "04"
+   },
+   "expectBytes": {
+    "65057": "04"
+   },
+   "allowedChangedOffsets": [
+    65057
+   ]
+  },
+  {
+   "name": "tg tag",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "tag": "HELLO"
+   },
+   "expectedDiff": {
+    "6308": "48",
+    "6309": "45",
+    "6310": "4c",
+    "6311": "4c",
+    "6312": "4f",
+    "6313": "20"
+   },
+   "expectBytes": {
+    "6308": "48",
+    "6309": "45",
+    "6310": "4c",
+    "6311": "4c",
+    "6312": "4f",
+    "6313": "20"
+   },
+   "allowedChangedOffsets": [
+    6308,
+    6309,
+    6310,
+    6311,
+    6312,
+    6313,
+    6314,
+    6315,
+    6316,
+    6317,
+    6318,
+    6319,
+    6320,
+    6321,
+    6322,
+    6323
+   ]
+  },
+  {
+   "name": "tg priority",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "priority": true
+   },
+   "expectedDiff": {
+    "6325": "41"
+   },
+   "expectBytes": {
+    "6325": "41"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg lockout",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "lockout": true
+   },
+   "expectedDiff": {
+    "6325": "60"
+   },
+   "expectBytes": {
+    "6325": "60"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg audio boost",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "audioBoost": true
+   },
+   "expectedDiff": {
+    "6325": "c0"
+   },
+   "expectBytes": {
+    "6325": "c0"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg backlight flash",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "backlight": 2
+   },
+   "expectedDiff": {
+    "6325": "50"
+   },
+   "expectBytes": {
+    "6325": "50"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg delay off",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "delayEnabled": false
+   },
+   "expectedDiff": {
+    "6325": "00"
+   },
+   "expectBytes": {
+    "6325": "00"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg private",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "objectType": 1
+   },
+   "expectedDiff": {
+    "6325": "42"
+   },
+   "expectBytes": {
+    "6325": "42"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg flags as saved",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "priority": true,
+    "lockout": true,
+    "audioBoost": true,
+    "backlight": 2
+   },
+   "expectedDiff": {
+    "6325": "f1"
+   },
+   "expectBytes": {
+    "6325": "f1"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg flags + private",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "priority": true,
+    "lockout": true,
+    "audioBoost": true,
+    "backlight": 2,
+    "objectType": 1
+   },
+   "expectedDiff": {
+    "6325": "f3"
+   },
+   "expectBytes": {
+    "6325": "f3"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg delay 4.0 s",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "delayTenths": 40
+   },
+   "expectedDiff": {
+    "6327": "28"
+   },
+   "expectBytes": {
+    "6327": "28"
+   },
+   "allowedChangedOffsets": [
+    6327
+   ]
+  },
+  {
+   "name": "tg alert as saved",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "alarm": 3,
+    "ledLatch": true,
+    "ledColor": 3,
+    "ledFlash": true
+   },
+   "expectedDiff": {
+    "6326": "bb"
+   },
+   "expectBytes": {
+    "6326": "bb"
+   },
+   "allowedChangedOffsets": [
+    6326
+   ]
+  },
+  {
+   "name": "tg id 4321",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "talkgroupId": 4321
+   },
+   "expectedDiff": {
+    "6332": "e1",
+    "6333": "10"
+   },
+   "expectBytes": {
+    "6332": "e1",
+    "6333": "10"
+   },
+   "allowedChangedOffsets": [
+    6332,
+    6333
+   ]
+  },
+  {
+   "name": "tg wildcard on",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "wildcard": true
+   },
+   "expectedDiff": {
+    "6332": "ff",
+    "6333": "ff",
+    "6334": "ff"
+   },
+   "expectBytes": {
+    "6332": "ff",
+    "6333": "ff",
+    "6334": "ff"
+   },
+   "allowedChangedOffsets": [
+    6332,
+    6333,
+    6334
+   ]
+  },
+  {
+   "name": "tg wildcard off with an id",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 900,
+   "changes": {
+    "wildcard": false,
+    "talkgroupId": 77
+   },
+   "expectedDiff": {
+    "34972": "4d",
+    "34973": "00",
+    "34974": "00"
+   },
+   "expectBytes": {
+    "34972": "4d",
+    "34973": "00",
+    "34974": "00"
+   },
+   "allowedChangedOffsets": [
+    34972,
+    34973,
+    34974
+   ]
+  },
+  {
+   "name": "tg system index 1841",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "systemIndex": 1841
+   },
+   "expectedDiff": {
+    "6330": "31"
+   },
+   "expectBytes": {
+    "6330": "31",
+    "6331": "07"
+   },
+   "allowedChangedOffsets": [
+    6330,
+    6331
+   ]
+  },
+  {
+   "name": "tg lists 1,5,9,16,17,20 + fav + sky",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "scanLists": [
+     1,
+     5,
+     9,
+     16,
+     17,
+     20
+    ],
+    "favorites": true,
+    "skywarn": true
+   },
+   "expectedDiff": {
+    "6305": "11",
+    "6306": "81",
+    "6307": "39"
+   },
+   "expectBytes": {
+    "6305": "11",
+    "6306": "81",
+    "6307": "39"
+   },
+   "allowedChangedOffsets": [
+    6305,
+    6306,
+    6307
+   ]
+  },
+  {
+   "name": "tg lists cleared",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "scanLists": []
+   },
+   "expectedDiff": {
+    "6305": "00"
+   },
+   "expectBytes": {
+    "6305": "00"
+   },
+   "allowedChangedOffsets": [
+    6305
+   ]
+  },
+  {
+   "name": "tg 6 lists 2,12,20 -> 3",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 6,
+   "changes": {
+    "scanLists": [
+     3
+    ],
+    "favorites": false
+   },
+   "expectedDiff": {
+    "6337": "04",
+    "6338": "00",
+    "6339": "00"
+   },
+   "expectBytes": {
+    "6337": "04",
+    "6338": "00",
+    "6339": "00"
+   },
+   "allowedChangedOffsets": [
+    6337,
+    6338,
+    6339
+   ]
+  },
+  {
+   "name": "tg 6 not private",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 6,
+   "changes": {
+    "objectType": 0
+   },
+   "expectedDiff": {
+    "6357": "89"
+   },
+   "expectBytes": {
+    "6357": "89"
+   },
+   "allowedChangedOffsets": [
+    6357
+   ]
+  },
+  {
+   "name": "tag (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "tag": "NEWSYS"
+   },
+   "expectedDiff": {
+    "65378": "4e",
+    "65379": "45",
+    "65380": "57",
+    "65382": "59",
+    "65383": "53"
+   },
+   "expectBytes": {
+    "65378": "4e",
+    "65379": "45",
+    "65380": "57",
+    "65381": "53",
+    "65382": "59",
+    "65383": "53",
+    "65384": "20"
+   },
+   "allowedChangedOffsets": [
+    65378,
+    65379,
+    65380,
+    65381,
+    65382,
+    65383,
+    65384,
+    65385,
+    65386,
+    65387,
+    65388,
+    65389,
+    65390,
+    65391,
+    65392,
+    65393
+   ]
+  },
+  {
+   "name": "type VHF/UHF (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "systemType": 1
+   },
+   "expectedDiff": {
+    "65377": "21"
+   },
+   "expectBytes": {
+    "65377": "21"
+   },
+   "allowedChangedOffsets": [
+    65377
+   ]
+  },
+  {
+   "name": "audio boost (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "audioBoost": true
+   },
+   "expectedDiff": {
+    "65377": "2b"
+   },
+   "expectBytes": {
+    "65377": "2b"
+   },
+   "allowedChangedOffsets": [
+    65377
+   ]
+  },
+  {
+   "name": "ltr auto-hr bit (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "ltrAutoHr": true
+   },
+   "expectedDiff": {
+    "65377": "33"
+   },
+   "expectBytes": {
+    "65377": "33"
+   },
+   "allowedChangedOffsets": [
+    65377
+   ]
+  },
+  {
+   "name": "multi site STAT (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "multiSiteMode": 2
+   },
+   "expectedDiff": {
+    "65377": "43"
+   },
+   "expectBytes": {
+    "65377": "43"
+   },
+   "allowedChangedOffsets": [
+    65377
+   ]
+  },
+  {
+   "name": "multi site Off (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "multiSiteMode": 0
+   },
+   "expectedDiff": {
+    "65377": "03"
+   },
+   "expectBytes": {
+    "65377": "03"
+   },
+   "allowedChangedOffsets": [
+    65377
+   ]
+  },
+  {
+   "name": "lcn 1 = 851.025 (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "frequenciesHz": [
+     851025000,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     866987500
+    ]
+   },
+   "expectedDiff": {
+    "65395": "e8"
+   },
+   "expectBytes": {
+    "65395": "e8",
+    "65396": "c6",
+    "65397": "14"
+   },
+   "allowedChangedOffsets": [
+    65395,
+    65396,
+    65397
+   ]
+  },
+  {
+   "name": "lcn 5 straddles two objects (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "frequenciesHz": [
+     851012500,
+     0,
+     0,
+     0,
+     851062500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     866987500
+    ]
+   },
+   "expectedDiff": {
+    "65344": "c7",
+    "65345": "14",
+    "65407": "24"
+   },
+   "expectBytes": {
+    "65407": "24",
+    "65344": "c7",
+    "65345": "14"
+   },
+   "allowedChangedOffsets": [
+    65344,
+    65345,
+    65407
+   ]
+  },
+  {
+   "name": "lcn 32 = 851.0125 (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "frequenciesHz": [
+     851012500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     851012500
+    ]
+   },
+   "expectedDiff": {
+    "65296": "d4",
+    "65297": "c6",
+    "65298": "14"
+   },
+   "expectBytes": {
+    "65296": "d4",
+    "65297": "c6",
+    "65298": "14"
+   },
+   "allowedChangedOffsets": [
+    65296,
+    65297,
+    65298
+   ]
+  },
+  {
+   "name": "lcn 32 cleared (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "frequenciesHz": [
+     851012500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expectedDiff": {
+    "65296": "00",
+    "65297": "00",
+    "65298": "00"
+   },
+   "expectBytes": {
+    "65296": "00",
+    "65297": "00",
+    "65298": "00"
+   },
+   "allowedChangedOffsets": [
+    65296,
+    65297,
+    65298
+   ]
+  },
+  {
+   "name": "cc dwell 7 (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "ccDwell": 7
+   },
+   "expectedDiff": {
+    "65299": "07"
+   },
+   "expectBytes": {
+    "65299": "07"
+   },
+   "allowedChangedOffsets": [
+    65299
+   ]
+  },
+  {
+   "name": "super track off (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "superTrack": false
+   },
+   "expectedDiff": {
+    "65300": "44"
+   },
+   "expectBytes": {
+    "65300": "44"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "digital agc off (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "digitalAgc": false
+   },
+   "expectedDiff": {
+    "65300": "84"
+   },
+   "expectBytes": {
+    "65300": "84"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "lockout (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "lockout": true
+   },
+   "expectedDiff": {
+    "65300": "e4"
+   },
+   "expectBytes": {
+    "65300": "e4"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "nfm (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "nfm": true
+   },
+   "expectedDiff": {
+    "65300": "d4"
+   },
+   "expectBytes": {
+    "65300": "d4"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "attenuator (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "attenuator": true
+   },
+   "expectedDiff": {
+    "65300": "c5"
+   },
+   "expectBytes": {
+    "65300": "c5"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "trunking table custom (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "trunkingTable": 2
+   },
+   "expectedDiff": {
+    "65300": "c8"
+   },
+   "expectBytes": {
+    "65300": "c8"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "trunking table normal (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "trunkingTable": 0
+   },
+   "expectedDiff": {
+    "65300": "c0"
+   },
+   "expectBytes": {
+    "65300": "c0"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "scan all control channels (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "scanAllControlChannels": true
+   },
+   "expectedDiff": {
+    "65300": "c6"
+   },
+   "expectBytes": {
+    "65300": "c6"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "scan all + custom table (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "scanAllControlChannels": true,
+    "trunkingTable": 2
+   },
+   "expectedDiff": {
+    "65300": "ca"
+   },
+   "expectBytes": {
+    "65300": "ca"
+   },
+   "allowedChangedOffsets": [
+    65300
+   ]
+  },
+  {
+   "name": "roam high 100 (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "roamHigh": 100
+   },
+   "expectedDiff": {
+    "65301": "64"
+   },
+   "expectBytes": {
+    "65301": "64"
+   },
+   "allowedChangedOffsets": [
+    65301
+   ]
+  },
+  {
+   "name": "roam low 60 (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "roamLow": 60
+   },
+   "expectedDiff": {
+    "65302": "3c"
+   },
+   "expectBytes": {
+    "65302": "3c"
+   },
+   "allowedChangedOffsets": [
+    65302
+   ]
+  },
+  {
+   "name": "fleet preset E1P5 (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "fleetPreset": 5
+   },
+   "expectedDiff": {
+    "65111": "05"
+   },
+   "expectBytes": {
+    "65111": "05"
+   },
+   "allowedChangedOffsets": [
+    65111
+   ]
+  },
+  {
+   "name": "fleet custom blocks (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "fleetCustom": [
+     8,
+     7,
+     6,
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "expectedDiff": {
+    "65112": "08",
+    "65113": "07",
+    "65114": "06",
+    "65115": "05",
+    "65116": "04",
+    "65117": "03",
+    "65118": "02",
+    "65119": "01"
+   },
+   "expectBytes": {
+    "65112": "08",
+    "65113": "07",
+    "65114": "06",
+    "65115": "05",
+    "65116": "04",
+    "65117": "03",
+    "65118": "02",
+    "65119": "01"
+   },
+   "allowedChangedOffsets": [
+    65112,
+    65113,
+    65114,
+    65115,
+    65116,
+    65117,
+    65118,
+    65119
+   ]
+  },
+  {
+   "name": "table row 2 as saved (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 1,
+      "chHi": 2,
+      "stepHz": 6250,
+      "offset": 300,
+      "baseHz": 100000000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65263": "01",
+    "65265": "02",
+    "65267": "0a",
+    "65270": "2c",
+    "65271": "01",
+    "65273": "71",
+    "65274": "02"
+   },
+   "expectBytes": {
+    "65263": "01",
+    "65265": "02",
+    "65267": "0a",
+    "65270": "2c",
+    "65271": "01",
+    "65273": "71",
+    "65274": "02"
+   },
+   "allowedChangedOffsets": [
+    65263,
+    65265,
+    65267,
+    65270,
+    65271,
+    65273,
+    65274
+   ]
+  },
+  {
+   "name": "table row 0 step 25 kHz (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 25000,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65307": "28"
+   },
+   "expectBytes": {
+    "65307": "28"
+   },
+   "allowedChangedOffsets": [
+    65307
+   ]
+  },
+  {
+   "name": "table row 0 step 160 kHz is 16-bit (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 160000,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65307": "00",
+    "65308": "01"
+   },
+   "expectBytes": {
+    "65307": "00",
+    "65308": "01"
+   },
+   "allowedChangedOffsets": [
+    65307,
+    65308
+   ]
+  },
+  {
+   "name": "table row 1 step 200 kHz (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 200000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65255": "40",
+    "65256": "01"
+   },
+   "expectBytes": {
+    "65255": "40",
+    "65256": "01"
+   },
+   "allowedChangedOffsets": [
+    65255,
+    65256
+   ]
+  },
+  {
+   "name": "table row 3 channels (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 3,
+      "chHi": 4,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65275": "03",
+    "65277": "04"
+   },
+   "expectBytes": {
+    "65275": "03",
+    "65277": "04"
+   },
+   "allowedChangedOffsets": [
+    65275,
+    65277
+   ]
+  },
+  {
+   "name": "table row 4 offset 300 (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 300,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65230": "2c",
+    "65231": "01"
+   },
+   "expectBytes": {
+    "65230": "2c",
+    "65231": "01"
+   },
+   "allowedChangedOffsets": [
+    65230,
+    65231
+   ]
+  },
+  {
+   "name": "table row 15 base 851.0125 (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 851012500
+     }
+    ]
+   },
+   "expectedDiff": {
+    "65108": "d4",
+    "65109": "c6",
+    "65110": "14"
+   },
+   "expectBytes": {
+    "65108": "d4",
+    "65109": "c6",
+    "65110": "14"
+   },
+   "allowedChangedOffsets": [
+    65108,
+    65109,
+    65110
+   ]
+  },
+  {
+   "name": "B edacs narrow (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "systemType": 5
+   },
+   "expectedDiff": {
+    "65057": "0d"
+   },
+   "expectBytes": {
+    "65057": "0d"
+   },
+   "allowedChangedOffsets": [
+    65057
+   ]
+  },
+  {
+   "name": "B narrow invert bit (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "edacsNarrowInvert": true
+   },
+   "expectedDiff": {
+    "65057": "8c"
+   },
+   "expectBytes": {
+    "65057": "8c"
+   },
+   "allowedChangedOffsets": [
+    65057
+   ]
+  },
+  {
+   "name": "B narrow + invert (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "systemType": 5,
+    "edacsNarrowInvert": true
+   },
+   "expectedDiff": {
+    "65057": "8d"
+   },
+   "expectBytes": {
+    "65057": "8d"
+   },
+   "allowedChangedOffsets": [
+    65057
+   ]
+  },
+  {
+   "name": "B lcn 3 (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "frequenciesHz": [
+     851025000,
+     851037500,
+     851050000,
+     0,
+     851075000,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expectedDiff": {
+    "65081": "10",
+    "65082": "c7",
+    "65083": "14"
+   },
+   "expectBytes": {
+    "65081": "10",
+    "65082": "c7",
+    "65083": "14"
+   },
+   "allowedChangedOffsets": [
+    65081,
+    65082,
+    65083
+   ]
+  },
+  {
+   "name": "B cc dwell 2 (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "ccDwell": 2
+   },
+   "expectedDiff": {
+    "6291": "02"
+   },
+   "expectBytes": {
+    "6291": "02"
+   },
+   "allowedChangedOffsets": [
+    6291
+   ]
+  },
+  {
+   "name": "B super track on (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "superTrack": true
+   },
+   "expectedDiff": {
+    "6292": "d0"
+   },
+   "expectBytes": {
+    "6292": "d0"
+   },
+   "allowedChangedOffsets": [
+    6292
+   ]
+  },
+  {
+   "name": "B audio boost off (noise base)",
+   "scene": "noise",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "audioBoost": false
+   },
+   "expectedDiff": {
+    "65057": "04"
+   },
+   "expectBytes": {
+    "65057": "04"
+   },
+   "allowedChangedOffsets": [
+    65057
+   ]
+  },
+  {
+   "name": "tg tag (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "tag": "HELLO"
+   },
+   "expectedDiff": {
+    "6308": "48",
+    "6309": "45",
+    "6310": "4c",
+    "6311": "4c",
+    "6312": "4f",
+    "6313": "20"
+   },
+   "expectBytes": {
+    "6308": "48",
+    "6309": "45",
+    "6310": "4c",
+    "6311": "4c",
+    "6312": "4f",
+    "6313": "20"
+   },
+   "allowedChangedOffsets": [
+    6308,
+    6309,
+    6310,
+    6311,
+    6312,
+    6313,
+    6314,
+    6315,
+    6316,
+    6317,
+    6318,
+    6319,
+    6320,
+    6321,
+    6322,
+    6323
+   ]
+  },
+  {
+   "name": "tg priority (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "priority": true
+   },
+   "expectedDiff": {
+    "6325": "41"
+   },
+   "expectBytes": {
+    "6325": "41"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg lockout (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "lockout": true
+   },
+   "expectedDiff": {
+    "6325": "60"
+   },
+   "expectBytes": {
+    "6325": "60"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg audio boost (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "audioBoost": true
+   },
+   "expectedDiff": {
+    "6325": "c0"
+   },
+   "expectBytes": {
+    "6325": "c0"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg backlight flash (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "backlight": 2
+   },
+   "expectedDiff": {
+    "6325": "50"
+   },
+   "expectBytes": {
+    "6325": "50"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg delay off (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "delayEnabled": false
+   },
+   "expectedDiff": {
+    "6325": "00"
+   },
+   "expectBytes": {
+    "6325": "00"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg private (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "objectType": 1
+   },
+   "expectedDiff": {
+    "6325": "42"
+   },
+   "expectBytes": {
+    "6325": "42"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg flags as saved (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "priority": true,
+    "lockout": true,
+    "audioBoost": true,
+    "backlight": 2
+   },
+   "expectedDiff": {
+    "6325": "f1"
+   },
+   "expectBytes": {
+    "6325": "f1"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg flags + private (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "priority": true,
+    "lockout": true,
+    "audioBoost": true,
+    "backlight": 2,
+    "objectType": 1
+   },
+   "expectedDiff": {
+    "6325": "f3"
+   },
+   "expectBytes": {
+    "6325": "f3"
+   },
+   "allowedChangedOffsets": [
+    6325
+   ]
+  },
+  {
+   "name": "tg delay 4.0 s (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "delayTenths": 40
+   },
+   "expectedDiff": {
+    "6327": "28"
+   },
+   "expectBytes": {
+    "6327": "28"
+   },
+   "allowedChangedOffsets": [
+    6327
+   ]
+  },
+  {
+   "name": "tg alert as saved (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "alarm": 3,
+    "ledLatch": true,
+    "ledColor": 3,
+    "ledFlash": true
+   },
+   "expectedDiff": {
+    "6326": "bb"
+   },
+   "expectBytes": {
+    "6326": "bb"
+   },
+   "allowedChangedOffsets": [
+    6326
+   ]
+  },
+  {
+   "name": "tg id 4321 (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "talkgroupId": 4321
+   },
+   "expectedDiff": {
+    "6332": "e1",
+    "6333": "10"
+   },
+   "expectBytes": {
+    "6332": "e1",
+    "6333": "10"
+   },
+   "allowedChangedOffsets": [
+    6332,
+    6333
+   ]
+  },
+  {
+   "name": "tg wildcard on (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "wildcard": true
+   },
+   "expectedDiff": {
+    "6332": "ff",
+    "6333": "ff",
+    "6334": "ff"
+   },
+   "expectBytes": {
+    "6332": "ff",
+    "6333": "ff",
+    "6334": "ff"
+   },
+   "allowedChangedOffsets": [
+    6332,
+    6333,
+    6334
+   ]
+  },
+  {
+   "name": "tg wildcard off with an id (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 900,
+   "changes": {
+    "wildcard": false,
+    "talkgroupId": 77
+   },
+   "expectedDiff": {
+    "34972": "4d",
+    "34973": "00",
+    "34974": "00"
+   },
+   "expectBytes": {
+    "34972": "4d",
+    "34973": "00",
+    "34974": "00"
+   },
+   "allowedChangedOffsets": [
+    34972,
+    34973,
+    34974
+   ]
+  },
+  {
+   "name": "tg system index 1841 (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "systemIndex": 1841
+   },
+   "expectedDiff": {
+    "6330": "31"
+   },
+   "expectBytes": {
+    "6330": "31",
+    "6331": "07"
+   },
+   "allowedChangedOffsets": [
+    6330,
+    6331
+   ]
+  },
+  {
+   "name": "tg lists 1,5,9,16,17,20 + fav + sky (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "scanLists": [
+     1,
+     5,
+     9,
+     16,
+     17,
+     20
+    ],
+    "favorites": true,
+    "skywarn": true
+   },
+   "expectedDiff": {
+    "6305": "11",
+    "6306": "81",
+    "6307": "79"
+   },
+   "expectBytes": {
+    "6305": "11",
+    "6306": "81",
+    "6307": "39"
+   },
+   "allowedChangedOffsets": [
+    6305,
+    6306,
+    6307
+   ]
+  },
+  {
+   "name": "tg lists cleared (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "scanLists": []
+   },
+   "expectedDiff": {
+    "6305": "00"
+   },
+   "expectBytes": {
+    "6305": "00"
+   },
+   "allowedChangedOffsets": [
+    6305
+   ]
+  },
+  {
+   "name": "tg 6 lists 2,12,20 -> 3 (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 6,
+   "changes": {
+    "scanLists": [
+     3
+    ],
+    "favorites": false
+   },
+   "expectedDiff": {
+    "6337": "04",
+    "6338": "00",
+    "6339": "00"
+   },
+   "expectBytes": {
+    "6337": "04",
+    "6338": "00",
+    "6339": "00"
+   },
+   "allowedChangedOffsets": [
+    6337,
+    6338,
+    6339
+   ]
+  },
+  {
+   "name": "tg 6 not private (noise base)",
+   "scene": "noise",
+   "kind": "talkgroup",
+   "target": 6,
+   "changes": {
+    "objectType": 0
+   },
+   "expectedDiff": {
+    "6357": "89"
+   },
+   "expectBytes": {
+    "6357": "89"
+   },
+   "allowedChangedOffsets": [
+    6357
+   ]
+  }
+ ],
+ "invalid": [
+  {
+   "name": "system: type 7",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "systemType": 7
+   }
+  },
+  {
+   "name": "system: multi site mode 3",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "multiSiteMode": 3
+   }
+  },
+  {
+   "name": "system: tag too long",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "tag": "XXXXXXXXXXXXXXXXX"
+   }
+  },
+  {
+   "name": "system: tag not ascii",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "tag": "caf\u00e9"
+   }
+  },
+  {
+   "name": "system: frequency not a multiple of 625",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "frequenciesHz": [
+     851000001,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     866987500
+    ]
+   }
+  },
+  {
+   "name": "system: 31 frequencies",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "frequenciesHz": [
+     851012500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "system: cc dwell 256",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "ccDwell": 256
+   }
+  },
+  {
+   "name": "system: trunking table 3",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "trunkingTable": 3
+   }
+  },
+  {
+   "name": "system: roam high 256",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "roamHigh": 256
+   }
+  },
+  {
+   "name": "system: fleet preset 18",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "fleetPreset": 18
+   }
+  },
+  {
+   "name": "system: fleet custom 7 entries",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "fleetCustom": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "system: fleet custom value 15",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "fleetCustom": [
+     15,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "system: custom tables 15 rows",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "system: table step not a multiple of 625",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12501,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "system: table step above 200 kHz",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 200625,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "system: table offset 65536",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 65536,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "system: table offset negative",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": -1,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "system: table channel 65536",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 65536,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "system: table base not a multiple of 625",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1851,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851000001
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "system: custom tables on a 4-object system",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "customTables": [
+     {
+      "chLo": 100,
+      "chHi": 200,
+      "stepHz": 12500,
+      "offset": 7,
+      "baseHz": 851012500
+     },
+     {
+      "chLo": 1000,
+      "chHi": 1023,
+      "stepHz": 25000,
+      "offset": 100,
+      "baseHz": 860500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 10,
+      "chHi": 20,
+      "stepHz": 50000,
+      "offset": 40000,
+      "baseHz": 450500000
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     },
+     {
+      "chLo": 0,
+      "chHi": 0,
+      "stepHz": 0,
+      "offset": 0,
+      "baseHz": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "system: fleet preset on a 4-object system",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "fleetPreset": 3
+   }
+  },
+  {
+   "name": "system: fleet custom on a 4-object system",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1841,
+   "changes": {
+    "fleetCustom": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "tg: tag too long",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "tag": "XXXXXXXXXXXXXXXXX"
+   }
+  },
+  {
+   "name": "tg: list 21",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "scanLists": [
+     21
+    ]
+   }
+  },
+  {
+   "name": "tg: list 0",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "scanLists": [
+     0
+    ]
+   }
+  },
+  {
+   "name": "tg: backlight 4",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "backlight": 4
+   }
+  },
+  {
+   "name": "tg: object type 2",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "objectType": 2
+   }
+  },
+  {
+   "name": "tg: delay 256",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "delayTenths": 256
+   }
+  },
+  {
+   "name": "tg: alarm 8",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "alarm": 8
+   }
+  },
+  {
+   "name": "tg: led color 8",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "ledColor": 8
+   }
+  },
+  {
+   "name": "tg: id 65536",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "talkgroupId": 65536
+   }
+  },
+  {
+   "name": "tg: id on a wildcard",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 900,
+   "changes": {
+    "talkgroupId": 5
+   }
+  },
+  {
+   "name": "tg: wildcard off with an id out of range",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 900,
+   "changes": {
+    "wildcard": false,
+    "talkgroupId": 70000
+   }
+  },
+  {
+   "name": "tg: system index 1852",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 5,
+   "changes": {
+    "systemIndex": 1852
+   }
+  }
+ ],
+ "structure": [
+  {
+   "name": "chain: loop",
+   "scene": "damaged:loop",
+   "kind": "system",
+   "target": 1851
+  },
+  {
+   "name": "chain: continuation of another kind",
+   "scene": "damaged:continuation of another kind",
+   "kind": "system",
+   "target": 1851
+  },
+  {
+   "name": "chain: head flag inside a chain",
+   "scene": "damaged:head flag inside a chain",
+   "kind": "system",
+   "target": 1851
+  },
+  {
+   "name": "chain: link out of range",
+   "scene": "damaged:link out of range",
+   "kind": "system",
+   "target": 1851
+  },
+  {
+   "name": "system decode on a talkgroup object",
+   "scene": "clean",
+   "kind": "system",
+   "target": 5
+  },
+  {
+   "name": "talkgroup decode on a system head",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 1851
+  },
+  {
+   "name": "system decode on a continuation object",
+   "scene": "clean",
+   "kind": "system",
+   "target": 1850
+  },
+  {
+   "name": "system decode on a free object",
+   "scene": "clean",
+   "kind": "system",
+   "target": 100
+  },
+  {
+   "name": "object index out of range",
+   "scene": "clean",
+   "kind": "talkgroup",
+   "target": 1852
+  }
+ ],
+ "fuzz": [
+  {
+   "scene": {
+    "table": {
+     "2": "0320",
+     "3": "0420",
+     "4": "ff27",
+     "5": "ff1f",
+     "6": "ff1f",
+     "7": "ff0f",
+     "900": "ff1f",
+     "1841": "0228",
+     "1842": "ff27",
+     "1843": "3227",
+     "1844": "3327",
+     "1845": "3427",
+     "1846": "3527",
+     "1847": "3627",
+     "1848": "3727",
+     "1849": "3827",
+     "1850": "3927",
+     "1851": "3a2f"
+    },
+    "objects": {
+     "2": "026c4400283fcdec06fca4bf4ab9a23bbb4d11d2b819a85ab104392e337bdcfe",
+     "3": "025a4e82de8972540fae61d732b7882fc8a0663d243c64adc2313ef24fd9b6d4",
+     "4": "02716a1f0bd61809321193ae29a44c978afb24192abdfb5b77b0d3e664b059aa",
+     "5": "015bbfff047691a15e99da9f3abd59ed4f91d4ae7f950023faf09ca03fa26b0d",
+     "6": "01cbbb797bba1c4fc58322db2644bbbc15c024d751ac4994cae1f5a5d17cd68e",
+     "7": "22a05c35be36806914f659453703fd8e8f1940931dd4233ea1e45f685c678747",
+     "900": "01b8b394e1e582821e9b853c10772206b2a8d64611065ad2a5ee463ae8c67ae3",
+     "1841": "0282457bb7085ca50048af47dcfb249d916a9a7cf35a20287e4eb2ec588b29c4",
+     "1842": "02cce6036a9b09b0a736d8c6e6d47b1142a48f0d7f8820738a07f83d335ee33a",
+     "1843": "02181463b6e0ce33162b6f9bad06c68a5d5950faefeea6c5c56b8b38a6afed21",
+     "1844": "0266d9ee414d60d917162bf59a6013fcc15453430b325e93cb6af29697160530",
+     "1845": "02fbc57fcc70860bd343b0926f5b75b53c332b333adc0514e5e06afc3e896304",
+     "1846": "020e3b329ec6a100a9c7ac902288fa4b22e07be4c4969c44e4b0f1c8b1f9aa29",
+     "1847": "020d8960f1ebf6961fe31b023a5ca377b2fa2a8042c9438dedd878f59a022566",
+     "1848": "02a99be47f92cf972f80a8f812503d5f4264602ed55cffe41fd3ecb0c99128f0",
+     "1849": "02b52a8d74f184a4f11edc555fd35de16bb463052a11275f2001aaa015fc7613",
+     "1850": "026ba01997a09cfd17072887f7647bd50d476d8f592e26340c9a3f5f2705072d",
+     "1851": "02d008bb44d5817de07301023165485a3af7341584b0403490191ac5b6a4212c"
+    }
+   },
+   "systems": {
+    "1841": {
+     "tag": "E{\ufffd\b\\\ufffd\u0000H\ufffdG\ufffd\ufffd$\ufffd\ufffdj",
+     "systemType": 2,
+     "audioBoost": false,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": true,
+     "multiSiteMode": 0,
+     "frequenciesHz": [
+      3725357500,
+      5167380000,
+      9695088750,
+      1701655000,
+      4424122500,
+      1638442500,
+      9699399375,
+      6757763750,
+      7589559375,
+      7669061250,
+      8604368125,
+      6885395000,
+      192216250,
+      2096355625,
+      10439116875,
+      3209281250,
+      5647121250,
+      627911250,
+      8822028750,
+      5599871250,
+      6585629375,
+      1484383750,
+      7102117500,
+      2547481250,
+      8901111250,
+      115953750,
+      1286790625,
+      1017286875,
+      704325625,
+      1707291875,
+      6197222500,
+      1514806250
+     ],
+     "ccDwell": 25,
+     "superTrack": false,
+     "digitalAgc": false,
+     "lockout": true,
+     "nfm": false,
+     "attenuator": false,
+     "trunkingTable": 2,
+     "scanAllControlChannels": true,
+     "roamHigh": 189,
+     "roamLow": 251,
+     "fleetPreset": null,
+     "fleetCustom": null,
+     "customTables": null
+    },
+    "1851": {
+     "tag": "\b\ufffdD\ufffd\ufffd}\ufffds\u0001\u00021eHZ:\ufffd",
+     "systemType": 0,
+     "audioBoost": false,
+     "ltrAutoHr": true,
+     "edacsNarrowInvert": true,
+     "multiSiteMode": 2,
+     "frequenciesHz": [
+      7230093125,
+      5906600000,
+      8073295625,
+      1378033750,
+      4383067500,
+      6189060000,
+      10387940000,
+      1639534375,
+      4135604375,
+      566636875,
+      5874764375,
+      1563895625,
+      6309792500,
+      1612679375,
+      1844323125,
+      1749281250,
+      9890008125,
+      9897682500,
+      3516818750,
+      3843099375,
+      7390060625,
+      1721181875,
+      3897450625,
+      6963380000,
+      10325380000,
+      85033750,
+      9363785625,
+      8502159375,
+      5250494375,
+      777065000,
+      3901010000,
+      3948201250
+     ],
+     "ccDwell": 46,
+     "superTrack": true,
+     "digitalAgc": true,
+     "lockout": false,
+     "nfm": true,
+     "attenuator": true,
+     "trunkingTable": 1,
+     "scanAllControlChannels": false,
+     "roamHigh": 92,
+     "roamLow": 255,
+     "fleetPreset": 115,
+     "fleetCustom": [
+      138,
+      7,
+      248,
+      61,
+      51,
+      94,
+      227,
+      58
+     ],
+     "customTables": [
+      {
+       "chLo": 8164,
+       "chHi": 60627,
+       "stepHz": 32270000,
+       "offset": 61480,
+       "baseHz": 5613601250
+      },
+      {
+       "chLo": 61792,
+       "chHi": 63211,
+       "stepHz": 5053750,
+       "offset": 539,
+       "baseHz": 6691236250
+      },
+      {
+       "chLo": 45687,
+       "chHi": 11002,
+       "stepHz": 10640000,
+       "offset": 36163,
+       "baseHz": 4949908125
+      },
+      {
+       "chLo": 39669,
+       "chHi": 9474,
+       "stepHz": 383750,
+       "offset": 12859,
+       "baseHz": 6626338750
+      },
+      {
+       "chLo": 43264,
+       "chHi": 44231,
+       "stepHz": 5530000,
+       "offset": 19450,
+       "baseHz": 5073941250
+      },
+      {
+       "chLo": 50404,
+       "chHi": 40086,
+       "stepHz": 36522500,
+       "offset": 51441,
+       "baseHz": 7003150625
+      },
+      {
+       "chLo": 553,
+       "chHi": 50683,
+       "stepHz": 32719375,
+       "offset": 2950,
+       "baseHz": 7219811875
+      },
+      {
+       "chLo": 28562,
+       "chHi": 30043,
+       "stepHz": 9713125,
+       "offset": 13099,
+       "baseHz": 240036250
+      },
+      {
+       "chLo": 58644,
+       "chHi": 27360,
+       "stepHz": 10077500,
+       "offset": 1123,
+       "baseHz": 8904641250
+      },
+      {
+       "chLo": 16878,
+       "chHi": 24653,
+       "stepHz": 3815625,
+       "offset": 62763,
+       "baseHz": 793696250
+      },
+      {
+       "chLo": 49660,
+       "chHi": 21332,
+       "stepHz": 1801875,
+       "offset": 37726,
+       "baseHz": 9929406875
+      },
+      {
+       "chLo": 38806,
+       "chHi": 1302,
+       "stepHz": 350000,
+       "offset": 25364,
+       "baseHz": 8473713750
+      },
+      {
+       "chLo": 5683,
+       "chHi": 28459,
+       "stepHz": 27776875,
+       "offset": 35526,
+       "baseHz": 3291098125
+      },
+      {
+       "chLo": 61434,
+       "chHi": 42734,
+       "stepHz": 31643125,
+       "offset": 14475,
+       "baseHz": 9735623750
+      },
+      {
+       "chLo": 545,
+       "chHi": 59084,
+       "stepHz": 16961875,
+       "offset": 45065,
+       "baseHz": 8856104375
+      },
+      {
+       "chLo": 59078,
+       "chHi": 31700,
+       "stepHz": 10570625,
+       "offset": 3471,
+       "baseHz": 1332559375
+      }
+     ]
+    }
+   },
+   "talkgroups": {
+    "5": {
+     "tag": "\u0004v\ufffd\ufffd^\ufffd\ufffd\ufffd:\ufffdY\ufffdO\ufffd\ufffd\ufffd",
+     "scanLists": [
+      1,
+      2,
+      4,
+      5,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      19,
+      20
+     ],
+     "favorites": true,
+     "skywarn": true,
+     "priority": true,
+     "lockout": false,
+     "delayEnabled": false,
+     "audioBoost": true,
+     "backlight": 2,
+     "objectType": 0,
+     "delayTenths": 35,
+     "alarm": 0,
+     "ledLatch": false,
+     "ledColor": 0,
+     "ledFlash": false,
+     "systemIndex": 41116,
+     "talkgroupId": 41535,
+     "wildcard": false
+    },
+    "6": {
+     "tag": "{\ufffd\u001cO\ufffd\ufffd\"\ufffd&D\ufffd\ufffd\u0015\ufffd$\ufffd",
+     "scanLists": [
+      1,
+      2,
+      4,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      17,
+      20
+     ],
+     "favorites": true,
+     "skywarn": true,
+     "priority": false,
+     "lockout": true,
+     "delayEnabled": false,
+     "audioBoost": true,
+     "backlight": 1,
+     "objectType": 0,
+     "delayTenths": 148,
+     "alarm": 1,
+     "ledLatch": true,
+     "ledColor": 4,
+     "ledFlash": false,
+     "systemIndex": 42485,
+     "talkgroupId": 31953,
+     "wildcard": false
+    },
+    "900": {
+     "tag": "\ufffd\ufffd\ufffd\ufffd\u001e\ufffd\ufffd<\u0010w\"\u0006\ufffd\ufffd\ufffdF",
+     "scanLists": [
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      13,
+      14,
+      16,
+      19
+     ],
+     "favorites": true,
+     "skywarn": false,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": false,
+     "audioBoost": false,
+     "backlight": 0,
+     "objectType": 1,
+     "delayTenths": 210,
+     "alarm": 2,
+     "ledLatch": true,
+     "ledColor": 5,
+     "ledFlash": false,
+     "systemIndex": 14918,
+     "talkgroupId": 50920,
+     "wildcard": false
+    }
+   }
+  },
+  {
+   "scene": {
+    "table": {
+     "2": "0320",
+     "3": "0420",
+     "4": "ff27",
+     "5": "ff1f",
+     "6": "ff1f",
+     "7": "ff0f",
+     "900": "ff1f",
+     "1841": "0228",
+     "1842": "ff27",
+     "1843": "3227",
+     "1844": "3327",
+     "1845": "3427",
+     "1846": "3527",
+     "1847": "3627",
+     "1848": "3727",
+     "1849": "3827",
+     "1850": "3927",
+     "1851": "3a2f"
+    },
+    "objects": {
+     "2": "02437f0313c8d56366b73f772a810631a9d2cc9ece94f1df13b1d4283ef2c38c",
+     "3": "02fd9e1d044f86ce35e26c0ac340cf3abc101d6d7af2935107fd21b8bdc9ee7e",
+     "4": "02c4d7948d6200f51b3d0e077ec302b174c0048685b8451742bb2a8566d2600f",
+     "5": "016c26b2fe02811f39e10639730c024ccf41d9c40e077e086edbd9e7e70d42bd",
+     "6": "01331442e23ed561be2f0a73d8d6c9f546667fb9e21fec7badab6efb3b32cbb8",
+     "7": "4230a894f5b029fc194dec423c8ed5af6265b61a95b28e0de356141673b293db",
+     "900": "017e39a157418d788561fa4c2194d4bf498696eb4c506f04580993cb9f971b13",
+     "1841": "0292ced5a32da8e28b6c06135fd18e6973cf9fd3fd349e57f8355edfc3ac19c1",
+     "1842": "024b7a059e05bf85152918c33d6081367af84a7f26ee728f46c64f5a0a7f4937",
+     "1843": "029dc6e1b34ffa38b57cfba5a9417aa28d23e02a057a067233682fad7233b8fb",
+     "1844": "0236d825daf234a70ee6e5c501158d4fe2c720e61b4a2ee918d594cb62ed1fab",
+     "1845": "02f5ebd342c8b86be277e29e3de1c7a3f58323d5c2aa8b02ad82c45076ba2810",
+     "1846": "0229a259e6b19fe88fadeef5477d11f665658513b813de7e8a13bf9e07f88153",
+     "1847": "0265ab4008b08c6babe7cf707106c2af3691e7bfe8bf576cff7474b914e712e9",
+     "1848": "029764a1ab8ecd1980edb38f2fc2c669c0fdea61ff7ee6b96f1ba45ba97f3c6e",
+     "1849": "022b8ea641d1b4c0a8a6dac509c83ff21cebb7f03df6339f46e55213502419af",
+     "1850": "02245c62f29fa1578712934f18d6b7495c64c37494269ccd22a852f135f0b2f6",
+     "1851": "02d3c83e9f12da2a123306cdffa48f2f33574a0cfe44ac6a7548c21ca924d482"
+    }
+   },
+   "systems": {
+    "1841": {
+     "tag": "\ufffd\ufffd\ufffd-\ufffd\ufffd\ufffdl\u0006\u0013_\ufffd\ufffdis\ufffd",
+     "systemType": 2,
+     "audioBoost": false,
+     "ltrAutoHr": true,
+     "edacsNarrowInvert": true,
+     "multiSiteMode": 0,
+     "frequenciesHz": [
+      2170531875,
+      10172098750,
+      9149153125,
+      1051641875,
+      2744760625,
+      778799375,
+      4089245000,
+      2609823750,
+      5290634375,
+      6930083750,
+      6504451250,
+      9895168750,
+      7253099375,
+      2546052500,
+      5765751250,
+      6512161250,
+      3236498125,
+      2203923750,
+      427021250,
+      8489081875,
+      685476250,
+      5014578125,
+      3341431250,
+      1392164375,
+      8263315000,
+      102228750,
+      6096602500,
+      15768125,
+      2503033125,
+      5162088750,
+      7250361875,
+      194632500
+     ],
+     "ccDwell": 134,
+     "superTrack": true,
+     "digitalAgc": false,
+     "lockout": false,
+     "nfm": false,
+     "attenuator": true,
+     "trunkingTable": 1,
+     "scanAllControlChannels": false,
+     "roamHigh": 184,
+     "roamLow": 69,
+     "fleetPreset": null,
+     "fleetCustom": null,
+     "customTables": null
+    },
+    "1851": {
+     "tag": "\ufffd>\ufffd\u0012\ufffd*\u00123\u0006\ufffd\ufffd\ufffd\ufffd/3W",
+     "systemType": 3,
+     "audioBoost": false,
+     "ltrAutoHr": true,
+     "edacsNarrowInvert": true,
+     "multiSiteMode": 2,
+     "frequenciesHz": [
+      2825927500,
+      4809387500,
+      1177965000,
+      8689385625,
+      1474961250,
+      9928057500,
+      3589379375,
+      6024084375,
+      8769329375,
+      3780114375,
+      4782622500,
+      6395932500,
+      6886848125,
+      2209491250,
+      10104790000,
+      5823201250,
+      8571143750,
+      6912112500,
+      8104103750,
+      2612485625,
+      9630231250,
+      2537074375,
+      6520953750,
+      3395403750,
+      1487371875,
+      109935625,
+      6610654375,
+      8419626875,
+      9728015625,
+      1948111875,
+      4332601250,
+      9625240000
+     ],
+     "ccDwell": 97,
+     "superTrack": true,
+     "digitalAgc": true,
+     "lockout": true,
+     "nfm": true,
+     "attenuator": true,
+     "trunkingTable": 2,
+     "scanAllControlChannels": true,
+     "roamHigh": 126,
+     "roamLow": 230,
+     "fleetPreset": 143,
+     "fleetCustom": [
+      70,
+      198,
+      79,
+      90,
+      10,
+      127,
+      73,
+      55
+     ],
+     "customTables": [
+      {
+       "chLo": 28601,
+       "chHi": 42011,
+       "stepHz": 27096875,
+       "offset": 28220,
+       "baseHz": 7020321250
+      },
+      {
+       "chLo": 2112,
+       "chHi": 36016,
+       "stepHz": 27426875,
+       "offset": 28879,
+       "baseHz": 7947270625
+      },
+      {
+       "chLo": 13999,
+       "chHi": 59281,
+       "stepHz": 37239375,
+       "offset": 27735,
+       "baseHz": 4770079375
+      },
+      {
+       "chLo": 5305,
+       "chHi": 4839,
+       "stepHz": 465625,
+       "offset": 22946,
+       "baseHz": 6541103750
+      },
+      {
+       "chLo": 36840,
+       "chHi": 61101,
+       "stepHz": 11513125,
+       "offset": 62993,
+       "baseHz": 5463903125
+      },
+      {
+       "chLo": 47123,
+       "chHi": 56851,
+       "stepHz": 22158750,
+       "offset": 40639,
+       "baseHz": 5323524375
+      },
+      {
+       "chLo": 595,
+       "chHi": 60405,
+       "stepHz": 10691875,
+       "offset": 27576,
+       "baseHz": 9276141250
+      },
+      {
+       "chLo": 15774,
+       "chHi": 51169,
+       "stepHz": 39301875,
+       "offset": 54563,
+       "baseHz": 5720761250
+      },
+      {
+       "chLo": 44290,
+       "chHi": 50306,
+       "stepHz": 18930000,
+       "offset": 4136,
+       "baseHz": 8856001250
+      },
+      {
+       "chLo": 55845,
+       "chHi": 13554,
+       "stepHz": 2344375,
+       "offset": 50661,
+       "baseHz": 5778720625
+      },
+      {
+       "chLo": 57935,
+       "chHi": 8391,
+       "stepHz": 4463750,
+       "offset": 59694,
+       "baseHz": 6096175000
+      },
+      {
+       "chLo": 25291,
+       "chHi": 8173,
+       "stepHz": 426875,
+       "offset": 57798,
+       "baseHz": 10252751875
+      },
+      {
+       "chLo": 46392,
+       "chHi": 64380,
+       "stepHz": 27143125,
+       "offset": 41594,
+       "baseHz": 9180728125
+      },
+      {
+       "chLo": 1322,
+       "chHi": 1658,
+       "stepHz": 8231250,
+       "offset": 44335,
+       "baseHz": 7544871250
+      },
+      {
+       "chLo": 763,
+       "chHi": 31307,
+       "stepHz": 25283125,
+       "offset": 34239,
+       "baseHz": 989613125
+      },
+      {
+       "chLo": 15811,
+       "chHi": 33120,
+       "stepHz": 19553750,
+       "offset": 32586,
+       "baseHz": 4707543750
+      }
+     ]
+    }
+   },
+   "talkgroups": {
+    "5": {
+     "tag": "\ufffd\u0002\ufffd\u001f9\ufffd\u00069s\f\u0002L\ufffdA\ufffd\ufffd",
+     "scanLists": [
+      3,
+      4,
+      6,
+      7,
+      10,
+      11,
+      14,
+      18
+     ],
+     "favorites": true,
+     "skywarn": true,
+     "priority": true,
+     "lockout": false,
+     "delayEnabled": false,
+     "audioBoost": false,
+     "backlight": 0,
+     "objectType": 1,
+     "delayTenths": 8,
+     "alarm": 6,
+     "ledLatch": true,
+     "ledColor": 7,
+     "ledFlash": false,
+     "systemIndex": 59353,
+     "talkgroupId": 3559,
+     "wildcard": false
+    },
+    "6": {
+     "tag": "\ufffd>\ufffda\ufffd/\ns\ufffd\ufffd\ufffd\ufffdFf\u007f\ufffd",
+     "scanLists": [
+      1,
+      2,
+      5,
+      6,
+      11,
+      13,
+      18
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": true,
+     "lockout": false,
+     "delayEnabled": false,
+     "audioBoost": false,
+     "backlight": 3,
+     "objectType": 1,
+     "delayTenths": 123,
+     "alarm": 4,
+     "ledLatch": true,
+     "ledColor": 6,
+     "ledFlash": true,
+     "systemIndex": 64366,
+     "talkgroupId": 12859,
+     "wildcard": false
+    },
+    "900": {
+     "tag": "WA\ufffdx\ufffda\ufffdL!\ufffd\ufffd\ufffdI\ufffd\ufffd\ufffd",
+     "scanLists": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      12,
+      13,
+      14,
+      17
+     ],
+     "favorites": false,
+     "skywarn": true,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 2,
+     "objectType": 0,
+     "delayTenths": 4,
+     "alarm": 7,
+     "ledLatch": true,
+     "ledColor": 6,
+     "ledFlash": false,
+     "systemIndex": 52115,
+     "talkgroupId": 38815,
+     "wildcard": false
+    }
+   }
+  },
+  {
+   "scene": {
+    "table": {
+     "2": "0320",
+     "3": "0420",
+     "4": "ff27",
+     "5": "ff1f",
+     "6": "ff1f",
+     "7": "ff0f",
+     "900": "ff1f",
+     "1841": "0228",
+     "1842": "ff27",
+     "1843": "3227",
+     "1844": "3327",
+     "1845": "3427",
+     "1846": "3527",
+     "1847": "3627",
+     "1848": "3727",
+     "1849": "3827",
+     "1850": "3927",
+     "1851": "3a2f"
+    },
+    "objects": {
+     "2": "027f16928c1fb3c22500b778942a8db11cafde968576ea8840981f06ad9e25cc",
+     "3": "02e9225f9a4bf2d6bff05d5f9f1867cf0d936a458287e0e5924e750aaa641333",
+     "4": "02c330e86c50fe3d7df5f7c16f67e1d35933079b1b42d9f67325793547cdaecf",
+     "5": "0199dede960871e3b1058b829c65cbb5fc84779954de95a342a11637c521fed7",
+     "6": "01f00021afd80b22c30d6d5702da7ca14a357e593869c915b90d632047430f4a",
+     "7": "ce6d0860bb9df9bc15048edfd1bd381c8258e4c93d5e881e33f14c130b129d40",
+     "900": "015466088d3ab74100d9f65ddb18d5f9034a95f17eaaff0e9d18397659f4b399",
+     "1841": "02c48567ff7a4ada96ceaf0e227495f2f84b518ac7dfb4c6962ecdc24543a259",
+     "1842": "02ce7e11fc91c755422148c0c6dde9c4f50381c82e0963ec4cf0901564d68267",
+     "1843": "0284acd19824255acd0e0fabc929160b1071b6e5fa6708c6da28f8df10cdef50",
+     "1844": "02e68464ad1331cecdfba8bbaa49ba68794ca0def4f33db618814ba8ef859f83",
+     "1845": "02032c88d499b346f93fe07638300df485ce28b25b8c04b5e95d76775ce9f5f9",
+     "1846": "02e83511a70012f2132e760054f014e8789fe5bdd7320add7c13872630ac6b5a",
+     "1847": "0283a510edf8e10a5aa3970d3c2611cf780e441521bbaccb35a621b8083d374e",
+     "1848": "0261fc8bc330bf7bb39aeefce9a6e63208dc70b3e3b4750bc52d6d94d3b6bd47",
+     "1849": "024a256c018fd39139cc72613f13ca91f8718f85929b497830fb724169f1ff09",
+     "1850": "02728da153f1ce2d8898364420fee390678af8927d624fadb6b85006eb1023aa",
+     "1851": "02263d4210ef69d4f6e0eeb0324dfc39c3f04acc3a0f80544f5c165b4c805726"
+    }
+   },
+   "systems": {
+    "1841": {
+     "tag": "\ufffdg\ufffdzJ\ufffd\ufffd\ufffd\ufffd\u000e\"t\ufffd\ufffd\ufffdK",
+     "systemType": 4,
+     "audioBoost": false,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": true,
+     "multiSiteMode": 2,
+     "frequenciesHz": [
+      9166006250,
+      6175792500,
+      7979068750,
+      6646283125,
+      5202295625,
+      5757773750,
+      7974899375,
+      7495703125,
+      1744075000,
+      1175288125,
+      6179629375,
+      9603603125,
+      6236245000,
+      7087059375,
+      8361858750,
+      1429921250,
+      3096699375,
+      7857751250,
+      3906230000,
+      4222819375,
+      6023329375,
+      5335906250,
+      9415764375,
+      4804891250,
+      4123206250,
+      90091875,
+      9510521875,
+      10416707500,
+      10055238125,
+      4577594375,
+      8678624375,
+      294935625
+     ],
+     "ccDwell": 155,
+     "superTrack": false,
+     "digitalAgc": false,
+     "lockout": false,
+     "nfm": true,
+     "attenuator": true,
+     "trunkingTable": 2,
+     "scanAllControlChannels": true,
+     "roamHigh": 66,
+     "roamLow": 217,
+     "fleetPreset": null,
+     "fleetCustom": null,
+     "customTables": null
+    },
+    "1851": {
+     "tag": "=B\u0010\ufffdi\ufffd\ufffd\ufffd\ufffd\ufffd2M\ufffd9\ufffd\ufffd",
+     "systemType": 6,
+     "audioBoost": false,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": false,
+     "multiSiteMode": 1,
+     "frequenciesHz": [
+      623807500,
+      3249360000,
+      3730937500,
+      3584047500,
+      4669783750,
+      3425528125,
+      1876310625,
+      2236245000,
+      10409002500,
+      4242061875,
+      6019926250,
+      3251598125,
+      7565868125,
+      9626610000,
+      6968810000,
+      1527361250,
+      5857507500,
+      2358051875,
+      3991487500,
+      8276999375,
+      4668250625,
+      6001529375,
+      4926976875,
+      4709630000,
+      9888200625,
+      83519375,
+      5733820625,
+      7831161875,
+      6336556875,
+      9584148750,
+      2084903750,
+      4622725000
+     ],
+     "ccDwell": 179,
+     "superTrack": true,
+     "digitalAgc": true,
+     "lockout": true,
+     "nfm": false,
+     "attenuator": true,
+     "trunkingTable": 0,
+     "scanAllControlChannels": true,
+     "roamHigh": 180,
+     "roamLow": 117,
+     "fleetPreset": 236,
+     "fleetCustom": [
+      76,
+      240,
+      144,
+      21,
+      100,
+      214,
+      130,
+      103
+     ],
+     "customTables": [
+      {
+       "chLo": 50443,
+       "chHi": 27949,
+       "stepHz": 33852500,
+       "offset": 18365,
+       "baseHz": 6779361250
+      },
+      {
+       "chLo": 60688,
+       "chHi": 57848,
+       "stepHz": 14406250,
+       "offset": 3479,
+       "baseHz": 702437500
+      },
+      {
+       "chLo": 30927,
+       "chHi": 17422,
+       "stepHz": 5293125,
+       "offset": 52140,
+       "baseHz": 1378273125
+      },
+      {
+       "chLo": 2232,
+       "chHi": 14141,
+       "stepHz": 368750,
+       "offset": 4405,
+       "baseHz": 737384375
+      },
+      {
+       "chLo": 5106,
+       "chHi": 30254,
+       "stepHz": 13440000,
+       "offset": 59412,
+       "baseHz": 9405355000
+      },
+      {
+       "chLo": 55229,
+       "chHi": 2610,
+       "stepHz": 19978125,
+       "offset": 9863,
+       "baseHz": 4410270000
+      },
+      {
+       "chLo": 602,
+       "chHi": 11267,
+       "stepHz": 34005000,
+       "offset": 18099,
+       "baseHz": 9185275625
+      },
+      {
+       "chLo": 14454,
+       "chHi": 3376,
+       "stepHz": 21432500,
+       "offset": 45608,
+       "baseHz": 186296875
+      },
+      {
+       "chLo": 59829,
+       "chHi": 30301,
+       "stepHz": 14794375,
+       "offset": 63989,
+       "baseHz": 5443521250
+      },
+      {
+       "chLo": 44388,
+       "chHi": 12563,
+       "stepHz": 32928750,
+       "offset": 48040,
+       "baseHz": 7630346250
+      },
+      {
+       "chLo": 31080,
+       "chHi": 41036,
+       "stepHz": 39178750,
+       "offset": 46653,
+       "baseHz": 3092655000
+      },
+      {
+       "chLo": 61352,
+       "chHi": 40837,
+       "stepHz": 401875,
+       "offset": 53676,
+       "baseHz": 1521375000
+      },
+      {
+       "chLo": 52570,
+       "chHi": 3854,
+       "stepHz": 32266875,
+       "offset": 2838,
+       "baseHz": 7472810000
+      },
+      {
+       "chLo": 64229,
+       "chHi": 2151,
+       "stepHz": 35003750,
+       "offset": 57336,
+       "baseHz": 9822250000
+      },
+      {
+       "chLo": 592,
+       "chHi": 32462,
+       "stepHz": 40330625,
+       "offset": 21959,
+       "baseHz": 2954441250
+      },
+      {
+       "chLo": 50880,
+       "chHi": 59869,
+       "stepHz": 39322500,
+       "offset": 51329,
+       "baseHz": 4056508750
+      }
+     ]
+    }
+   },
+   "talkgroups": {
+    "5": {
+     "tag": "\ufffd\bq\ufffd\ufffd\u0005\ufffd\ufffd\ufffde\ufffd\ufffd\ufffd\ufffdw\ufffd",
+     "scanLists": [
+      1,
+      4,
+      5,
+      8,
+      10,
+      11,
+      12,
+      13,
+      15,
+      16,
+      18,
+      19,
+      20
+     ],
+     "favorites": true,
+     "skywarn": false,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": true,
+     "backlight": 3,
+     "objectType": 1,
+     "delayTenths": 163,
+     "alarm": 5,
+     "ledLatch": false,
+     "ledColor": 1,
+     "ledFlash": true,
+     "systemIndex": 14102,
+     "talkgroupId": 8645,
+     "wildcard": false
+    },
+    "6": {
+     "tag": "\ufffd\ufffd\u000b\"\ufffd\rmW\u0002\ufffd|\ufffdJ5~Y",
+     "scanLists": [
+      5,
+      6,
+      7,
+      8,
+      17
+     ],
+     "favorites": false,
+     "skywarn": true,
+     "priority": true,
+     "lockout": true,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 1,
+     "objectType": 0,
+     "delayTenths": 21,
+     "alarm": 1,
+     "ledLatch": true,
+     "ledColor": 4,
+     "ledFlash": true,
+     "systemIndex": 8291,
+     "talkgroupId": 17223,
+     "wildcard": false
+    },
+    "900": {
+     "tag": "\ufffd:\ufffdA\u0000\ufffd\ufffd]\ufffd\u0018\ufffd\ufffd\u0003J\ufffd\ufffd",
+     "scanLists": [
+      3,
+      5,
+      7,
+      10,
+      11,
+      14,
+      15,
+      20
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": true,
+     "delayEnabled": false,
+     "audioBoost": true,
+     "backlight": 1,
+     "objectType": 1,
+     "delayTenths": 14,
+     "alarm": 7,
+     "ledLatch": true,
+     "ledColor": 7,
+     "ledFlash": true,
+     "systemIndex": 30265,
+     "talkgroupId": 62553,
+     "wildcard": false
+    }
+   }
+  },
+  {
+   "scene": {
+    "table": {
+     "2": "0320",
+     "3": "0420",
+     "4": "ff27",
+     "5": "ff1f",
+     "6": "ff1f",
+     "7": "ff0f",
+     "900": "ff1f",
+     "1841": "0228",
+     "1842": "ff27",
+     "1843": "3227",
+     "1844": "3327",
+     "1845": "3427",
+     "1846": "3527",
+     "1847": "3627",
+     "1848": "3727",
+     "1849": "3827",
+     "1850": "3927",
+     "1851": "3a2f"
+    },
+    "objects": {
+     "2": "0274952d0ff9a769b747b409bdb93dd3e0c2c16838d915275082abb8a6581ba9",
+     "3": "0257b36995527a04d2d192f8ab77e4f9d9175b264a766c20cf201151dba7e464",
+     "4": "0210ad205bd0301605ddbb91711ddcc15053394eb3f077dc2737885d09693336",
+     "5": "014d6c8e034ad581e0a976176d1f3bb93dd90a5cefe88dde39b6ab6ab30b436f",
+     "6": "01912c4931396a71e3bbb65b9a41f91572343ea05542f4f58a30ffca086218cf",
+     "7": "31dac356337d1e3eacdc1295a34fa7f6b1a8e763c2dd8f32f0a4cbe40e7b022d",
+     "900": "01d8088a512f209e6fb3df3e0849d5539fb5aecb3a02d10a3eba6ad9b77b11b5",
+     "1841": "02f1596e0af9148a7d5d19c5e2132c729343c7aeb55036c85b227b88d47941b2",
+     "1842": "02cbcd55c136cdf78d9ec3a334c31c8ca934c30eef916d4b2e9e1fb2159b920a",
+     "1843": "022d0d2d3b3e441fd58caa9de9cfa27a4cbb86977aabc899a68b547362a10064",
+     "1844": "0249959d51bf8183e1a5ea9f57cdaf31fa4c33f327579304bd70ef163d25372b",
+     "1845": "02e7cd7da35ca4d48921dd209eebc24085370b27a37e3e2d099a0181f3f8fa12",
+     "1846": "02ee36ac7673012928a3c3153d37393a31e16f66c999c4e2f0d1aab868163993",
+     "1847": "02a7a05d7736e64d23e0ea09be29381593c4992db09bcdc30575a7fc17a2799c",
+     "1848": "024ab10a72d1e34ac1f4e5918a0d04e822ce11361cbd02c3d052d6a971255854",
+     "1849": "02d5d362a2dc3eb1f5f02e4d34b49b51a01ace9edd37bd5be87a1207db669f15",
+     "1850": "02daa4caa80d6949ee1845e70927b32ba3d4a6a7da2a54423b55a0b59344cb75",
+     "1851": "027ed6abb078690ceef91f5ca661ff3c9e6a09dc5840bd7313f6d30e594460bd"
+    }
+   },
+   "systems": {
+    "1841": {
+     "tag": "Yn\n\ufffd\u0014\ufffd}]\u0019\ufffd\ufffd\u0013,r\ufffdC",
+     "systemType": 1,
+     "audioBoost": false,
+     "ltrAutoHr": true,
+     "edacsNarrowInvert": true,
+     "multiSiteMode": 3,
+     "frequenciesHz": [
+      3305868750,
+      3759393750,
+      5590261250,
+      2681892500,
+      4751791250,
+      621693125,
+      4327675625,
+      7384274375,
+      7607845625,
+      9208838125,
+      4290841250,
+      894915000,
+      5337624375,
+      6828906875,
+      6926615000,
+      7345761250,
+      3382625625,
+      8602316250,
+      10181570625,
+      9358026875,
+      976955625,
+      3037176875,
+      1328073750,
+      701569375,
+      6875410625,
+      98062500,
+      1338410000,
+      1999416875,
+      9052973750,
+      4651796875,
+      7940498125,
+      2348050000
+     ],
+     "ccDwell": 78,
+     "superTrack": true,
+     "digitalAgc": false,
+     "lockout": true,
+     "nfm": true,
+     "attenuator": true,
+     "trunkingTable": 0,
+     "scanAllControlChannels": true,
+     "roamHigh": 240,
+     "roamLow": 119,
+     "fleetPreset": null,
+     "fleetCustom": null,
+     "customTables": null
+    },
+    "1851": {
+     "tag": "\ufffd\ufffd\ufffdxi\f\ufffd\ufffd\u001f\\\ufffda\ufffd<\ufffdj",
+     "systemType": 6,
+     "audioBoost": true,
+     "ltrAutoHr": true,
+     "edacsNarrowInvert": false,
+     "multiSiteMode": 3,
+     "frequenciesHz": [
+      2635657500,
+      796758125,
+      607353750,
+      3943095625,
+      8929718125,
+      6913702500,
+      3006888125,
+      2830228750,
+      1599024375,
+      6683471875,
+      6867012500,
+      3447496250,
+      3491081250,
+      6050180000,
+      4824842500,
+      8676641250,
+      9037181250,
+      10063558750,
+      3161430000,
+      6377632500,
+      1090610625,
+      9077568750,
+      3757634375,
+      756945000,
+      4212964375,
+      85379375,
+      437966250,
+      9331431250,
+      10025166250,
+      5675823125,
+      9503368125,
+      729301250
+     ],
+     "ccDwell": 54,
+     "superTrack": false,
+     "digitalAgc": false,
+     "lockout": false,
+     "nfm": true,
+     "attenuator": false,
+     "trunkingTable": 2,
+     "scanAllControlChannels": false,
+     "roamHigh": 189,
+     "roamLow": 2,
+     "fleetPreset": 75,
+     "fleetCustom": [
+      46,
+      158,
+      31,
+      178,
+      21,
+      155,
+      146,
+      10
+     ],
+     "customTables": [
+      {
+       "chLo": 53443,
+       "chHi": 54866,
+       "stepHz": 18185625,
+       "offset": 21592,
+       "baseHz": 6580321250
+      },
+      {
+       "chLo": 30557,
+       "chHi": 58934,
+       "stepHz": 5648125,
+       "offset": 2538,
+       "baseHz": 2300438750
+      },
+      {
+       "chLo": 37653,
+       "chHi": 39364,
+       "stepHz": 28188125,
+       "offset": 50125,
+       "baseHz": 6859043125
+      },
+      {
+       "chLo": 6140,
+       "chHi": 31138,
+       "stepHz": 417500,
+       "offset": 44086,
+       "baseHz": 59433750
+      },
+      {
+       "chLo": 10281,
+       "chHi": 50083,
+       "stepHz": 9773125,
+       "offset": 14905,
+       "baseHz": 4582590625
+      },
+      {
+       "chLo": 51558,
+       "chHi": 50329,
+       "stepHz": 38541250,
+       "offset": 47274,
+       "baseHz": 2338305000
+      },
+      {
+       "chLo": 659,
+       "chHi": 52711,
+       "stepHz": 26158125,
+       "offset": 54436,
+       "baseHz": 9057525625
+      },
+      {
+       "chLo": 40480,
+       "chHi": 49899,
+       "stepHz": 21320000,
+       "offset": 9995,
+       "baseHz": 2559781875
+      },
+      {
+       "chLo": 2349,
+       "chHi": 410,
+       "stepHz": 38960625,
+       "offset": 4858,
+       "baseHz": 6114721250
+      },
+      {
+       "chLo": 20893,
+       "chHi": 33215,
+       "stepHz": 36081875,
+       "offset": 40938,
+       "baseHz": 7200854375
+      },
+      {
+       "chLo": 64049,
+       "chHi": 13132,
+       "stepHz": 6391875,
+       "offset": 1171,
+       "baseHz": 9807478125
+      },
+      {
+       "chLo": 15638,
+       "chHi": 14117,
+       "stepHz": 346875,
+       "offset": 11533,
+       "baseHz": 2795236875
+      },
+      {
+       "chLo": 54559,
+       "chHi": 43660,
+       "stepHz": 37378125,
+       "offset": 31394,
+       "baseHz": 5518607500
+      },
+      {
+       "chLo": 31383,
+       "chHi": 51371,
+       "stepHz": 26655625,
+       "offset": 29524,
+       "baseHz": 25821250
+      },
+      {
+       "chLo": 612,
+       "chHi": 52683,
+       "stepHz": 30933125,
+       "offset": 63437,
+       "baseHz": 8012568125
+      },
+      {
+       "chLo": 13475,
+       "chHi": 7363,
+       "stepHz": 27127500,
+       "offset": 3779,
+       "baseHz": 4487989375
+      }
+     ]
+    }
+   },
+   "talkgroups": {
+    "5": {
+     "tag": "\u0003J\ufffd\ufffd\ufffd\ufffdv\u0017m\u001f;\ufffd=\ufffd\n\\",
+     "scanLists": [
+      1,
+      3,
+      4,
+      7,
+      11,
+      12,
+      14,
+      15,
+      18,
+      19,
+      20
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": true,
+     "delayEnabled": true,
+     "audioBoost": true,
+     "backlight": 1,
+     "objectType": 0,
+     "delayTenths": 222,
+     "alarm": 5,
+     "ledLatch": true,
+     "ledColor": 0,
+     "ledFlash": true,
+     "systemIndex": 27307,
+     "talkgroupId": 2995,
+     "wildcard": false
+    },
+    "6": {
+     "tag": "19jq\ufffd\ufffd\ufffd[\ufffdA\ufffd\u0015r4>\ufffd",
+     "scanLists": [
+      1,
+      5,
+      8,
+      11,
+      12,
+      14,
+      17,
+      20
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 0,
+     "objectType": 1,
+     "delayTenths": 245,
+     "alarm": 4,
+     "ledLatch": false,
+     "ledColor": 7,
+     "ledFlash": true,
+     "systemIndex": 51967,
+     "talkgroupId": 25096,
+     "wildcard": false
+    },
+    "900": {
+     "tag": "Q/ \ufffdo\ufffd\ufffd>\bI\ufffdS\ufffd\ufffd\ufffd\ufffd",
+     "scanLists": [
+      4,
+      5,
+      7,
+      8,
+      12,
+      18,
+      20
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": false,
+     "audioBoost": false,
+     "backlight": 0,
+     "objectType": 1,
+     "delayTenths": 10,
+     "alarm": 1,
+     "ledLatch": false,
+     "ledColor": 5,
+     "ledFlash": true,
+     "systemIndex": 55658,
+     "talkgroupId": 31671,
+     "wildcard": false
+    }
+   }
+  },
+  {
+   "scene": {
+    "table": {
+     "2": "0320",
+     "3": "0420",
+     "4": "ff27",
+     "5": "ff1f",
+     "6": "ff1f",
+     "7": "ff0f",
+     "900": "ff1f",
+     "1841": "0228",
+     "1842": "ff27",
+     "1843": "3227",
+     "1844": "3327",
+     "1845": "3427",
+     "1846": "3527",
+     "1847": "3627",
+     "1848": "3727",
+     "1849": "3827",
+     "1850": "3927",
+     "1851": "3a2f"
+    },
+    "objects": {
+     "2": "027437cd7b14529701fd9dec376e2e9c58306fd259e629c8e637badcbf35291c",
+     "3": "02e78161afdf2af39d3db21ae42db10aa6535a8c70f3c48bd16d41002cd0f108",
+     "4": "029594e1869d10192d9a79cf15c4952dd8eef14dfb5cc40d5e96792428e4bbde",
+     "5": "0106d966f38cc28f68cf21f5dc3c2feb3219fec93f2556b1c0485cdf7b9df8b2",
+     "6": "0126e9381107d7ab075048456bb4d67d181fd486cc549f7af4662f8a2d2bcf16",
+     "7": "e2e10ccbdea682b20e086c49f79dd28ab0050431ec63a12e04f4e8d94b5faf6d",
+     "900": "01fc52d522dd100e2f842b23dca575abc76ec0cf014e582687d127db312d1bf5",
+     "1841": "02394858995fd57fc3283faf250e456f6eaa3681211d60623ebcbbef7b0956f5",
+     "1842": "02198929866a5e471f22101a1accc9bf6b566eba142fc3a9cb63f12902bf844d",
+     "1843": "0212ac9f33a0615224f1935542fc2370228cccf54e49fe19dfb8731d47a9101e",
+     "1844": "02dd4d61c092a7e1fe1c64f4b942dbf760b3949b5b45af784d88abc7106e031a",
+     "1845": "027ebde185f961c06f736da6c900befd7fc5d96e8439f1f552c48cdb26f98d75",
+     "1846": "0292f31c83bab6b4daffc6a10c8597ad964e1a1d199cd14f65296677c69363a6",
+     "1847": "02790aa246aca2c1048ccf23d760757e267519c772e64bdabe0556d1cb19481b",
+     "1848": "02cb4649d7cf74fb16e613dc74326df635dd69ee8357d366cc26615d6875adf5",
+     "1849": "02394c56c9f41e0a9660bd1d03159046f8999c9f5cc3a1642493ae8eb4d2c2fc",
+     "1850": "024d7603f6ac21b34333be41d9d4cff3f4e908aefa27a7e516f6d4c78a663f25",
+     "1851": "02fbaf6f69d4f97a4656ebe55f6279f17c12827bdc506470df9079d61e889318"
+    }
+   },
+   "systems": {
+    "1841": {
+     "tag": "HX\ufffd_\ufffd\u007f\ufffd(?\ufffd%\u000eEon\ufffd",
+     "systemType": 1,
+     "audioBoost": true,
+     "ltrAutoHr": true,
+     "edacsNarrowInvert": false,
+     "multiSiteMode": 1,
+     "frequenciesHz": [
+      1193200625,
+      2555260000,
+      9819477500,
+      3524076875,
+      4751833125,
+      5070914375,
+      6198092500,
+      6471200625,
+      4514547500,
+      3629468750,
+      8619390000,
+      1716215625,
+      2289725000,
+      7858676250,
+      1153473125,
+      5320801250,
+      9162140625,
+      6469626250,
+      1093478125,
+      7257262500,
+      3426246250,
+      4609976250,
+      5724951875,
+      2679970625,
+      8526720000,
+      83350625,
+      9239773125,
+      680563750,
+      6315055625,
+      893355625,
+      1867162500,
+      9909575000
+     ],
+     "ccDwell": 77,
+     "superTrack": true,
+     "digitalAgc": true,
+     "lockout": true,
+     "nfm": true,
+     "attenuator": true,
+     "trunkingTable": 2,
+     "scanAllControlChannels": true,
+     "roamHigh": 92,
+     "roamLow": 196,
+     "fleetPreset": null,
+     "fleetCustom": null,
+     "customTables": null
+    },
+    "1851": {
+     "tag": "\ufffdoi\ufffd\ufffdzFV\ufffd\ufffd_by\ufffd|\u0012",
+     "systemType": 3,
+     "audioBoost": true,
+     "ltrAutoHr": true,
+     "edacsNarrowInvert": true,
+     "multiSiteMode": 3,
+     "frequenciesHz": [
+      3312076875,
+      9152062500,
+      8784890000,
+      6042898750,
+      3154255000,
+      10076713750,
+      7337227500,
+      7790601875,
+      8718280625,
+      10033249375,
+      7128465625,
+      6846716250,
+      10079823125,
+      5684452500,
+      1525663750,
+      3122081250,
+      10026453750,
+      6145618750,
+      1218140000,
+      5901601875,
+      6306603750,
+      3793857500,
+      4121881875,
+      7150582500,
+      8630488750,
+      122361250,
+      3001406875,
+      4784614375,
+      9424476875,
+      4786571875,
+      10093631250,
+      4336193125
+     ],
+     "ccDwell": 238,
+     "superTrack": true,
+     "digitalAgc": false,
+     "lockout": false,
+     "nfm": false,
+     "attenuator": true,
+     "trunkingTable": 0,
+     "scanAllControlChannels": true,
+     "roamHigh": 87,
+     "roamLow": 211,
+     "fleetPreset": 169,
+     "fleetCustom": [
+      203,
+      99,
+      241,
+      41,
+      2,
+      191,
+      132,
+      77
+     ],
+     "customTables": [
+      {
+       "chLo": 52326,
+       "chHi": 24870,
+       "stepHz": 16698125,
+       "offset": 62893,
+       "baseHz": 428961250
+      },
+      {
+       "chLo": 18082,
+       "chHi": 41644,
+       "stepHz": 760625,
+       "offset": 9167,
+       "baseHz": 4807814375
+      },
+      {
+       "chLo": 9854,
+       "chHi": 6517,
+       "stepHz": 18364375,
+       "offset": 55883,
+       "baseHz": 3523478750
+      },
+      {
+       "chLo": 52177,
+       "chHi": 18457,
+       "stepHz": 336875,
+       "offset": 7411,
+       "baseHz": 7484561875
+      },
+      {
+       "chLo": 55988,
+       "chHi": 50943,
+       "stepHz": 2020625,
+       "offset": 44439,
+       "baseHz": 1077533750
+      },
+      {
+       "chLo": 6429,
+       "chHi": 53660,
+       "stepHz": 16209375,
+       "offset": 30566,
+       "baseHz": 4078683750
+      },
+      {
+       "chLo": 678,
+       "chHi": 48510,
+       "stepHz": 21420625,
+       "offset": 49249,
+       "baseHz": 4483109375
+      },
+      {
+       "chLo": 51622,
+       "chHi": 48640,
+       "stepHz": 20478125,
+       "offset": 28377,
+       "baseHz": 9880562500
+      },
+      {
+       "chLo": 21237,
+       "chHi": 36036,
+       "stepHz": 6216875,
+       "offset": 30093,
+       "baseHz": 3189281250
+      },
+      {
+       "chLo": 49249,
+       "chHi": 42898,
+       "stepHz": 40780625,
+       "offset": 62564,
+       "baseHz": 8980915625
+      },
+      {
+       "chLo": 24823,
+       "chHi": 38067,
+       "stepHz": 14656875,
+       "offset": 30895,
+       "baseHz": 7025968125
+      },
+      {
+       "chLo": 4295,
+       "chHi": 878,
+       "stepHz": 336250,
+       "offset": 40876,
+       "baseHz": 3998751875
+      },
+      {
+       "chLo": 9298,
+       "chHi": 37873,
+       "stepHz": 10613125,
+       "offset": 28707,
+       "baseHz": 8378261250
+      },
+      {
+       "chLo": 20213,
+       "chHi": 65097,
+       "stepHz": 35695625,
+       "offset": 7539,
+       "baseHz": 682444375
+      },
+      {
+       "chLo": 542,
+       "chHi": 35097,
+       "stepHz": 21465625,
+       "offset": 18270,
+       "baseHz": 660819375
+      },
+      {
+       "chLo": 6682,
+       "chHi": 51660,
+       "stepHz": 17239375,
+       "offset": 47726,
+       "baseHz": 7994732500
+      }
+     ]
+    }
+   },
+   "talkgroups": {
+    "5": {
+     "tag": "\ufffd\ufffd\ufffd\ufffdh\ufffd!\ufffd\ufffd</\ufffd2\u0019\ufffd\ufffd",
+     "scanLists": [
+      2,
+      3,
+      9,
+      12,
+      13,
+      15,
+      16,
+      18,
+      19
+     ],
+     "favorites": false,
+     "skywarn": true,
+     "priority": true,
+     "lockout": true,
+     "delayEnabled": false,
+     "audioBoost": false,
+     "backlight": 0,
+     "objectType": 0,
+     "delayTenths": 177,
+     "alarm": 6,
+     "ledLatch": false,
+     "ledColor": 5,
+     "ledFlash": false,
+     "systemIndex": 57180,
+     "talkgroupId": 40315,
+     "wildcard": false
+    },
+    "6": {
+     "tag": "\u0011\u0007\ufffd\ufffd\u0007PHEk\ufffd\ufffd}\u0018\u001f\ufffd\ufffd",
+     "scanLists": [
+      2,
+      3,
+      6,
+      9,
+      12,
+      14,
+      15,
+      16,
+      20
+     ],
+     "favorites": true,
+     "skywarn": true,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 2,
+     "objectType": 0,
+     "delayTenths": 122,
+     "alarm": 7,
+     "ledLatch": true,
+     "ledColor": 1,
+     "ledFlash": true,
+     "systemIndex": 35375,
+     "talkgroupId": 11053,
+     "wildcard": false
+    },
+    "900": {
+     "tag": "\"\ufffd\u0010\u000e/\ufffd+#\ufffd\ufffdu\ufffd\ufffdn\ufffd\ufffd",
+     "scanLists": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      10,
+      13,
+      15,
+      17,
+      19
+     ],
+     "favorites": true,
+     "skywarn": false,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 1,
+     "objectType": 1,
+     "delayTenths": 38,
+     "alarm": 0,
+     "ledLatch": true,
+     "ledColor": 5,
+     "ledFlash": false,
+     "systemIndex": 56103,
+     "talkgroupId": 11569,
+     "wildcard": false
+    }
+   }
+  },
+  {
+   "scene": {
+    "table": {
+     "2": "0320",
+     "3": "0420",
+     "4": "ff27",
+     "5": "ff1f",
+     "6": "ff1f",
+     "7": "ff0f",
+     "900": "ff1f",
+     "1841": "0228",
+     "1842": "ff27",
+     "1843": "3227",
+     "1844": "3327",
+     "1845": "3427",
+     "1846": "3527",
+     "1847": "3627",
+     "1848": "3727",
+     "1849": "3827",
+     "1850": "3927",
+     "1851": "3a2f"
+    },
+    "objects": {
+     "2": "021c3e407de81be16104ebebf96f0299f07b0225cc7aefff22ebcbe716581c2c",
+     "3": "0291ed69fc30ee7b9a22c0378dc358e72cc36eb4c715c271dfbe3cb4b8f37e38",
+     "4": "02c35c47381731c7048de338005eb3d43fcb7758dff9cc19e1847386b1199487",
+     "5": "01d788b7c62cfbc861e8c0b193f0f234c2489f4fb85bcc8b63309eb3b0445f93",
+     "6": "017d388fc1912bb5f63ca0144ea8d69acd745eb1b0c5e3e9422a1f25df90a729",
+     "7": "5de35ad92dfb06078fcafc42bf01c8bed2c0ac88ed22655c3618dc6cbb1f3afb",
+     "900": "010802e138f0a0d56851845b83d6fd2248ad62c365741b194628ae36a9388f98",
+     "1841": "0252946c28e6bddd1c1249d30f339f7710ccc0724daba45354a1d1423351c4bd",
+     "1842": "0218bef5beb8977e5f0c0d8ca0d6f21d34770c31879cb308a35fe8580189a18b",
+     "1843": "025f9f27a92dcf47105e51059aa6603baa832dffffabba0dff9326b17c45d1c0",
+     "1844": "02e9ac89e2a6259d7811a22cf862de13e058c8ae272f6d0389afa17234fe165b",
+     "1845": "023f172577d2484ef11eccf6735fc9cebf6a8c6a143d0b4a56c7cb9018fb07e8",
+     "1846": "025cd30635585a6bcc35aaed93becd639ebc29520adfcc8732b1aaa8a339671d",
+     "1847": "021e6b246e990b1ea98f31dd8da6b40e8b88295b03629b96220baec1e9cc55b0",
+     "1848": "026fa7d0fbf2c4708d5f11a81bb2955cd5aa6ea2879f19cff1c5c5f8a468021a",
+     "1849": "02ff2078cb23ffcd2eb0809b9b4ff244083944d369e8d7a093a62000d70a0881",
+     "1850": "020cfa3ec201eab961a5fa852e259a01df5f3885060c68b93ffef1ea4eb58ca1",
+     "1851": "02cae7df2be81814635eed6ff3233059ee53eb7392fe2e8b9e559cfce14770ee"
+    }
+   },
+   "systems": {
+    "1841": {
+     "tag": "\ufffdl(\ufffd\ufffd\ufffd\u001c\u0012I\ufffd\u000f3\ufffdw\u0010\ufffd",
+     "systemType": 2,
+     "audioBoost": false,
+     "ltrAutoHr": true,
+     "edacsNarrowInvert": false,
+     "multiSiteMode": 2,
+     "frequenciesHz": [
+      7016551250,
+      3454022500,
+      2736900625,
+      8041151875,
+      1147318125,
+      5130278750,
+      9220465000,
+      9626300625,
+      4586546875,
+      9854881250,
+      1515916875,
+      9809087500,
+      9631199375,
+      938206875,
+      1806775000,
+      9730721250,
+      2006465625,
+      6327668750,
+      2283541250,
+      3635768125,
+      7994384375,
+      8179908750,
+      4659533125,
+      2488139375,
+      9982832500,
+      90958750,
+      2923001875,
+      2010755000,
+      5776124375,
+      9101875,
+      8712218750,
+      4906759375
+     ],
+     "ccDwell": 88,
+     "superTrack": true,
+     "digitalAgc": true,
+     "lockout": false,
+     "nfm": true,
+     "attenuator": true,
+     "trunkingTable": 2,
+     "scanAllControlChannels": true,
+     "roamHigh": 249,
+     "roamLow": 204,
+     "fleetPreset": null,
+     "fleetCustom": null,
+     "customTables": null
+    },
+    "1851": {
+     "tag": "\ufffd\ufffd+\ufffd\u0018\u0014c^\ufffdo\ufffd#0Y\ufffdS",
+     "systemType": 2,
+     "audioBoost": true,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": true,
+     "multiSiteMode": 2,
+     "frequenciesHz": [
+      10427271875,
+      6493948750,
+      10346933125,
+      4599020625,
+      491988750,
+      7956316250,
+      7615040625,
+      10266460625,
+      1522963125,
+      9134336250,
+      5456699375,
+      4261763750,
+      10414035625,
+      3232470625,
+      6617073125,
+      1351521250,
+      1466155000,
+      1917119375,
+      6369390000,
+      9925056875,
+      2336042500,
+      4334602500,
+      6588145000,
+      1337371875,
+      444000000,
+      102565000,
+      8546469375,
+      8067036875,
+      3913830000,
+      1132810625,
+      3792271250,
+      4532933125
+     ],
+     "ccDwell": 162,
+     "superTrack": true,
+     "digitalAgc": false,
+     "lockout": false,
+     "nfm": false,
+     "attenuator": true,
+     "trunkingTable": 1,
+     "scanAllControlChannels": true,
+     "roamHigh": 159,
+     "roamLow": 25,
+     "fleetPreset": 8,
+     "fleetCustom": [
+      163,
+      95,
+      232,
+      88,
+      1,
+      137,
+      161,
+      139
+     ],
+     "customTables": [
+      {
+       "chLo": 61903,
+       "chHi": 50629,
+       "stepHz": 26395000,
+       "offset": 6658,
+       "baseHz": 4387521250
+      },
+      {
+       "chLo": 28196,
+       "chHi": 2969,
+       "stepHz": 27058750,
+       "offset": 56625,
+       "baseHz": 7399448125
+      },
+      {
+       "chLo": 35598,
+       "chHi": 10632,
+       "stepHz": 536875,
+       "offset": 38555,
+       "baseHz": 7128821250
+      },
+      {
+       "chLo": 59841,
+       "chHi": 21964,
+       "stepHz": 430000,
+       "offset": 1747,
+       "baseHz": 3700513125
+      },
+      {
+       "chLo": 52331,
+       "chHi": 43573,
+       "stepHz": 23668125,
+       "offset": 25549,
+       "baseHz": 1709538750
+      },
+      {
+       "chLo": 2642,
+       "chHi": 52447,
+       "stepHz": 8084375,
+       "offset": 43178,
+       "baseHz": 4228101875
+      },
+      {
+       "chLo": 541,
+       "chHi": 5951,
+       "stepHz": 19063125,
+       "offset": 20040,
+       "baseHz": 8360790625
+      },
+      {
+       "chLo": 29686,
+       "chHi": 51551,
+       "stepHz": 30688750,
+       "offset": 27276,
+       "baseHz": 460332500
+      },
+      {
+       "chLo": 22090,
+       "chHi": 52167,
+       "stepHz": 3930000,
+       "offset": 59399,
+       "baseHz": 7082401250
+      },
+      {
+       "chLo": 57993,
+       "chHi": 9638,
+       "stepHz": 19298125,
+       "offset": 11426,
+       "baseHz": 9108955000
+      },
+      {
+       "chLo": 57363,
+       "chHi": 51288,
+       "stepHz": 6348750,
+       "offset": 877,
+       "baseHz": 6622645625
+      },
+      {
+       "chLo": 13426,
+       "chHi": 5886,
+       "stepHz": 376875,
+       "offset": 10143,
+       "baseHz": 8486025625
+      },
+      {
+       "chLo": 4167,
+       "chHi": 20830,
+       "stepHz": 24643125,
+       "offset": 15200,
+       "baseHz": 1864266250
+      },
+      {
+       "chLo": 65535,
+       "chHi": 47787,
+       "stepHz": 40808125,
+       "offset": 45350,
+       "baseHz": 8571757500
+      },
+      {
+       "chLo": 704,
+       "chHi": 48664,
+       "stepHz": 30553125,
+       "offset": 32407,
+       "baseHz": 534459375
+      },
+      {
+       "chLo": 41100,
+       "chHi": 62166,
+       "stepHz": 8338125,
+       "offset": 12556,
+       "baseHz": 7356884375
+      }
+     ]
+    }
+   },
+   "talkgroups": {
+    "5": {
+     "tag": "\ufffd,\ufffd\ufffda\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd4\ufffdH\ufffdO",
+     "scanLists": [
+      1,
+      2,
+      3,
+      5,
+      7,
+      8,
+      12,
+      16,
+      17,
+      18,
+      19
+     ],
+     "favorites": true,
+     "skywarn": true,
+     "priority": true,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 3,
+     "objectType": 1,
+     "delayTenths": 139,
+     "alarm": 4,
+     "ledLatch": true,
+     "ledColor": 4,
+     "ledFlash": true,
+     "systemIndex": 45982,
+     "talkgroupId": 17584,
+     "wildcard": false
+    },
+    "6": {
+     "tag": "\ufffd\ufffd+\ufffd\ufffd<\ufffd\u0014N\ufffd\ufffd\ufffd\ufffdt^\ufffd",
+     "scanLists": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      12,
+      13,
+      14,
+      17,
+      18,
+      19,
+      20
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": true,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": true,
+     "backlight": 0,
+     "objectType": 0,
+     "delayTenths": 233,
+     "alarm": 3,
+     "ledLatch": false,
+     "ledColor": 6,
+     "ledFlash": true,
+     "systemIndex": 9503,
+     "talkgroupId": 37087,
+     "wildcard": false
+    },
+    "900": {
+     "tag": "8\ufffd\ufffd\ufffdhQ\ufffd[\ufffd\ufffd\ufffd\"H\ufffdb\ufffd",
+     "scanLists": [
+      4,
+      10,
+      17
+     ],
+     "favorites": false,
+     "skywarn": true,
+     "priority": false,
+     "lockout": true,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 2,
+     "objectType": 0,
+     "delayTenths": 25,
+     "alarm": 3,
+     "ledLatch": true,
+     "ledColor": 1,
+     "ledFlash": false,
+     "systemIndex": 13998,
+     "talkgroupId": 14505,
+     "wildcard": false
+    }
+   }
+  },
+  {
+   "scene": {
+    "table": {
+     "2": "0320",
+     "3": "0420",
+     "4": "ff27",
+     "5": "ff1f",
+     "6": "ff1f",
+     "7": "ff0f",
+     "900": "ff1f",
+     "1841": "0228",
+     "1842": "ff27",
+     "1843": "3227",
+     "1844": "3327",
+     "1845": "3427",
+     "1846": "3527",
+     "1847": "3627",
+     "1848": "3727",
+     "1849": "3827",
+     "1850": "3927",
+     "1851": "3a2f"
+    },
+    "objects": {
+     "2": "02e5fd3f67646461000c5484a9e4387fc270c2631ae589b1ee23ea9875f7e897",
+     "3": "0225002887f491454579d438f344c280ff2a19b9515931df3feb20d935c2c3b6",
+     "4": "029148f3c3640a51c6bd632b92de56e49a31b43239e0d602461af2b71b1d1afd",
+     "5": "01e08891a74083a3ccec9d0ce70c370bd6a11b2004efce45d1fbb63fbb09af2f",
+     "6": "016066c6ecba112165e0b97abbb4be927d2c31bda43a5a1ac3ad87353622ad01",
+     "7": "de2a473e4abc8d154b64a4efddb701c7f15f32b24448f96928dbd70bbf33d74e",
+     "900": "0123f55cd0365a988278c9da8cda2406244bf7c0926f2eff1fd106ad2df7c6ed",
+     "1841": "02516190b8e0412976548ccf0453c858effb9c8a3680c2b3f3511f9c9bbc5fa7",
+     "1842": "022793ac7af7c08bee6ec6fee7afb1c65abdcad3df62b27017212903a16db129",
+     "1843": "02095ef9821b3f32947fb3ef5f7169516d492cd41bb82161f9e9e83e892d13b1",
+     "1844": "02660b690ab25b7746463f7abd679b31d9f7abdc847a02bfa8051d2d7bd5f359",
+     "1845": "02aa8a6381d19de771894428a9eeff461375531bb7d1489959a38ad79f7cd0e8",
+     "1846": "02820871a9c4c2e99ea48c859dce360cd74e9d948af62abd5f1d9156837aab62",
+     "1847": "02efe77275d7a4dd44f84bdd729ad149ba19d09e9ceacc856a621f964529062d",
+     "1848": "026e78a382dfb373696f6f4d862999eecd52b81ec0115056a038462a3dbaeb57",
+     "1849": "02d24e41d4b85bbe0cdf5b00af6a8fd13935764e35d6d701c3fd968722c4704c",
+     "1850": "02c8d2b3bdb64a8da951f1405a2c9e4bcddedbb878b4b82278c53c8f0ea86e47",
+     "1851": "0282c0edc5c7d49ed4f1f2896023d368717a55e151b97d008e723ab4e62f0f59"
+    }
+   },
+   "systems": {
+    "1841": {
+     "tag": "a\ufffd\ufffd\ufffdA)vT\ufffd\ufffd\u0004S\ufffdX\ufffd\ufffd",
+     "systemType": 1,
+     "audioBoost": false,
+     "ltrAutoHr": true,
+     "edacsNarrowInvert": false,
+     "multiSiteMode": 2,
+     "frequenciesHz": [
+      5251606250,
+      9982041250,
+      6394770625,
+      3921376875,
+      9380264375,
+      4229118125,
+      3989182500,
+      3442560000,
+      9366002500,
+      7966595000,
+      4086150000,
+      5648176250,
+      1471790625,
+      4816786250,
+      6222234375,
+      5921250,
+      10015865000,
+      2837370625,
+      2327755625,
+      7957271875,
+      1761200000,
+      3347375625,
+      9141975625,
+      1348359375,
+      7954855625,
+      111161875,
+      9964890625,
+      425721875,
+      7773170625,
+      5987101875,
+      9352778750,
+      7380736250
+     ],
+     "ccDwell": 50,
+     "superTrack": false,
+     "digitalAgc": false,
+     "lockout": true,
+     "nfm": true,
+     "attenuator": true,
+     "trunkingTable": 2,
+     "scanAllControlChannels": false,
+     "roamHigh": 224,
+     "roamLow": 214,
+     "fleetPreset": null,
+     "fleetCustom": null,
+     "customTables": null
+    },
+    "1851": {
+     "tag": "\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd`#\ufffdhqz",
+     "systemType": 2,
+     "audioBoost": false,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": true,
+     "multiSiteMode": 0,
+     "frequenciesHz": [
+      7590700625,
+      5816398125,
+      7382151250,
+      622063750,
+      8192375625,
+      7770211250,
+      5787313750,
+      9884425625,
+      1816680000,
+      8408898750,
+      7571818750,
+      7565515000,
+      8088341250,
+      596357500,
+      2925865000,
+      3228481250,
+      7570600625,
+      521976875,
+      14699375,
+      5874349375,
+      2180130625,
+      2183433750,
+      75493750,
+      6184601875,
+      8033684375,
+      94150000,
+      6695748750,
+      7367601250,
+      4563431875,
+      5501029375,
+      9772985625,
+      7549888125
+     ],
+     "ccDwell": 30,
+     "superTrack": true,
+     "digitalAgc": true,
+     "lockout": false,
+     "nfm": false,
+     "attenuator": false,
+     "trunkingTable": 0,
+     "scanAllControlChannels": false,
+     "roamHigh": 17,
+     "roamLow": 80,
+     "fleetPreset": 112,
+     "fleetCustom": [
+      23,
+      33,
+      41,
+      3,
+      161,
+      109,
+      177,
+      41
+     ],
+     "customTables": [
+      {
+       "chLo": 41046,
+       "chHi": 17976,
+       "stepHz": 9786250,
+       "offset": 22507,
+       "baseHz": 9500001250
+      },
+      {
+       "chLo": 30066,
+       "chHi": 42199,
+       "stepHz": 11018125,
+       "offset": 56651,
+       "baseHz": 8585351250
+      },
+      {
+       "chLo": 47689,
+       "chHi": 53273,
+       "stepHz": 25058750,
+       "offset": 34252,
+       "baseHz": 1285506250
+      },
+      {
+       "chLo": 17814,
+       "chHi": 1577,
+       "stepHz": 348125,
+       "offset": 28936,
+       "baseHz": 7977705625
+      },
+      {
+       "chLo": 40681,
+       "chHi": 36004,
+       "stepHz": 25203125,
+       "offset": 3126,
+       "baseHz": 6443334375
+      },
+      {
+       "chLo": 35476,
+       "chHi": 10998,
+       "stepHz": 15318125,
+       "offset": 22161,
+       "baseHz": 7023761875
+      },
+      {
+       "chLo": 610,
+       "chHi": 35498,
+       "stepHz": 20701875,
+       "offset": 59293,
+       "baseHz": 2807270625
+      },
+      {
+       "chLo": 43304,
+       "chHi": 65518,
+       "stepHz": 3083750,
+       "offset": 6995,
+       "baseHz": 2982674375
+      },
+      {
+       "chLo": 22937,
+       "chHi": 35491,
+       "stepHz": 25574375,
+       "offset": 59600,
+       "baseHz": 466881250
+      },
+      {
+       "chLo": 2665,
+       "chHi": 23474,
+       "stepHz": 11274375,
+       "offset": 31295,
+       "baseHz": 6365398125
+      },
+      {
+       "chLo": 55601,
+       "chHi": 44023,
+       "stepHz": 21257500,
+       "offset": 48898,
+       "baseHz": 1188745000
+      },
+      {
+       "chLo": 31533,
+       "chHi": 62421,
+       "stepHz": 375625,
+       "offset": 63838,
+       "baseHz": 2584881250
+      },
+      {
+       "chLo": 37938,
+       "chHi": 45951,
+       "stepHz": 15349375,
+       "offset": 20841,
+       "baseHz": 1813988125
+      },
+      {
+       "chLo": 7124,
+       "chHi": 8632,
+       "stepHz": 39900625,
+       "offset": 16104,
+       "baseHz": 785525625
+      },
+      {
+       "chLo": 689,
+       "chHi": 37671,
+       "stepHz": 19627500,
+       "offset": 35776,
+       "baseHz": 8127828750
+      },
+      {
+       "chLo": 59390,
+       "chHi": 45487,
+       "stepHz": 14523750,
+       "offset": 54218,
+       "baseHz": 7306699375
+      }
+     ]
+    }
+   },
+   "talkgroups": {
+    "5": {
+     "tag": "\ufffd@\ufffd\ufffd\ufffd\ufffd\ufffd\f\ufffd\f7\u000b\ufffd\ufffd\u001b",
+     "scanLists": [
+      6,
+      7,
+      8,
+      12,
+      16,
+      17
+     ],
+     "favorites": true,
+     "skywarn": false,
+     "priority": true,
+     "lockout": true,
+     "delayEnabled": true,
+     "audioBoost": true,
+     "backlight": 1,
+     "objectType": 1,
+     "delayTenths": 69,
+     "alarm": 6,
+     "ledLatch": true,
+     "ledColor": 4,
+     "ledFlash": true,
+     "systemIndex": 16310,
+     "talkgroupId": 2491,
+     "wildcard": false
+    },
+    "6": {
+     "tag": "\ufffd\ufffd\u0011!e\ufffd\ufffdz\ufffd\ufffd\ufffd\ufffd},1\ufffd",
+     "scanLists": [
+      6,
+      7,
+      10,
+      11,
+      14,
+      15,
+      18,
+      19
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": true,
+     "delayEnabled": false,
+     "audioBoost": false,
+     "backlight": 3,
+     "objectType": 1,
+     "delayTenths": 26,
+     "alarm": 2,
+     "ledLatch": true,
+     "ledColor": 5,
+     "ledFlash": false,
+     "systemIndex": 13703,
+     "talkgroupId": 8758,
+     "wildcard": false
+    },
+    "900": {
+     "tag": "\ufffd6Z\ufffd\ufffdx\ufffd\ufffd\ufffd\ufffd$\u0006$K\ufffd\ufffd",
+     "scanLists": [
+      1,
+      2,
+      6,
+      9,
+      11,
+      13,
+      14,
+      15,
+      16,
+      19,
+      20
+     ],
+     "favorites": true,
+     "skywarn": false,
+     "priority": true,
+     "lockout": true,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 1,
+     "objectType": 1,
+     "delayTenths": 255,
+     "alarm": 6,
+     "ledLatch": true,
+     "ledColor": 2,
+     "ledFlash": false,
+     "systemIndex": 44294,
+     "talkgroupId": 63277,
+     "wildcard": false
+    }
+   }
+  },
+  {
+   "scene": {
+    "table": {
+     "2": "0320",
+     "3": "0420",
+     "4": "ff27",
+     "5": "ff1f",
+     "6": "ff1f",
+     "7": "ff0f",
+     "900": "ff1f",
+     "1841": "0228",
+     "1842": "ff27",
+     "1843": "3227",
+     "1844": "3327",
+     "1845": "3427",
+     "1846": "3527",
+     "1847": "3627",
+     "1848": "3727",
+     "1849": "3827",
+     "1850": "3927",
+     "1851": "3a2f"
+    },
+    "objects": {
+     "2": "028835551f58e8570d2ce2432efcb065bc709bf262456a3e9c73eca2242a4b89",
+     "3": "02e188250df8b2ca9d505ba14c781053c32dfab0c433e90650cdce26ac793ce1",
+     "4": "02b38ecd8e9f979924721222ede334408dbaad9d2d76569135ebb44b8c10f4b9",
+     "5": "01b4170655d6cba4cd598dee735430d242ef6a278ace95dbf5392c809dc40c76",
+     "6": "0101640c839543d02a98fbcec652f5cf79a7ce016b640bc2582966c4605b40d0",
+     "7": "4e79629a7724a3c7b40dbf11e55ffaba5340c46ab960139ea828295da2f33720",
+     "900": "0138ec61b2a853ea7610af361210337a1c1cbdf1ba3ee03229c2514f8e4b305a",
+     "1841": "02acc87c0c6c85a9ab02982679dd842eafbcdfb35cacad1ae5afd7d182759752",
+     "1842": "02e2aa05a7eb58283451ed52b29f8c5e04df185889fdac4a530eb506a050b70f",
+     "1843": "02a3e5f7e7ded2d37c6f8ec5e9a424ee851c3217d6e0011aabf800bc7acbfbac",
+     "1844": "026099fcc1cf69b87279ba0fd7908ed5544ac53df8363e1fa96c895b59304edf",
+     "1845": "02c90ddbde9a79174dab5580dc1fabbbdb4ac58b72bfe7745152dfbdd52e87a4",
+     "1846": "0203281dc41799d4ed67b21e34e7d872978f95545f904d4605fffc7039f93c99",
+     "1847": "02ea8e09677300ba67ff875a20387e4423bc135aef391796a6eabb076f67dc5f",
+     "1848": "02b09f6f760669fef939572fa16d1c55f77ca529b939ed63dc6e3baf4664fd64",
+     "1849": "02c7dc106069e60f9bff307388413011871763c7a1ae962ab0e0337622af43ab",
+     "1850": "02041ccbc3daf24af854cb63ab3216b27d7fc0bb4e6b35b0e19aae75cc39c442",
+     "1851": "0201c76136fda8c3cb1e66c80225df1d9188fe092713b77b15d2a50a3d6cbd92"
+    }
+   },
+   "systems": {
+    "1841": {
+     "tag": "\ufffd|\fl\ufffd\ufffd\ufffd\u0002\ufffd&y\ufffd\ufffd.\ufffd\ufffd",
+     "systemType": 4,
+     "audioBoost": true,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": true,
+     "multiSiteMode": 1,
+     "frequenciesHz": [
+      7059951875,
+      9384108125,
+      8595149375,
+      6203761250,
+      5570931250,
+      1283393125,
+      3600695000,
+      9264008125,
+      10329321875,
+      7716750000,
+      9937190000,
+      4352861250,
+      4735398750,
+      1500627500,
+      5623546250,
+      5606561250,
+      10160183125,
+      6463151250,
+      6609170000,
+      674607500,
+      1874451875,
+      8056476250,
+      283071875,
+      8470610000,
+      4983703750,
+      117957500,
+      8419631875,
+      6210488750,
+      4675295625,
+      9712971250,
+      2629901875,
+      7115928125
+     ],
+     "ccDwell": 157,
+     "superTrack": false,
+     "digitalAgc": false,
+     "lockout": true,
+     "nfm": false,
+     "attenuator": true,
+     "trunkingTable": 2,
+     "scanAllControlChannels": false,
+     "roamHigh": 118,
+     "roamLow": 86,
+     "fleetPreset": null,
+     "fleetCustom": null,
+     "customTables": null
+    },
+    "1851": {
+     "tag": "\ufffda6\ufffd\ufffd\ufffd\ufffd\u001ef\ufffd\u0002%\ufffd\u001d\ufffd\ufffd",
+     "systemType": 1,
+     "audioBoost": false,
+     "ltrAutoHr": false,
+     "edacsNarrowInvert": false,
+     "multiSiteMode": 0,
+     "frequenciesHz": [
+      784485625,
+      879954375,
+      436131250,
+      7758758125,
+      164251250,
+      8019697500,
+      3069896250,
+      8328475000,
+      2075421875,
+      5148493750,
+      7690319375,
+      2188048750,
+      6343950000,
+      8374668750,
+      2734755625,
+      9043041250,
+      4316170000,
+      6351343750,
+      4718239375,
+      1976565000,
+      963690625,
+      6626461875,
+      1744428750,
+      2124910000,
+      7173513750,
+      109321875,
+      4572110000,
+      4301833750,
+      2374718750,
+      6602134375,
+      3486148125,
+      6778394375
+     ],
+     "ccDwell": 41,
+     "superTrack": true,
+     "digitalAgc": false,
+     "lockout": true,
+     "nfm": true,
+     "attenuator": true,
+     "trunkingTable": 2,
+     "scanAllControlChannels": false,
+     "roamHigh": 57,
+     "roamLow": 237,
+     "fleetPreset": 74,
+     "fleetCustom": [
+      83,
+      14,
+      181,
+      6,
+      160,
+      80,
+      183,
+      15
+     ],
+     "customTables": [
+      {
+       "chLo": 56419,
+       "chHi": 15214,
+       "stepHz": 11309375,
+       "offset": 25853,
+       "baseHz": 5853761250
+      },
+      {
+       "chLo": 26377,
+       "chHi": 115,
+       "stepHz": 16596250,
+       "offset": 23175,
+       "baseHz": 5169940000
+      },
+      {
+       "chLo": 9028,
+       "chHi": 5052,
+       "stepHz": 38296250,
+       "offset": 38423,
+       "baseHz": 7697063750
+      },
+      {
+       "chLo": 28423,
+       "chHi": 56423,
+       "stepHz": 379375,
+       "offset": 7464,
+       "baseHz": 6270682500
+      },
+      {
+       "chLo": 60884,
+       "chHi": 45671,
+       "stepHz": 8338750,
+       "offset": 29400,
+       "baseHz": 6126014375
+      },
+      {
+       "chLo": 24404,
+       "chHi": 19856,
+       "stepHz": 843750,
+       "offset": 28924,
+       "baseHz": 2497475625
+      },
+      {
+       "chLo": 665,
+       "chHi": 3529,
+       "stepHz": 35656875,
+       "offset": 6009,
+       "baseHz": 3509008125
+      },
+      {
+       "chLo": 56448,
+       "chHi": 43807,
+       "stepHz": 35156875,
+       "offset": 35781,
+       "baseHz": 9492391250
+      },
+      {
+       "chLo": 20852,
+       "chHi": 57170,
+       "stepHz": 34198125,
+       "offset": 42119,
+       "baseHz": 6282241250
+      },
+      {
+       "chLo": 49660,
+       "chHi": 27087,
+       "stepHz": 18355000,
+       "offset": 4026,
+       "baseHz": 5839494375
+      },
+      {
+       "chLo": 21717,
+       "chHi": 50506,
+       "stepHz": 39718125,
+       "offset": 7998,
+       "baseHz": 5628905625
+      },
+      {
+       "chLo": 22875,
+       "chHi": 20016,
+       "stepHz": 459375,
+       "offset": 63461,
+       "baseHz": 8637264375
+      },
+      {
+       "chLo": 31955,
+       "chHi": 36463,
+       "stepHz": 37403125,
+       "offset": 60964,
+       "baseHz": 2052563125
+      },
+      {
+       "chLo": 54807,
+       "chHi": 480,
+       "stepHz": 27376250,
+       "offset": 48128,
+       "baseHz": 10313516250
+      },
+      {
+       "chLo": 684,
+       "chHi": 43746,
+       "stepHz": 26723125,
+       "offset": 10328,
+       "baseHz": 9720512500
+      },
+      {
+       "chLo": 45650,
+       "chHi": 35999,
+       "stepHz": 698750,
+       "offset": 22552,
+       "baseHz": 7085685625
+      }
+     ]
+    }
+   },
+   "talkgroups": {
+    "5": {
+     "tag": "U\ufffd\ufffd\ufffd\ufffdY\ufffd\ufffdsT0\ufffdB\ufffdj'",
+     "scanLists": [
+      3,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      13,
+      18,
+      19
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": false,
+     "delayEnabled": true,
+     "audioBoost": true,
+     "backlight": 1,
+     "objectType": 1,
+     "delayTenths": 219,
+     "alarm": 5,
+     "ledLatch": false,
+     "ledColor": 1,
+     "ledFlash": true,
+     "systemIndex": 32812,
+     "talkgroupId": 50333,
+     "wildcard": false
+    },
+    "6": {
+     "tag": "\ufffd\ufffdC\ufffd*\ufffd\ufffd\ufffd\ufffdR\ufffd\ufffdy\ufffd\ufffd\u0001",
+     "scanLists": [
+      1,
+      11,
+      14,
+      15,
+      19,
+      20
+     ],
+     "favorites": false,
+     "skywarn": false,
+     "priority": false,
+     "lockout": true,
+     "delayEnabled": true,
+     "audioBoost": false,
+     "backlight": 0,
+     "objectType": 0,
+     "delayTenths": 194,
+     "alarm": 3,
+     "ledLatch": true,
+     "ledColor": 0,
+     "ledFlash": false,
+     "systemIndex": 50278,
+     "talkgroupId": 23392,
+     "wildcard": false
+    },
+    "900": {
+     "tag": "\ufffd\ufffdS\ufffdv\u0010\ufffd6\u0012\u00103z\u001c\u001c\ufffd\ufffd",
+     "scanLists": [
+      4,
+      5,
+      6,
+      11,
+      12,
+      14,
+      15,
+      16,
+      17
+     ],
+     "favorites": false,
+     "skywarn": true,
+     "priority": false,
+     "lockout": true,
+     "delayEnabled": false,
+     "audioBoost": false,
+     "backlight": 3,
+     "objectType": 1,
+     "delayTenths": 50,
+     "alarm": 0,
+     "ledLatch": false,
+     "ledColor": 6,
+     "ledFlash": true,
+     "systemIndex": 20305,
+     "talkgroupId": 19342,
+     "wildcard": false
+    }
+   }
+  }
+ ]
+}

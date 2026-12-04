@@ -1,0 +1,566 @@
+{
+ "enables": [
+  {
+   "multiSite": true,
+   "tables": [
+    true,
+    true,
+    true
+   ],
+   "fleet": true,
+   "autoHr": false,
+   "narrowInvert": false
+  },
+  {
+   "multiSite": true,
+   "tables": [
+    false,
+    false,
+    true
+   ],
+   "fleet": true,
+   "autoHr": false,
+   "narrowInvert": false
+  },
+  {
+   "multiSite": true,
+   "tables": [
+    true,
+    false,
+    true
+   ],
+   "fleet": false,
+   "autoHr": false,
+   "narrowInvert": false
+  },
+  {
+   "multiSite": true,
+   "tables": [
+    false,
+    false,
+    false
+   ],
+   "fleet": false,
+   "autoHr": false,
+   "narrowInvert": false
+  },
+  {
+   "multiSite": false,
+   "tables": [
+    false,
+    false,
+    false
+   ],
+   "fleet": false,
+   "autoHr": false,
+   "narrowInvert": false
+  },
+  {
+   "multiSite": false,
+   "tables": [
+    false,
+    false,
+    false
+   ],
+   "fleet": false,
+   "autoHr": false,
+   "narrowInvert": true
+  },
+  {
+   "multiSite": false,
+   "tables": [
+    false,
+    false,
+    false
+   ],
+   "fleet": false,
+   "autoHr": true,
+   "narrowInvert": false
+  }
+ ],
+ "tableKept": [
+  [
+   0,
+   1,
+   2
+  ],
+  [
+   2,
+   2,
+   2
+  ],
+  [
+   0,
+   0,
+   2
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   2
+  ],
+  [
+   0,
+   1,
+   2
+  ],
+  [
+   0,
+   1,
+   2
+  ]
+ ],
+ "fleet": [
+  {
+   "name": "S12 takes its pair",
+   "before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "block": 1,
+   "code": 12,
+   "after": [
+    12,
+    12,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "S13 takes the lower four",
+   "before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "block": 2,
+   "code": 13,
+   "after": [
+    13,
+    13,
+    13,
+    13,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "S13 takes the upper four",
+   "before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "block": 6,
+   "code": 13,
+   "after": [
+    0,
+    0,
+    0,
+    0,
+    13,
+    13,
+    13,
+    13
+   ]
+  },
+  {
+   "name": "S14 takes all eight",
+   "before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "block": 4,
+   "code": 14,
+   "after": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ]
+  },
+  {
+   "name": "S11 changes one block",
+   "before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "block": 3,
+   "code": 11,
+   "after": [
+    0,
+    0,
+    0,
+    11,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "a smaller code leaves its old group alone",
+   "before": [
+    13,
+    13,
+    13,
+    13,
+    0,
+    0,
+    0,
+    0
+   ],
+   "block": 3,
+   "code": 11,
+   "after": [
+    13,
+    13,
+    13,
+    11,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "presets": {
+  "p25-offsets": [
+   {
+    "chLo": 0,
+    "chHi": 4095,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   },
+   {
+    "chLo": 4096,
+    "chHi": 8191,
+    "stepHz": 0,
+    "offset": 4096,
+    "baseHz": 0
+   },
+   {
+    "chLo": 8192,
+    "chHi": 12287,
+    "stepHz": 0,
+    "offset": 8192,
+    "baseHz": 0
+   },
+   {
+    "chLo": 12288,
+    "chHi": 16383,
+    "stepHz": 0,
+    "offset": 12288,
+    "baseHz": 0
+   },
+   {
+    "chLo": 16384,
+    "chHi": 20479,
+    "stepHz": 0,
+    "offset": 16384,
+    "baseHz": 0
+   },
+   {
+    "chLo": 20480,
+    "chHi": 24575,
+    "stepHz": 0,
+    "offset": 20480,
+    "baseHz": 0
+   },
+   {
+    "chLo": 24576,
+    "chHi": 28671,
+    "stepHz": 0,
+    "offset": 24576,
+    "baseHz": 0
+   },
+   {
+    "chLo": 28672,
+    "chHi": 32767,
+    "stepHz": 0,
+    "offset": 28672,
+    "baseHz": 0
+   },
+   {
+    "chLo": 32768,
+    "chHi": 36863,
+    "stepHz": 0,
+    "offset": 32768,
+    "baseHz": 0
+   },
+   {
+    "chLo": 36864,
+    "chHi": 40959,
+    "stepHz": 0,
+    "offset": 36864,
+    "baseHz": 0
+   },
+   {
+    "chLo": 40960,
+    "chHi": 45055,
+    "stepHz": 0,
+    "offset": 40960,
+    "baseHz": 0
+   },
+   {
+    "chLo": 45056,
+    "chHi": 49151,
+    "stepHz": 0,
+    "offset": 45056,
+    "baseHz": 0
+   },
+   {
+    "chLo": 49152,
+    "chHi": 53247,
+    "stepHz": 0,
+    "offset": 49152,
+    "baseHz": 0
+   },
+   {
+    "chLo": 53248,
+    "chHi": 57343,
+    "stepHz": 0,
+    "offset": 53248,
+    "baseHz": 0
+   },
+   {
+    "chLo": 57344,
+    "chHi": 61439,
+    "stepHz": 0,
+    "offset": 57344,
+    "baseHz": 0
+   },
+   {
+    "chLo": 61440,
+    "chHi": 65535,
+    "stepHz": 0,
+    "offset": 61440,
+    "baseHz": 0
+   }
+  ],
+  "800-rebanded": [
+   {
+    "chLo": 440,
+    "chHi": 559,
+    "stepHz": 25000,
+    "offset": 440,
+    "baseHz": 851025000
+   },
+   {
+    "chLo": 0,
+    "chHi": 719,
+    "stepHz": 25000,
+    "offset": 0,
+    "baseHz": 851012500
+   },
+   {
+    "chLo": 720,
+    "chHi": 759,
+    "stepHz": 25000,
+    "offset": 0,
+    "baseHz": 848000000
+   },
+   {
+    "chLo": 815,
+    "chHi": 831,
+    "stepHz": 25000,
+    "offset": 0,
+    "baseHz": 846625000
+   },
+   {
+    "chLo": 958,
+    "chHi": 958,
+    "stepHz": 25000,
+    "offset": 958,
+    "baseHz": 868975000
+   },
+   {
+    "chLo": 961,
+    "chHi": 1022,
+    "stepHz": 25000,
+    "offset": 0,
+    "baseHz": 843400000
+   },
+   {
+    "chLo": 0,
+    "chHi": 0,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   },
+   {
+    "chLo": 0,
+    "chHi": 0,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   },
+   {
+    "chLo": 0,
+    "chHi": 0,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   },
+   {
+    "chLo": 0,
+    "chHi": 0,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   },
+   {
+    "chLo": 0,
+    "chHi": 0,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   },
+   {
+    "chLo": 0,
+    "chHi": 0,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   },
+   {
+    "chLo": 0,
+    "chHi": 0,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   },
+   {
+    "chLo": 0,
+    "chHi": 0,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   },
+   {
+    "chLo": 0,
+    "chHi": 0,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   },
+   {
+    "chLo": 0,
+    "chHi": 0,
+    "stepHz": 0,
+    "offset": 0,
+    "baseHz": 0
+   }
+  ]
+ },
+ "talkgroups": [
+  {
+   "index": 30,
+   "talkgroupId": 100,
+   "objectType": 0,
+   "wildcard": false
+  },
+  {
+   "index": 10,
+   "talkgroupId": 100,
+   "objectType": 0,
+   "wildcard": false
+  },
+  {
+   "index": 11,
+   "talkgroupId": 100,
+   "objectType": 1,
+   "wildcard": false
+  },
+  {
+   "index": 12,
+   "talkgroupId": 7,
+   "objectType": 0,
+   "wildcard": true
+  },
+  {
+   "index": 13,
+   "talkgroupId": 65535,
+   "objectType": 0,
+   "wildcard": false
+  },
+  {
+   "index": 14,
+   "talkgroupId": 9,
+   "objectType": 0,
+   "wildcard": true
+  },
+  {
+   "index": 15,
+   "talkgroupId": 200,
+   "objectType": 0,
+   "wildcard": false
+  },
+  {
+   "index": 16,
+   "talkgroupId": 100,
+   "objectType": 0,
+   "wildcard": false
+  }
+ ],
+ "duplicateGroups": [
+  [
+   10,
+   16,
+   30
+  ],
+  [
+   12,
+   14
+  ]
+ ],
+ "extraCopies": [
+  16,
+  30,
+  14
+ ]
+}

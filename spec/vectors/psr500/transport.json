@@ -1,0 +1,60 @@
+{
+ "frames": [
+  {
+   "name": "get status",
+   "codeHex": "41",
+   "dataHex": "",
+   "expectedHex": "02410344"
+  },
+  {
+   "name": "get lcd",
+   "codeHex": "4c",
+   "dataHex": "",
+   "expectedHex": "024c034f"
+  },
+  {
+   "name": "clone C frame",
+   "codeHex": "43",
+   "dataHex": "00",
+   "expectedHex": "0243000346"
+  },
+  {
+   "name": "P frame, radio sends",
+   "codeHex": "50",
+   "dataHex": "01",
+   "expectedHex": "0250010354"
+  },
+  {
+   "name": "P frame, radio receives",
+   "codeHex": "50",
+   "dataHex": "03",
+   "expectedHex": "0250030356"
+  },
+  {
+   "name": "checksum wraps",
+   "codeHex": "f0",
+   "dataHex": "ffff",
+   "expectedHex": "02f0ffff03f1"
+  }
+ ],
+ "blockChecks": [
+  {
+   "dataHex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "check": 65535
+  },
+  {
+   "dataHex": "0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "check": 65534
+  },
+  {
+   "dataHex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "check": 32895
+  },
+  {
+   "dataHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+   "check": 57407
+  }
+ ],
+ "imageSize": 65408,
+ "blockCount": 511
+}

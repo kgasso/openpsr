@@ -1,0 +1,5601 @@
+{
+ "headerLength": 1789,
+ "checksumOffset": 1787,
+ "checksumTarget": 5,
+ "bases": {
+  "clean": "01052f00000000100510202d2057656c636f6d6520546f202d204f626a656374204f7269656e746564204469676974616c205472756e6b696e67202020524144494f534841434b202020000004be00e60004012201400101ff01f601f101e401d701ce01bc01ae01f601ed01e001d2014669726520242020202020202020202000506f6c696365202420202020202020200053686572696666202420202020202020004369747920242020202020202020202000436f756e7479202420202020202020200053746174652024202020202020202020005174787420372024202020202020202000517478742038202420202020202020200051747874203920242020202020202020005174787420302024202020202020202000000000ff0000ffff0000ff0000ffff0000ffff00ffffffff5363616e204c6973742030312020202000015363616e204c6973742030322020202000005363616e204c6973742030332020202000005363616e204c6973742030342020202000005363616e204c6973742030352020202000005363616e204c6973742030362020202000005363616e204c6973742030372020202000005363616e204c6973742030382020202000005363616e204c6973742030392020202000005363616e204c6973742031302020202000005363616e204c6973742031312020202000005363616e204c6973742031322020202000005363616e204c6973742031332020202000005363616e204c6973742031342020202000005363616e204c6973742031352020202000005363616e204c6973742031362020202000005363616e204c6973742031372020202000005363616e204c6973742031382020202000005363616e204c6973742031392020202000005363616e204c697374203230202020200000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030032960532000000000000000000000000000000000000000063a200140000001e000000004a59",
+  "custom": "01052400000003e60c1f202d2057656c636f6d6520546f202d204f626a656374204f7269656e746564204469676974616c205472756e6b696e67202020524144494f534841434b202020000201be00e60004012201400100ff01f601f101e401d701ce01bc01ae01f601ed01e001d2014669726520242020202020202020202000506f6c696365202420202020202020200053686572696666202420202020202020004369747920242020202020202020202000436f756e7479202420202020202020200053746174652024202020202020202020005174787420372024202020202020202000517478742038202420202020202020200051747874203920242020202020202020005174787420302024202020202020202000000000ff0000ffff0000ff0000ffff0000ffff00ffffffff5363616e204c6973742030312020202000005363616e204c6973742030322020202000015363616e204c6973742030332020202000005363616e204c6973742030342020202000005363616e204c6973742030352020202000005363616e204c6973742030362020202000005363616e204c6973742030372020202000005363616e204c6973742030382020202000005363616e204c6973742030392020202000005363616e204c6973742031302020202000005363616e204c6973742031312020202000005363616e204c6973742031322020202000005363616e204c6973742031332020202000005363616e204c6973742031342020202000005363616e204c6973742031352020202000005363616e204c6973742031362020202000005363616e204c6973742031372020202000005363616e204c6973742031382020202000005363616e204c6973742031392020202000005363616e204c697374203230202020200001160000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010001fa02030000000000000000000000000000000000000000005507640000000000000000ca58",
+  "noise": "01052f52e44d00100510202d2057656c636f6d6520546f202d204f626a656374204f7269656e746564204469676974616c205472756e6b696e67202020524144494f534841434b202020030004be00e60004012201400101ff01f601f101e401d701ce01bc01ae01f601ed01e001d2014669726520242020202020202020202000506f6c696365202420202020202020200053686572696666202420202020202020004369747920242020202020202020202000436f756e7479202420202020202020200053746174652024202020202020202020005174787420372024202020202020202000517478742038202420202020202020200051747874203920242020202020202020005174787420302024202020202020202000000000ff0000ffff0000ff0000ffff0000ffff00ffffffff5363616e204c6973742030312020202000015363616e204c6973742030322020202000005363616e204c6973742030332020202000005363616e204c6973742030342020202000005363616e204c6973742030352020202000005363616e204c6973742030362020202000005363616e204c6973742030372020202000005363616e204c6973742030382020202000005363616e204c6973742030392020202000005363616e204c6973742031302020202000005363616e204c6973742031312020202000005363616e204c6973742031322020202000005363616e204c6973742031332020202000005363616e204c6973742031342020202000005363616e204c6973742031352020202000005363616e204c6973742031362020202000005363616e204c6973742031372020202000005363616e204c6973742031382020202000005363616e204c6973742031392020202000005363616e204c69737420323020202020000001c499239549cf701c21e66105bd83af633f509fdc659c471564d277b4eab08215df3c101b7fe7f9a0141afb962a02f2fd727628d2661118a88c1f772047597125e27e970d23d952bcd1b0aa366e09162edd5f30db8c4d9a46473a6ad6b44ddf506a4a1b89fc406dd85b24f0c6ae05765ae2c99964615ddf2df5ff87123bbdc0a2262a7c3e15f09a1c2dbd7dbb267686613b898c94a8eae9bb3b9e9016037f84267c2e8cc2d45fccd096cf05ae2ec55c4343bc9c2c4859470c014e0c4b25ef13406b01f4da88ed66875ef7aa1c9c11bdfb90f5889051c039fef3263620202d31c4b0b2a8f4db163ff7837ae041f3f48e1a9ec2e1aba7db721bad818862bd657ad20d5d9ae6748fcb47e63483f8de9114acc7b6d0aef39318e0df7f2b3aaea36941ccc86e2c8fa3f1726423e4e765047a2366ad0ce5642c68811a5c14457b0bcd60a2866883662879ef0f7dc9cb307db13d110d2d13fc0a81713531eccc70a5b38c29f942241c95c10d570943c9995d98750da08c351ac8490f0016bb18917f4cb926b3d75f899c91f919454eeef22f8a155da0e21d9dfa3987069d330012373fd4df1c633c351ca0339d4a9150609d67072687aa68a2def693407c8d99f47185ee580ff82e9aa8d0395d92fd6179ab96721fc3ce871d26ee53d92407f27cdafa3bfea39b52fad7154b77682cfb7a8b96dc7bbe8dd54f9e89fc155ae2e424b3f7281a55a1eabf7efbb65765a887bd9a1bc743a2f7867abbdd2fd4f6a12ab16e0a5429c27f2e84f399e90576f8883453ca73f30da5b7f378e03b8735cf9b5c6bbe8725e544a8b00b590d8b437505eaad41ec062aa815c2252e3287069b4f4cab0e7ffaa23696a492de02dda2774c17c7f339b2f6406fd80872d84218a8b5849709e05dd4a183e84644c32a6fe70e5b16b99dc527f20839a4f957888c24a48a202470c78bc0b080c2ec6454bddbeda2424219395286fc9c6033bfcfb188d4c90b1d24fc026b21c28ae145da0717f531922a5bcea582483d97447ed136409366675168bdfdc6a6cd65990b3a31d32d33b8f883846af3267e8e25065bf51323bb363e6b0726a956fd5ce2260786eb44ca3bf987478db9e4785240594204b79231241e49b12964ea9a082cdef477cb225849837d721f2afece079fe0efe5e91eb9ec0ff0fccf1e7a59ddeb7af44ad079f905c7585d9b259e140038703889f8261a7c91123a76295778dd555b32adf6755613d05134b52a8f7ba1d0c29f244739fc759b7ae6cd233a9c6bc826d734107d0039c5be7a4347c1e8b99129a70ed61058d973b5ccff5ea4a4eb0ab4154d8babd539241ca90901b21e8927e7e807147763700045c8716724b6923409c0a1980633915a607abe3996e37f99b32dadb6156f9fc704ca458ec6a2f9d81f55033d3516e1c502cd5ae437f23188bef87a81c9b8feab55656fb091764e49c166e65c4cbeed4961f28f44bd15c2678cb951caaa281f5c852b8f9c3cfe3496852009710d07fccfb12686793f970963a4e79e032132960532ce9b52e6a7f9ad6b25ef11909cd63096d3fbf38a63a20014faad741e7919bc429b39"
+ },
+ "checksumCases": [
+  {
+   "base": "clean",
+   "checksum": 22858
+  },
+  {
+   "base": "custom",
+   "checksum": 22730
+  },
+  {
+   "base": "noise",
+   "checksum": 14747
+  }
+ ],
+ "decode": [
+  {
+   "name": "factory defaults",
+   "base": "clean",
+   "fields": {
+    "welcome": [
+     " - Welcome To -",
+     "Object Oriented",
+     "Digital Trunking",
+     "   RADIOSHACK"
+    ],
+    "digitalAgc": true,
+    "keyRepeat": true,
+    "superTrack": true,
+    "keyBeeps": true,
+    "displayContrast": 16,
+    "priorityOnWhenScanning": false,
+    "priorityInterruptsTalkgroup": true,
+    "ignoreToneSettings": false,
+    "channelsPerCheck": 0,
+    "checkInterval": 20,
+    "soundMode": 0,
+    "alerts": 0,
+    "enableHitCounts": false,
+    "tempLockoutRequiresFunc": false,
+    "showTrunkingChannel": false,
+    "dupeCheckChecksTone": true,
+    "wildcardIgnoresStoredTalkgroups": true,
+    "useRadioIdAlertValues": false,
+    "enableFlexStep": false,
+    "showCcInformation": false,
+    "enableCcDump": false,
+    "enableDspDump": false,
+    "enableRadioIdDisplay": false,
+    "useCanadianBandPlan": false,
+    "lcdBlinkOn": 50,
+    "lcdBlinkOff": 150,
+    "ledBlinkOn": 5,
+    "ledBlinkOff": 50,
+    "backlightMode": 0,
+    "backlightArea": 0,
+    "backlightLevel": 0,
+    "dimLed": 1,
+    "backlightTimeout": 5,
+    "batteryType": 1,
+    "lowBatteryAlert": 30,
+    "batteryChargeTime": 99,
+    "defaultScanList": 1,
+    "scanListEnabled": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "scanListNames": [
+     "Scan List 01",
+     "Scan List 02",
+     "Scan List 03",
+     "Scan List 04",
+     "Scan List 05",
+     "Scan List 06",
+     "Scan List 07",
+     "Scan List 08",
+     "Scan List 09",
+     "Scan List 10",
+     "Scan List 11",
+     "Scan List 12",
+     "Scan List 13",
+     "Scan List 14",
+     "Scan List 15",
+     "Scan List 16",
+     "Scan List 17",
+     "Scan List 18",
+     "Scan List 19",
+     "Scan List 20"
+    ],
+    "quickText": [
+     "Fire $",
+     "Police $",
+     "Sheriff $",
+     "City $",
+     "County $",
+     "State $",
+     "Qtxt 7 $",
+     "Qtxt 8 $",
+     "Qtxt 9 $",
+     "Qtxt 0 $"
+    ],
+    "ledPresets": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      255,
+      0,
+      0
+     ],
+     [
+      255,
+      255,
+      0
+     ],
+     [
+      0,
+      255,
+      0
+     ],
+     [
+      0,
+      255,
+      255
+     ],
+     [
+      0,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ]
+    ],
+    "batteryThresholds": [
+     511,
+     502,
+     497,
+     484,
+     471,
+     462,
+     444,
+     430,
+     502,
+     493,
+     480,
+     466
+    ]
+   }
+  },
+  {
+   "name": "every setting different",
+   "base": "custom",
+   "fields": {
+    "welcome": [
+     " - Welcome To -",
+     "Object Oriented",
+     "Digital Trunking",
+     "   RADIOSHACK"
+    ],
+    "digitalAgc": false,
+    "keyRepeat": true,
+    "superTrack": true,
+    "keyBeeps": false,
+    "displayContrast": 31,
+    "priorityOnWhenScanning": true,
+    "priorityInterruptsTalkgroup": false,
+    "ignoreToneSettings": true,
+    "channelsPerCheck": 7,
+    "checkInterval": 100,
+    "soundMode": 1,
+    "alerts": 2,
+    "enableHitCounts": true,
+    "tempLockoutRequiresFunc": true,
+    "showTrunkingChannel": false,
+    "dupeCheckChecksTone": false,
+    "wildcardIgnoresStoredTalkgroups": false,
+    "useRadioIdAlertValues": true,
+    "enableFlexStep": false,
+    "showCcInformation": true,
+    "enableCcDump": false,
+    "enableDspDump": false,
+    "enableRadioIdDisplay": true,
+    "useCanadianBandPlan": true,
+    "lcdBlinkOn": 1,
+    "lcdBlinkOff": 250,
+    "ledBlinkOn": 2,
+    "ledBlinkOff": 3,
+    "backlightMode": 3,
+    "backlightArea": 2,
+    "backlightLevel": 1,
+    "dimLed": 0,
+    "backlightTimeout": 12,
+    "batteryType": 0,
+    "lowBatteryAlert": 0,
+    "batteryChargeTime": 0,
+    "defaultScanList": 22,
+    "scanListEnabled": [
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true
+    ],
+    "scanListNames": [
+     "Scan List 01",
+     "Scan List 02",
+     "Scan List 03",
+     "Scan List 04",
+     "Scan List 05",
+     "Scan List 06",
+     "Scan List 07",
+     "Scan List 08",
+     "Scan List 09",
+     "Scan List 10",
+     "Scan List 11",
+     "Scan List 12",
+     "Scan List 13",
+     "Scan List 14",
+     "Scan List 15",
+     "Scan List 16",
+     "Scan List 17",
+     "Scan List 18",
+     "Scan List 19",
+     "Scan List 20"
+    ],
+    "quickText": [
+     "Fire $",
+     "Police $",
+     "Sheriff $",
+     "City $",
+     "County $",
+     "State $",
+     "Qtxt 7 $",
+     "Qtxt 8 $",
+     "Qtxt 9 $",
+     "Qtxt 0 $"
+    ],
+    "ledPresets": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      255,
+      0,
+      0
+     ],
+     [
+      255,
+      255,
+      0
+     ],
+     [
+      0,
+      255,
+      0
+     ],
+     [
+      0,
+      255,
+      255
+     ],
+     [
+      0,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ]
+    ],
+    "batteryThresholds": [
+     511,
+     502,
+     497,
+     484,
+     471,
+     462,
+     444,
+     430,
+     502,
+     493,
+     480,
+     466
+    ]
+   }
+  }
+ ],
+ "edits": [
+  {
+   "name": "digital agc off",
+   "base": "clean",
+   "changes": {
+    "digitalAgc": false
+   },
+   "expectedDiff": {
+    "2": "2d",
+    "1787": "4c"
+   },
+   "expectBytes": {
+    "2": "2d"
+   },
+   "allowedChangedOffsets": [
+    2,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "key repeat off",
+   "base": "clean",
+   "changes": {
+    "keyRepeat": false
+   },
+   "expectedDiff": {
+    "2": "2b",
+    "1787": "4e"
+   },
+   "expectBytes": {
+    "2": "2b"
+   },
+   "allowedChangedOffsets": [
+    2,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "supertrack off",
+   "base": "clean",
+   "changes": {
+    "superTrack": false
+   },
+   "expectedDiff": {
+    "2": "0f",
+    "1787": "6a"
+   },
+   "expectBytes": {
+    "2": "0f"
+   },
+   "allowedChangedOffsets": [
+    2,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "key beeps off",
+   "base": "clean",
+   "changes": {
+    "keyBeeps": false
+   },
+   "expectedDiff": {
+    "76": "00",
+    "1787": "4e"
+   },
+   "expectBytes": {
+    "76": "00"
+   },
+   "allowedChangedOffsets": [
+    76,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "priority on when scanning",
+   "base": "clean",
+   "changes": {
+    "priorityOnWhenScanning": true
+   },
+   "expectedDiff": {
+    "1776": "a3",
+    "1787": "49"
+   },
+   "expectBytes": {
+    "1776": "a3"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "priority interrupts talkgroup off",
+   "base": "clean",
+   "changes": {
+    "priorityInterruptsTalkgroup": false
+   },
+   "expectedDiff": {
+    "1776": "a0",
+    "1787": "4c"
+   },
+   "expectBytes": {
+    "1776": "a0"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "ignore tone on",
+   "base": "clean",
+   "changes": {
+    "ignoreToneSettings": true
+   },
+   "expectedDiff": {
+    "1776": "a6",
+    "1787": "46"
+   },
+   "expectBytes": {
+    "1776": "a6"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "temp L/O requires func",
+   "base": "clean",
+   "changes": {
+    "tempLockoutRequiresFunc": true
+   },
+   "expectedDiff": {
+    "1776": "b2",
+    "1787": "3a"
+   },
+   "expectBytes": {
+    "1776": "b2"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "dupe check tone off",
+   "base": "clean",
+   "changes": {
+    "dupeCheckChecksTone": false
+   },
+   "expectedDiff": {
+    "1776": "82",
+    "1787": "6a"
+   },
+   "expectBytes": {
+    "1776": "82"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "show cc information",
+   "base": "clean",
+   "changes": {
+    "showCcInformation": true
+   },
+   "expectedDiff": {
+    "1776": "e2",
+    "1787": "0a"
+   },
+   "expectBytes": {
+    "1776": "e2"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "wildcard ignores off",
+   "base": "clean",
+   "changes": {
+    "wildcardIgnoresStoredTalkgroups": false
+   },
+   "expectedDiff": {
+    "1776": "22",
+    "1787": "ca"
+   },
+   "expectBytes": {
+    "1776": "22"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "hit counts on (inverted bit)",
+   "base": "clean",
+   "changes": {
+    "enableHitCounts": true
+   },
+   "expectedDiff": {
+    "1749": "01",
+    "1787": "4c"
+   },
+   "expectBytes": {
+    "1749": "01"
+   },
+   "allowedChangedOffsets": [
+    1749,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "cc dump",
+   "base": "clean",
+   "changes": {
+    "enableCcDump": true
+   },
+   "expectedDiff": {
+    "1749": "07",
+    "1787": "46"
+   },
+   "expectBytes": {
+    "1749": "07"
+   },
+   "allowedChangedOffsets": [
+    1749,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "show trunking channel",
+   "base": "clean",
+   "changes": {
+    "showTrunkingChannel": true
+   },
+   "expectedDiff": {
+    "1749": "23",
+    "1787": "2a"
+   },
+   "expectBytes": {
+    "1749": "23"
+   },
+   "allowedChangedOffsets": [
+    1749,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "dsp dump",
+   "base": "clean",
+   "changes": {
+    "enableDspDump": true
+   },
+   "expectedDiff": {
+    "1749": "43",
+    "1787": "0a"
+   },
+   "expectBytes": {
+    "1749": "43"
+   },
+   "allowedChangedOffsets": [
+    1749,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "flexstep",
+   "base": "clean",
+   "changes": {
+    "enableFlexStep": true
+   },
+   "expectedDiff": {
+    "1749": "83",
+    "1787": "ca",
+    "1788": "58"
+   },
+   "expectBytes": {
+    "1749": "83"
+   },
+   "allowedChangedOffsets": [
+    1749,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "radio id display",
+   "base": "clean",
+   "changes": {
+    "enableRadioIdDisplay": true
+   },
+   "expectedDiff": {
+    "7": "30",
+    "1787": "2a"
+   },
+   "expectBytes": {
+    "7": "30"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "canadian band plan",
+   "base": "clean",
+   "changes": {
+    "useCanadianBandPlan": true
+   },
+   "expectedDiff": {
+    "7": "50",
+    "1787": "0a"
+   },
+   "expectBytes": {
+    "7": "50"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "radio id alert values",
+   "base": "clean",
+   "changes": {
+    "useRadioIdAlertValues": true
+   },
+   "expectedDiff": {
+    "7": "90",
+    "1787": "ca",
+    "1788": "58"
+   },
+   "expectBytes": {
+    "7": "90"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "sound stealth",
+   "base": "clean",
+   "changes": {
+    "soundMode": 1
+   },
+   "expectedDiff": {
+    "76": "05",
+    "1787": "49"
+   },
+   "expectBytes": {
+    "76": "05"
+   },
+   "allowedChangedOffsets": [
+    76,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "alerts off",
+   "base": "clean",
+   "changes": {
+    "alerts": 3
+   },
+   "expectedDiff": {
+    "75": "03",
+    "1787": "47"
+   },
+   "expectBytes": {
+    "75": "03"
+   },
+   "allowedChangedOffsets": [
+    75,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "backlight area keypad only",
+   "base": "clean",
+   "changes": {
+    "backlightArea": 2
+   },
+   "expectedDiff": {
+    "7": "12",
+    "1787": "48"
+   },
+   "expectBytes": {
+    "7": "12"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "backlight level off",
+   "base": "clean",
+   "changes": {
+    "backlightLevel": 2
+   },
+   "expectedDiff": {
+    "7": "18",
+    "1787": "42"
+   },
+   "expectBytes": {
+    "7": "18"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "dim led bright",
+   "base": "clean",
+   "changes": {
+    "dimLed": 0
+   },
+   "expectedDiff": {
+    "7": "00",
+    "1787": "5a"
+   },
+   "expectBytes": {
+    "7": "00"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "backlight mode stealth",
+   "base": "clean",
+   "changes": {
+    "backlightMode": 4
+   },
+   "expectedDiff": {
+    "6": "04",
+    "1787": "46"
+   },
+   "expectBytes": {
+    "6": "04"
+   },
+   "allowedChangedOffsets": [
+    6,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "backlight timeout 8",
+   "base": "clean",
+   "changes": {
+    "backlightTimeout": 8
+   },
+   "expectedDiff": {
+    "8": "08",
+    "1787": "47"
+   },
+   "expectBytes": {
+    "8": "08"
+   },
+   "allowedChangedOffsets": [
+    8,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "contrast 20",
+   "base": "clean",
+   "changes": {
+    "displayContrast": 20
+   },
+   "expectedDiff": {
+    "9": "14",
+    "1787": "46"
+   },
+   "expectBytes": {
+    "9": "14"
+   },
+   "allowedChangedOffsets": [
+    9,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "battery type nicad",
+   "base": "clean",
+   "changes": {
+    "batteryType": 2
+   },
+   "expectedDiff": {
+    "87": "02",
+    "1787": "49"
+   },
+   "expectBytes": {
+    "87": "02"
+   },
+   "allowedChangedOffsets": [
+    87,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "low battery alert 35",
+   "base": "clean",
+   "changes": {
+    "lowBatteryAlert": 35
+   },
+   "expectedDiff": {
+    "1782": "23",
+    "1787": "45"
+   },
+   "expectBytes": {
+    "1782": "23"
+   },
+   "allowedChangedOffsets": [
+    1782,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "charge time 94",
+   "base": "clean",
+   "changes": {
+    "batteryChargeTime": 94
+   },
+   "expectedDiff": {
+    "1775": "5e",
+    "1787": "4f"
+   },
+   "expectBytes": {
+    "1775": "5e"
+   },
+   "allowedChangedOffsets": [
+    1775,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "channels per check 5",
+   "base": "clean",
+   "changes": {
+    "channelsPerCheck": 5
+   },
+   "expectedDiff": {
+    "1777": "05",
+    "1787": "45"
+   },
+   "expectBytes": {
+    "1777": "05"
+   },
+   "allowedChangedOffsets": [
+    1777,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "check interval 25",
+   "base": "clean",
+   "changes": {
+    "checkInterval": 25
+   },
+   "expectedDiff": {
+    "1778": "19",
+    "1787": "45"
+   },
+   "expectBytes": {
+    "1778": "19"
+   },
+   "allowedChangedOffsets": [
+    1778,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "lcd blink on 55",
+   "base": "clean",
+   "changes": {
+    "lcdBlinkOn": 55
+   },
+   "expectedDiff": {
+    "1751": "37",
+    "1787": "45"
+   },
+   "expectBytes": {
+    "1751": "37"
+   },
+   "allowedChangedOffsets": [
+    1751,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "lcd blink off 155",
+   "base": "clean",
+   "changes": {
+    "lcdBlinkOff": 155
+   },
+   "expectedDiff": {
+    "1752": "9b",
+    "1787": "45"
+   },
+   "expectBytes": {
+    "1752": "9b"
+   },
+   "allowedChangedOffsets": [
+    1752,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "led blink on 10",
+   "base": "clean",
+   "changes": {
+    "ledBlinkOn": 10
+   },
+   "expectedDiff": {
+    "1753": "0a",
+    "1787": "45"
+   },
+   "expectBytes": {
+    "1753": "0a"
+   },
+   "allowedChangedOffsets": [
+    1753,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "led blink off 55",
+   "base": "clean",
+   "changes": {
+    "ledBlinkOff": 55
+   },
+   "expectedDiff": {
+    "1754": "37",
+    "1787": "45"
+   },
+   "expectBytes": {
+    "1754": "37"
+   },
+   "allowedChangedOffsets": [
+    1754,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "default scan list 4",
+   "base": "clean",
+   "changes": {
+    "defaultScanList": 4
+   },
+   "expectedDiff": {
+    "666": "04",
+    "1787": "47"
+   },
+   "expectBytes": {
+    "666": "04"
+   },
+   "allowedChangedOffsets": [
+    666,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "scan list 2 enabled",
+   "base": "clean",
+   "changes": {
+    "scanListEnabled": [
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "expectedDiff": {
+    "341": "01",
+    "1787": "49"
+   },
+   "expectBytes": {
+    "341": "01"
+   },
+   "allowedChangedOffsets": [
+    341,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "scan list 1 disabled",
+   "base": "clean",
+   "changes": {
+    "scanListEnabled": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "expectedDiff": {
+    "323": "00",
+    "1787": "4b"
+   },
+   "expectBytes": {
+    "323": "00"
+   },
+   "allowedChangedOffsets": [
+    323,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "scan list 2 renamed",
+   "base": "clean",
+   "changes": {
+    "scanListNames": [
+     "Scan List 01",
+     "MY LIST",
+     "Scan List 03",
+     "Scan List 04",
+     "Scan List 05",
+     "Scan List 06",
+     "Scan List 07",
+     "Scan List 08",
+     "Scan List 09",
+     "Scan List 10",
+     "Scan List 11",
+     "Scan List 12",
+     "Scan List 13",
+     "Scan List 14",
+     "Scan List 15",
+     "Scan List 16",
+     "Scan List 17",
+     "Scan List 18",
+     "Scan List 19",
+     "Scan List 20"
+    ]
+   },
+   "expectedDiff": {
+    "324": "4d",
+    "325": "59",
+    "326": "20",
+    "327": "4c",
+    "328": "49",
+    "329": "53",
+    "330": "54",
+    "331": "20",
+    "332": "20",
+    "334": "20",
+    "335": "20",
+    "1787": "6b",
+    "1788": "5a"
+   },
+   "expectBytes": {
+    "324": "4d",
+    "325": "59"
+   },
+   "allowedChangedOffsets": [
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    315,
+    316,
+    317,
+    318,
+    319,
+    320,
+    321,
+    324,
+    325,
+    326,
+    327,
+    328,
+    329,
+    330,
+    331,
+    332,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339,
+    342,
+    343,
+    344,
+    345,
+    346,
+    347,
+    348,
+    349,
+    350,
+    351,
+    352,
+    353,
+    354,
+    355,
+    356,
+    357,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382,
+    383,
+    384,
+    385,
+    386,
+    387,
+    388,
+    389,
+    390,
+    391,
+    392,
+    393,
+    396,
+    397,
+    398,
+    399,
+    400,
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408,
+    409,
+    410,
+    411,
+    414,
+    415,
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422,
+    423,
+    424,
+    425,
+    426,
+    427,
+    428,
+    429,
+    432,
+    433,
+    434,
+    435,
+    436,
+    437,
+    438,
+    439,
+    440,
+    441,
+    442,
+    443,
+    444,
+    445,
+    446,
+    447,
+    450,
+    451,
+    452,
+    453,
+    454,
+    455,
+    456,
+    457,
+    458,
+    459,
+    460,
+    461,
+    462,
+    463,
+    464,
+    465,
+    468,
+    469,
+    470,
+    471,
+    472,
+    473,
+    474,
+    475,
+    476,
+    477,
+    478,
+    479,
+    480,
+    481,
+    482,
+    483,
+    486,
+    487,
+    488,
+    489,
+    490,
+    491,
+    492,
+    493,
+    494,
+    495,
+    496,
+    497,
+    498,
+    499,
+    500,
+    501,
+    504,
+    505,
+    506,
+    507,
+    508,
+    509,
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    518,
+    519,
+    522,
+    523,
+    524,
+    525,
+    526,
+    527,
+    528,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    540,
+    541,
+    542,
+    543,
+    544,
+    545,
+    546,
+    547,
+    548,
+    549,
+    550,
+    551,
+    552,
+    553,
+    554,
+    555,
+    558,
+    559,
+    560,
+    561,
+    562,
+    563,
+    564,
+    565,
+    566,
+    567,
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    576,
+    577,
+    578,
+    579,
+    580,
+    581,
+    582,
+    583,
+    584,
+    585,
+    586,
+    587,
+    588,
+    589,
+    590,
+    591,
+    594,
+    595,
+    596,
+    597,
+    598,
+    599,
+    600,
+    601,
+    602,
+    603,
+    604,
+    605,
+    606,
+    607,
+    608,
+    609,
+    612,
+    613,
+    614,
+    615,
+    616,
+    617,
+    618,
+    619,
+    620,
+    621,
+    622,
+    623,
+    624,
+    625,
+    626,
+    627,
+    630,
+    631,
+    632,
+    633,
+    634,
+    635,
+    636,
+    637,
+    638,
+    639,
+    640,
+    641,
+    642,
+    643,
+    644,
+    645,
+    648,
+    649,
+    650,
+    651,
+    652,
+    653,
+    654,
+    655,
+    656,
+    657,
+    658,
+    659,
+    660,
+    661,
+    662,
+    663,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "welcome line 1",
+   "base": "clean",
+   "changes": {
+    "welcome": [
+     "HELLO",
+     "Object Oriented",
+     "Digital Trunking",
+     "   RADIOSHACK"
+    ]
+   },
+   "expectedDiff": {
+    "10": "48",
+    "11": "45",
+    "12": "4c",
+    "13": "4c",
+    "14": "4f",
+    "15": "20",
+    "16": "20",
+    "17": "20",
+    "18": "20",
+    "19": "20",
+    "21": "20",
+    "22": "20",
+    "24": "20",
+    "1787": "ff",
+    "1788": "5a"
+   },
+   "expectBytes": {
+    "10": "48",
+    "11": "45"
+   },
+   "allowedChangedOffsets": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "quick text 1",
+   "base": "clean",
+   "changes": {
+    "quickText": [
+     "Hi $",
+     "Police $",
+     "Sheriff $",
+     "City $",
+     "County $",
+     "State $",
+     "Qtxt 7 $",
+     "Qtxt 8 $",
+     "Qtxt 9 $",
+     "Qtxt 0 $"
+    ]
+   },
+   "expectedDiff": {
+    "112": "48",
+    "114": "20",
+    "115": "24",
+    "117": "20",
+    "1787": "df"
+   },
+   "expectBytes": {
+    "112": "48",
+    "115": "24"
+   },
+   "allowedChangedOffsets": [
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    268,
+    269,
+    270,
+    271,
+    272,
+    273,
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    280,
+    281,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "led preset 1 half red",
+   "base": "clean",
+   "changes": {
+    "ledPresets": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      128,
+      0,
+      0
+     ],
+     [
+      255,
+      255,
+      0
+     ],
+     [
+      0,
+      255,
+      0
+     ],
+     [
+      0,
+      255,
+      255
+     ],
+     [
+      0,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ]
+    ]
+   },
+   "expectedDiff": {
+    "285": "80",
+    "1787": "c9"
+   },
+   "expectBytes": {
+    "285": "80"
+   },
+   "allowedChangedOffsets": [
+    282,
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "digital agc off (noise base)",
+   "base": "noise",
+   "changes": {
+    "digitalAgc": false
+   },
+   "expectedDiff": {
+    "2": "2d",
+    "1787": "9d"
+   },
+   "expectBytes": {
+    "2": "2d"
+   },
+   "allowedChangedOffsets": [
+    2,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "key repeat off (noise base)",
+   "base": "noise",
+   "changes": {
+    "keyRepeat": false
+   },
+   "expectedDiff": {
+    "2": "2b",
+    "1787": "9f"
+   },
+   "expectBytes": {
+    "2": "2b"
+   },
+   "allowedChangedOffsets": [
+    2,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "supertrack off (noise base)",
+   "base": "noise",
+   "changes": {
+    "superTrack": false
+   },
+   "expectedDiff": {
+    "2": "0f",
+    "1787": "bb"
+   },
+   "expectBytes": {
+    "2": "0f"
+   },
+   "allowedChangedOffsets": [
+    2,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "key beeps off (noise base)",
+   "base": "noise",
+   "changes": {
+    "keyBeeps": false
+   },
+   "expectedDiff": {
+    "76": "00",
+    "1787": "9f"
+   },
+   "expectBytes": {
+    "76": "00"
+   },
+   "allowedChangedOffsets": [
+    76,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "priority on when scanning (noise base)",
+   "base": "noise",
+   "changes": {
+    "priorityOnWhenScanning": true
+   },
+   "expectedDiff": {
+    "1776": "a3",
+    "1787": "9a"
+   },
+   "expectBytes": {
+    "1776": "a3"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "priority interrupts talkgroup off (noise base)",
+   "base": "noise",
+   "changes": {
+    "priorityInterruptsTalkgroup": false
+   },
+   "expectedDiff": {
+    "1776": "a0",
+    "1787": "9d"
+   },
+   "expectBytes": {
+    "1776": "a0"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "ignore tone on (noise base)",
+   "base": "noise",
+   "changes": {
+    "ignoreToneSettings": true
+   },
+   "expectedDiff": {
+    "1776": "a6",
+    "1787": "97"
+   },
+   "expectBytes": {
+    "1776": "a6"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "temp L/O requires func (noise base)",
+   "base": "noise",
+   "changes": {
+    "tempLockoutRequiresFunc": true
+   },
+   "expectedDiff": {
+    "1776": "b2",
+    "1787": "8b"
+   },
+   "expectBytes": {
+    "1776": "b2"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "dupe check tone off (noise base)",
+   "base": "noise",
+   "changes": {
+    "dupeCheckChecksTone": false
+   },
+   "expectedDiff": {
+    "1776": "82",
+    "1787": "bb"
+   },
+   "expectBytes": {
+    "1776": "82"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "show cc information (noise base)",
+   "base": "noise",
+   "changes": {
+    "showCcInformation": true
+   },
+   "expectedDiff": {
+    "1776": "e2",
+    "1787": "5b"
+   },
+   "expectBytes": {
+    "1776": "e2"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "wildcard ignores off (noise base)",
+   "base": "noise",
+   "changes": {
+    "wildcardIgnoresStoredTalkgroups": false
+   },
+   "expectedDiff": {
+    "1776": "22",
+    "1787": "1b",
+    "1788": "3a"
+   },
+   "expectBytes": {
+    "1776": "22"
+   },
+   "allowedChangedOffsets": [
+    1776,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "hit counts on (inverted bit) (noise base)",
+   "base": "noise",
+   "changes": {
+    "enableHitCounts": true
+   },
+   "expectedDiff": {
+    "1749": "01",
+    "1787": "9d"
+   },
+   "expectBytes": {
+    "1749": "01"
+   },
+   "allowedChangedOffsets": [
+    1749,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "cc dump (noise base)",
+   "base": "noise",
+   "changes": {
+    "enableCcDump": true
+   },
+   "expectedDiff": {
+    "1749": "07",
+    "1787": "97"
+   },
+   "expectBytes": {
+    "1749": "07"
+   },
+   "allowedChangedOffsets": [
+    1749,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "show trunking channel (noise base)",
+   "base": "noise",
+   "changes": {
+    "showTrunkingChannel": true
+   },
+   "expectedDiff": {
+    "1749": "23",
+    "1787": "7b"
+   },
+   "expectBytes": {
+    "1749": "23"
+   },
+   "allowedChangedOffsets": [
+    1749,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "dsp dump (noise base)",
+   "base": "noise",
+   "changes": {
+    "enableDspDump": true
+   },
+   "expectedDiff": {
+    "1749": "43",
+    "1787": "5b"
+   },
+   "expectBytes": {
+    "1749": "43"
+   },
+   "allowedChangedOffsets": [
+    1749,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "flexstep (noise base)",
+   "base": "noise",
+   "changes": {
+    "enableFlexStep": true
+   },
+   "expectedDiff": {
+    "1749": "83",
+    "1787": "1b"
+   },
+   "expectBytes": {
+    "1749": "83"
+   },
+   "allowedChangedOffsets": [
+    1749,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "radio id display (noise base)",
+   "base": "noise",
+   "changes": {
+    "enableRadioIdDisplay": true
+   },
+   "expectedDiff": {
+    "7": "30",
+    "1787": "7b"
+   },
+   "expectBytes": {
+    "7": "30"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "canadian band plan (noise base)",
+   "base": "noise",
+   "changes": {
+    "useCanadianBandPlan": true
+   },
+   "expectedDiff": {
+    "7": "50",
+    "1787": "5b"
+   },
+   "expectBytes": {
+    "7": "50"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "radio id alert values (noise base)",
+   "base": "noise",
+   "changes": {
+    "useRadioIdAlertValues": true
+   },
+   "expectedDiff": {
+    "7": "90",
+    "1787": "1b"
+   },
+   "expectBytes": {
+    "7": "90"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "sound stealth (noise base)",
+   "base": "noise",
+   "changes": {
+    "soundMode": 1
+   },
+   "expectedDiff": {
+    "76": "05",
+    "1787": "9a"
+   },
+   "expectBytes": {
+    "76": "05"
+   },
+   "allowedChangedOffsets": [
+    76,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "alerts off (noise base)",
+   "base": "noise",
+   "changes": {
+    "alerts": 3
+   },
+   "expectedDiff": {
+    "75": "03",
+    "1787": "98"
+   },
+   "expectBytes": {
+    "75": "03"
+   },
+   "allowedChangedOffsets": [
+    75,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "backlight area keypad only (noise base)",
+   "base": "noise",
+   "changes": {
+    "backlightArea": 2
+   },
+   "expectedDiff": {
+    "7": "12",
+    "1787": "99"
+   },
+   "expectBytes": {
+    "7": "12"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "backlight level off (noise base)",
+   "base": "noise",
+   "changes": {
+    "backlightLevel": 2
+   },
+   "expectedDiff": {
+    "7": "18",
+    "1787": "93"
+   },
+   "expectBytes": {
+    "7": "18"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "dim led bright (noise base)",
+   "base": "noise",
+   "changes": {
+    "dimLed": 0
+   },
+   "expectedDiff": {
+    "7": "00",
+    "1787": "ab"
+   },
+   "expectBytes": {
+    "7": "00"
+   },
+   "allowedChangedOffsets": [
+    7,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "backlight mode stealth (noise base)",
+   "base": "noise",
+   "changes": {
+    "backlightMode": 4
+   },
+   "expectedDiff": {
+    "6": "04",
+    "1787": "97"
+   },
+   "expectBytes": {
+    "6": "04"
+   },
+   "allowedChangedOffsets": [
+    6,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "backlight timeout 8 (noise base)",
+   "base": "noise",
+   "changes": {
+    "backlightTimeout": 8
+   },
+   "expectedDiff": {
+    "8": "08",
+    "1787": "98"
+   },
+   "expectBytes": {
+    "8": "08"
+   },
+   "allowedChangedOffsets": [
+    8,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "contrast 20 (noise base)",
+   "base": "noise",
+   "changes": {
+    "displayContrast": 20
+   },
+   "expectedDiff": {
+    "9": "14",
+    "1787": "97"
+   },
+   "expectBytes": {
+    "9": "14"
+   },
+   "allowedChangedOffsets": [
+    9,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "battery type nicad (noise base)",
+   "base": "noise",
+   "changes": {
+    "batteryType": 2
+   },
+   "expectedDiff": {
+    "87": "02",
+    "1787": "9a"
+   },
+   "expectBytes": {
+    "87": "02"
+   },
+   "allowedChangedOffsets": [
+    87,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "low battery alert 35 (noise base)",
+   "base": "noise",
+   "changes": {
+    "lowBatteryAlert": 35
+   },
+   "expectedDiff": {
+    "1782": "23",
+    "1787": "96"
+   },
+   "expectBytes": {
+    "1782": "23"
+   },
+   "allowedChangedOffsets": [
+    1782,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "charge time 94 (noise base)",
+   "base": "noise",
+   "changes": {
+    "batteryChargeTime": 94
+   },
+   "expectedDiff": {
+    "1775": "5e",
+    "1787": "a0"
+   },
+   "expectBytes": {
+    "1775": "5e"
+   },
+   "allowedChangedOffsets": [
+    1775,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "channels per check 5 (noise base)",
+   "base": "noise",
+   "changes": {
+    "channelsPerCheck": 5
+   },
+   "expectedDiff": {
+    "1777": "05",
+    "1787": "96"
+   },
+   "expectBytes": {
+    "1777": "05"
+   },
+   "allowedChangedOffsets": [
+    1777,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "check interval 25 (noise base)",
+   "base": "noise",
+   "changes": {
+    "checkInterval": 25
+   },
+   "expectedDiff": {
+    "1778": "19",
+    "1787": "96"
+   },
+   "expectBytes": {
+    "1778": "19"
+   },
+   "allowedChangedOffsets": [
+    1778,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "lcd blink on 55 (noise base)",
+   "base": "noise",
+   "changes": {
+    "lcdBlinkOn": 55
+   },
+   "expectedDiff": {
+    "1751": "37",
+    "1787": "96"
+   },
+   "expectBytes": {
+    "1751": "37"
+   },
+   "allowedChangedOffsets": [
+    1751,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "lcd blink off 155 (noise base)",
+   "base": "noise",
+   "changes": {
+    "lcdBlinkOff": 155
+   },
+   "expectedDiff": {
+    "1752": "9b",
+    "1787": "96"
+   },
+   "expectBytes": {
+    "1752": "9b"
+   },
+   "allowedChangedOffsets": [
+    1752,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "led blink on 10 (noise base)",
+   "base": "noise",
+   "changes": {
+    "ledBlinkOn": 10
+   },
+   "expectedDiff": {
+    "1753": "0a",
+    "1787": "96"
+   },
+   "expectBytes": {
+    "1753": "0a"
+   },
+   "allowedChangedOffsets": [
+    1753,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "led blink off 55 (noise base)",
+   "base": "noise",
+   "changes": {
+    "ledBlinkOff": 55
+   },
+   "expectedDiff": {
+    "1754": "37",
+    "1787": "96"
+   },
+   "expectBytes": {
+    "1754": "37"
+   },
+   "allowedChangedOffsets": [
+    1754,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "default scan list 4 (noise base)",
+   "base": "noise",
+   "changes": {
+    "defaultScanList": 4
+   },
+   "expectedDiff": {
+    "666": "04",
+    "1787": "98"
+   },
+   "expectBytes": {
+    "666": "04"
+   },
+   "allowedChangedOffsets": [
+    666,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "scan list 2 enabled (noise base)",
+   "base": "noise",
+   "changes": {
+    "scanListEnabled": [
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "expectedDiff": {
+    "341": "01",
+    "1787": "9a"
+   },
+   "expectBytes": {
+    "341": "01"
+   },
+   "allowedChangedOffsets": [
+    341,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "scan list 1 disabled (noise base)",
+   "base": "noise",
+   "changes": {
+    "scanListEnabled": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "expectedDiff": {
+    "323": "00",
+    "1787": "9c"
+   },
+   "expectBytes": {
+    "323": "00"
+   },
+   "allowedChangedOffsets": [
+    323,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "scan list 2 renamed (noise base)",
+   "base": "noise",
+   "changes": {
+    "scanListNames": [
+     "Scan List 01",
+     "MY LIST",
+     "Scan List 03",
+     "Scan List 04",
+     "Scan List 05",
+     "Scan List 06",
+     "Scan List 07",
+     "Scan List 08",
+     "Scan List 09",
+     "Scan List 10",
+     "Scan List 11",
+     "Scan List 12",
+     "Scan List 13",
+     "Scan List 14",
+     "Scan List 15",
+     "Scan List 16",
+     "Scan List 17",
+     "Scan List 18",
+     "Scan List 19",
+     "Scan List 20"
+    ]
+   },
+   "expectedDiff": {
+    "324": "4d",
+    "325": "59",
+    "326": "20",
+    "327": "4c",
+    "328": "49",
+    "329": "53",
+    "330": "54",
+    "331": "20",
+    "332": "20",
+    "334": "20",
+    "335": "20",
+    "1787": "bc",
+    "1788": "3a"
+   },
+   "expectBytes": {
+    "324": "4d",
+    "325": "59"
+   },
+   "allowedChangedOffsets": [
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    315,
+    316,
+    317,
+    318,
+    319,
+    320,
+    321,
+    324,
+    325,
+    326,
+    327,
+    328,
+    329,
+    330,
+    331,
+    332,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339,
+    342,
+    343,
+    344,
+    345,
+    346,
+    347,
+    348,
+    349,
+    350,
+    351,
+    352,
+    353,
+    354,
+    355,
+    356,
+    357,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    378,
+    379,
+    380,
+    381,
+    382,
+    383,
+    384,
+    385,
+    386,
+    387,
+    388,
+    389,
+    390,
+    391,
+    392,
+    393,
+    396,
+    397,
+    398,
+    399,
+    400,
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408,
+    409,
+    410,
+    411,
+    414,
+    415,
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422,
+    423,
+    424,
+    425,
+    426,
+    427,
+    428,
+    429,
+    432,
+    433,
+    434,
+    435,
+    436,
+    437,
+    438,
+    439,
+    440,
+    441,
+    442,
+    443,
+    444,
+    445,
+    446,
+    447,
+    450,
+    451,
+    452,
+    453,
+    454,
+    455,
+    456,
+    457,
+    458,
+    459,
+    460,
+    461,
+    462,
+    463,
+    464,
+    465,
+    468,
+    469,
+    470,
+    471,
+    472,
+    473,
+    474,
+    475,
+    476,
+    477,
+    478,
+    479,
+    480,
+    481,
+    482,
+    483,
+    486,
+    487,
+    488,
+    489,
+    490,
+    491,
+    492,
+    493,
+    494,
+    495,
+    496,
+    497,
+    498,
+    499,
+    500,
+    501,
+    504,
+    505,
+    506,
+    507,
+    508,
+    509,
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    518,
+    519,
+    522,
+    523,
+    524,
+    525,
+    526,
+    527,
+    528,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    540,
+    541,
+    542,
+    543,
+    544,
+    545,
+    546,
+    547,
+    548,
+    549,
+    550,
+    551,
+    552,
+    553,
+    554,
+    555,
+    558,
+    559,
+    560,
+    561,
+    562,
+    563,
+    564,
+    565,
+    566,
+    567,
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    576,
+    577,
+    578,
+    579,
+    580,
+    581,
+    582,
+    583,
+    584,
+    585,
+    586,
+    587,
+    588,
+    589,
+    590,
+    591,
+    594,
+    595,
+    596,
+    597,
+    598,
+    599,
+    600,
+    601,
+    602,
+    603,
+    604,
+    605,
+    606,
+    607,
+    608,
+    609,
+    612,
+    613,
+    614,
+    615,
+    616,
+    617,
+    618,
+    619,
+    620,
+    621,
+    622,
+    623,
+    624,
+    625,
+    626,
+    627,
+    630,
+    631,
+    632,
+    633,
+    634,
+    635,
+    636,
+    637,
+    638,
+    639,
+    640,
+    641,
+    642,
+    643,
+    644,
+    645,
+    648,
+    649,
+    650,
+    651,
+    652,
+    653,
+    654,
+    655,
+    656,
+    657,
+    658,
+    659,
+    660,
+    661,
+    662,
+    663,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "welcome line 1 (noise base)",
+   "base": "noise",
+   "changes": {
+    "welcome": [
+     "HELLO",
+     "Object Oriented",
+     "Digital Trunking",
+     "   RADIOSHACK"
+    ]
+   },
+   "expectedDiff": {
+    "10": "48",
+    "11": "45",
+    "12": "4c",
+    "13": "4c",
+    "14": "4f",
+    "15": "20",
+    "16": "20",
+    "17": "20",
+    "18": "20",
+    "19": "20",
+    "21": "20",
+    "22": "20",
+    "24": "20",
+    "1787": "50",
+    "1788": "3b"
+   },
+   "expectBytes": {
+    "10": "48",
+    "11": "45"
+   },
+   "allowedChangedOffsets": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "quick text 1 (noise base)",
+   "base": "noise",
+   "changes": {
+    "quickText": [
+     "Hi $",
+     "Police $",
+     "Sheriff $",
+     "City $",
+     "County $",
+     "State $",
+     "Qtxt 7 $",
+     "Qtxt 8 $",
+     "Qtxt 9 $",
+     "Qtxt 0 $"
+    ]
+   },
+   "expectedDiff": {
+    "112": "48",
+    "114": "20",
+    "115": "24",
+    "117": "20",
+    "1787": "30",
+    "1788": "3a"
+   },
+   "expectBytes": {
+    "112": "48",
+    "115": "24"
+   },
+   "allowedChangedOffsets": [
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    268,
+    269,
+    270,
+    271,
+    272,
+    273,
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    280,
+    281,
+    1787,
+    1788
+   ]
+  },
+  {
+   "name": "led preset 1 half red (noise base)",
+   "base": "noise",
+   "changes": {
+    "ledPresets": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      128,
+      0,
+      0
+     ],
+     [
+      255,
+      255,
+      0
+     ],
+     [
+      0,
+      255,
+      0
+     ],
+     [
+      0,
+      255,
+      255
+     ],
+     [
+      0,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ]
+    ]
+   },
+   "expectedDiff": {
+    "285": "80",
+    "1787": "1a",
+    "1788": "3a"
+   },
+   "expectBytes": {
+    "285": "80"
+   },
+   "allowedChangedOffsets": [
+    282,
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    1787,
+    1788
+   ]
+  }
+ ],
+ "invalid": [
+  {
+   "name": "welcome line too long",
+   "base": "clean",
+   "changes": {
+    "welcome": [
+     "XXXXXXXXXXXXXXXXX",
+     "Object Oriented",
+     "Digital Trunking",
+     "   RADIOSHACK"
+    ]
+   }
+  },
+  {
+   "name": "welcome not ascii",
+   "base": "clean",
+   "changes": {
+    "welcome": [
+     "caf\u00e9",
+     "Object Oriented",
+     "Digital Trunking",
+     "   RADIOSHACK"
+    ]
+   }
+  },
+  {
+   "name": "welcome wrong count",
+   "base": "clean",
+   "changes": {
+    "welcome": [
+     "a",
+     "b",
+     "c"
+    ]
+   }
+  },
+  {
+   "name": "contrast 0",
+   "base": "clean",
+   "changes": {
+    "displayContrast": 0
+   }
+  },
+  {
+   "name": "contrast 32",
+   "base": "clean",
+   "changes": {
+    "displayContrast": 32
+   }
+  },
+  {
+   "name": "blink 0",
+   "base": "clean",
+   "changes": {
+    "ledBlinkOn": 0
+   }
+  },
+  {
+   "name": "blink 251",
+   "base": "clean",
+   "changes": {
+    "lcdBlinkOff": 251
+   }
+  },
+  {
+   "name": "sound mode 2",
+   "base": "clean",
+   "changes": {
+    "soundMode": 2
+   }
+  },
+  {
+   "name": "alerts 4",
+   "base": "clean",
+   "changes": {
+    "alerts": 4
+   }
+  },
+  {
+   "name": "backlight mode 5",
+   "base": "clean",
+   "changes": {
+    "backlightMode": 5
+   }
+  },
+  {
+   "name": "backlight area 3",
+   "base": "clean",
+   "changes": {
+    "backlightArea": 3
+   }
+  },
+  {
+   "name": "backlight level 3",
+   "base": "clean",
+   "changes": {
+    "backlightLevel": 3
+   }
+  },
+  {
+   "name": "battery type 3",
+   "base": "clean",
+   "changes": {
+    "batteryType": 3
+   }
+  },
+  {
+   "name": "default scan list 23",
+   "base": "clean",
+   "changes": {
+    "defaultScanList": 23
+   }
+  },
+  {
+   "name": "charge time 100",
+   "base": "clean",
+   "changes": {
+    "batteryChargeTime": 100
+   }
+  },
+  {
+   "name": "scan list name too long",
+   "base": "clean",
+   "changes": {
+    "scanListNames": [
+     "XXXXXXXXXXXXXXXXX",
+     "Scan List 02",
+     "Scan List 03",
+     "Scan List 04",
+     "Scan List 05",
+     "Scan List 06",
+     "Scan List 07",
+     "Scan List 08",
+     "Scan List 09",
+     "Scan List 10",
+     "Scan List 11",
+     "Scan List 12",
+     "Scan List 13",
+     "Scan List 14",
+     "Scan List 15",
+     "Scan List 16",
+     "Scan List 17",
+     "Scan List 18",
+     "Scan List 19",
+     "Scan List 20"
+    ]
+   }
+  },
+  {
+   "name": "scan list enabled wrong length",
+   "base": "clean",
+   "changes": {
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "name": "quick text control char",
+   "base": "clean",
+   "changes": {
+    "quickText": [
+     "a\tb",
+     "Police $",
+     "Sheriff $",
+     "City $",
+     "County $",
+     "State $",
+     "Qtxt 7 $",
+     "Qtxt 8 $",
+     "Qtxt 9 $",
+     "Qtxt 0 $"
+    ]
+   }
+  },
+  {
+   "name": "led preset out of range",
+   "base": "clean",
+   "changes": {
+    "ledPresets": [
+     [
+      256,
+      0,
+      0
+     ],
+     [
+      255,
+      0,
+      0
+     ],
+     [
+      255,
+      255,
+      0
+     ],
+     [
+      0,
+      255,
+      0
+     ],
+     [
+      0,
+      255,
+      255
+     ],
+     [
+      0,
+      0,
+      255
+     ],
+     [
+      255,
+      0,
+      255
+     ],
+     [
+      255,
+      255,
+      255
+     ]
+    ]
+   }
+  }
+ ],
+ "fuzz": [
+  {
+   "headerHex": "2e5ee72a9f9d2b9ca36a874f9d34ff02f74eecbaaf856ce04445f621808a15e7b6d69e8120ad953c4d79e98be3a97b3c8dd12d02687c314dfec065796573ca8eeb363f09b8fcb4da89da525549ba1da7d191af26a095cd27cf292a133956de8f4da121117cd0a2af8a4a7255bf567b4f1c2432aa6aeb84ace22f065f33b38e7f222a846972497439c4f03071a38518addc601f88c1de354af0961e6d3bc1fa1c4ce22d62d949ca8bed4e37ac416072a4be3ddf91242fd1d86f4ca42217a77f60f18540799a3f8d2ca71d4459f9f54c3378f35d470d6038c9c5a83e783c140f799beecaf11245c93382a3836df2f357546eab30388d06f8f298ef2414e05c6e19744e0fdb8b1453b75593c74633d7bb44db0ceb6d481bc35ab3ebf3614ebd7b9aa52dabcce4e1f975bd292547ed5a36c61efa2b43e8750274351fd326026d1a4681a68e77570517c9e76c0000a26640657636053282715277627acd4eebdefb2eeb8d46af5a848160e8823189da562db2db4699e326a3a6ca315f56bba7eba71e9630501ca684cedd65751411f1149b8b882d9f521b2b01297050fd896f67e58d7a2f5312ebeb3bb80ccf3bed1827cce6aee6f6a0959c3e733758b9914680cfcd859b7f3f7383a73aae0511ab8e76ab677b3501548aedd316a2c707ce8834eb23c99482e0d9ac1ff8ba66e86cb1a958a3f55ae5730bf5b72d7749d2872748bce6277f0fde8f6ef43151e8be697f831f50c09bf1106a000761d5cee19c2a8bc3d5053a99e2ca5d2a6b441098abf1bd4967ee401b82195b2a13eb03d21dd915569223a49e481d0288e65d089743feab002701452d34c3917fbe259c5112f484716b783df40b2f65cb7b91f27c708d65be293d9a5006721d071b22ccc13a8b80bb78a25a10ca2e5a5a509311bc682c7bac2cdc000a6d21a3c344f949ff4fda57f8e45104df645ec8d782f34e68e0a1fe82364357e0010db70e93b7a734cde0b31344bb8b239d94a4a7a2bc9c1bbb1c43a85af4e3b00a92a17c94fe3197f9504aee9e97feb2d7370e7f44c69fd0062c9ce94a8912b7a2b8f2b8645559ac6790198ca4a83dd8b75f3e5c6bb6a1fd13fd0cf7bb702ab867c5e8ea59e10e73b5f9070ab48feb76dbb1717356fce97d9c7156bb8e99584b6d5b4d543a43c3faa578dec6fc9945ac72ca18ede004529a0180ec44efffeebec2fed0552a0f9903ee639ef308801a87af04b57657cdcdcf1b352c8933de0a55f97326a82dca219e9eb44523f437bf396b9c2e298f8679b7d50652900700749dc46f9c531aef99748ce777fa84e97689281b750672d00375dc7e04cc6524122935b78ed84ce586814196adbb17c77c1d17cabf789c1a270f0ffd6e68322b8434e3ca45e699b4c09ecfa39406dc8511c5ffef88d2da1e2a4b1ff34e69f38cb7f55732a7d97a856894eb7a1a445527cfe0cc22f3fd862fd7f01cb704685aa284733fb03214b2f894af9de693fe7ba5a09b54d0c76c03955fa1d5a2935ad896336483e14dd908cd10ff6ad1d9a3a25bb7dc787e6d0e7e1cc12a6930511e4d2c56e9cd60c67555757100813eae3380fb0dc1d10eed6edaa64e418b5a0404da3ecae2b508ba5e0b1a15f7c3c58a83e71212185e2a35b8317d35e43e2ef5742a6d10edac36fccfe32adae69d5f1d8244d6dd562eb5faa5cc37b0238c53973ca2614b7dd7c4804b37d498dee08b406ab31359c74979c301d6697f1fb990f9d4397d8189545537dc5f054e547817dbc11d8f8d829996572f39a7847d3790622845125eb171243b05ddcab8b9ad2d13821822900f466b6561b855e9920696ccd8bd3aa18fc8592503b6514cfe5d9530f50241df175cb277b8500d0ae3d7df687ef4b7726a1b2751975ecbe7e6a12411218ee114b6ed0a5d55757980253193d6decefbb82d0804d713e79466737b84991ca612f702525c736ab5ce4ea56e5f42c31f343a95e5d4919d85b62ba53e06667d448ced043ce8470543b4e29487a34ce07ab9f1123f9a525fb63bf1153371b9d8ef5c82879025edaa431b73b56627acfd0a373bad47ac78c0230f8742c2a845ffa4085e8a36787d778180d420e378f1e7870c8e56d519b1061b5fd321bbf860e9f57ece79db2abaaa847812bd1151a85af6cb0c8f48bf3f571e373a01d5ac14da07d9d36e64765331791111a4265f377f85ed5010ba91efe32f8a71323314ba7aa3004d394a0ef18814697c00acdaa4e419f4cd7c6fbae872f59c501d690934110adecefc06a2887d081e9723b7e2ef63d902efd870b64299e057af2fba9d3d5803046fb00e6b49a9b6be1ae991d8fcae8228c7dcc445fdaba30da8be45062934efe6d6cc9debdeae16c80f9462b8320ee96a3dd3feacbf4b30b1bb7c25cb7cba2a0aa2a46ca9413071feaea1c62e9e2710fa5ec88c04e38e06cc83e3b1222c62694680c3f20bfeecc24fd3aac1b3de568671aa490d3022c0a0c3219454fc648dbb2fc25313c4624829e5aaa3a8adae62fd7581eec8f8ce8231c7a04c2390",
+   "fields": {
+    "welcome": [
+     "\ufffdO\ufffd4\ufffd\u0002\ufffdN\ufffd\ufffd\ufffd\ufffdl\ufffdDE",
+     "\ufffd!\ufffd\ufffd\u0015\ufffd\ufffd\ufffd\ufffd\ufffd \ufffd\ufffd<My",
+     "\ufffd\ufffd\ufffd\ufffd{<\ufffd\ufffd-\u0002h|1M\ufffd\ufffd",
+     "eyes\ufffd\ufffd\ufffd6?\t\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd"
+    ],
+    "digitalAgc": true,
+    "keyRepeat": true,
+    "superTrack": true,
+    "keyBeeps": false,
+    "displayContrast": 106,
+    "priorityOnWhenScanning": true,
+    "priorityInterruptsTalkgroup": false,
+    "ignoreToneSettings": true,
+    "channelsPerCheck": 129,
+    "checkInterval": 238,
+    "soundMode": 1,
+    "alerts": 1,
+    "enableHitCounts": false,
+    "tempLockoutRequiresFunc": true,
+    "showTrunkingChannel": true,
+    "dupeCheckChecksTone": true,
+    "wildcardIgnoresStoredTalkgroups": false,
+    "useRadioIdAlertValues": true,
+    "enableFlexStep": false,
+    "showCcInformation": true,
+    "enableCcDump": false,
+    "enableDspDump": false,
+    "enableRadioIdDisplay": false,
+    "useCanadianBandPlan": false,
+    "lcdBlinkOn": 160,
+    "lcdBlinkOff": 195,
+    "ledBlinkOn": 33,
+    "ledBlinkOff": 148,
+    "backlightMode": 43,
+    "backlightArea": 0,
+    "backlightLevel": 3,
+    "dimLed": 1,
+    "backlightTimeout": 163,
+    "batteryType": 39,
+    "lowBatteryAlert": 130,
+    "batteryChargeTime": 253,
+    "defaultScanList": 255,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "+C\ufffdu\u0002t5\u001f\ufffd&\u0002m\u001aF\ufffd\ufffd",
+     "W\u0005\u0017\ufffd\ufffdl\u0000\u0000\ufffdf@ev6\u00052",
+     "Rwbz\ufffdN\ufffd\ufffd\ufffd.\ufffd\ufffdF\ufffdZ\ufffd",
+     "\ufffd\ufffd1\ufffd\ufffdV-\ufffd\ufffdF\ufffd\ufffd&\ufffd\ufffd\ufffd",
+     "V\ufffd\ufffd\ufffd\ufffd\u001e\ufffd0P\u001c\ufffd\ufffd\ufffd\ufffdeu",
+     "\ufffd\u0014\ufffd\ufffd\ufffd-\ufffdR\u001b+\u0001)pP\ufffd\ufffd",
+     "\ufffd\ufffdz/S\u0012\ufffd\ufffd;\ufffd\f\ufffd;\ufffd\u0018'",
+     "\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd>s7X\ufffd\ufffdF\ufffd\ufffd\ufffd",
+     "\u007f?s\ufffd\ufffd:\ufffd\u0005\u0011\ufffd\ufffdv\ufffdg{5",
+     "\ufffd\ufffd\ufffd\u0016\ufffd\ufffd\u0007\ufffd\ufffd4\ufffd#\ufffd\ufffd\ufffd\ufffd",
+     "\u001f\ufffd\ufffdf\ufffdl\ufffd\ufffdX\ufffd\ufffdZ\ufffds\u000b\ufffd",
+     "wI\ufffd\ufffd'H\ufffd\ufffd'\u007f\u000f\ufffd\ufffdn\ufffd1",
+     "\ufffdi\u007f\ufffd\u001fP\ufffd\ufffd\ufffd\u0010j\u0000\u0007a\ufffd\ufffd",
+     "*\ufffd\ufffd\ufffd\u0005:\ufffd\ufffd\ufffd]*kD\u0010\ufffd\ufffd",
+     "Ig\ufffd@\u001b\ufffd\u0019[*\u0013\ufffd\u0003\ufffd\u001d\ufffd\u0015",
+     "#\ufffd\ufffdH\u001d\u0002\ufffd\ufffd]\b\ufffdC\ufffd\ufffd\u0000'",
+     "-4\ufffd\ufffd\u007f\ufffd%\ufffdQ\u0012\ufffd\ufffdqkx=",
+     "/e\ufffd{\ufffd\ufffd|p\ufffde\ufffd)=\ufffdP\u0006",
+     "\u0007\u001b\"\ufffd\ufffd:\ufffd\ufffd\ufffdx\ufffdZ\u0010\ufffd.Z",
+     "\ufffd\u0011\ufffdh,{\ufffd,\ufffd\u0000\nm!\ufffd\ufffdD"
+    ],
+    "quickText": [
+     "\u001c$2\ufffdj\ufffd\ufffd\ufffd\ufffd/\u0006_3\ufffd\ufffd\u007f",
+     "*\ufffdirIt9\ufffd\ufffd0q\ufffd\ufffd\u0018\ufffd\ufffd",
+     "\u001f\ufffd\ufffd\ufffd5J\ufffd\ufffd\u001em;\ufffd\ufffd\u001cL\ufffd",
+     "b\ufffdI\ufffd\ufffd\ufffdN7\ufffdA`r\ufffd\ufffd=\ufffd",
+     "$/\ufffd\ufffdoL\ufffd\"\u0017\ufffd\u007f`\ufffd\ufffd@y",
+     "?\ufffd,\ufffd\u001dDY\ufffd\ufffdL3x\ufffd]G\r",
+     "8\ufffd\ufffd\ufffd>x<\u0014\u000fy\ufffd\ufffd\ufffd\ufffd\u0012E",
+     "3\ufffd\ufffd\ufffdm\ufffd\ufffdWTn\ufffd08\ufffd\u0006\ufffd",
+     "\ufffd\ufffd$\u0014\ufffd\\n\u0019tN\u000f\ufffd\ufffd\u0014S\ufffd",
+     "\ufffd\ufffdF3\ufffd\ufffdD\ufffd\f\ufffdmH\u001b\ufffdZ\ufffd"
+    ],
+    "ledPresets": [
+     [
+      243,
+      97,
+      78
+     ],
+     [
+      189,
+      123,
+      154
+     ],
+     [
+      165,
+      45,
+      171
+     ],
+     [
+      204,
+      228,
+      225
+     ],
+     [
+      249,
+      117,
+      189
+     ],
+     [
+      41,
+      37,
+      71
+     ],
+     [
+      237,
+      90,
+      54
+     ],
+     [
+      198,
+      30,
+      250
+     ]
+    ],
+    "batteryThresholds": [
+     10703,
+     4906,
+     22073,
+     36830,
+     41293,
+     4385,
+     53372,
+     44962,
+     19082,
+     21874,
+     22207,
+     20347
+    ]
+   }
+  },
+  {
+   "headerHex": "1a1614da27d546715dfe4f0b2ffc56c1c329bf74c5626c405cfb4e176940f93b9cae1f8c882b6785efe6f0754a2f349a9f9c77f96997e00a775082f16c35ce7aaa8ef0c4fc9f42461812a4bf9d38264371519c3d90e465b6f29c4bfbc41950c81b765e98f6ea1f1c39ee8882b31818b47bf6f8030098af0f85db155a3969a06ffd6d7ee529ae47db4eda08af3214a8d86290330a715a3961e99670476f1c114233f568656acafea9475615f15b944584eb6c36ede016e39d72c30ed146a248e46d7edc3b22a28b1524465c47cb4d1cc6908275fa2cbd3bc5d9b93365bbb940526ddc4c58f9ac44d5c48423785fab967f1fe41e4af6b14f65328ef68171eab286a1a9a30a7c89446de0430134b1c73c8ae7424837b9b7f24982485489dbcb9cddddaab121243be81df32a5eb480b31a0642c800161bbeb9ad15ba5293f110d05fb739ff0f8a41792800cf2e1fd191fe4e9f10f8ec53571848fe0b5a544f0a27da607e19b3372d8e616bc87c3fdf45760482810fb2027edcdd77f745475591bd8932ac219e1bbd95c9e0487402371cdf1dc2e60b513d0638187f87788fadc1e5af1ed0e2eb36c4686883396f857eedb8d12df4bfa5a1b08c29ea68c5096b0211944ab3ae9fc08dc77703f0149af1bf5cb75c3f32deb1402f5af9bd6db686664598047d0394667af7b35c7503d3e8e2321285c4307c91e1fed5366c6607bc95bbfdb9d3af17cfe81ac581ccb06a9121dc29011dc0941878041eb7303c58ecaa5134a60568fc778a15cf675ec13cd80b2c0e9e466e43e8acee2d5a03c03e2186fd985249c336114d1dea49c1f2a3691492395bf5bdf0392c297ed761158672a9a6666d0e820f1657ef9988d8e93bac59fa968a7653ef2de60062a33a1895d41e23cdb000f5d4224b12feb29a823bce2e4af14888f53c635b2221c60bba839d5547eb9c1a3665f4a7e55c91e392567707bcadb8236c4c482359b8e8c82c89b09865d13adf7f1e17539382db6a396ecf0204e79e56c3ea713ac97cc2b84f73fc918337c66c75cd6c43ac8a213e77601edad77e754bbd1115e608f9f90da1e55db965a5d2b3de98aeaf88915872747619eae2798adca9a18b7192441c65009a6c7de564f19815cee33ebd0cf6958fe5e9b00baa28e885c1fb83f0a190d77ebf1390cd41edb7757cace971411f997ad0d506383ecbdc52c0a8137dbbc6af8a4a6da093c2c08e7033b11cb8dfd1c1a43dda3716b617bd2674e4740fca4c33f7f48f9344957c6be0ff65020e94931218769e0a7c1f1f2805b76765179d06590eb6c48a5569e86d3d5a69265df0486e947c318a6f36b5d9d2df0a7c638f87387543b6ef98a637be015f3b8278593025a177c3b3326a99bf027919411b063163129fb509b5319ffd48ec41ef4964f88b4663779e4438a8d9b4e0a7abd6ed5a1cb6daef1f4ae45844e802040ff9e3ddf0f15073158c509f9331a3301f5038ae8470e5c216e33bab5c8065f5a26e27c3a6018d1d4cabc889f66c7eb72c1f1d989d7228be2e6609fce31e2e86ae9ca4a7f4c7119dbb40f956a0c8d8ccece38fc7002439ffbf30ebbd3ab735e14a56032fb344664dbee95e08e537a01e39f9a65118c4600ae0da75382bc2c71bb7a30cbefe633a67e468db0651d2ea67557d700664070e8ffe1cab0eb9b7d57bce95bcddf849f44dcdcd62f1065725f6084dee7537fb23fb6eacb987b02fa082c470bb6597731f3e6807d70bc8289dac4c45a7ff54f17445b0d44912051d8f820cec9e6bfaf3f173c284e36a847a7d4b16e70c7dd84301f9e0e95f3bd7606cb45a387171da50d70ae0f269117405c573ab5a8c45d3453cb483dabe45cd62978b229216d383d89b40ecc80c18e092a983cf4b4a77fbf1c4c62d7b6113903707ee20ac8a81d391e11bcbd4df3d4f12894b75383dba429c2e44cb9e52a8a99e4ce04cfeabd09d3b47b413b733ba853ef87cd652d152fd359807f2f8d9f61f1a8191be0f5b470a1dca8ecbc3e52a43b233a9f702df057059d7b301ff83e1abb14f0d743204c38be56e2c5c2f9ffaad0e1038b4e5f7891d0e05f7a150fd498178524dae0e01d3ed1126d9cdf58086023f1efeea712a00d5e64f21fef03543be995afdba7914774e0e46f126403c230ea4bc2c6c24ddf86f394c3fdfc49c2f9dcdeb972d0d0f9d16a5938eaf8bd12b53c59c857042d1ee185393c08f31f4eeff82f65f98a26d5cd2eee24547632d8aea2fa2fe22d3ef068b02d9a0bdfc0e3b211da8fb859212c7085a8044eaefb351827c81d5f0c2d47fd05204d8376a80877e242e0cd2cba12905e98e284d3547376cc20d93e8b61290ea3bc9fe70b658d954b4821dbf8236f3a710fc53fc17391a05189ad590c09cd01ca6124b7c440aefcf92475362814d97d159923a4bdb34d26d55e2f28f5d492e03648d8c520d1143910c0ede9862b1ccbee87b0716239b31fc6c9e50296165e5fcee086b52d7921818ab98add7fa5e1baf23005de99b4cdef0aba686521d1675507c018c",
+   "fields": {
+    "welcome": [
+     "O\u000b/\ufffdV\ufffd\ufffd)\ufffdt\ufffdbl@\\\ufffd",
+     "N\u0017i@\ufffd;\ufffd\ufffd\u001f\ufffd\ufffd+g\ufffd\ufffd\ufffd",
+     "\ufffduJ/4\ufffd\ufffd\ufffdw\ufffdi\ufffd\ufffd\nwP",
+     "\ufffd\ufffdl5\ufffdz\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdBF\u0018\u0012"
+    ],
+    "digitalAgc": false,
+    "keyRepeat": true,
+    "superTrack": false,
+    "keyBeeps": true,
+    "displayContrast": 254,
+    "priorityOnWhenScanning": false,
+    "priorityInterruptsTalkgroup": true,
+    "ignoreToneSettings": true,
+    "channelsPerCheck": 240,
+    "checkInterval": 171,
+    "soundMode": 1,
+    "alerts": 3,
+    "enableHitCounts": true,
+    "tempLockoutRequiresFunc": true,
+    "showTrunkingChannel": true,
+    "dupeCheckChecksTone": false,
+    "wildcardIgnoresStoredTalkgroups": true,
+    "useRadioIdAlertValues": false,
+    "enableFlexStep": false,
+    "showCcInformation": true,
+    "enableCcDump": false,
+    "enableDspDump": false,
+    "enableRadioIdDisplay": true,
+    "useCanadianBandPlan": true,
+    "lcdBlinkOn": 101,
+    "lcdBlinkOff": 229,
+    "ledBlinkOn": 252,
+    "ledBlinkOff": 238,
+    "backlightMode": 70,
+    "backlightArea": 1,
+    "backlightLevel": 0,
+    "dimLed": 1,
+    "backlightTimeout": 93,
+    "batteryType": 182,
+    "lowBatteryAlert": 29,
+    "batteryChargeTime": 76,
+    "defaultScanList": 186,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\u0000\u0016\u001b\ufffd\ufffd\ufffd\u0015\ufffdR\ufffd\ufffd\u0010\ufffd_\ufffd9",
+     "\ufffdAy(\u0000\ufffd.\u001f\ufffd\ufffd\ufffdN\ufffd\u0010\ufffd\ufffd",
+     "\u0018H\ufffd\u000bZTO\n'\ufffd`~\u0019\ufffd7-",
+     "k\ufffd|?\ufffdEv\u0004\ufffd\ufffd\u000f\ufffd\u0002~\ufffd\ufffd",
+     "EGU\ufffd\ufffd\ufffd2\ufffd!\ufffd\u001b\ufffd\ufffd\ufffd\ufffdH",
+     "7\u001c\ufffd\u001d\ufffd\ufffd\u000bQ=\u00068\u0018\u007f\ufffdx\ufffd",
+     "\ufffd\ufffd\u001e\ufffd\ufffd\ufffd6\ufffdhh\ufffd9o\ufffd~\ufffd",
+     "-\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd)\ufffdh\ufffd\tk\u0002\u0011\ufffd",
+     "\ufffd\ufffd\ufffd\ufffd\ufffdw\u0003\ufffd\u0014\ufffd\ufffd\ufffd\\\ufffd\\?",
+     "\ufffd@/Z\ufffd\ufffdm\ufffd\ufffdfE\ufffd\u0004}\u0003\ufffd",
+     "\ufffd\ufffd\\u\u0003\ufffd\ufffd\ufffd2\u0012\ufffd\ufffd0|\ufffd\ufffd",
+     "6lf\u0007\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\u0017\ufffd\ufffd\u001a\ufffd",
+     "\ufffdj\ufffd!\ufffd)\u0001\u001d\ufffd\ufffd\u0018x\u0004\u001e\ufffd0",
+     "\ufffd\ufffdQ4\ufffd\u0005h\ufffdw\ufffd\u0015\ufffdg^\ufffd<",
+     ",\u000e\ufffdFnC\ufffd\ufffd\ufffd-Z\u0003\ufffd>!\ufffd",
+     "RI\ufffd6\u0011M\u001d\ufffdI\ufffd\ufffd\ufffdi\u0014\ufffd9",
+     "\ufffd\ufffd9,)~\ufffda\u0015\ufffdr\ufffd\ufffdfm\u000e",
+     "\u0016W\ufffd\ufffd\ufffd\ufffd\ufffd;\ufffdY\ufffd\ufffd\ufffdvS\ufffd",
+     "\u0000b\ufffd:\u0018\ufffd\ufffd\u001e#\ufffd\ufffd\u0000\ufffd\ufffd\"K",
+     "\ufffd\ufffd\ufffd;\ufffd.J\ufffdH\ufffd\ufffd<c[\"!"
+    ],
+    "quickText": [
+     "{\ufffd\ufffd\u0003\u0000\ufffd\ufffd\u000f\ufffd\ufffd\u0015Z9i\ufffdo",
+     "m~\ufffd)\ufffdG\ufffdN\ufffd\b\ufffd2\u0014\ufffd\ufffdb",
+     "3\nqZ9a\ufffd\ufffdpGo\u001c\u0011B3\ufffd",
+     "ej\ufffd\ufffd\ufffdGV\u0015\ufffd[\ufffdE\ufffd\ufffdl6",
+     "\ufffd\u0016\ufffd\ufffdr\ufffd\u000e\ufffdF\ufffdH\ufffdm~\ufffd;",
+     "\ufffd\ufffd\u0015$F\\G\ufffdM\u001c\ufffd\ufffd\ufffdu\ufffd,",
+     ";\ufffd\ufffd\ufffd3e\ufffd\ufffd@Rm\ufffdLX\ufffd\ufffd",
+     "\ufffd\ufffd\ufffd#x_\ufffd\ufffd\u007f\u001f\ufffd\u001eJ\ufffd\ufffdO",
+     "2\ufffd\ufffd\ufffdq\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\n|\ufffdDm",
+     "C\u00014\ufffd\ufffd<\ufffd\ufffdBH7\ufffd\ufffd\ufffdI\ufffd"
+    ],
+    "ledPresets": [
+     [
+      84,
+      137,
+      219
+     ],
+     [
+      203,
+      156,
+      221
+     ],
+     [
+      221,
+      170,
+      177
+     ],
+     [
+      33,
+      36,
+      59
+     ],
+     [
+      232,
+      29,
+      243
+     ],
+     [
+      42,
+      94,
+      180
+     ],
+     [
+      128,
+      179,
+      26
+     ],
+     [
+      6,
+      66,
+      200
+     ]
+    ],
+    "batteryThresholds": [
+     40178,
+     64331,
+     6596,
+     51280,
+     30235,
+     39006,
+     60150,
+     7199,
+     60985,
+     33416,
+     6323,
+     46104
+    ]
+   }
+  },
+  {
+   "headerHex": "346eb53151f30a41ca6b99521177de479cb591580691023a962b1ce0bae587f1077bbf4682c2f17632a83bd4a78aaa1a5e5e3d36134e1184d3f688535f7274ba33e42b8c5bf9aba074d7f489105e30ff6a8091c932de2be79bb2ac804ac3c9e580f046c7fb256140db1bb4d318a80ea4d867034acc047628ff51e05a17078d6e9e56c285daf7e8f0cdcd2e73155846d9721e6745742850d78e3990e9c66bac27b800eff53425e8013db18cc477d90d80a305ff47ccd55397c1f7e4ddb86beb287d02f696f90e3290f73d8263628472522dc5a41ff983e35c3bf7adde36b2e710b0630db46ad17a75f8e5afe8463a833b66086a53954aeef87df257fa14b15f2bca8016168a1eef06c332938540cfc2d3f94da8fa525d4005d74089ff52bf80533f5c13ef1f7e8b7e70e19b2d7db0fe72000c1fe7bf81d99b8d20ffaa71534cb3ac3550414af682253b5c9845b2e101ed03ed4b33ab3bb6a138de3558a4fe49ab2499dc18e9c3c44bffab2bbfc6b9f4fd7fcf8670b30c880758430429fa2048bf79034012dd4d769a0df61df1fe32e209f1b1b836a7a7009940f7fb5800662489e2743a91829451cd8277a957cc7497aca4b37b005f6907d889677e0e2875f0ff41fd127c32fa9540e759dbc825843d4a8edffd5ede4c4475e7a5b18327b165480213456860c0033fd778b3af0ae6407d0d7e862dedd85cc03aae96ad716bf569ac3e6b52283673162bae18fd94e4dceb03386524277d00957842aa2e204ec87ed2436e86fa2709642465465a2cfeba639bda363211554f50f56fdd36e247621b8f7e9f7ec5a2c2667c78aeac8118e4e66e16fe301fa9feb6b235b63d5f211f40ca724dc14a97467bca091079da364816c9f1e7da1832ff097dc2a2e59909857844c0c314db9bdaaadaf31cf765d5846ecf286f0e4cd10956612c0add676227f2d0a81ea2bcda83de9b74921a02188b1c2c10780c3691efaf5d050353dcf24895d21f8fff34b8f13f48cda92798436cfa80b4c1e4df722692ed7b647f40f62a0cf843d75c9df8fc434985844b3ca14fd7173c2036213ee72d272bb5df59ae72b8c5a9346fb959585afdb235019887ba30b3fe0d764e8d826790679e84ddc4396ca7dbce4ef59523ed5922652c7a78e8248d120b8fb78bfe35eb5a3fc7566702c3ed9cf791a5fe7649d45f5d706abd53281bc72ca8f7b46de8846dde5a0e6565964c6a3b3cbcbba996b00e0a9c7b954ef1b003bffd65579febb5d290c1f3dd29613fda783a16ca318ebf6be1f11c432b2dd1cdea94c5a48d3a7ea613aef7e5c0fbd25c25cb50ce9e86ce5107ae47e5ab171b00dd087b01a4bf946bfb09e2f1de5fe1168266e94da2c2986317012f6a17ca09214c9a68c3295bbc04f9d8475e45c5b1c398bf8ee5323732b8256a73ff0ca157661fc471649f5126ecff3f63ee7e58ae16f237a5df3ae4a99a8c2fd91c9cdadc4c7e1670082eed0ce8aea6b46215e00c531a047a0d2b01d16f777c979a524618a6963fd6456f7c4656bfe82d93b1b874a769605c174e6f819a8e9ad2096c885ecaed64e68fa1963970b703bc5b09036cf8ec2afb973be9a8769af5f62db720acbde67190423bb38b304dec616d35cfd8a5b9d4c0618bca5a090f9d89bdb922658624fb89285afbf0b60af6710da519722bd0367c4d3a8b88c2200c558c8e4de511bd8e5782db1d547afddda3d63473526659e32bb119b0c9f846f947fab9eaa57e29bd03b52d4981603d56311adf7b87ad6238d82f18ea9ded09244b89ea30c030608ea06aa614a3b278d3ec750ff18c0f7c27db5162852a0b12a1b760b62e18b9061db3744329b677752e43014dbfce6c7eb375eeecb7a36d8f4d90914cc83c36d5cab7c6919c0bb1b174da82bffe988c70556b0d53dfa056e8c0684b5d5fdf68535bc8f4135f8d77051e6ba9cad30845a0232a15ca4c317f2a6d28e38cbf570b605f99fde819d003f8d274bd2ab41b27e1eb78981016a8dbab8fd59fd12944e647de6570035dadc2250afde6a9f38f152fb3a70d8b3cb73ce44953757985e947ea8393d1baf0a4fcb6183c0a476b405c90a6972bdcbd840b3b23a662dc523c817a0fd5dc1478b69293d3f1644c8d205b9bc1c437612d55d3e05f54b1a5be27bcfd865489d319771b1995d6ec5c5ae35cd6e4b01ab2082654cfcf548e3da236b9a4f93f1e650bf11245108a9465bac1a3821dc841de463f7efb6060f1e09290b5da5cb62de0c6527474161831a1a5f4e12944114118c9b9627b5a2e2be7a4f126a2e2e5e2177515695d3524679cbb38ca473365f3b80fec72cdb3e6d40b488ff734475b2878fdeac637d471487096f250625bb0b95b3446ae902daa8e39e08acda89c0a9c014623a3c32c167ea7a9b76fc2d302468585d24fed5377dd8593d1c7145661ff4e2fcab1f76f390f1f92ea797e61ad64c0c3ac224886bd091161d37ec01b3aa3245f382e6c67d2839c737592390237d316a8b3d9ff2f956e7bef486c986eda08aa2e5eaa166988",
+   "fields": {
+    "welcome": [
+     "\ufffdR\u0011w\ufffdG\ufffd\ufffd\ufffdX\u0006\ufffd\u0002:\ufffd+",
+     "\u001c\ufffd\ufffd\ufffd\ufffd\ufffd\u0007{\ufffdF\ufffd\ufffd\ufffdv2\ufffd",
+     ";\ufffd\ufffd\ufffd\ufffd\u001a^^=6\u0013N\u0011\ufffd\ufffd\ufffd",
+     "\ufffdS_rt\ufffd3\ufffd+\ufffd[\ufffd\ufffd\ufffdt\ufffd"
+    ],
+    "digitalAgc": false,
+    "keyRepeat": true,
+    "superTrack": true,
+    "keyBeeps": false,
+    "displayContrast": 107,
+    "priorityOnWhenScanning": false,
+    "priorityInterruptsTalkgroup": false,
+    "ignoreToneSettings": false,
+    "channelsPerCheck": 108,
+    "checkInterval": 152,
+    "soundMode": 0,
+    "alerts": 1,
+    "enableHitCounts": false,
+    "tempLockoutRequiresFunc": false,
+    "showTrunkingChannel": true,
+    "dupeCheckChecksTone": false,
+    "wildcardIgnoresStoredTalkgroups": false,
+    "useRadioIdAlertValues": false,
+    "enableFlexStep": true,
+    "showCcInformation": true,
+    "enableCcDump": false,
+    "enableDspDump": false,
+    "enableRadioIdDisplay": false,
+    "useCanadianBandPlan": true,
+    "lcdBlinkOn": 95,
+    "lcdBlinkOff": 56,
+    "ledBlinkOn": 46,
+    "ledBlinkOff": 108,
+    "backlightMode": 10,
+    "backlightArea": 1,
+    "backlightLevel": 0,
+    "dimLed": 0,
+    "backlightTimeout": 202,
+    "batteryType": 231,
+    "lowBatteryAlert": 170,
+    "batteryChargeTime": 239,
+    "defaultScanList": 10,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\u001f\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd \ufffd\ufffdqSL\ufffd\ufffd5",
+     "J\ufffd\ufffd%;\\\ufffdE\ufffd\ufffd\u0001\ufffd\u0003\ufffdK3",
+     "\ufffd\ufffd8\ufffd5X\ufffd\ufffdI\ufffd$\ufffd\ufffd\u0018\ufffd\ufffd",
+     "\ufffd\ufffd+\ufffd\ufffd\ufffd\ufffd\ufffd\u007f\ufffd\ufffdp\ufffd\f\ufffd\u0007",
+     "\u0004)\ufffd H\ufffdy\u0003@\u0012\ufffdMv\ufffd\r\ufffd",
+     "\ufffd2\ufffd\t\ufffd\ufffd\ufffd6\ufffd\ufffd\u0000\ufffd@\ufffd\ufffdX",
+     "$\ufffd\ufffdt:\ufffd\ufffd\ufffdQ\ufffd\ufffdw\ufffdW\ufffdt",
+     "\ufffd\ufffd{\u0000_i\u0007\ufffd\ufffdg~\u000e(u\ufffd\ufffd",
+     "\u0012|2\ufffd\ufffd@\ufffdY\ufffd\ufffd%\ufffd=J\ufffd\ufffd",
+     "\ufffdLDu\ufffd\ufffd\ufffd\ufffd'\ufffdeH\u0002\u0013Eh",
+     "\u0003?\ufffdx\ufffd\ufffd\n\ufffd@}\r~\ufffd-\ufffd\ufffd",
+     ":\ufffd\ufffd\ufffdqk\ufffdi\ufffd>kR(6s\u0016",
+     "\u0018\ufffd\ufffd\ufffd\ufffd\ufffd\u00038e$'}\u0000\ufffdxB",
+     " N\ufffd~\ufffdCn\ufffd\ufffd'\td$eFZ",
+     "\ufffdc\ufffd\ufffd62\u0011UOP\ufffdo\ufffd6\ufffdG",
+     "\ufffd~\ufffd~\ufffd\ufffd\ufffdf|x\ufffd\ufffd\ufffd\u0018\ufffd\ufffd",
+     "\ufffd0\u001f\ufffd\ufffd\ufffd\ufffd5\ufffd=_!\u001f@\ufffdr",
+     "J\ufffdF{\ufffd\t\u0010y\ufffd6H\u0016\ufffd\ufffd\ufffd\ufffd",
+     "\ufffd\t}\ufffd\ufffd\ufffd\ufffd\t\ufffdxD\ufffd\ufffd\u0014\ufffd\ufffd",
+     "\ufffd\ufffd\u001c\ufffde\ufffd\ufffdn\ufffd(o\u000eL\ufffd\tV"
+    ],
+    "quickText": [
+     "\ufffdg\u0003J\ufffd\u0004v(\ufffdQ\ufffdZ\u0017\u0007\ufffdn",
+     "V\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd.s\u0015XF\ufffdr",
+     "gEt(P\ufffd\ufffd9\ufffd\ufffd\ufffdk\ufffd'\ufffd\u0000",
+     "\ufffd4%\ufffd\u0001=\ufffd\ufffd\ufffdw\ufffd\r\ufffd\ufffd\u0005\ufffd",
+     "\ufffd\ufffdS\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdk\ufffd(}\u0002\ufffd\ufffd",
+     "\u000e2\ufffd\ufffd=\ufffdcb\ufffdrR-\ufffd\ufffd\u001f\ufffd",
+     "\ufffd\\;\ufffd\ufffd\ufffd6\ufffd\ufffd\u0010\ufffdc\r\ufffdj\ufffd",
+     "u\ufffd\ufffd\ufffd\ufffdF:\ufffd;f\bjS\ufffdJ\ufffd",
+     "}\ufffdW\ufffd\u0014\ufffd_+\ufffd\ufffd\u0016\u0016\ufffd\u001e\ufffd\u0006",
+     "2\ufffd\ufffd@\ufffd\ufffd\ufffd\ufffdM\ufffd\ufffdR]@\u0005\ufffd"
+    ],
+    "ledPresets": [
+     [
+      137,
+      255,
+      82
+     ],
+     [
+      191,
+      128,
+      83
+     ],
+     [
+      63,
+      92,
+      19
+     ],
+     [
+      239,
+      31,
+      126
+     ],
+     [
+      139,
+      126,
+      112
+     ],
+     [
+      225,
+      155,
+      45
+     ],
+     [
+      125,
+      176,
+      254
+     ],
+     [
+      114,
+      0,
+      12
+     ]
+    ],
+    "batteryThresholds": [
+     45723,
+     32940,
+     49994,
+     58825,
+     61568,
+     51014,
+     9723,
+     16481,
+     7131,
+     54196,
+     43032,
+     41998
+    ]
+   }
+  },
+  {
+   "headerHex": "2464d9081509be98d320178e707eaab61f697fa8024f08f8d09258860cd21a0190adb1bfd23bf96ec27efbb33ee39d2b535bd253caa8f27f6fe0f18dc5cc119b650f9e099b45ac223a60e0dd77a69a949fb08ad5279be52b6413a9c7f2c665fe485c16b32a5d1b2772eb6e4c8bfb1fb17104053372593293ab166942709b9b852f03584edbd15d8dadf69da2212e4ccab23c9d57487f8e685eb4c5595cfed5c458a6d9e74010b25c1c14915d5240084bc22f0b866b51e2c63311c605733f5b34399d0035f84d0c7c57ffb78bbb66f7bd259647ca2c659388727eeb0c1b9fc3f57b17ae489e7762f2c34813e2a178059c7dd7279525521f65fad5b63bfec537308d9ae34721530985d2fe03cb25f3bea4674c1c0d065146fbb150bb1fed3e3f3e0a2968a64f96ef2f8ecae8e920d1d7c840f7bcd2b8675df9dffa56ee716d8eb34ab22d8a7bfac16c170b18163f3c63d3b90ea77afae00914d0fd58a79b88ca900b1b2bcf9574bc01b73f2c283761747d849fe879a7c4747b22e1088fd9f58eb312e55525fdaf8aec6c0ce17dc52d6c705466bdac23a0e2a4ac5263d5d591dedfdfc835c4a627dd25b3524fc24f306c81218f756184f6fc2e51cd554daea4261b918e87e18427663ebb32e1ec76e9d96d28fcd093e4f18f17a273cb48d430e3f9f636a0b35532a9bbc4f56bf9097e809f65c8e10924b9d71c0b541adde715fe52b50ac34598237b53cfaa9f05c5bba18f186d7f782ff0626085fe144111a60c33de94114d0cada2bfc99097a2c8819aaefd99b8d6ccffb6231148d6ee4245ad15bca57e70a27e6603e8e6392a6edf362c53d92229492afe65b49607f8b3f251fe41e5079a371097b2641a27aadbb7f81ffdb0cc2f55ca0f8ccc0a5aba2c0974e20fc7b3cfe6a41748ed532c80458c3de636729d9fc9d0e8a2da06bbbb27c1a0021250f42043abaa3bdf79c6082dd2ff49677e47c233ea381050a85458a7c993ec09e41ee0dd5fb4776827afd791a2eaebe465c2e3f93e591daa4d658b1aa15f88b96718e8cb2278419b037ab49a0b6dc37f3fff76a2e8b2fa3f20ccb5d19f1a8c716c16eb98e6ed3e5ce15a709da3c3f4a6f9d55ea0354d820060e39e61daa790c195ce3cb323c9130b9cc3e53cb45f078d52189bfd3cdcd6f146f47066a914e52218a790d2bb99e31512277e0978808e37ebcd33d9b26f77f0e859d077b7d5051e060e923f434fc588f43a7debe8dcc152d59414529b09157385e6011a2453c063fc83893c3095d23316ba5f1cde95f4e731d046e335d29e15b02064741e908e5a1b0205b7c546627d9bb5be606e2c68a210678cf062c5ef4462f01a268abf8e049d8c72f42cd1bf6a32e973268b1178644a56a752922b5f0bab0c443d6af70387421dbbcf0a0c36167457fbf29770b179f0c71d0572d70fc74e4c6ce85b91f6059f9e03f552aa1cf8545dfc2756fedd9e59e018fa10a81e02050aed93d31a135d88cf53a0b772be8265fcc05a8a6fa71c786036314d153a2f15ae201a879c1ea32f43ab8707a5dc30045b3e9ec023ec7b68cd8e64baa07e15a8fa9b507eec3b78d36ec8f5f827b2bf8da5345c9847a1284221991e876e56108b4d465977184167ac3adf24106daa14d0eebd6d832454fce345b753af3451c1a376c25f47fff5d4f14d47056639857701e1602a723244862918a6002949eff0f4abec67434e6003aad91ca80474858fce9536348ec45e78da02bbd244ab6834426b1ab00e107f0a6b3bb6034659cf531d489dbb67c587875dd470f7428d0edfed86abe5773f3a842e3505c34d051874616fc62e07231d16e26572e2ed428cc9d1efb29035b822b7a787bafbd00520160c65dbb8bc6dbe9c92fb76a44939cde01e85f1c0e23e7dc7ef28ccb7b4f4a31cdd67a4d5733f169e26b420bf75b665bf63211d1155bdb5fbaceef832a8d020d917b32e9d854f3feedadd29430e4f21b77a65a4c7822d87fa0c3f64d170113017a51dbd5e6e2a280219bd439253a749199d44bce4113232ffa5e685cb2259ea1187f5ac4ed16c2fd3804a6706233f9688e112ea97fe022f2c794e544641cf4bfb76277a28384cf01fffe9df1ff88bebf9b9eb0fad91f28e3c207771984a379a666da2765fdec4864877f8e2d92abccf271203e4428336558866ad43d60193070e5d27ff6335049937bfad8b30e81a7f31d4e544249a50b7a2c24c94fd52400af2fda5831d1a5373c95b87a040151a2e535877da50f4fc372b416efd3da94ae032904e1917afb17ecb6e06d4e2b7707c9c52f64f9ee91e9d4af75ec67df1a54b9d781b0a5a30e8c26900d4040709fafa424527a12b6e2cecf48269681eddf2d33e13f3ac6a114c82d09cae8b9e405610a9533efce589769077a8b132ca87bd7797d51d310d6d5d21fc82db6093c8377462dfdf2e29022fbd995819a93d61528fb5518271d0becd0ff3134dc3a517a9cc723e2b4647f718e46b8ae3eab26acbfc6e6d91addfced5c2faf7c3e68b63e718f17ab6cf8d",
+   "fields": {
+    "welcome": [
+     "\u0017\ufffdp~\ufffd\ufffd\u001fi\u007f\ufffd\u0002O\b\ufffd\ufffd\ufffd",
+     "X\ufffd\f\ufffd\u001a\u0001\ufffd\ufffd\ufffd\ufffd\ufffd;\ufffdn\ufffd~",
+     "\ufffd\ufffd>\ufffd\ufffd+S[\ufffdS\ufffd\ufffd\ufffd\u007fo\ufffd",
+     "\ufffd\ufffd\ufffd\ufffd\u0011\ufffde\u000f\ufffd\t\ufffdE\ufffd\":`"
+    ],
+    "digitalAgc": false,
+    "keyRepeat": false,
+    "superTrack": false,
+    "keyBeeps": true,
+    "displayContrast": 32,
+    "priorityOnWhenScanning": false,
+    "priorityInterruptsTalkgroup": true,
+    "ignoreToneSettings": false,
+    "channelsPerCheck": 247,
+    "checkInterval": 195,
+    "soundMode": 1,
+    "alerts": 1,
+    "enableHitCounts": false,
+    "tempLockoutRequiresFunc": true,
+    "showTrunkingChannel": false,
+    "dupeCheckChecksTone": true,
+    "wildcardIgnoresStoredTalkgroups": true,
+    "useRadioIdAlertValues": true,
+    "enableFlexStep": false,
+    "showCcInformation": true,
+    "enableCcDump": true,
+    "enableDspDump": false,
+    "enableRadioIdDisplay": false,
+    "useCanadianBandPlan": false,
+    "lcdBlinkOn": 204,
+    "lcdBlinkOff": 114,
+    "ledBlinkOn": 62,
+    "ledBlinkOff": 43,
+    "backlightMode": 190,
+    "backlightArea": 0,
+    "backlightLevel": 2,
+    "dimLed": 1,
+    "backlightTimeout": 211,
+    "batteryType": 43,
+    "lowBatteryAlert": 231,
+    "batteryChargeTime": 194,
+    "defaultScanList": 187,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\ufffd\ufffd\ufffdg]\ufffd\ufffd\ufffdV\ufffdqm\ufffd\ufffdJ\ufffd",
+     "{\ufffd\ufffdl\u0017\u000b\u0018\u0016?<c\ufffd\ufffd\u000e\ufffdz",
+     "\t\u0014\ufffd\ufffdX\ufffd\ufffd\ufffd\ufffd\ufffd\u000b\u001b+\ufffd\ufffdt",
+     "\ufffd?,(7at}\ufffd\ufffd\ufffdy\ufffd\ufffdt{",
+     "\b\ufffd\ufffd\ufffd\ufffd\ufffd\u0012\ufffdU%\ufffd\ufffd\ufffd\ufffdl\f",
+     "\ufffd-lpTf\ufffd\ufffd#\ufffd\ufffd\ufffd\ufffdRc\ufffd",
+     "\ufffd\ufffd\ufffd\ufffd5\ufffd\ufffd'\ufffd%\ufffdRO\ufffdO0",
+     "!\ufffdua\ufffd\ufffd\ufffd.Q\ufffdUM\ufffd\ufffd&\u001b",
+     "\ufffd\ufffd\ufffd'f>\ufffd2\ufffd\ufffdv\ufffd\ufffdm(\ufffd",
+     "\ufffd\ufffd\ufffd\u0017\ufffds\ufffdH\ufffd0\ufffd\ufffd\ufffd6\ufffd\ufffd",
+     "\ufffd\ufffd\ufffd\ufffdk\ufffd\t~\ufffd\ufffde\ufffd\ufffd\t$\ufffd",
+     "\u000bT\u001a\ufffd\ufffd\u0015\ufffdR\ufffd\n\ufffdE\ufffd#{S",
+     "\ufffd\u0005\ufffd\ufffd\ufffd\ufffd\u0018m\u007fx/\ufffdb`\ufffd\ufffd",
+     "\u0011\ufffd\f3\ufffd\ufffd\u0011M\f\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd",
+     "\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd#\u0011H\ufffd\ufffdBE",
+     "\ufffd\ufffd~p\ufffd~f\u0003\ufffd\ufffd9*n\ufffd6,",
+     "\")I*\ufffde\ufffd\ufffd\u0007\ufffd\ufffd\ufffdQ\ufffdA\ufffd",
+     "7\u0010\ufffd\ufffdd\u001a'\ufffd\ufffd\ufffd\ufffd\u001f\ufffd\ufffd\ufffd/",
+     "\u000f\ufffd\ufffd\nZ\ufffd,\tt\ufffd\u000f\ufffd\ufffd\ufffd\ufffd\ufffd",
+     "\ufffdS,\ufffdE\ufffd=\ufffd6r\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd"
+    ],
+    "quickText": [
+     "q\u0004\u00053rY2\ufffd\ufffd\u0016iBp\ufffd\ufffd\ufffd",
+     "\u0003XN\ufffd\ufffd]\ufffd\ufffd\ufffd\ufffd\ufffd!.L\ufffd\ufffd",
+     "\ufffdWH\u007f\ufffdh^\ufffd\ufffdY\\\ufffd\ufffd\ufffdX\ufffd",
+     "\ufffd@\u0010\ufffd\\\u001c\u0014\ufffd]R@\bK\ufffd/\u000b",
+     "kQ\ufffd\ufffd3\u0011\ufffd\u0005s?[49\ufffd\u00005",
+     "M\f|W\ufffd\ufffd\ufffd\ufffdf\ufffd\ufffd%\ufffdG\ufffd,",
+     "\ufffd\ufffdr~\ufffd\f\u001b\ufffd\ufffd\ufffd{\u0017\ufffdH\ufffdw",
+     "\ufffd\ufffdH\u0013\ufffd\ufffdx\u0005\ufffd}\ufffd'\ufffd%R\u001f",
+     "\ufffd\ufffd\ufffd;\ufffd\ufffd70\ufffd\ufffd\ufffdG!S\t\ufffd",
+     "\ufffd\u0003\ufffd%\ufffd\ufffd\ufffdgL\u001c\r\u0006QF\ufffd\ufffd"
+    ],
+    "ledPresets": [
+     [
+      187,
+      31,
+      237
+     ],
+     [
+      62,
+      63,
+      62
+     ],
+     [
+      10,
+      41,
+      104
+     ],
+     [
+      166,
+      79,
+      150
+     ],
+     [
+      239,
+      47,
+      142
+     ],
+     [
+      202,
+      232,
+      233
+     ],
+     [
+      32,
+      209,
+      215
+     ],
+     [
+      200,
+      64,
+      247
+     ]
+    ],
+    "batteryThresholds": [
+     4964,
+     51113,
+     50930,
+     65125,
+     23624,
+     45846,
+     23850,
+     10011,
+     60274,
+     19566,
+     64395,
+     45343
+    ]
+   }
+  },
+  {
+   "headerHex": "c4814d61e708d43879684fe7c65adc50bb1d3123a8415b61bbdbd1772ab66cbe53775faf79f00e34f6d12fa8c1f3e3e4a68e9b919b843a1398c095ca3722f9c4269458f0ccc1e15952fd05cb72e10d56850ba9d987d49dd9b3ab52a9415f4f7897e358f5a3488b9c42a2407fe5fb037888ae510c40727c8e13180e29f4bcdf435cdae83100136306cf9ddd0e4b527bf2fce11cde2c8a126b43f8e0ab80ab83d54579e9c45be453b6d9e5d3319201645732220c635e367576fe9b84004d5c82784cb8c358c840ee57d8068688024676a062a1f6d9976fb49ede9d24013f6bfe924ca11f13ee3e97fd668615cac2a2b353f95533d6246f86415e2da7fa4cb51de6d02f28b79bb255ff72ebc9bf94f1c6822c945578566dfdac3baa4fdbb0a2b7c9495e4adc864fb81d33defc1f27d59eeadf4d97be238f4b046932c21393f98abeb927561a34f61b002117316ee8c8f8349601e3af1722be20515d7f3071d389fcebc647605f867dc51b84a5780d16021fc3b304a349ba16a02122508041d92239705c539d6d22dbd13761551cae45584e84ef9c91148c4a6d8e70e5ee1ee9ec9be1aa5228096f91b0573d7a1c8dff7824b9414e5baa8ef71c7731f6e996e57db7d374df9d300748593b346438ef271060dadaaa902a4e7d25a150ec299e69f574aa4b1cca40efdc63e057c9c585cc5a9afb9aebd5409b6fed3cf80edc29dd1b74748d19499bf099c365268b86e709f89d83e3182227db7c9a7cdd01611639197ab4092bc392db72d8590a2960e6ca04b7a24bf4e4d0353fe7ba8067d6306ab437e8f5cb02b1c5b212aaec98fbab241057d5f2951cbb4e270dbc76c5c018795ce3e2f59ea47ea4803b870177ab99504843db3e5c1092443967bc0b3430fef36d538e0f5927cca9f56e1755925e9db9983958594d7fe6e06651c531f5009e4cfd137818782b2af03461dc66252d304efefa31019133ac8bea043dd6b3dca22428d657ad14f74ba7b976fd5fdab9ae665eb0b8d15ee02c6e9c94ede0cca74ab6fbc6a7dd9aa4742b096dea9e5997df9e44d8cf0d26b4f3e4876e32d04a1607a54edca3802d23a5f418df918942f018a921b91a7e5daa3e47c96a67588be21a819c180f2eedb254d43ca7eed4e7da423305ff48ddcb5007673d46224de8968e44443c7e2698ae04da74d048d2e82287bbc8a287d14a31c68411c798f91a38277a65a8657d710d3de3e745092827f986c5f3dc94a8d1336bb925ca807d618e056de809aa4a956a29d1a3d4fb6444cab375fb4d15f60d4d669fa0817789cdb96758e26e9112b1bd4480866a704a4450008779be33d4c404f2f21305279cb9ee23ea42b5b7eb69fd60f575c2b784cbbdff2c5bf832a1b552d7c48a01742ed26a0f0aa14e6b906210f5c7a30d7ac88977e3ca57b0619c5e1b7d7f0c9e4a5abfbaaf504f94e5e67cdd7de7b38dd3088de563583709504df41157289723661c9cb23f92b45413463f157b7f5c3dcfb36b2ad260485755b99f04a675c8406fd0c2c58d0b5a8f9152f59b279fee74b216c1e67549d3f548a2fe09a5ff9a56fedbe6ec9e39a29b0dd97c480fc404d737a9d2fbbbdf1fe7dbc8103942718cae47024e27b840f34baf84b57f9bfcb5ad17b85662298850183d86e41788080063be8b13862a70559f4936d99b84d3aa691414d2945e450ae4954af2b178636fbc197ff2452d93d5b7b1a9a8e36aa19fa83d0c69fd87eaa04f744a52c36178b1ce778b20bd4278a080d980691fb156005ec351b89188af6d4e7f4499d77be76fb6006343bf6d83f931c762fc986506a8faa06246c88c82b186548e7664e24a4e8201178c6caa9c804fb207f7a8d4d0576b3d9c298a47bcd7027228f67c2ef20c6e7e67f140ca8a47fc69503c6937a21ef0cca4a44e47922dfd2398c5735963a154e81e1100af0004bbab6d28c15af3fbe2995c6927cc344f0990a1e731eadc4f05200acb66ed36888ee98ca907326e31a2f1598be1e1f3671dbf1c56278d0ee85d84b56eef6c7ffc88670672ca19fe9fb4710a2255e7b7e4bfbdabd2b28454c445d15e519c9fbb4d68aa6fb4aaaab8b08e9e8356898ec450ddf43ec066c31d4d0199376ef26c4db370a6b2d37204d8d0c39a29a4fcd803c50252d5a4afd9ceb1b25ad7258afe91dd57f2cdd0705beb903c5845804ad7b7b6cd9a0ea8afd17462d390ae8d5e3e78efaa33b3cfcbf332a31dc4c28b5a2492c000a6f301163393a9a7a11381f73adaba6079028c3b0fa7c34e0b52d92ef1b428024fbe05e13a49fd25db1128c648028edc495d44c5f8f71d17c476329a61d8d2b222397642818705cb80fe0e5edd1721f867e5f03ba6941f9c0c012644500da5b7078e86fbb224f965c2c3ef523120561fdb28c69f92f5da839b63e01671662128bf0d73d34498e497f2ba5c51fcc4deeb422095a7c093bd5d54e8b8488795142dfa8d2cf1452b78af4b43776f31c7e9a1bde6874afa60ce96461ec52ae11e68ec00cb5f8350b06cf3c88fb06177",
+   "fields": {
+    "welcome": [
+     "O\ufffd\ufffdZ\ufffdP\ufffd\u001d1#\ufffdA[a\ufffd\ufffd",
+     "\ufffdw*\ufffdl\ufffdSw_\ufffdy\ufffd\u000e4\ufffd\ufffd",
+     "/\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd:\u0013\ufffd\ufffd",
+     "\ufffd\ufffd7\"\ufffd\ufffd&\ufffdX\ufffd\ufffd\ufffd\ufffdYR\ufffd"
+    ],
+    "digitalAgc": false,
+    "keyRepeat": true,
+    "superTrack": false,
+    "keyBeeps": false,
+    "displayContrast": 104,
+    "priorityOnWhenScanning": false,
+    "priorityInterruptsTalkgroup": false,
+    "ignoreToneSettings": false,
+    "channelsPerCheck": 203,
+    "checkInterval": 95,
+    "soundMode": 0,
+    "alerts": 3,
+    "enableHitCounts": false,
+    "tempLockoutRequiresFunc": false,
+    "showTrunkingChannel": true,
+    "dupeCheckChecksTone": false,
+    "wildcardIgnoresStoredTalkgroups": false,
+    "useRadioIdAlertValues": false,
+    "enableFlexStep": false,
+    "showCcInformation": false,
+    "enableCcDump": false,
+    "enableDspDump": false,
+    "enableRadioIdDisplay": true,
+    "useCanadianBandPlan": false,
+    "lcdBlinkOn": 175,
+    "lcdBlinkOff": 75,
+    "ledBlinkOn": 67,
+    "ledBlinkOff": 119,
+    "backlightMode": 212,
+    "backlightArea": 0,
+    "backlightLevel": 2,
+    "dimLed": 1,
+    "backlightTimeout": 121,
+    "batteryType": 217,
+    "lowBatteryAlert": 108,
+    "batteryChargeTime": 236,
+    "defaultScanList": 245,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\ufffd\ufffd#\ufffdK\u0004i2\ufffd\u0013\ufffd\ufffd\ufffd\ufffd\ufffd'",
+     "4\ufffd\u001b\u0000!\u00171n\ufffd\ufffd\ufffd4\ufffd\u0001\ufffd\ufffd",
+     "\ufffd Q]\u007f0q\ufffd\ufffd\ufffd\ufffd\ufffdG`_\ufffd",
+     "\u001b\ufffd\ufffdx\r\u0016\u0002\u001f\ufffd\ufffd\u0004\ufffdI\ufffd\u0016\ufffd",
+     "P\ufffdA\ufffd\"9p\\S\ufffdm\"\ufffd\ufffd7a",
+     "\ufffdEXN\ufffd\ufffd\ufffd\ufffd\u0014\ufffdJm\ufffdp\ufffd\ufffd",
+     "\ufffd\ufffd\ufffd\ufffdR(\to\ufffd\ufffdW=z\u001c\ufffd\ufffd",
+     "\ufffdAN[\ufffd\ufffd\ufffd\u001cw1\ufffd\ufffd\ufffd\ufffd}\ufffd",
+     "\ufffd\ufffd0\u0007HY;4d8\ufffd'\u0010`\ufffd\ufffd",
+     "*N}%\ufffdP\ufffd)\ufffdi\ufffdt\ufffdK\u001c\ufffd",
+     "\ufffdc\ufffdW\ufffd\ufffd\ufffd\ufffdZ\ufffd\ufffd\ufffd\ufffd\ufffd@\ufffd",
+     "<\ufffd\u000e\ufffd)\ufffd\u001btt\ufffd\u0019I\ufffd\ufffd\ufffd\ufffd",
+     "\ufffd\ufffd\ufffd\t\ufffd\ufffd\ufffd\ufffd\u0018\"'\ufffd|\ufffd|\ufffd",
+     "\u00169\u0019z\ufffd\t+\ufffd\ufffd\ufffdr\ufffdY\n)`",
+     "\u0004\ufffd\ufffdK\ufffd\ufffd\ufffd5?\ufffd\ufffd\ufffdg\ufffd0j",
+     "\ufffd\ufffd\ufffd\u0002\ufffd\ufffd\ufffd\u0012\ufffd\ufffd\ufffd\ufffd\ufffd$\u0010W",
+     "\ufffd\u001c\ufffdN'\r\ufffdv\ufffd\ufffd\u0018y\\\ufffd\ufffd\ufffd",
+     "~\ufffd\ufffd;\ufffd\u0001w\ufffd\ufffdPHC\ufffd>\\\u0010",
+     "9g\ufffd\u000b40\ufffd\ufffdmS\ufffd\u000fY'\ufffd\ufffd",
+     "\u0017U\ufffd^\ufffd\ufffd\ufffd9XYM\u007f\ufffd\ufffdfQ"
+    ],
+    "quickText": [
+     "\ufffd\ufffdQ\f@r|\ufffd\u0013\u0018\u000e)\ufffd\ufffd\ufffdC",
+     "\ufffd\ufffd1\u0000\u0013c\u0006\ufffd\ufffd\ufffd\u000eKR{\ufffd\ufffd",
+     "\u001c\ufffd,\ufffd\u0012kC\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdEy",
+     "\ufffd[\ufffdS\ufffd\ufffd\ufffd\ufffd1\ufffd\u0001dW2\"\f",
+     "^6uv\ufffd\ufffd\ufffd\u0000M\\\ufffdxL\ufffd\ufffdX",
+     "@\ufffdW\ufffd\u0006\ufffd\ufffd\u0002Fv\ufffdb\ufffd\ufffd\ufffd\ufffd",
+     "\ufffd\ufffd\ufffd\ufffd$\u0001?k\ufffd\ufffdL\ufffd\u001f\u0013\ufffd>",
+     "\ufffdf\ufffd\u0015\ufffd\ufffd\ufffd\ufffdS\ufffdU3\ufffd$o\ufffd",
+     "^-\ufffd\ufffdL\ufffd\u001d\ufffd\ufffd/(\ufffd\ufffd\ufffdU\ufffd",
+     "\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd,\ufffdUxVm\ufffd\ufffd;"
+    ],
+    "ledPresets": [
+     [
+      79,
+      219,
+      176
+     ],
+     [
+      162,
+      183,
+      201
+     ],
+     [
+      73,
+      94,
+      74
+     ],
+     [
+      220,
+      134,
+      79
+     ],
+     [
+      184,
+      29,
+      51
+     ],
+     [
+      222,
+      252,
+      31
+     ],
+     [
+      39,
+      213,
+      158
+     ],
+     [
+      234,
+      223,
+      77
+     ]
+    ],
+    "batteryThresholds": [
+     43955,
+     43346,
+     24385,
+     30799,
+     58263,
+     62808,
+     18595,
+     40075,
+     41538,
+     32576,
+     64485,
+     30723
+    ]
+   }
+  },
+  {
+   "headerHex": "d8df91c28a5420cebbe33e52b35a4628b12b7de4030a730f2b8eea3411cfda88b17906c611b45d8ea5b2f020039e39270718a77e2aae28f7d13c275d0e2c44a77b744a5df95f3aaddfa079d62ff977dbfe3717fd9045ca9ef4a53608c27a7a7a2bd2c942770b665e2e74695628a46ec16a547bb4b34c1a2977bcefa801c092d0ccd2044313d98d13775f269dd66ee6f13d7a40b5318559fdb818b25c9332d7b27709994c27cfbd5f98c899a50909311845950f439f94550fb8651287f3a9b00ddda8a06045b493c62a820acf8e95947dcb389ed1e99b485bc2cf57f644e7c54c8b39d60def5c3fc2deb2e433bb75e3c6c548faf34d20389a832ec48a924788ad412d14a463efd4fe67d83896d746164d7de388d91504b32c98e14e6d26d30ba6e7819655f73edd9e9c85111b1530bc6728ae1ed6d7ed8172b5cebd89c1be483ef125c75f7751cded25955d33d688ca455e7fb820d5affc43bb7aa4007d1878042f31155b355671b4200101c57257e1a7dae3bf8747b695e8d6429e93348deec81bdca29c242a116c2e87839b4e9213aecfc4f8000e62de6837f97c9dc0c9c0b64fddd29124daa32ab95c3603a3847b98c56b59d61867f39774072210ca5df7f0747f016945e993faa9c08dd135c5f5d37048c91536dd7976d2aa99801b71607c257188588898a530675492f1897b54cb04cf0de8a63f2ee5f019e269228cce0b4afd9306956ddc3575ca9c2ef4e148c6b8d3c1a61d12f8ade76be9e4938e7be21c63a0edbb3aa5b44d7cb8653e878acc5d77d99a60d7737834f4ea3a3d9b2af297b468a13ce1e2118d2cd0737f2f9566f777f46cf0a0a27bf51e6a4adeebdc28e8f7a838d3b3e680917dd67e829af370109b99a7623fc90e902807c2034d5d7c050a3710c36bcce326c2de94a5c9e9529166a545ce8b2bdffedb9020b2348a20a0bda7ddf12d1ddd8d87f7ca706b5474cdf03c6c19ef457594eba65f155ee0841d91b770a7d3cef696cdead21d30d67a8c9e16b84ebc50dca79b10bd22da9e18159a93b4eb573709cfd16176fe8f1b1a3458a228ad47ca5b7c24b6e5fa787425e406f8d590a64de761eb339211cfd0db4bad4e0b49fcd980e926c19ccad8305ca33199bada178ebe25adce85f67b6e49036d06407158eb8d9954a36d61926173a93561955e6e1c4ff47d54878b80602e5e03338b8e468330236f471ae5d588a39eb78a0841e70509aef003940135b0550f939e4dc4c2576d89e537350f2e993f85d55f7dcf855fd16ca3cffb96d7975a78a0bbea6b1f74d86ad8046965953a578ee850858a50a8448805e2e8c0300d8361de151c31574ee65ba9eaf53c3a7fe0bd19e975eaeccb14ec1486438e7cc98e10f34c73c895d38e143a21a3c7af63c959583c98434e5484f14bb7e1717c564da51e6af1ddb1b368643b18f4fada46bd14ade371c1f04bf3e6dea3f6377f36c6170dcb7285515717f786c45ad7593a20bad3509c402d11d83f47ff0262d2ee41a9801f01cfc0ac35edf39789196835649e2464709b15fffc8f6d17d52766abfa197648f250b4a862458771cc349bad3f0182964ae32f67963b513a3e8f903630cbd683ee97c7d5f2167ee0ec4687bcce2b9f43720c2bbcca53db7d974f7dcfe9f53f67c782283f6768268b5028a18587ccfa9f5af159ced3316857583816e954aae09e34bba9f182d709cff2a7e763a9fdd4f7b6fd0311f4799c9af8b82ae83149a46227d63be836bc9565bad9647d1f426799692c227bc0f8c1045ecfcc8d0b68f93986c396ca53a50f065ebf8eb9dfda77feaccf3363b71b05a8385c8b7b8fc0fa6446d2c24f51700a535fb667b3242603412f873109bb9ce3245c822858a206f8b7196e2808ee543eec18ad056e6673abbd3302209f3b977077596a2c48fead496af2c42dcbf7d49396ac526d0c027ba880949dadab06119b7167d860f0044702908d7e0ff09b1808400794724cf86f0be6735cb26072d89657c420d3674b9137d848dce60518745ca0cb0fbe1cf836b8395399f66ad3c43b9df5ebabd51c915a8fcdf4411d98ba3f974ba876fab804010011f011dc9238319e0438c5e89e45e43a6e50b12c80d3e179b23dccb732217ef5bdbbe0fca04b8cabf9736f33bab6d84715e5a21317dac0ae9920e3eb8c05bf42178bb1aab48d700c19630905f3baf32cea750b899d4fa2193e0c3d84335281f6001a4d831700cc37958c8ef06c52a75502482dd1cd4dd378e8269ba8b109ca23fd93294bcc8c2a3b8bc8334c67e03cea6609adba4fff9dc548e1bc7e6ae2290f8f335fa7a7d9c46af1be631eaf4f33ec9f5e41357a148c5668875990b7b6247a7c87aed0dcc13f6e28aeadef041ce91565f5fce26560e57c3301df8319143b9501f954963a4a24de95c8887e89bd06efbcae1828df8a91e4bfe06ffc5aca6101275158c6d848d8be9c6fa80780642ab4f9cd47324fcdb55ee772fb39b95ba8ab1a851452066655a31e61bdb4749bb74415a0f607d9defb5c777a",
+   "fields": {
+    "welcome": [
+     ">R\ufffdZF(\ufffd+}\ufffd\u0003\ns\u000f+\ufffd",
+     "\ufffd4\u0011\ufffd\ufffd\ufffd\ufffdy\u0006\ufffd\u0011\ufffd]\ufffd\ufffd\ufffd",
+     "\ufffd \u0003\ufffd9'\u0007\u0018\ufffd~*\ufffd(\ufffd\ufffd<",
+     "']\u000e,D\ufffd{tJ]\ufffd_:\ufffd\ufffd\ufffd"
+    ],
+    "digitalAgc": false,
+    "keyRepeat": false,
+    "superTrack": false,
+    "keyBeeps": true,
+    "displayContrast": 227,
+    "priorityOnWhenScanning": true,
+    "priorityInterruptsTalkgroup": true,
+    "ignoreToneSettings": false,
+    "channelsPerCheck": 183,
+    "checkInterval": 68,
+    "soundMode": 1,
+    "alerts": 2,
+    "enableHitCounts": false,
+    "tempLockoutRequiresFunc": true,
+    "showTrunkingChannel": false,
+    "dupeCheckChecksTone": false,
+    "wildcardIgnoresStoredTalkgroups": true,
+    "useRadioIdAlertValues": true,
+    "enableFlexStep": false,
+    "showCcInformation": false,
+    "enableCcDump": true,
+    "enableDspDump": true,
+    "enableRadioIdDisplay": false,
+    "useCanadianBandPlan": true,
+    "lcdBlinkOn": 79,
+    "lcdBlinkOff": 205,
+    "ledBlinkOn": 181,
+    "ledBlinkOff": 94,
+    "backlightMode": 32,
+    "backlightArea": 2,
+    "backlightLevel": 3,
+    "dimLed": 0,
+    "backlightTimeout": 187,
+    "batteryType": 158,
+    "lowBatteryAlert": 7,
+    "batteryChargeTime": 116,
+    "defaultScanList": 144,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\u001e\ufffd\ufffd\ufffd\ufffdr\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdH>\ufffd%",
+     "wQ\ufffd\ufffd%\ufffd]3\ufffd\ufffd\ufffdE^\u007f\ufffd",
+     "\ufffdC\ufffdz\ufffd\u0000}\u0018x\u0004/1\u0015[5V",
+     " \u0001\u0001\ufffdrW\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdG\ufffd\ufffd\ufffd",
+     "\ufffd\ufffd4\ufffd\ufffd\ufffd\u001b\ufffd\ufffd\ufffd$*\u0011l.\ufffd",
+     "N\ufffd\u0013\ufffd\ufffd\ufffd\ufffd\u0000\u000eb\ufffdh7\ufffd|\ufffd",
+     "\ufffd\ufffdO\ufffd\ufffd\ufffd$\ufffd\ufffd*\ufffd\\6\u0003\ufffd\ufffd",
+     "\ufffdkY\ufffd\u0018g\ufffd\ufffdt\u0007\"\u0010\ufffd]\ufffd\ufffd",
+     "\u0001iE\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd5\ufffd\ufffd\ufffdpH",
+     "6\ufffdyv\ufffd\ufffd\ufffd\ufffd\u001bq`|%q\ufffdX",
+     "\ufffd0gT\ufffd\ufffd\ufffd{T\ufffd\u0004\ufffd\r\ufffd\ufffd?",
+     "\ufffd\u0019\ufffdi\"\ufffd\ufffd\u000bJ\ufffd\ufffd\u0006\ufffdm\ufffd5",
+     "\ufffd.\ufffd\ufffdH\ufffd\ufffd\ufffd\ufffd\ufffd\u001d\u0012\ufffd\ufffd\ufffdk",
+     "\ufffd\ufffd{\ufffd\u001cc\ufffd\ufffd\ufffd:\ufffd\ufffdM|\ufffde",
+     "\ufffd\ufffd]w\ufffd\ufffd`\ufffdsx4\ufffd\ufffd:=\ufffd",
+     "\ufffd\ufffdh\ufffd<\ufffd\ufffd\u0011\ufffd,\ufffds\u007f/\ufffdf",
+     "\ufffdl\ufffd\ufffd\ufffd{\ufffd\u001ejJ\ufffd\ufffd\ufffd(\ufffd\ufffd",
+     "\ufffd\ufffd\ufffd\ufffd\ufffd}\ufffd~\ufffd\ufffd\ufffdp\u0010\ufffd\ufffd\ufffd",
+     "\ufffd\u000e\ufffd(\u0007\ufffd\u0003M]|\u0005\n7\u0010\ufffdk",
+     "&\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdR\ufffdf\ufffdE\ufffd\ufffd+\ufffd"
+    ],
+    "quickText": [
+     "jT{\ufffd\ufffdL\u001a)w\ufffd\ufffd\ufffd\u0001\ufffd\ufffd\ufffd",
+     "\ufffd\u0004C\u0013\ufffd\ufffd\u0013w_&\ufffd\ufffdn\ufffd\ufffd=",
+     "@\ufffd1\ufffdY\ufffd\ufffd\u0018\ufffd\\\ufffd2\ufffd\ufffdw\t",
+     "L'\ufffd\ufffd_\ufffd\ufffd\ufffd\ufffd\t\t1\u0018E\ufffd\u000f",
+     "\ufffd\ufffdU\u000f\ufffde\u0012\ufffd\ufffd\ufffd\ufffd\r\ufffd\ufffd\ufffd`",
+     "\ufffd\ufffd\ufffd*\ufffd\n\ufffd\ufffd\ufffd\ufffd}\ufffd8\ufffd\ufffd\ufffd",
+     "H[\ufffd\ufffdW\ufffdD\ufffd\ufffdL\ufffd9\ufffd\r\ufffd\\",
+     "\ufffd\ufffd\ufffd\ufffd3\ufffdu\ufffd\ufffd\ufffdH\ufffd\ufffdM 8",
+     "\ufffd.\ufffd\ufffd\ufffdG\ufffd\ufffdA-\u0014\ufffdc\ufffd\ufffd\ufffd",
+     "\ufffd8\ufffd\ufffdF\u0016M}\ufffd\ufffd\ufffd\u0015\u0004\ufffd,\ufffd"
+    ],
+    "ledPresets": [
+     [
+      78,
+      109,
+      38
+     ],
+     [
+      211,
+      11,
+      166
+     ],
+     [
+      231,
+      129,
+      150
+     ],
+     [
+      85,
+      247,
+      62
+     ],
+     [
+      221,
+      158,
+      156
+     ],
+     [
+      133,
+      17,
+      27
+     ],
+     [
+      21,
+      48,
+      188
+     ],
+     [
+      103,
+      40,
+      174
+     ]
+    ],
+    "batteryThresholds": [
+     42484,
+     2102,
+     31426,
+     31354,
+     53803,
+     17097,
+     2935,
+     24166,
+     29742,
+     22121,
+     42024,
+     49518
+    ]
+   }
+  },
+  {
+   "headerHex": "90671abd02301d3f55b9f00b9caf556225cdf0a5cb20fa26c47716c66390f3ae92ee286f6f1db24417620832f488859e09b843676aa365a5d658fa96c28c3a77c1254621a6c7198d8badff42e52002536eca4bee6625feb6285d8985439f5a81b88fcd92d2bc5faf21476693538be22de12f3e2c31975afe4c6b35e98cee5d95c61b47132cf9f57c61caf5eaa85d77b351fdb7422c4ed11f6eb6a36427a10f4f72c0cc369afd2979a046e5e30a0fa01c331a3b25ba0e6f38a7a0fb5243aa45d3c93d0ca2fc1197c4d7cb4d8d5a0ce73ce7f6c90171b48cdd06989e0b7a9ed80fbe8636e92489bdeacca28f064cca3cc21eeeed327c718546f7e246948728d9f04971eb70908714d443ef96656f75f5008f7977c8297b4ecfa4ae99c9408056b6a16c5e51f6f3776fdbe750b3a67be665a1f6ffe41c81c64934bd6340c25e385497f81ba8d0cbf62af62454fdfc5603a322728277e80e452cb3a14721af71283f65855a5c61e562f6f33ee851b07e40818da133651c121fa7845bba91c179b5dc20786e8d74dcf2442b945d804cee08954f0b64abe54355374c52ba09ea10eba07d5c365fa42765f69ea1c1db769d52cd4e15e34ca6546a38b1d486dbedc0969fb49fba5bdd911fac1f9df6eabff86d46482ba61700e04fdab54f1984d2fb15f804effe848a6c229fa7fed628346ef14729afee7dc722ab1dea0d1020a63320c12638cb4d52e013209fffb302d2d40d0741059feb9e60c8d99c4867f9f22f64e117cd71b1f26129ddb638770b1ed3e59b916cc891fe3a70a062a37d6d7753212e05ec9a6974f4829449da0c7b1fb185034901843ab0874d81ccb4f2f258851bd6d963e7514efa49b34666a9b2a676095b18db090070cb0e9d59e4a9bc23e6798ed776846983571b17f5ae3b44fbaad8125c7ae5dc7d2ac7004d580cffc912da93ea60667899e9891a89bc4358270c8eb52205772da2fdf488d4a0a0f05dd2b5299b5999d2fde1d2f887ab6b70cf46644debc31521f425fa2114ed5534f3e2e0ebd53ec5a9ecc3bb54e20debc4313b3a384ca4bcd85c114f600ef146ec505ac15c5f415da437225a3b4f1d729c1e6d882d177cf2255a2df15c446fd8c6e0daf26b5e29b5b9fc2d6566aaa7c82044d43f3a4d4caea0b72697a34e0c09837fb0db332482e0feaa4e3f5099af618cd62fa854396d8ecbf98d5041962daf8d5899e6d01ea2eea93eef48ecf0073ad063e462f23c7b0781dd7cb7442521bc1236cb19f3624bce44c125d6169657f5a59967660045f750de0f5b36b1b76112477307735a7458e02999da08fd4e3a420d43c5199b131ac617c56d2427f4b7674be9ad487c0af74a83cd9e6341be38caca88c678c4c920d6bff1f982a594d38ccf0755cf6d1dc492412df02d6716c6fa4572579eb48ec0e51eaab5fe526e9db2c41741c2a60e1daf06a51d52a6ed21b46a6e4507f79ef86926a5d0c1e66cdd863436ebdae3987c74d7fc3f2b426ad70abcdad3211c4df7967d8496318bc2fcbb7f07268c90aad86f222ac47410520f96f6859ffb8636c4e987808cc14c599f2c9dd73559196fb2cbb5135605aa64a8fff2a1ffcb370235ed7b15f61327f8cf2535a102787eb8e754d3dff957869f862b6b27bc55dd4975203eed31c5fe9ea4104da1d5e5646f8b140625829a2841e2ebf8551ea6a24dd241814fb31166d61b87a8b6307de30c9a4006317df644c8cefa87c7324975265ccfb1644882ea99b78fcf8593d2608421f479ab224411db15c0d239b2d914fe49e4a2b7b9c16a5f7090c284f98c7940e1c0b145444e7f0f351c05edbde9d4c941120b4b5e24030924e94b69087a96ba58fe9f8ebcdf075cd04f198c4238e23666a80cb30154fadef4fe8ec07aedbbeeee0f1289db45b888821aee9982db65bcadb674dd746d6d09d0960d5439605e656eb660741559e06ae73e8372eea29464612f59c6a3aa5090c91dd760c98c9b3b5c732e8d18d6a3a8db6ec9824148cb6cf45d349e9f7388abbce19b4845fd617f7125c68e4da7f74845587c6ae1bdb0150d091bed463a591372b98ebe104094846c3b51d8ef68f0f960d2762b0e347b65ce1e665aecd7a4aaa6de049cd0dbc67aa1949be7c1f2688fff1fcb82e1a9f568e6e1e3c9705153d5a3b722e9a40afa3c48292f0d189e019505a0d0a9667eacfcccb949338061cb919e7fbe1a98a2df93a77dfd060a5bee23fa8cc0451209d29c71bcd86d7e5b462afe6a5fbd078935e271c74a513d88aac1b385cbd09b1b38d99faf2406001eaccd01397351376ce7558619d9d17305d5eb80a195074c63e1201ce901a374aea899badd9924c0b652e4543b20f2318b371091bafb8164a1afd61b0191e449406a0cc7fea9c0ab24856c57843c795e31247e86c2e3d9c1727cdd6e25198a808cd22105dbe243256957823043a5c19fa94d1d8226d5ab8eb39fe13a972c5601f504906d01af342be79c758acc78e3d3787b00e4b53010b72f4f59ef9dd24a5ce6c8282b65e179",
+   "fields": {
+    "welcome": [
+     "\ufffd\u000b\ufffd\ufffdUb%\ufffd\ufffd\ufffd\ufffd \ufffd&\ufffdw",
+     "\u0016\ufffdc\ufffd\ufffd\ufffd\ufffd\ufffd(oo\u001d\ufffdD\u0017b",
+     "\b2\ufffd\ufffd\ufffd\ufffd\t\ufffdCgj\ufffde\ufffd\ufffdX",
+     "\ufffd\ufffd\ufffd\ufffd:w\ufffd%F!\ufffd\ufffd\u0019\ufffd\ufffd\ufffd"
+    ],
+    "digitalAgc": true,
+    "keyRepeat": false,
+    "superTrack": false,
+    "keyBeeps": true,
+    "displayContrast": 185,
+    "priorityOnWhenScanning": true,
+    "priorityInterruptsTalkgroup": false,
+    "ignoreToneSettings": false,
+    "channelsPerCheck": 239,
+    "checkInterval": 157,
+    "soundMode": 1,
+    "alerts": 2,
+    "enableHitCounts": true,
+    "tempLockoutRequiresFunc": true,
+    "showTrunkingChannel": false,
+    "dupeCheckChecksTone": false,
+    "wildcardIgnoresStoredTalkgroups": false,
+    "useRadioIdAlertValues": false,
+    "enableFlexStep": false,
+    "showCcInformation": true,
+    "enableCcDump": false,
+    "enableDspDump": false,
+    "enableRadioIdDisplay": true,
+    "useCanadianBandPlan": false,
+    "lcdBlinkOn": 4,
+    "lcdBlinkOff": 144,
+    "ledBlinkOn": 109,
+    "ledBlinkOff": 1,
+    "backlightMode": 29,
+    "backlightArea": 3,
+    "backlightLevel": 3,
+    "dimLed": 1,
+    "backlightTimeout": 85,
+    "batteryType": 182,
+    "lowBatteryAlert": 230,
+    "batteryChargeTime": 79,
+    "defaultScanList": 12,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\ufffd\ufffd\u001c\ufffd\ufffdI4\ufffdc@\ufffd^8T\ufffd\ufffd",
+     "\ufffd\ufffd\ufffd*\ufffd$T\ufffd\ufffdV\u0003\ufffd\"r\ufffdw",
+     "E,\ufffd\ufffdG!\ufffdq(?e\ufffdZ\\a\ufffd",
+     "\ufffd>\ufffdQ\ufffd~@\ufffd\ufffd\ufffd3e\u001c\u0012\u001f\ufffd",
+     "\ufffd\ufffd\ufffdy\ufffd\ufffd xn\ufffdt\ufffd\ufffdD+\ufffd",
+     "L\ufffd\b\ufffdO\u000bd\ufffd\ufffdCU7LR\ufffd\t",
+     "\ufffd\ufffd}\\6_\ufffd'e\ufffd\ufffd\ufffd\ufffd\ufffdv\ufffd",
+     "N\u0015\ufffdL\ufffdTj8\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd",
+     "\ufffd[\ufffd\ufffd\u001f\ufffd\u001f\ufffd\ufffd\ufffd\ufffd\ufffdmFH+",
+     "\u0000\ufffdO\ufffd\ufffdO\u0019\ufffd\ufffd\ufffd\u0015\ufffd\u0004\ufffd\ufffd\ufffd",
+     "\"\ufffd\ufffd\ufffd\ufffd(4n\ufffdG)\ufffd\ufffd}\ufffd\"",
+     "\ufffd\r\u0010 \ufffd3 \ufffd&8\ufffdMR\ufffd\u0013",
+     "\ufffd\u0002\ufffd\ufffd\r\u0007A\u0005\ufffd\ufffd\ufffd`\ufffd\ufffd\ufffdH",
+     "\ufffd/d\ufffd\u0017\ufffdq\ufffd\ufffda)\ufffd\ufffd8w\u000b",
+     "\ufffd\ufffd\ufffdl\ufffd\ufffd\ufffd:p\ufffdb\ufffd}mwS",
+     "\u0005\ufffd\ufffdit\ufffd\ufffd\ufffdI\ufffd\f{\u001f\ufffd\ufffd\u0003",
+     "\ufffd:\ufffd\ufffdM\ufffd\ufffd\ufffd\ufffd\ufffdX\ufffd\u001b\ufffd\ufffdc",
+     "N\ufffdI\ufffdFf\ufffd\ufffd\ufffdv\t[\u0018\ufffd\t\u0000",
+     "\u000e\ufffdY\ufffd\ufffd\ufffd#\ufffdy\ufffd\ufffdv\ufffdi\ufffdW",
+     "\ufffd\ufffd;D\ufffd\ufffd\ufffd\u0012\\z\ufffd\ufffd}*\ufffd\u0000"
+    ],
+    "quickText": [
+     "\ufffd/>,1\ufffdZ\ufffdLk5\ufffd\ufffd\ufffd]\ufffd",
+     "\u001bG\u0013,\ufffd\ufffd|a\ufffd\ufffd\ufffd\ufffd]w\ufffdQ",
+     "\ufffdB,N\ufffd\u001fn\ufffd\ufffdd'\ufffd\u000fOr\ufffd",
+     "6\ufffd\ufffd)y\ufffdF\ufffd\ufffd\n\u000f\ufffd\u001c3\u001a;",
+     "\ufffd\u000eo8\ufffd\ufffd\ufffdRC\ufffdE\ufffd\ufffd=\f\ufffd",
+     "\u0011\ufffd\ufffd\ufffd\ufffdM\ufffdZ\f\ufffd<\ufffd\ufffd\ufffd\u0001q",
+     "\ufffd\ufffd\u0006\ufffd\ufffd\u000bz\ufffd\ufffd\u000f\ufffd\ufffd6\ufffd$\ufffd",
+     "\ufffd\ufffd\ufffd\ufffd\u0006L\ufffd<\ufffd\u001e\ufffd\ufffd2|q\ufffd",
+     "\ufffd\ufffdF\ufffd\ufffd(\ufffd\ufffdIq\ufffdp\ufffd\ufffd\u0014\ufffd",
+     "\ufffd\ufffdeou\ufffd\u0000\ufffdyw\ufffd){N\ufffd\ufffd"
+    ],
+    "ledPresets": [
+     [
+      153,
+      201,
+      64
+     ],
+     [
+      128,
+      86,
+      182
+     ],
+     [
+      161,
+      108,
+      94
+     ],
+     [
+      81,
+      246,
+      243
+     ],
+     [
+      119,
+      111,
+      219
+     ],
+     [
+      231,
+      80,
+      179
+     ],
+     [
+      166,
+      123,
+      230
+     ],
+     [
+      101,
+      161,
+      246
+     ]
+    ],
+    "batteryThresholds": [
+     23848,
+     34185,
+     40771,
+     33114,
+     36792,
+     37581,
+     48338,
+     44895,
+     18209,
+     37734,
+     35667,
+     11746
+    ]
+   }
+  },
+  {
+   "headerHex": "d226e4889894ddb7a5b368f0324498effe46dc313b84f1525088fdc1cf4115d40fd7c3e7e9ae27a7007bba106bf64ba8cc4a1868ffaefca6208a47aedb7ab4f5f7f78f0af3a74527058ca51410647af706a9f26c7a8a4f275c30ba5f17c17b033daeb722a84c346be7686ccb0235d10e82a2b9edf1ed8bb156d7f0585e62242773f74f00030d9d4355444e3c892190be60d6b8d491672af5b846776d17f62197ec93a7a8b76d3ffff3cab0897ebb239f704d7a3d760315ad0849cbd44cf25ab538d5c87bc89af140313a7466af12ec5889cadcd3ea101b42671b44da9491a963475f56f890f923fa79cbefa2d663faec06cfaf58b45145d7c4e433545051b9649081e8940b427e0dd95368ec9fb4a4c260bde0d7781d71512d3cfa022b6e1e9a1cc96ff2f891368d45b0bcd4f4021b94a8358f72af57e6a94123fbc807ba4799cb11ad203642ba90af60cd04f239d2b09abae1ce79f705284a7c6f4fb8b8458a5011d7c9e3072120cb8970d3f7d9ddb94cf63efe33f6dcd0fa53dce17e036dc6d9fcf6d258a595340a8db0ec780190d85e99b3afc2649448fc94a934306b6a037ad1ce7f2c021b436fd89e2215d28e69fed4791c96af041a0f7c26df951d8ec23aae1409ec168e7843638041fad63fd1a668d6bb83f4837957d9380c699b3c4aebfc422e235ba636952a048ab03f4a7a519bb6d0bb18fb28a9fb57e9661281eb27172db74aa4d567ff38e3cf56d15556d5a95f296d95c07e25fd0d56f959483750dedbe571f88e7a364ff4299564e60c12585418ee27c35b970aaa410cb61975bd451c54cc0172f80ae1b81eaf4302896a159f815c413b1481a75f8e2826ca40af0f9c9e68d5ac7c0982a3cef4b287551e47fa1cfb750c388d510f45f59ba4924554a07d899a0bde4a807d4b26a7746fe7d5104a886ee1765fcadf819cdafd6914d2dc38b4cc50c0a2f6d9614add8fb1f2ca480d66022d9e69599585af74de8bca616957c2c198f6bdae9b7efb1313db7f97fdf0ed65918b123ead8f5fa00760052c95c727ec9d59e4ae110a1cfdab7357705e2926cd46380c62577f819b6b819c65b590772e0d84dc0039c9b2f09ba668255225fce0bbd3638a24aaf8688adda3eb5648b785e19455e32504ceb6f540512edf92b4a5cf1a087d824b2571ce9a957bd26310d0a48334cf5fe949ba97a1b089f8023cda0bf830b932951e15eb497678f2a22d0162650dcf626ba78a5bfd78967018fc2674c248ac4cd82fbad3ef5ff40178af32575f308bfdd2883582687b9377bcaa1ab255e5b9f8f23ce716e97b3ee7df26e2dc9cd3eec68be8d533599a0250820b4c58a58da594aab77d34c936dff3117dc27d4555470deee7f8cd66f05a9be5835d3ba9d379de8e015d25ee57b289e187c1eedc5707e2dd72f7901b486b6e37d5c1fe11e950e6ca2c7a203bf1da510af79530466938a5d29a976c9ed2170c07562fa074dc150f762d9e6922c41e8dd00b5ba94fe92d3cf0649d23f76e46c92109978fe3563d5afe3ddc9c686236d6a3fa735f36980332b7c2ae0f413f364d5f212f71b0db65b8719e91e1985350a1949e565af057d1e21ebd1575fc04102e08ccb098d88e7d895b893403a32d8994123ff898ca03eebc6f30500efbd0691249f23085db6306fbd5370dee6c279eaddd8f60550b574f5b751d55ebe5b1764a7e022b5a0195a665b1dae1ed21155c8754b59f4c7609d37a5355f5996bb15c7fa3a31b50153db49fde8b3431f727b12a794b2799e14dcf798c842841dc0031693c9ba96ec2ff85255ada56842624d728a222e48d600a41650fb19b86b0fcece46b05dc6fc84f38d7ded85fe8fa26993d86d50cd62567ddff7e059f23b7ed5d7a575a49ac036dbb30270cd0dc60d9e897336a106237c8a646e33a8afab3b2976e6d93fef82a2be407c1ae5013d51473a90af2309fee9ac57a37219fb11f676c8b4378414be8ff2531c65d74fd03a136006e27aa7080d85856fc82a6e440623645a37dfde998994b585bf31e8c78c5bdc2e697b5518838f9173c864d623805f4e5cb66f9afa67bab9cc979f9680ddf0fc4c369efd2244488c034061b2527b1ba49079f062d9adce0d1c5be3f8ec2a4db10f2bd51bacc523490aa7f15125bee8a3619a2121451ab59e880e5a20a31ae2037a841a63d821194cf2ca02c81f3359ca0dac4c69a6c88642a8f6840c3bc37eb63b9b443a862d8a31a4e2b1dd847f117a586c26268ac3ea798124e133e5b09c25cfe3ccf1542092945b243d3ca1831b1d399f94d49b5141954e16d608bd9347541508469cbb5381992475c8813dec1ec1e96f0031b51955d5cb2315077d7e33678dff15ab98cd482129d9935d9faea765856e1bb05479464eb1e2187a0a07a796e806840fe19a07342917f5e49a64f852b40f44701d979a967c8d246bc7983a172d392fe4d26c00321d23a2740a227bc7421846d2253f2a1faa85237defb5ffa4e04c7151ae38c112075d0d71cb9a7dbda27025706e9e4b11c0b81",
+   "fields": {
+    "welcome": [
+     "h\ufffd2D\ufffd\ufffd\ufffdF\ufffd1;\ufffd\ufffdRP\ufffd",
+     "\ufffd\ufffd\ufffdA\u0015\ufffd\u000f\ufffd\ufffd\ufffd\ufffd\ufffd'\ufffd\u0000{",
+     "\ufffd\u0010k\ufffdK\ufffd\ufffdJ\u0018h\ufffd\ufffd\ufffd\ufffd \ufffd",
+     "G\ufffd\ufffdz\ufffd\ufffd\ufffd\ufffd\ufffd\n\ufffd\ufffdE'\u0005\ufffd"
+    ],
+    "digitalAgc": false,
+    "keyRepeat": true,
+    "superTrack": true,
+    "keyBeeps": false,
+    "displayContrast": 179,
+    "priorityOnWhenScanning": true,
+    "priorityInterruptsTalkgroup": true,
+    "ignoreToneSettings": true,
+    "channelsPerCheck": 219,
+    "checkInterval": 218,
+    "soundMode": 0,
+    "alerts": 0,
+    "enableHitCounts": true,
+    "tempLockoutRequiresFunc": false,
+    "showTrunkingChannel": true,
+    "dupeCheckChecksTone": true,
+    "wildcardIgnoresStoredTalkgroups": true,
+    "useRadioIdAlertValues": true,
+    "enableFlexStep": false,
+    "showCcInformation": false,
+    "enableCcDump": true,
+    "enableDspDump": true,
+    "enableRadioIdDisplay": true,
+    "useCanadianBandPlan": false,
+    "lcdBlinkOn": 83,
+    "lcdBlinkOff": 242,
+    "ledBlinkOn": 161,
+    "ledBlinkOff": 250,
+    "backlightMode": 221,
+    "backlightArea": 3,
+    "backlightLevel": 1,
+    "dimLed": 1,
+    "backlightTimeout": 165,
+    "batteryType": 39,
+    "lowBatteryAlert": 6,
+    "batteryChargeTime": 185,
+    "defaultScanList": 223,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\ufffdr\ufffdW\ufffd\ufffdA#\ufffd\ufffd\u0007\ufffdG\ufffd\ufffd\u0011",
+     "6B\ufffd\ufffd\ufffd`\ufffd\u0004\ufffd9\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd",
+     "\u0005(J|oO\ufffd\ufffdE\ufffdP\u0011\ufffd\ufffd\ufffd\u0007",
+     "\ufffd\ufffdp\ufffd\ufffd\ufffd\ufffd\ufffdL\ufffd>\ufffd3\ufffd\ufffd\ufffd",
+     "\ufffd\ufffd~\u0003m\ufffd\ufffd\ufffd\ufffd\ufffdX\ufffd\ufffd4\n\ufffd",
+     "x\u0001\ufffd\ufffd^\ufffd\ufffd\ufffd\ufffdd\ufffdH\ufffd\ufffd\ufffd4",
+     "j\u0003z\ufffd\ufffd\u007f,\u0002\u001bCo\ufffd\ufffd\"\u0015\ufffd",
+     "\ufffd\ufffdy\u001c\ufffd\ufffd\u0004\u001a\u000f|&\ufffd\ufffd\u001d\ufffd\ufffd",
+     "\u0014\t\ufffd\u0016\ufffdxCc\ufffdA\ufffd\ufffd?\ufffd\ufffdh",
+     "\ufffd\ufffd\ufffdyW\ufffd8\fi\ufffd<J\ufffd\ufffdB.",
+     "\ufffd6\ufffd*\u0004\ufffd\ufffd?JzQ\ufffd\ufffd\ufffd\ufffd\u0018",
+     "\ufffd\ufffdW\ufffdf\u0012\ufffd\ufffd'\u0017-\ufffdJ\ufffd\ufffdg",
+     "\ufffd\ufffdV\ufffdUV\ufffd\ufffd_)m\ufffd\ufffd~%\ufffd",
+     "\ufffdYH7P\ufffd\ufffd\ufffdq\ufffd\ufffdz6O\ufffd)",
+     "\ufffd\f\u0012XT\u0018\ufffd'\ufffd[\ufffd\n\ufffdA\f\ufffd",
+     "\ufffdE\u001cT\ufffd\u0001r\ufffd\n\ufffd\ufffd\u001e\ufffdC\u0002\ufffd",
+     "\ufffd\ufffd\\A;\u0014\ufffd\ufffd_\ufffd(&\ufffd@\ufffd\u000f",
+     "h\ufffd\ufffd|\t\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdU\u001eG\ufffd\u001c",
+     "\f8\ufffdQ\u000fE\ufffd\ufffd\ufffd\ufffdET\ufffd}\ufffd\ufffd",
+     "J\ufffd}K&\ufffdto\ufffd\ufffd\u0010J\ufffdn\ufffdv"
+    ],
+    "quickText": [
+     "\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdV\ufffd\ufffdX^b$'",
+     "\ufffdO\u0000\u0003\r\ufffdCUDN<\ufffd!\ufffd\ufffd`",
+     "\ufffd\ufffd\ufffdg*\ufffd\ufffdFwm\u0017\ufffd!\ufffd\ufffd\ufffd",
+     "\ufffd\ufffdm?\ufffd\ufffd\ufffd\ufffd\ufffd~\ufffd#\ufffdpMz",
+     "v\u0003\u0015\ufffd\bI\ufffd\ufffdL\ufffdZ\ufffd8\ufffd\ufffd{",
+     "\ufffd\ufffd@1:tf\ufffd\u0012\ufffdX\ufffd\ufffd\ufffd\ufffd\ufffd",
+     "\u001bBg\u001bD\ufffd\ufffd\ufffd\ufffdcG_V\ufffd\ufffd\ufffd",
+     "\ufffdy\ufffd\ufffd\ufffd\ufffdc\ufffd\ufffd\u0006\ufffd\ufffdX\ufffdQE",
+     "\ufffd\ufffd3TPQ\ufffdd\ufffd\ufffd\ufffd\ufffd\u000bB~\r",
+     "Sh\ufffd\ufffd\ufffd\ufffd\ufffd`\ufffd\ufffd\ufffdx\u001dqQ-"
+    ],
+    "ledPresets": [
+     [
+      250,
+      2,
+      43
+     ],
+     [
+      110,
+      30,
+      154
+     ],
+     [
+      28,
+      201,
+      111
+     ],
+     [
+      242,
+      248,
+      145
+     ],
+     [
+      54,
+      141,
+      69
+     ],
+     [
+      176,
+      188,
+      212
+     ],
+     [
+      244,
+      2,
+      27
+     ],
+     [
+      148,
+      168,
+      53
+     ]
+    ],
+    "batteryThresholds": [
+     12380,
+     24506,
+     49431,
+     891,
+     44605,
+     8887,
+     19624,
+     27444,
+     26855,
+     52076,
+     13570,
+     3793
+    ]
+   }
+  },
+  {
+   "headerHex": "7249234bd892e230fe94c7ce864bfc88c64bb6606b389228c71e99f64ff8baee3897de0848b0dcfb952d17f473c03701e58e54d4281548d0816ecf6c0c02d3c39aa389e96d50be903df0f89bf23e4677487810e521a74e8718e9267d1310c339ad0c847ee64dda406a815453785d0c2c1cc7338587da4cbec39ba30da5b0c6ae2bdc1ebaf060ece246ada32c43403355814b474b9cdc863b79bb830b9b72d89c9c237ef8255b3fecaf287c11ab42bea40cf9b8065b2a001c30a1bcae815217d8fe165890d116d4785a25afcb48a041adc77caf35a977352ccdfedd2dec89aecea54ab7f80d8cfefde07d388a0d29e0afd5303b3190f83df60c95c7e55bfa8a900b17b63c9eacf03eb5a72dbfd0ed43f1a5c6da3c2bd0c65578b792aa444ad16b9acfe31ef024fdf5dfeade620b8264b1669f0e2ac6abb2c81580e838be771da709c5a2fc36ba0c637057c21854395095e0c038a72fe4633dcec8bfc53b209f733a5bdd458eb0ec2ef4ba4491da8756b7412df44b4b3318ea074310bffa8616d0e5a112868d2650bdff85f8f88a0970c07740079cd296185fedca844012d4639003c6c04488537dfe9bb5360abdb1545c30a27bc30ab39db40df6d4c404641494c09436722ccb4db08f589b3af60a0d940f12056dd6ec07fac087f529d3bd54643d1461735876ec49d6ec7e2ec73e8381b9ef443f8230de95cad58523a7b92c010b0d6385d59cdb006c08b25b5428149fc2e0e57ca8b190e09866bf8afb29227bb2bbd0cb3ce4c8ad43bdf0c9c6007878acbeac99cee535c5720ca1974d6412d192bc7b8cc4939e82fb2db220e9e833b6f066788557654efc0aa0228a879608c28e31a748396a7c40f6782427416bad74dad05355fbe81ab4b95b1d45bea6f61c7e0a155dcc74de0f0e2c289fdc2a5273be19179e5e215325f256f6d23925380512109e4d02885b4811ba904f487b62b98cab8ab84966bce3070296402ec428f67e27627abfabe3089e6dd58bfae580f59df6bbd7d30957b352893f0e4142edfe67fa72454eb845e9dd5e9f3f6499b2d7df9a0263e570a2c7063a337bd75fece413dfd35cb110b2e56dc7beaaf7a37a88402409052b32acf65a61633eff49082259790951a05d427abd02bd6dbdefa90c65daefe1bba1dd6ce1cb3b65f4c52399f997fc4667c093bcd25ee7a0edb7570ac910b12cf0c62918a6828dc4ddd333fd78c121343009ea9898d298e3fd2fbda5a9bac6bdbfaa9b53c9e34fc5c705eb5ecd7ff6fe70df17691e7ba021eb11baa3cf3166d83c2605fdbb2ed02dfcf3de454eac37e609872694e02cf2b81105225712117f53f97d11c322a8ab13f9d47057a491f541735381099875ec234303f8be13ab0d4b10d86b518f01eabf9e28611f7cf4509aa2c218bbb81badff4fec192c66c5511a7f62fc0ac0b240fc753857abfbf98def9d61e0b362e656183c75042e6d114ffb0e78a2b7fd7abc7f8db43d54d9d2632bed4fdb6120c1363d22f824131efaffbdde6fa1de7231363eceac78a5fae57d872dfc85907e0f52958a0bca672c2def1d71a4ac2a840b8162de20dad92d22d7e8344b8dce3700095a58d683cc9bb58bde5f18484d188bff1e554ac674320e0e2f9329d807811f88f7692599aa05957c3bd5f81fa7f0c60ea8e9fc1fc86e17e2325f5d0053c0f9a390b71d88292953b65f2864f82ee43dd7993929ab62f01f175430aa55546f72f82f975add4741e76b5670938f7fba3dbc8d98b6b3c308667f7f87b40d7ddb44458b8dad2bf166b257043a4fa15328ff2f15e8d901df2cb4000d6ec2da8613e76ef3d88bdb94949591ab2abda55001f24e058c9edce23eda2c3b8b5c5d5bcb662d014436ba703e0c55878bc5cfd8e27ab60ed2dca80b3024623147d8f018862be8a08773c9d701f0bedfcc97c6f3c2133c47b1989e09207ebabd3ca689f270feac7ceaff58ba2193d3f24a9c304dd9c86ff037a37ba041963ec74796a38903bde7bb3e8a378fcdb98cce822fdddb6c076f50cc111d6359b9f322cc420a76a868a51ebda0ed5316f60ed46a74e54775a103da6d58cab098cea357ef44d617151f7fcf078555068552bf3d328e6759aeb118fefe9b0b61f06fe8c52f600d1a9d9ba19df457a477dff6eaf2da1647a0a83b270ef09d3a4636bcdc7719cd5a16b2739c48bc02026aafa22ea8d3b481e59d2db951ff1286d083f0eaf2fd904561e74e86e5c88e18277aa57930c42457868212d81bfa51ed5241644c860fbdabc444b9d3fc79d2b2b016f9c99bf35ad58fcde5adbef2fa2522cb25151807d72ecdf922620a141684e348e3e49a3da668b764e1465a7a0e01c5692bf378b79c5ace0515280c3cf764f85ec7961020d1422393c4df0de6e1fab2c9595e00475c4b0d39b71af9ac85dd29f8497502c0c5cdb14f318f2ff9f77357313e26bcd9615b143599250b7b43f1fc9feb8e018bd23f56c6beb1619f58036a95aa580ce23875bd67f8a4e34866da204096ff589ffe05967e71871d79",
+   "fields": {
+    "welcome": [
+     "\ufffd\ufffd\ufffdK\ufffd\ufffd\ufffdK\ufffd`k8\ufffd(\ufffd\u001e",
+     "\ufffd\ufffdO\ufffd\ufffd\ufffd8\ufffd\ufffd\bH\ufffd\ufffd\ufffd\ufffd-",
+     "\u0017\ufffds\ufffd7\u0001\ufffd\ufffdT\ufffd(\u0015H\ufffd\ufffdn",
+     "\ufffdl\f\u0002\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdmP\ufffd\ufffd=\ufffd"
+    ],
+    "digitalAgc": true,
+    "keyRepeat": false,
+    "superTrack": true,
+    "keyBeeps": false,
+    "displayContrast": 148,
+    "priorityOnWhenScanning": false,
+    "priorityInterruptsTalkgroup": false,
+    "ignoreToneSettings": false,
+    "channelsPerCheck": 150,
+    "checkInterval": 255,
+    "soundMode": 0,
+    "alerts": 3,
+    "enableHitCounts": false,
+    "tempLockoutRequiresFunc": false,
+    "showTrunkingChannel": false,
+    "dupeCheckChecksTone": false,
+    "wildcardIgnoresStoredTalkgroups": false,
+    "useRadioIdAlertValues": false,
+    "enableFlexStep": true,
+    "showCcInformation": true,
+    "enableCcDump": false,
+    "enableDspDump": true,
+    "enableRadioIdDisplay": true,
+    "useCanadianBandPlan": false,
+    "lcdBlinkOn": 86,
+    "lcdBlinkOff": 198,
+    "ledBlinkOn": 190,
+    "ledBlinkOff": 177,
+    "backlightMode": 226,
+    "backlightArea": 0,
+    "backlightLevel": 0,
+    "dimLed": 1,
+    "backlightTimeout": 254,
+    "batteryType": 135,
+    "lowBatteryAlert": 5,
+    "batteryChargeTime": 32,
+    "defaultScanList": 246,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\u000e*\ufffd\ufffd\ufffd\ufffd\u0015\ufffd\ufffd8\ufffdw\u001d\ufffd\t\ufffd",
+     "6\ufffd\fcpW\ufffd\u0018T9P\ufffd\ufffd\ufffd8\ufffd",
+     "c=\ufffd\ufffd\ufffd\ufffd; \ufffds:[\ufffdE\ufffd\ufffd",
+     "\ufffd\ufffdD\ufffd\ufffd\ufffdV\ufffdA-\ufffdKK3\u0018\ufffd",
+     "\u0010\ufffd\ufffd\ufffd\u0016\ufffd\ufffd\ufffd\u0012\ufffd\ufffd&P\ufffd\ufffd\ufffd",
+     "\ufffd\tp\ufffdw@\u0007\ufffd\ufffd\ufffd\u0018_\ufffd\ufffd\ufffd@",
+     "c\ufffd\u0003\ufffd\ufffdD\ufffdS}\ufffd\ufffd\ufffd6\n\ufffd\ufffd",
+     "0\ufffd{\ufffd\n\ufffd\ufffd\ufffd\r\ufffd\ufffd\ufffd\u0004d\u0014\ufffd",
+     "6r,\ufffdM\ufffd\ufffdX\ufffd:\ufffd\n\r\ufffd\u000f\u0012",
+     "\ufffd\ufffd\u0007\ufffd\ufffd\ufffd\ufffd)\ufffd\ufffdTd=\u0014as",
+     "\ufffdI\ufffd\ufffd~.\ufffd>\ufffd\ufffd\ufffd\ufffdD?\ufffd0",
+     "\ufffd\ufffd\ufffd#\ufffd\ufffd,\u0001\u000b\rc\ufffd\ufffd\ufffd\ufffd\u0000",
+     "\ufffd[T(\u0014\ufffd\ufffd\ufffd\ufffd|\ufffd\ufffd\ufffd\ufffd\ufffdf",
+     "\ufffd)\"{\ufffd\ufffd\ufffd\ufffd<\ufffd\ufffd\ufffdC\ufffd\ufffd\ufffd",
+     "xx\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd5\ufffdr\f\ufffd\ufffdMd",
+     "\ufffd\ufffd{\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd-\ufffd \ufffd\ufffd3\ufffd",
+     "x\ufffdWeN\ufffd\n\ufffd\"\ufffd\ufffd\ufffd\b\ufffd\ufffd1",
+     "9j|@\ufffdx$'Ak\ufffdt\ufffd\ufffdSU",
+     "\u001a\ufffd\ufffd[\u001dE\ufffd\ufffd\ufffd\u001c~\n\u0015]\ufffdt",
+     "\u000e,(\ufffd\ufffd*Rs\ufffd\u0019\u0017\ufffd^!S%"
+    ],
+    "quickText": [
+     "\u001c\ufffd3\ufffd\ufffd\ufffdL\ufffd\ufffd\ufffd\ufffd\r\ufffd\ufffd\ufffd\ufffd",
+     "\ufffd\u001e\ufffd\ufffd`\ufffd\ufffdF\ufffd\ufffd,C@3U\ufffd",
+     "GK\ufffd\ufffd\ufffd;y\ufffd\ufffd\u000b\ufffdr\ufffd\ufffd\ufffd#",
+     "\ufffd%[?\ufffd\ufffd(|\u0011\ufffdB\ufffd\ufffd\f\ufffd\ufffd",
+     "[*\u0000\u001c0\ufffd\ufffd\ufffd\ufffdR\u0017\ufffd\ufffd\u0016X\ufffd",
+     "\u0016\ufffdxZ%\ufffd\ufffdH\ufffdA\ufffd\ufffd|\ufffd5\ufffd",
+     "5,\ufffd\ufffd\ufffd-\ufffd\ufffd\ufffd\ufffd\ufffdJ\ufffd\ufffd\r\ufffd",
+     "\ufffd\ufffd}8\ufffd\r)\ufffd\ufffd\ufffd0;1\ufffd\ufffd=",
+     "\f\ufffd\ufffd\ufffd[\ufffd\ufffd\ufffd\u000b\u0017\ufffd<\ufffd\ufffd\ufffd>",
+     "\ufffd-\ufffd\ufffd\ufffdC\ufffd\ufffd\ufffd\ufffd<+\ufffd\ufffdUx"
+    ],
+    "ledPresets": [
+     [
+      146,
+      170,
+      68
+     ],
+     [
+      74,
+      209,
+      107
+     ],
+     [
+      154,
+      207,
+      227
+     ],
+     [
+      30,
+      240,
+      36
+     ],
+     [
+      253,
+      245,
+      223
+     ],
+     [
+      234,
+      222,
+      98
+     ],
+     [
+      11,
+      130,
+      100
+     ],
+     [
+      177,
+      102,
+      159
+     ]
+    ],
+    "batteryThresholds": [
+     59672,
+     32038,
+     4115,
+     14787,
+     3245,
+     32388,
+     19942,
+     16602,
+     33130,
+     21332,
+     23928,
+     11276
+    ]
+   }
+  },
+  {
+   "headerHex": "0ec0a0b5080cc6272a3f799cde8561b1e71932c010c5d44ab2bb93c31922eddb37f01da548a2e78140a8498b547f665c552ba59fcd3cba1fb18d318cc039276b4fdfdc984d65eb7c723b9e1227cad34cf30580990e9d8c7216cb91e224e66f3caea7026c46a7cf014c71c0127a562836429f32ce583093d4e65afd04a7d01abe93da249e5d6abf13267e5a0b79b57c0655622ff627af52fded94cf7c901961636d8a75e52e7271026ea7bde54a7819ef08474e708444497b5eb0207f9ed3a042859bcd760649675c9d61303a0e80a679d0254d3d4a3f50ed1eae7904d335647bf7c3f71f14c67201fccbca5506cb3b3abae1f293c1639191ab791c05d85bfd9bfbbf980fbd227d40ec2faa6bc94f3350525d85992ae3f3cfa8166f19b8b0d2adcb3ecf7cd187007855ce53239d4903e0d58cff8186be7803c3981e77ff2bac470ae221c40a96d2e9c5be0a369a98db47fae5d54f9fe680544f8d389ccc92b77d07db7027232085f720f86fe80b9688c6526ac3e2418733f6c5016a425bc3fe98272c6dc6ef13fd8d3142fad284c741036256c1823d6286e420f803d0c8afa1ac09a20cfa75f271cf8ac5b1bad769ea9bc04abe689100677a6ab26b4ffd5b3bbb53eb17fdd0e43b6a026868b80583aab855d87f41f466a559148f36aba056e628ed045a4a5577dce36da155a2d9e0ecfab8070c62441d6b72e78b6f609a432588bdc4bbf5d030798bfdbcb28437006e75cbd4e0348dcc5dfe54d5a48c3d9b22f67b80d51b5d0811a9c79c82f8eb4b90696569e51458c644100f6cff4ee28da78ca15e511d546081509b5d6a43c64b05a57b49e10047244c97d99c3fbe34c79d6db7ab5dd4d7eb1dc8a3aa817bd50dd3f7b07e3f62093830457cb2da30a3cda6e2999349da88e337409f04f7cbd030950b917cc73301b3edcc7d694ef3ec87ba8f96f4963f15031236aeedc89cb9bba3ab8ec70c25a9985df140f2671cf865063720bc236d01a44a48b637ad295c23ef5ee27ba4298d9d109d3afd7feb74ee5f6bc63e7c3584988daf74134332d2edb6ea2e65d92040f7e105ffabd98180513692ff9be7ea407475b535667a81097a6abb50d121064cba88d96fabc8038888d50dd46616c2991baf38653f27c2e8ba7b1025b5cf03c6ac96d1d5b511caa3d7646fc61c66f394de3fba04e0bc70d6d41bf590eea22d04f5f58c54d5337fa9a2531dad51f0b8f24da6516213ff1641dd4e8098712b118052221f8c37e77ff1b4eb579504c3defa92f4d1ce2d44cc2be6493fd68df77ddf93db76d6c0cd16f1755e4c0319587bb808438238c3a77ac891f11d35ed0bf4058082d2103985088ed3a23f76e63544dcbb5f66888306a1aad56f338ba863c6e90a483b8e6717eb42fb03d1ee6611a93b4dd12b3886bbb2bfaf8c0211b5449976f750e4a4d6a078eee3c169c06518b216f19b1ccfe9b86393075c4b1d0676d64902807d8b040c6ca42655e1c37f8c28d7d16e702da6ae1bee2027d1addfc1b79f6cd8054433dfd1fad660830b19c74fa3ba5662686270354b4a1b89645ec6172b17719197a3f040881349f9b16bb6a428ab8f688b76569b991993b51d370f5c1b2f032dea6eaefbf4a952670ce0dae7a2234e3586754b5dc2b6c62a833d0c1a0da8575af6304023c4cd16af94c34d262b29f0e88fe96786779bca1f5702d5652851f34788418e578bd0072edc7bd74c1b997dcdf09d97c47e620549da93896954cf079afe20092efbe75e139fce1f2cdf492072cc6f22316d59720dd0e24f560624c159614a16c3d307faba7155136e417fd6a42babd103876bb0f1602249bb6ecda43de565eb169d89739d377de34ae44c4b037e37af4094176421afe1e17e0d775013d4bbc6c6e88b6ae5067c4cd5a3dac43f9f8385e3b979ca79cf4350a48b53d2552247fc42154cb2b61cb32f2ef3686647cfdc5cee33ff595d6b4d69109e89de070cf0f3ee15ae51042b92d91bd6b558b0f605a3b264a71d5a27018c559ba0b5e0203ae1c1ed052840f7018a588f3bbfa7a9d16105c7333e13e387d6c5d4ee7cee0a58cf0f3844f8c3057cadaa8b476af9d5558ddb93b69df5cd05e55922022e7754e7933506be23945ea56e709a7797f291cd01dcd6abc052a2c3f7cd6747cd4ea272502cf8e8b72480a4932a07eac68a129db6ef1b96adcb4dd5f0bdccbbb054753505808e5c7e0eabf952bac0f3626e23fa87b2e5c6e90da7c36999791da3687d224b1de11d74e9d4cde4cedabee2be292748cbbaebe5ea9a61df999d93bbe03a97471cf5c37fa163fcab5ea5ddbbb8d5fe6a594b17f5883966027ac1c204ed64f627a3d109b094c4ccf28f8f0bfa4ce86d6d4ff1067f3d769b3ad3b9b48737969299012ea40996bd1ca0abc8e8d5c3cbc96e52f6c77a336c3ef9ae2ec38eadbe1f6000d77835a06635fa9d5debdf875e29ce09e318a95fc76a9873af9636722a8aca1ab8cd26c521f173756cab0bfec02c04eb08cea78da60b3edb0ce99ca021c6ee3878",
+   "fields": {
+    "welcome": [
+     "y\ufffd\ufffd\ufffda\ufffd\ufffd\u00192\ufffd\u0010\ufffd\ufffdJ\ufffd\ufffd",
+     "\ufffd\ufffd\u0019\"\ufffd\ufffd7\ufffd\u001d\ufffdH\ufffd\ufffd\ufffd@\ufffd",
+     "I\ufffdT\u007ff\\U+\ufffd\ufffd\ufffd<\ufffd\u001f\ufffd\ufffd",
+     "1\ufffd\ufffd9'kO\ufffd\ufffd\ufffdMe\ufffd|r;"
+    ],
+    "digitalAgc": false,
+    "keyRepeat": false,
+    "superTrack": true,
+    "keyBeeps": true,
+    "displayContrast": 63,
+    "priorityOnWhenScanning": false,
+    "priorityInterruptsTalkgroup": true,
+    "ignoreToneSettings": true,
+    "channelsPerCheck": 11,
+    "checkInterval": 62,
+    "soundMode": 1,
+    "alerts": 2,
+    "enableHitCounts": false,
+    "tempLockoutRequiresFunc": false,
+    "showTrunkingChannel": false,
+    "dupeCheckChecksTone": true,
+    "wildcardIgnoresStoredTalkgroups": true,
+    "useRadioIdAlertValues": false,
+    "enableFlexStep": true,
+    "showCcInformation": false,
+    "enableCcDump": true,
+    "enableDspDump": false,
+    "enableRadioIdDisplay": true,
+    "useCanadianBandPlan": false,
+    "lcdBlinkOn": 114,
+    "lcdBlinkOff": 42,
+    "ledBlinkOn": 138,
+    "ledBlinkOff": 202,
+    "backlightMode": 198,
+    "backlightArea": 3,
+    "backlightLevel": 1,
+    "dimLed": 0,
+    "backlightTimeout": 42,
+    "batteryType": 114,
+    "lowBatteryAlert": 156,
+    "batteryChargeTime": 141,
+    "defaultScanList": 78,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\ufffd\ufffd\ufffd\ufffdx\u0003\ufffd\ufffd\u001ew\ufffd+\ufffdG\n\ufffd",
+     "\n\ufffd\ufffd\ufffd\ufffd\ufffd\n6\ufffd\ufffd\ufffdG\ufffd\ufffd\ufffdO",
+     "\ufffdTO\ufffd8\ufffd\ufffd\ufffd\ufffd}\u0007\ufffdp'#",
+     " \ufffdo\ufffd\u000b\ufffd\ufffd\ufffdRj\ufffd\ufffdA\ufffd3\ufffd",
+     "jB[\ufffd\ufffd\ufffd',m\ufffd\ufffd\u0013\ufffd\ufffd1B",
+     "\ufffd\ufffdA\u0003bV\ufffd\ufffd=b\ufffd\ufffd \ufffd\u0003\ufffd",
+     "\ufffd\ufffd\t\ufffd\f\ufffdu\ufffdq\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdi",
+     "\ufffdJ\ufffdh\ufffd\u0000gzj\ufffdkO\ufffd[;\ufffd",
+     "\u0017\ufffd\ufffd\ufffd;j\u0002hh\ufffd\u0005\ufffd\ufffd\ufffdU\ufffd",
+     "\ufffdf\ufffdY\u0014\ufffd6\ufffd\ufffdV\ufffd(\ufffd\u0004ZJ",
+     "\ufffd\ufffdm\ufffdU\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\u0007\fbD\u001d",
+     "\ufffd\ufffdo`\ufffdC%\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd0y\ufffd",
+     "\ufffd\ufffd7\u0000nu\ufffd\ufffd\ufffd4\ufffd\ufffd]\ufffdT\ufffd",
+     "=\ufffd\"\ufffd{\ufffd\ufffd\u001b]\b\u0011\ufffd\ufffd\ufffd\ufffd\ufffd",
+     "\ufffdiei\ufffd\u0014X\ufffdD\u0010\u000fl\ufffdN\ufffd\ufffd",
+     "\ufffd^Q\u001dT`\ufffdP\ufffd]jC\ufffdK\u0005\ufffd",
+     "\ufffd\u0000G$L\ufffd\ufffd\ufffd?\ufffd4\ufffd\ufffdm\ufffd\ufffd",
+     "\ufffd\ufffd\u001d\ufffd\ufffd\ufffd\ufffd{\ufffd\r\ufffd\ufffd\ufffd~?b",
+     "0E|\ufffd\ufffd0\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdI\ufffd\ufffd\ufffd",
+     "\ufffd\u0004\ufffd\ufffd\ufffd0\ufffd\u000b\ufffd|\ufffd3\u0001\ufffd\ufffd\ufffd"
+    ],
+    "quickText": [
+     "B\ufffd2\ufffdX0\ufffd\ufffd\ufffdZ\ufffd\u0004\ufffd\ufffd\u001a\ufffd",
+     "\ufffd$\ufffd]j\ufffd\u0013&~Z\u000by\ufffd|\u0006U",
+     "/\ufffd'\ufffdR\ufffd\ufffd\ufffd\ufffd|\ufffd\u0019acm\ufffd",
+     "\ufffd.rq\u0002n\ufffd\ufffd\ufffdJx\u0019\ufffd\bGN",
+     "\ufffdDI{^\ufffd \u007f\ufffd\ufffd\ufffdB\ufffd\ufffd\ufffdv",
+     "Ig\\\ufffda0:\u000e\ufffd\ufffdy\ufffd%M=J",
+     "P\ufffd\u001e\ufffdy\u0004\ufffd5d{\ufffd\ufffd\ufffd\u001f\u0014\ufffd",
+     "\u0001\ufffd\ufffd\ufffdU\u0006\ufffd;:\ufffd\ufffd\ufffd\ufffd\ufffdc\ufffd",
+     "\ufffdy\u001c\u0005\ufffd[\ufffd\ufffd\ufffd\ufffd\ufffd\u000f\ufffd\"}@",
+     "/\ufffdk\ufffdO3PR]\ufffd\ufffd*\ufffd\ufffd\ufffd\ufffd"
+    ],
+    "ledPresets": [
+     [
+      111,
+      25,
+      184
+     ],
+     [
+      176,
+      210,
+      173
+     ],
+     [
+      203,
+      62,
+      207
+     ],
+     [
+      124,
+      209,
+      135
+     ],
+     [
+      0,
+      120,
+      85
+     ],
+     [
+      206,
+      83,
+      35
+     ],
+     [
+      157,
+      73,
+      3
+     ],
+     [
+      224,
+      213,
+      140
+     ]
+    ],
+    "batteryThresholds": [
+     51990,
+     58001,
+     58916,
+     15471,
+     42926,
+     27650,
+     42822,
+     463,
+     29004,
+     4800,
+     22138,
+     13864
+    ]
+   }
+  },
+  {
+   "headerHex": "b462cc3e031e8cafbb41158318497c3e15e0fc950ce805d9aade1c50a33d129cf6cb75a58468ecafb2dfa35f8d1536a9bda26bec440e1b716a3c9434878820182642e23ae8d4864d8cc5126a4d184a0ccb0f24066b07484d2c30abde2d0672c8f592208a4ce9cc8b50bee2bffe86fc311acf5d3fa175fe5a5a703d0d6cda7f11cebfde481c956294a13d3de6bb6c6674b3f20d4d350fdec5f6c2202666dc361b8c951db19c4e61df90ae09a5cff75b9d9328d8f0c145db8378290a5ef3d46090cb75397743d5756b4ee049b7e47dbe87ea1f7626fb9dbc2a502f01e27e0d45872bbec8f5d6e9d171f6ca41ffb6bd7ec4cc1b6cfcc816c62f1194e65aa71834d28fb78255e43fef0cf61eb3c25000535a87c0850f4fa753c2add8d670674d003d065a4431f9ddedd3901e9861a544a3703ad49c51112998af6ef4da41afdd0c86596a4c303cf8a96489bfcde70cc66d9c71871b26f37c75918cb2d99bfac4e6666a4b4627eafb591d91f95e115337228d194339d495ecae666860dad69fbdb7b8a8a0698e793fc4d907f08cfe4b8f2e5f084d00eb1a116082733d3f4cecfb48b79f9d1c42464babf5e482aeb19ef7aa44b3d78250cc91260bb9ad09f2d82c981cf725a6ce00ecbd4ff95d73ec7710c0d1b79bd54624afa804159be33d8bcc14e5df68fc58c7c1416529725f46e914308736a1d1bb61142ac54c3c271b92052b6a374e30a46bdda97202c6a78d8ed3a113bb42e1996003110faab9f463b2356053b4ff9310b81740d642dd5a5fb8d87392033b40d5521a40e507286f65325a3a0d4d0d7ccaf28815b282857ea7bfa695e016b6da29fef0eb244fb95e00bcb8ba9c4e1a9368b7cbe1634313836d8c98c8a52fd72790d85b7d54c05ad0f719b868315b39866dffcddd12b9931ba3aeb4d349ae5e68d2c9b6a9fa8bd0f69715ca96900a88f0d63a82010f9d43ccd8f608d888bcbe88ae03d31e160615e5fa121d550afa977b6dab9478c2366f00a2b14e80a6ba520ed0656ff1ffe8406b8c6030f049945bfc7521bc2a629127507084614e84f7a1b49ca0c9e2b9211b692bd34d5a573aa7212cd8595862954ba0e9649556bd4811bd019c35fe2e347930f215d7e83db734d5ccfbead4ff5ac83b60aa6662dc87171140352e262b0df9d59716f302263978b72e2ad3f46e3f3b5a2035eb0a8db3a782673377e1e487108e69d60699c0a33462add15926e8bbf3146b7a650d547b0ef888ba3ec36b58f68adcd315a2cdd0a3f7f56e9df05494c09c2304e3086e1beaf6347cf90b3e233d84babcda68a086639b6e0a45a5502c6a189c7b1aea7aaa981dc5afea0e9edf1014b48ffa986144a45d1e2c61802d219f15e1dc8f6e48ce37b2b68d9bd61559d1a78e03c4f79a6ef4d9b68e0905e1ccedce918595923984a65e98dbbac4a36e6eb2a603623d2f1d07f0be289d5e4c0b61398a695e5da544807f11885b1bebd31ba0c64b567e7d3ae066809d22fb9061c07a051d1f9cdc30536ccc45e4e17be21d02ce21004e88f9fa198e30e411d450b2628563ef3d22d6463ed25cfa65326a4e61f5387b2a0ea9fb83442570bd3a1ba2ac5435906e8b7c5c689b647468f655a8b09f9ace1a17711ebbf2b97e5139d90a9266d97bcff6d1ab00a89f21a4252d3b961f46c874f39302403db0a475361736040e4d3d1c21a60c2d4344ac327977abcd1fbfa00876475ffa01df1b9ac056aa30072b4262518b9b644b04072549f380f9ffd856a0ebb63476309df051b113885ff11ffa2b6e8cab531951e61874fe1e2460c68fae213a45fb5ce9fe7aa2e03a44676994cc59174057b310537e428a7f8ef7b97aa3fd728b6088902210cd605239d058f259d3440e287660cf29b971ef01cf6170de06ae3ba440eaf9a5f8d971d0ec3779426877c730857f1d35e3b960fd588780f02fe97598362d171f59d494ee2272f3f6bb8620ba5f62e7c028360d3d81cc3ee8ea1e64f3fbf2054186ea6622bc98299ada836dbcd05595167f6cf04903fde8ec13d254318592a9f9adcecb49a62632e9ec3b291ba57f51bc7974647e5be87045ab9f076ae0ad301268a5aee4704819ffbea0372524768f95cef815704fb36cca6b21f7d7f71351f65ad192c7ebabada90aca4b7725884d289c80fc0cdf39db4177077d11e9da34ec14111c6be29cd14ca0b63b8bd6b05c0c9a35eb605c770c2e7761161b8d3fb4bb288ae84fb213b716469cc408ffd03a37cdb2addddc906a703d0272328d7a05a8d1c29ee7a70d82d769c6b938df57dc4f00b1694e119edb10fb9bf45ae0ff2631eb01c41d011b6f8be543e3ea53dcdd045e51fdf37c79e85df232313ddc29cdff30812bd4d82ee171c0b965a82860b7e163d7cfba1e27bb57937307f878ddb8ba366f141e2f19cbc8011eab86060aa360d822365aaedd91d1d893ccdf7dcc30b6a671743200db003c2a4a8326b436656ee7ac568e3774237b2ad4aac29909bd1f0d19aaeb7d7efeafb7d00af01e2c1b2f7475ef524c8f",
+   "fields": {
+    "welcome": [
+     "\u0015\ufffd\u0018I|>\u0015\ufffd\ufffd\ufffd\f\ufffd\u0005\ufffd\ufffd\ufffd",
+     "\u001cP\ufffd=\u0012\ufffd\ufffd\ufffdu\ufffd\ufffdh\ufffd\ufffd\ufffd\ufffd",
+     "\ufffd_\ufffd\u00156\ufffd\ufffd\ufffdk\ufffdD\u000e\u001bqj<",
+     "\ufffd4\ufffd\ufffd \u0018&B\ufffd:\ufffd\ufffd\ufffdM\ufffd\ufffd"
+    ],
+    "digitalAgc": false,
+    "keyRepeat": true,
+    "superTrack": false,
+    "keyBeeps": true,
+    "displayContrast": 65,
+    "priorityOnWhenScanning": false,
+    "priorityInterruptsTalkgroup": false,
+    "ignoreToneSettings": false,
+    "channelsPerCheck": 10,
+    "checkInterval": 240,
+    "soundMode": 1,
+    "alerts": 2,
+    "enableHitCounts": true,
+    "tempLockoutRequiresFunc": true,
+    "showTrunkingChannel": true,
+    "dupeCheckChecksTone": false,
+    "wildcardIgnoresStoredTalkgroups": true,
+    "useRadioIdAlertValues": true,
+    "enableFlexStep": false,
+    "showCcInformation": true,
+    "enableCcDump": true,
+    "enableDspDump": true,
+    "enableRadioIdDisplay": true,
+    "useCanadianBandPlan": false,
+    "lcdBlinkOn": 231,
+    "lcdBlinkOff": 172,
+    "ledBlinkOn": 86,
+    "ledBlinkOff": 142,
+    "backlightMode": 140,
+    "backlightArea": 3,
+    "backlightLevel": 3,
+    "dimLed": 0,
+    "backlightTimeout": 187,
+    "batteryType": 77,
+    "lowBatteryAlert": 47,
+    "batteryChargeTime": 183,
+    "defaultScanList": 246,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\ufffdQ\u0011)\ufffd\ufffdn\ufffd\ufffdA\ufffd\ufffd\f\ufffdYj",
+     "<\ufffd\ufffdd\ufffd\ufffd\ufffd\ufffd\f\ufffdm\ufffdq\ufffd\u001b&",
+     "u\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdfjKF'\ufffd\ufffd",
+     "\ufffd\ufffd^\u0011S7\"\ufffd\u0019C9\ufffd\ufffd\ufffd\ufffdf",
+     "\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdi\ufffdy?\ufffd\ufffd\u0007\ufffd",
+     "K\ufffd._\bM\u0000\ufffd\u001a\u0011`\ufffds=?L",
+     "H\ufffd\ufffd\ufffd\u001cBFK\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd",
+     "\ufffd\ufffd\ufffdP\ufffd\ufffd&\u000b\ufffd\ufffd\t\ufffd\ufffd,\ufffd\u001c",
+     "\ufffd\ufffd\u0000\ufffd\ufffdO\ufffd]s\ufffdw\u0010\ufffd\ufffd\ufffd\ufffd",
+     "$\ufffd\ufffd\u0004\u0015\ufffd\ufffd=\ufffd\ufffd\u0014\ufffd\ufffdh\ufffdX",
+     "Ae)r_F\ufffd\u00140\ufffd6\ufffd\ufffd\ufffda\u0014",
+     "L<'\u001b\ufffd\u0005+j7N0\ufffdk\ufffd\ufffdr",
+     "\ufffd\ufffd\ufffd\ufffd\ufffd\u0013\ufffdB\ufffd\ufffd`\u0003\u0011\u000f\ufffd\ufffd",
+     "\ufffd5`S\ufffd\ufffd\ufffd\u0010\ufffd\u0017@\ufffdB\ufffdZ_",
+     "s\ufffd\u0003;@\ufffdR\u001a@\ufffd\u0007(oe2Z",
+     "M\r|\ufffd\ufffd\ufffd\u0015\ufffd\ufffd\ufffd~\ufffd\ufffd\ufffd\ufffd\ufffd",
+     "\ufffd)\ufffd\ufffd\ufffd$O\ufffd^\u0000\ufffd\ufffd\ufffd\ufffdN\u001a",
+     "\ufffd\ufffd\ufffdcC\u0013\ufffdm\ufffd\ufffd\ufffd\ufffd/\ufffd'\ufffd",
+     "}T\ufffdZ\ufffd\ufffd\u0019\ufffdh1[9\ufffdm\ufffd\ufffd",
+     "\ufffd\ufffd\u001b\ufffd\ufffd\ufffd\ufffdI\ufffd^h\ufffd\ufffd\ufffd\ufffd\ufffd"
+    ],
+    "quickText": [
+     "\u001a\ufffd]?\ufffdu\ufffdZZp=\rl\ufffd\u007f\u0011",
+     "\ufffd\ufffdH\u001c\ufffdb\ufffd\ufffd==\ufffd\ufffdlft\ufffd",
+     "\rM5\u000f\ufffd\ufffd\ufffd\ufffd &f\ufffd6\u001b\ufffd\ufffd",
+     "\ufffd\ufffdNa\ufffd\ufffd\ufffd\t\ufffd\ufffd\ufffd[\ufffd\ufffd(\ufffd",
+     "\ufffdE\ufffd\ufffdx)\n^\ufffd\ufffd`\ufffd\ufffdu9w",
+     "\ufffdukN\ufffdI\ufffd\ufffd}\ufffd\ufffd\ufffd\u001fv&\ufffd",
+     "\ufffd*P/\u0001\ufffd~\rE\ufffd+\ufffd\ufffd\ufffd\ufffd\ufffd",
+     "q\ufffd\ufffdA\ufffd\ufffd\ufffd~\ufffd\ufffd\u001bl\ufffd\ufffd\u0016\ufffd",
+     "\u0011\ufffd\ufffdZ\ufffd\u00184\ufffd\ufffd\ufffd\ufffdU\ufffd?\ufffd\f",
+     "\u001e\ufffd\ufffdP\u0000SZ\ufffd\ufffd\ufffd\u000fO\ufffdS\ufffd\ufffd"
+    ],
+    "ledPresets": [
+     [
+      214,
+      112,
+      103
+     ],
+     [
+      77,
+      0,
+      61
+     ],
+     [
+      6,
+      90,
+      68
+     ],
+     [
+      49,
+      249,
+      221
+     ],
+     [
+      237,
+      211,
+      144
+     ],
+     [
+      30,
+      152,
+      97
+     ],
+     [
+      165,
+      68,
+      163
+     ],
+     [
+      112,
+      58,
+      212
+     ]
+    ],
+    "batteryThresholds": [
+     12332,
+     57003,
+     1581,
+     51314,
+     37621,
+     35360,
+     59724,
+     35788,
+     48720,
+     49122,
+     34558,
+     12796
+    ]
+   }
+  },
+  {
+   "headerHex": "fea29a3d2b912dab1487a4d38df4ab0aae471dae21283b90b3cc450c8411979efa9c231c3fcb6dc1d96f0469bbff51485c0c6fbb9593d80e45ba74eff360a93095f607c2379b1c8a7d42925c6b2ac605a159a2778a98f6a9f815da38b20c681dcdc6fbd1a1116b0b9a899990d53071b0b1b3515c94385eda52cafca7c627872dde4259539b6ae9ec81226d2f77ae2ab889ed555d195ead0154b4d4bac6f1639958cfd190f1bc074cb29cde06e849a90a6363c9d079fe52ac7ea2edcb4b0c4d0cec1f88182485a5ad7c57ee1978bc5c6af37d35e51115da0f8f2b0e2db1b6bccb5b4017741e723cca782ab33109e60b0c42c8b638f11beb1776ca0735d0c656e304bd697e2dc78a77945490a6cb2ee5b62d87da7069aa4e0bfc0a2ac0c2aa479f1247c56fa9f313f63bd46ce24b39e5e4bd24b7929c456cb2a55e9924dc095b7f07669bf651afcc5e1d1746a8965d356685c29f22c534ce3987171f4b99f0849d23917a550c98c2191b24bf4eb07040db2ffd0fee397606cf9bdcb6db78e6fb7039ac1bff43e6bf720a1677a5138234d3be63d0dccb09ac1abce9a1cb389444016ea9fa8aa965072e8a4aa025ba90d904e8935b7584c2e183835b9fe2003d55963c4912d20bb917ac477883ca6f94e5efcaa9e705a2add7c37fe064779bcffcbf3271b2d23666e1388ed1cea2533faef79a1c45fd5e429a958d8b71a388a57c075904ceb1d7b36a770983fa3c53483af5e34545b78bb0f1667e6470cdb821e42333009bce72892f31e7c94cdecd92190872a379f534d2de0c69d4090c76385c0e93786fdebf17118e8278966a83196977744de0e807b6ab92f7557d7e57c7770b77bdcf56b20ef9c8645ec5160807d7ce2e159a5f3e171330b5cd40ac748b9946387e9a30e775ef5c8e2e8f3e489c4a74599c82d5cfb607954b40d63aa33402929e5d4f043f266d909b8f5f43165316038d4f02b20518610021c5de737844b2f4f1ab5657f85d0aa9ec81a84f788b2bd5f6c701a27d2265b0886aaa8c87b94d6d448efc39bb6ff69ef4ac3999f565acb16d917c138c68914366d547438509eba2cefe5f5cd508d741c4743034abdefa6999d74fc34724e73bddc8dcbea0ea12d4d393505199e0d3209ae9a3cdd40cd8c756178f0d2f0c12683af106b358a06f01c2046f76629005197af00a1fe7abca86e43393947badc2d1b28cead8f2ef7563bc8acdef9d31c923da12d509b94c18599878376618b618827f725850b797673e32534d08bfbc66f2ad7d67ce3e8774711db15e515f810f602a496a82b473c5a95a9a9310baa10b217f562ab96b7eefdd126b8f9f750ce74254039e94ab5a6fc25e2848cfe3fa7cb677c331578a50b4bacddc66bc880f757264fa903333534526680c7a2a41daf4a8e0451dd977448fdb700fc2022e1f5f47208adbd2655db03c17ae7f5463e4e934598ad4ceb9700ca5d632a7cff00b7a859e6c2c9f2d3b95e4036399edc26f27bc3624b12069b61f5a0488ad43fdc65e12bc2db95bc03906db87acbaf57f8ba054c87e40774cbabff4b7c7ed46c81ee142bf171a0a99958a1b549e96ea21b68d543139f3d9f5568abab8998992d55354137aa038b408dd20170b67f9298ab3182f3de9ef93455569c9497922813297d06572cab95c245419741f6bb9a8d1f0e0591e1959cab316e0a1c161c1031b87c38bcf3de18ddbab7c87efc0206530333dee8786fa8a6a188cd081e8e2b1d523c9eef3d952023c73588335fb7937ab92a20bab1606d95965131e5b31bdad55021ab462e4d51b786cd0533145eee99b442963f034ef95dafb54b8b098deeb4622f65638b6bfaeebd4516308873d402b78ba3ea98cfdf6071410bf19df4a1e03eaca086ad91d88f6b0548fb75ebd21a2d7e55320c360f1ae7931f0f168391891be1218a4018f0176405f3b86c594c7abb76b65c2013d463553936639c5f0c8940cdbb680c9ef14ed34f4b4c4129b2a61038becfd03af94e9337d9384de312744632b884e9850b01bac54ab2bc024ce3e0d7b1a29eba9ca33a90ae04185521e02c90bd8ea5ea858d8b59090605f34a82c85e4dfc592d634cd4b7fc3e9f92bbdbfda358cbf93615df19ef22b8a40a7b177a2d55439b4aad76c4aa78669ca4833cf63befc70691914b70df31bfc7e36118e86fd47d7d4fb5f5c38ad8642344a10e309f352c2eda57a73d0dda9623d27f9a792bc80b3449716cb84b7a97e76db8ec886e69644422b3845b67a4deb447f3130bf7ef82806fd8a6e46435c5b765d49cd290d1f36f95e5f3d924970861ee817e6d06388be7c0f64fdcde6546ea5dd5e44fc4d72b61070c030c58903f286d53f3c5ae4549924176a37055bb01a803dfa655a70ce1b3744bcc18cba98dadd0cf90eeeec81ac3cc68fce0f2466826bce5ff96e8dc81fc46df3523fdddd6ab05d677119239015a203851de4246ed050519f46e10cfce5ccea9cc34b485721dfc863b989baf9c305e2fcf688b3857ac82e04b7de8153368d64d089",
+   "fields": {
+    "welcome": [
+     "\ufffd\ufffd\ufffd\ufffd\ufffd\n\ufffdG\u001d\ufffd!(;\ufffd\ufffd\ufffd",
+     "E\f\ufffd\u0011\ufffd\ufffd\ufffd\ufffd#\u001c?\ufffdm\ufffd\ufffdo",
+     "\u0004i\ufffd\ufffdQH\\\fo\ufffd\ufffd\ufffd\ufffd\u000eE\ufffd",
+     "t\ufffd\ufffd`\ufffd0\ufffd\ufffd\u0007\ufffd7\ufffd\u001c\ufffd}B"
+    ],
+    "digitalAgc": true,
+    "keyRepeat": false,
+    "superTrack": false,
+    "keyBeeps": false,
+    "displayContrast": 135,
+    "priorityOnWhenScanning": false,
+    "priorityInterruptsTalkgroup": true,
+    "ignoreToneSettings": false,
+    "channelsPerCheck": 200,
+    "checkInterval": 46,
+    "soundMode": 1,
+    "alerts": 0,
+    "enableHitCounts": true,
+    "tempLockoutRequiresFunc": true,
+    "showTrunkingChannel": true,
+    "dupeCheckChecksTone": true,
+    "wildcardIgnoresStoredTalkgroups": false,
+    "useRadioIdAlertValues": true,
+    "enableFlexStep": true,
+    "showCcInformation": true,
+    "enableCcDump": false,
+    "enableDspDump": true,
+    "enableRadioIdDisplay": true,
+    "useCanadianBandPlan": false,
+    "lcdBlinkOn": 252,
+    "lcdBlinkOff": 229,
+    "ledBlinkOn": 204,
+    "ledBlinkOff": 234,
+    "backlightMode": 45,
+    "backlightArea": 3,
+    "backlightLevel": 2,
+    "dimLed": 0,
+    "backlightTimeout": 20,
+    "batteryType": 169,
+    "lowBatteryAlert": 129,
+    "batteryChargeTime": 133,
+    "defaultScanList": 214,
+    "scanListEnabled": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "scanListNames": [
+     "\ufffd\ufffd\ufffdEl\ufffd\ufffd^\ufffd$\ufffd\t[\u007f\u0007f",
+     "Q\ufffd\ufffd^\u001d\u0017F\ufffd\ufffd]5f\ufffd\ufffd\ufffd\"",
+     "\ufffd9\ufffd\u0017\u001fK\ufffd\ufffd\ufffd\ufffd#\ufffdzU\f\ufffd",
+     "\u001b$\ufffdN\ufffdp@\ufffd/\ufffd\u000f\ufffd9v\u0006\ufffd",
+     "\ufffd\ufffdx\ufffd\ufffdp9\ufffd\u001b\ufffdC\ufffd\ufffdr\n\u0016",
+     "\u0013\ufffd4\ufffd\ufffdc\ufffd\ufffd\ufffd\t\ufffd\u001a\ufffd\ufffd\ufffd\ufffd",
+     "D\u0001n\ufffd\ufffd\ufffd\ufffde\u0007.\ufffdJ\ufffd%\ufffd\ufffd",
+     "\ufffd\ufffd[u\ufffd\ufffd\ufffd\ufffd\ufffd[\ufffd\ufffd\u0000=U\ufffd",
+     "\u0012\ufffd\u000b\ufffd\u0017\ufffdGx\ufffd\ufffdo\ufffd\ufffd\ufffd\ufffd\ufffd",
+     "\ufffd\ufffd\ufffd\ufffd\u007f\ufffddw\ufffd\ufffd\ufffd\ufffd2q\ufffd\ufffd",
+     "\ufffd8\ufffd\ufffd\ufffd\ufffdS?\ufffd\ufffd\ufffd\u001cE\ufffd^B",
+     "\ufffd\ufffdq\ufffd\ufffd\ufffd|\u0007Y\u0004\ufffd\ufffd\ufffd\ufffdjw",
+     "\ufffd<SH:\ufffd\ufffdEE\ufffd\ufffd\ufffd\ufffdf~d",
+     "\ufffd!\ufffd#3\u0000\ufffd\ufffdr\ufffd/1\ufffd\ufffdL\ufffd",
+     "\u0019\br\ufffdy\ufffd4\ufffd\ufffd\fi\ufffd\t\fv8",
+     "\ufffdxo\ufffd\ufffd\u0017\u0011\ufffd\ufffdx\ufffdj\ufffd\u0019iw",
+     "\ufffd\ufffd\u0007\ufffd\ufffd\ufffd\ufffdU}~W\ufffdw\u000bw\ufffd",
+     "\ufffd\u000e\ufffd\ufffdd^\ufffd\u0016\b\u0007\ufffd\ufffd.\u0015\ufffd_",
+     "\u00130\ufffd\ufffd@\ufffdt\ufffd\ufffdF8~\ufffd0\ufffdu",
+     "\ufffd.\ufffd>H\ufffdJtY\ufffd\ufffd\ufffd\ufffd\ufffd\u0007\ufffd"
+    ],
+    "quickText": [
+     "\ufffd\ufffdQ\\\ufffd8^\ufffdR\ufffd\ufffd\ufffd\ufffd'\ufffd-",
+     "BYS\ufffdj\ufffd\ufffd\ufffd\"m/w\ufffd*\ufffd\ufffd",
+     "U]\u0019^\ufffd\u0001T\ufffd\ufffd\ufffd\ufffd\ufffdc\ufffdX\ufffd",
+     "\ufffd\ufffd\ufffd\u0007L\ufffd\ufffd\ufffd\u0006\ufffdI\ufffd\ncc\ufffd",
+     "y\ufffdR\ufffd~\ufffd\ufffd\ufffdK\fM\f\ufffd\u001f\ufffd\u0018",
+     "\ufffd\ufffd\ufffd|W\ufffd\u0019x\ufffd\\j\ufffd}5\ufffd\u0011",
+     "\ufffd\u000f\ufffd+\u000e-\ufffd\ufffd\ufffd\ufffd[@\u0017t\u001er",
+     "\ufffdx*\ufffd1\t\ufffd\u000b\fB\ufffd\ufffd8\ufffd\u001b\ufffd",
+     "v\ufffd\u00075\ufffd\ufffdV\ufffd\u0004\ufffdi~-\ufffd\ufffdw",
+     "T\ufffd\ufffd\ufffd.\ufffd\ufffd-\ufffd\ufffdpi\ufffdN\u000b\ufffd"
+    ],
+    "ledPresets": [
+     [
+      42,
+      192,
+      194
+     ],
+     [
+      170,
+      71,
+      159
+     ],
+     [
+      18,
+      71,
+      197
+     ],
+     [
+      111,
+      169,
+      243
+     ],
+     [
+      19,
+      246,
+      59
+     ],
+     [
+      212,
+      108,
+      226
+     ],
+     [
+      75,
+      57,
+      229
+     ],
+     [
+      228,
+      189,
+      36
+     ]
+    ],
+    "batteryThresholds": [
+     5624,
+     14554,
+     3250,
+     7528,
+     50893,
+     53755,
+     4513,
+     2923,
+     35226,
+     37017,
+     12501,
+     45169
+    ]
+   }
+  }
+ ]
+}

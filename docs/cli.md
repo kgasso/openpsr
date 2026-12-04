@@ -1,0 +1,293 @@
+# Using the command line tool
+
+`openpsr` is the Python tool. It reads and writes the scanner, shows what is in
+an image file, and edits image files: object by object, through CSV files, or as
+a JSON copy of everything. The [web app](web-app.md) is the easier way to edit by
+hand ([what differs](cli-parity.md)); use the command line for scripting,
+spreadsheets, or where a Web Serial browser is not available.
+
+> **Pre-alpha.** Only the RadioShack PRO-652 has been tried on hardware. Keep a
+> copy of what was on your scanner before you write to it.
+
+## Install
+
+You need Python 3.9 or newer, and for the scanner commands a suitable
+[cable](cable.md). From a copy of this repository:
+
+Windows (PowerShell):
+
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\python -m pip install .
+.\.venv\Scripts\openpsr --version
+```
+
+Linux and macOS (tested on Linux; macOS is untried):
+
+```sh
+cd python
+python3 -m venv .venv
+.venv/bin/pip install .
+.venv/bin/openpsr --version
+```
+
+The examples below write just `openpsr`. Either activate the environment first
+(`.\.venv\Scripts\Activate.ps1`, or `source .venv/bin/activate`) or give the
+full path as above. Replace `COM3` with [your port](cable.md#which-port-is-it).
+
+## Commands
+
+Only the first four talk to the scanner. All the others work on image files, and
+those that change anything write a **new** file: the input is never modified.
+
+| Command | What it does |
+|---|---|
+| `openpsr status COM3` | Link test: asks the scanner for its status |
+| `openpsr lcd COM3` | Shows what is on the scanner's display |
+| `openpsr download COM3 -o mine.bin` | Saves the scanner's memory to a file. Writes nothing to the scanner |
+| `openpsr upload COM3 new.bin` | Backs up, writes a file to the scanner, reads back and compares |
+| `openpsr list mine.bin` | Lists the conventional channels |
+| `openpsr trunking mine.bin` | Shows trunking systems and talkgroups |
+| `openpsr search mine.bin` | Shows searches, sweepers and the lockout list |
+| `openpsr general mine.bin` | Shows the general settings, scan list names and Quick Text |
+| `openpsr advanced mine.bin` | Shows the weather and advanced settings |
+| `openpsr export` / `import` | Conventional channels [to and from CSV](#editing-channels-in-a-spreadsheet) |
+| `openpsr tg-export` / `tg-import` | One system's talkgroups [to and from CSV](#talkgroups-in-a-spreadsheet) |
+| `openpsr add` / `delete` / `duplicate` | [Objects](#adding-deleting-and-copying) of any kind |
+| `openpsr tg-copy` / `tg-move` / `tg-renumber` | Talkgroups between systems and object numbers |
+| `openpsr duplicates mine.bin` | Finds duplicate talkgroups, and can delete the extra copies |
+| `openpsr clear-hits` | Resets hit counts |
+| `openpsr preset` | Gives a system a preset custom trunking table |
+| `openpsr dump` / `apply` | Every setting and object [as JSON](#editing-everything-else-as-json) |
+| `openpsr convert` | Rewrites a file in the other format |
+
+`openpsr COMMAND --help` lists every option.
+
+Files may be plain 65,408-byte images or PSREdit500 `.bin` files (67,452 bytes);
+both are accepted everywhere a file is read. Anything else is refused.
+
+### Options for the scanner commands
+
+| Option | Meaning |
+|---|---|
+| `--baud N` | Serial speed, if you ever need other than 115200 |
+
+`download` also takes `--force` to overwrite an existing file. Without `-o` the
+file is named after the time.
+
+You do not say which model you have. Only the RadioShack PRO-652 has been
+validated; the others in the family are expected to work but have not been tried.
+
+## Reading the scanner
+
+Leave the scanner on its normal scan or hold screen.
+
+```powershell
+openpsr status COM3
+```
+
+```powershell
+openpsr download COM3 -o mine.bin
+```
+
+Reading takes about 8 seconds. Keep `mine.bin` somewhere safe: it is your way
+back. Wait about 10 seconds before starting another transfer.
+
+## Editing channels in a spreadsheet
+
+```powershell
+openpsr export mine.bin -o channels.csv
+```
+
+Edit `channels.csv`, then:
+
+```powershell
+openpsr import mine.bin channels.csv -o new.bin
+```
+
+```powershell
+openpsr list new.bin
+```
+
+Rules:
+
+- A row with a number in the `object` column **changes** that channel. A blank
+  cell leaves that setting alone, and you may delete columns or rows you do not
+  want to change.
+- A row with a **blank** `object` **adds** a channel. It needs `frequency_mhz`;
+  anything else left blank takes the new-channel default.
+- To **delete** channels, add a column named `delete` and put `yes` in it on
+  their rows. Removing a row from the file deletes nothing.
+- If any row is wrong, nothing is written and every bad line is listed.
+- Add `--psredit` to write `new.bin` as a PSREdit500-compatible file.
+- Spreadsheet programs like to reformat cells. Check the CSV as text if a value
+  is rejected.
+
+The web app reads and writes the same file (**Export CSV** and **Import CSV** on
+its Conventional tab).
+
+| Column | Values |
+|---|---|
+| `object` | The number from the export |
+| `tag` | Name, up to 16 plain ASCII characters |
+| `frequency_mhz` | For example `155.250000`; must be a multiple of 625 Hz |
+| `mode` | `AM`, `FM`, `NFM`, `AUTO` |
+| `squelch` | `none`, `search`, `ctcss:146.2`, `ctcss:srch`, `dcs:023`, `dcs:srch`, `nac:293` (hex) |
+| `delay_s` | `off`, or `0.5` to `25` seconds in steps of 0.5 |
+| `scan_lists` | Numbers 1 to 20, `fav` and `sky`, separated by spaces; `-` for none |
+| `alarm` | `None`, `Chirp`, `HiLo`, `Alert`, `Ring`, `2Chirp`, `HiLoF`, `DTMF` |
+| `backlight` | `Off`, `On`, `Flash` |
+| `led_color` | A color preset number, `0` to `7` (see below) |
+| `super_track`, `priority`, `digital_agc`, `attenuator`, `lockout`, `audio_boost`, `led_latch`, `led_flash` | `yes` or `no` |
+
+A value the tool has no name for exports as `#` and a number, and imports back
+unchanged.
+
+The scanner holds eight LED color presets, and a channel picks one by number. The
+colors can be changed, so the CSV uses the number rather than a color name. In a
+factory-default memory they are 0 off, 1 red, 2 yellow, 3 green, 4 aqua, 5 blue,
+6 magenta and 7 white; `openpsr general mine.bin` shows what yours are.
+
+## Adding, deleting and copying
+
+Objects are named by their number, as `list`, `trunking` and `search` show them.
+A trunking system, search or sweeper goes by its first object's number.
+
+```powershell
+openpsr add mine.bin channel --freq 155.25 --name "NEW CHANNEL" -o new.bin
+```
+
+```powershell
+openpsr add new.bin system --type "EDACS Standard" --name "A SYSTEM" -o new2.bin
+```
+
+`add` also makes a `talkgroup` (with `--system` and `--id` or `--wildcard`), a
+`limit-search` (`--low`, `--high`), a `service-search` or a `sweeper`. It prints
+the new object's number. New objects take the same defaults as in the web app;
+set the rest with CSV or [JSON](#editing-everything-else-as-json).
+
+| Command | Notes |
+|---|---|
+| `openpsr delete IMAGE N... -o OUT` | Deleting a system deletes its talkgroups |
+| `openpsr duplicate IMAGE N -o OUT` | Duplicating a system does not copy its talkgroups |
+| `openpsr tg-copy IMAGE N... --to SYSTEM -o OUT` | Also `tg-move` |
+| `openpsr tg-renumber IMAGE N... --first M -o OUT` | The new object numbers must be free |
+| `openpsr duplicates IMAGE [--system S]` | Same ID and type within one system. `--delete -o OUT` keeps the first of each |
+| `openpsr clear-hits IMAGE N... -o OUT` | Or `--all` |
+| `openpsr preset IMAGE SYSTEM p25-offsets -o OUT` | Or `800-rebanded`; for systems that can use a custom table |
+| `openpsr convert IMAGE -o OUT --psredit` | Without `--psredit`, writes a plain image |
+
+## Talkgroups in a spreadsheet
+
+```powershell
+openpsr tg-export mine.bin 1851 -o talkgroups.csv
+```
+
+```powershell
+openpsr tg-import mine.bin 1851 talkgroups.csv -o new.bin
+```
+
+`1851` is the system's number from `openpsr trunking`. The columns are those of
+the web app ([table](web-app.md#talkgroups-from-a-spreadsheet-csv)), matched by
+their header names. Import **adds** talkgroups and never changes existing ones.
+IDs the system already has are skipped unless you pass `--keep-repeats`. A bad
+row stops the import unless you pass `--skip-bad`.
+
+## Editing everything else as JSON
+
+```powershell
+openpsr dump mine.bin -o settings.json
+```
+
+Edit the values you want, then:
+
+```powershell
+openpsr apply mine.bin settings.json -o new.bin
+```
+
+The file holds `general` (including scan list names and Quick Text), `advanced`
+(including the weather and SAME entries), `lockouts_hz`, and `channels`,
+`systems`, `talkgroups`, `searches` and `sweepers` keyed by object number.
+
+- You can cut the file down to just what you are changing; keep the `format` and
+  `version` lines. Anything left out stays as it is.
+- `apply` changes objects that exist. Use `add` and `delete` to make or remove
+  them.
+- Types are checked: a tick box takes `true` or `false`, not `"yes"`.
+- Changing a system's `system_type` also picks a trunking table the new type
+  allows, unless you set one.
+- Custom fleet map blocks are written exactly as given. Sizes S12 to S14 cover
+  2, 4 or 8 blocks, so give the whole group the same code.
+- If anything is refused, nothing is written.
+
+An unedited dump applied back changes nothing. It holds your programming, so
+treat it as private.
+
+## Writing to the scanner
+
+Writing replaces **everything** programmed in the scanner.
+
+```powershell
+openpsr upload COM3 new.bin
+```
+
+What happens:
+
+1. The file is checked. An unrecognised size or header is refused, and so is an
+   image holding something broken: a talkgroup whose system does not exist, or a
+   system, search or sweeper that cannot be decoded. The scanner is not contacted.
+2. The scanner's current memory is saved to `backups/` (change the folder with
+   `--backup-dir`). If that fails, nothing is written.
+3. It shows how many bytes will change, reminds you which model has been
+   validated, and asks before writing. If no bytes would change, it stops after
+   the backup.
+4. It writes (about 25 seconds; do not touch the scanner or cable).
+5. It reads the scanner back and compares. Look for `verify OK`.
+
+| Option | Meaning |
+|---|---|
+| `--backup-dir DIR` | Where the backup goes (default `./backups`, under the folder you are in) |
+| `-y`, `--yes` | Do not ask before writing |
+| `--no-verify` | Skip the read-back. The scanner does not acknowledge a write, so you then have no proof it kept the data |
+| `--gap SECONDS` | Time per block, if you need to change the default |
+
+The command exits with status 0 on success (or when there was nothing to do),
+and non-zero if it was cancelled or anything failed.
+
+## Restoring a backup
+
+Upload the backup file the same way. Its name has the time:
+
+```powershell
+openpsr upload COM3 backups\openpsr_backup_20260101-120000.bin
+```
+
+## Reporting results
+
+For a compatibility report, give your scanner model, the output of
+`openpsr --version`, `openpsr status` and, if you got that far, what `download` and `upload` printed.
+Do not attach your memory image unless you are happy for its contents to be
+public.
+
+## Using the codecs from Python
+
+The same package can be used as a library. For example, to rename a channel in a
+file:
+
+```python
+import dataclasses
+from openpsr.radios.psr500.image import Image
+
+image = Image.load("mine.bin")
+number, channel = next(image.conventional_objects())
+image.set_conventional(number, dataclasses.replace(channel, tag="NEW NAME"))
+image.save("new.bin")
+```
+
+To write to a scanner from a script, use `openpsr.upload.safe_upload`, which
+checks the image, hands you a backup to keep, writes and reads back, as
+`openpsr upload` does. The transport's `write_image` on its own does none of that.
+
+The library is not yet feature complete, and its interface may change as
+features are added.

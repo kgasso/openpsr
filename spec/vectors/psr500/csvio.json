@@ -1,0 +1,289 @@
+{
+ "baseHex": {
+  "0": "0001000053494d504c455820324d202020202020004200140000c09303830000",
+  "1": "0003000054455354205245504541544552202020004b00140000a09803110d00",
+  "2": "000100004443532054455354202020202020202000420014000048c503220600",
+  "3": "000100385032352054455354202020202020202000ffdffa0000d4c614b39302"
+ },
+ "header": "01053f00000000100510",
+ "export": "object,tag,frequency_mhz,mode,squelch,super_track,delay_s,priority,digital_agc,attenuator,backlight,lockout,audio_boost,alarm,led_color,led_latch,led_flash,scan_lists\n0,SIMPLEX 2M,146.520000,AUTO,none,yes,2,no,yes,no,Off,no,no,None,0,no,no,1\n1,TEST REPEATER,147.300000,FM,ctcss:100.0,no,2,yes,yes,no,On,no,no,None,0,no,no,1 2\n2,DCS TEST,154.445000,NFM,dcs:023,no,2,no,yes,no,Off,no,no,None,0,no,no,1\n3,P25 TEST,851.012500,AUTO,nac:293,yes,25,yes,yes,yes,#3,yes,yes,DTMF,5,yes,yes,1 20 fav sky\n",
+ "good": [
+  {
+   "name": "what was exported changes nothing",
+   "csv": "object,tag,frequency_mhz,mode,squelch,super_track,delay_s,priority,digital_agc,attenuator,backlight,lockout,audio_boost,alarm,led_color,led_latch,led_flash,scan_lists\n0,SIMPLEX 2M,146.520000,AUTO,none,yes,2,no,yes,no,Off,no,no,None,0,no,no,1\n1,TEST REPEATER,147.300000,FM,ctcss:100.0,no,2,yes,yes,no,On,no,no,None,0,no,no,1 2\n2,DCS TEST,154.445000,NFM,dcs:023,no,2,no,yes,no,Off,no,no,None,0,no,no,1\n3,P25 TEST,851.012500,AUTO,nac:293,yes,25,yes,yes,yes,#3,yes,yes,DTMF,5,yes,yes,1 20 fav sky\n",
+   "updated": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "added": [],
+   "deleted": [],
+   "changes": {}
+  },
+  {
+   "name": "sparse change",
+   "csv": "object,tag,led_color\n0,RENAMED,5\n",
+   "updated": [
+    0
+   ],
+   "added": [],
+   "deleted": [],
+   "changes": {
+    "6148": "52",
+    "6149": "45",
+    "6150": "4e",
+    "6151": "41",
+    "6152": "4d",
+    "6154": "44",
+    "6156": "20",
+    "6157": "20",
+    "6166": "50"
+   }
+  },
+  {
+   "name": "every kind of cell",
+   "csv": "object,frequency_mhz,mode,squelch,delay_s,scan_lists,alarm,backlight,priority\n1,146.5225,nfm,dcs:023,off,2 20 fav sky,DTMF,flash,yes\n2,851.0125,auto,nac:1ab,25,-,none,#3,no\n",
+   "updated": [
+    1,
+    2
+   ],
+   "added": [],
+   "deleted": [],
+   "changes": {
+    "6177": "02",
+    "6179": "38",
+    "6197": "13",
+    "6198": "07",
+    "6202": "c4",
+    "6203": "93",
+    "6205": "22",
+    "6206": "06",
+    "6209": "00",
+    "6229": "5a",
+    "6231": "fa",
+    "6234": "d4",
+    "6235": "c6",
+    "6236": "14",
+    "6237": "33",
+    "6238": "ab",
+    "6239": "01"
+   }
+  },
+  {
+   "name": "a blank object adds a channel",
+   "csv": "object,tag,frequency_mhz,squelch\n,NEW ONE,155.0,ctcss:146.2\n",
+   "updated": [],
+   "added": [
+    4
+   ],
+   "deleted": [],
+   "changes": {
+    "2441": "0f",
+    "6273": "01",
+    "6276": "4e",
+    "6277": "45",
+    "6278": "57",
+    "6279": "20",
+    "6280": "4f",
+    "6281": "4e",
+    "6282": "45",
+    "6283": "20",
+    "6284": "20",
+    "6285": "20",
+    "6286": "20",
+    "6287": "20",
+    "6288": "20",
+    "6289": "20",
+    "6290": "20",
+    "6291": "20",
+    "6293": "42",
+    "6295": "14",
+    "6298": "c0",
+    "6299": "c8",
+    "6300": "03",
+    "6301": "93",
+    "6302": "18"
+   }
+  },
+  {
+   "name": "delete, then add into the freed slot",
+   "csv": "object,tag,frequency_mhz,delete\n,TAKES 1,155.25,\n1,,,yes\n0,KEPT,,no\n",
+   "updated": [
+    0
+   ],
+   "added": [
+    1
+   ],
+   "deleted": [
+    1
+   ],
+   "changes": {
+    "6148": "4b",
+    "6149": "45",
+    "6150": "50",
+    "6151": "54",
+    "6152": "20",
+    "6153": "20",
+    "6154": "20",
+    "6156": "20",
+    "6157": "20",
+    "6177": "01",
+    "6181": "41",
+    "6182": "4b",
+    "6183": "45",
+    "6184": "53",
+    "6185": "20",
+    "6186": "31",
+    "6187": "20",
+    "6188": "20",
+    "6189": "20",
+    "6190": "20",
+    "6191": "20",
+    "6192": "20",
+    "6197": "42",
+    "6202": "50",
+    "6203": "ca",
+    "6205": "83",
+    "6206": "00"
+   }
+  },
+  {
+   "name": "semicolons and a byte-order mark",
+   "csv": "\ufeffobject;tag\r\n3;SEMI\r\n",
+   "updated": [
+    3
+   ],
+   "added": [],
+   "deleted": [],
+   "changes": {
+    "6244": "53",
+    "6245": "45",
+    "6246": "4d",
+    "6247": "49",
+    "6248": "20",
+    "6249": "20",
+    "6250": "20",
+    "6251": "20"
+   }
+  },
+  {
+   "name": "blank rows are ignored",
+   "csv": "object,tag\n,\n , \n0,AFTER BLANKS\n",
+   "updated": [
+    0
+   ],
+   "added": [],
+   "deleted": [],
+   "changes": {
+    "6148": "41",
+    "6149": "46",
+    "6150": "54",
+    "6151": "45",
+    "6152": "52",
+    "6153": "20",
+    "6154": "42",
+    "6155": "4c",
+    "6156": "41",
+    "6157": "4e",
+    "6158": "4b",
+    "6159": "53"
+   }
+  }
+ ],
+ "bad": [
+  {
+   "name": "no object column",
+   "csv": "tag\nX\n",
+   "problems": [
+    "'object' column"
+   ]
+  },
+  {
+   "name": "unknown column",
+   "csv": "object,colour\n0,1\n",
+   "problems": [
+    "unknown column"
+   ]
+  },
+  {
+   "name": "channel that is not there",
+   "csv": "object,tag\n99,X\n",
+   "problems": [
+    "not in use"
+   ]
+  },
+  {
+   "name": "object twice",
+   "csv": "object,tag\n0,X\n0,Y\n",
+   "problems": [
+    "twice"
+   ]
+  },
+  {
+   "name": "bad object number",
+   "csv": "object,tag\nzero,X\n",
+   "problems": [
+    "bad object"
+   ]
+  },
+  {
+   "name": "new channel without a frequency",
+   "csv": "object,tag\n,NO FREQ\n",
+   "problems": [
+    "needs frequency_mhz"
+   ]
+  },
+  {
+   "name": "delete without a number",
+   "csv": "object,delete\n,yes\n",
+   "problems": [
+    "needs its object number"
+   ]
+  },
+  {
+   "name": "delete cell that is not yes or no",
+   "csv": "object,delete\n0,maybe\n",
+   "problems": [
+    "yes/no"
+   ]
+  },
+  {
+   "name": "off the frequency grid",
+   "csv": "object,frequency_mhz\n0,146.52001\n",
+   "problems": [
+    "multiple of"
+   ]
+  },
+  {
+   "name": "tone not in the list",
+   "csv": "object,squelch\n0,ctcss:99.9\n",
+   "problems": [
+    "not in the CTCSS"
+   ]
+  },
+  {
+   "name": "delay out of range",
+   "csv": "object,delay_s\n0,30\n",
+   "problems": [
+    "0.5..25"
+   ]
+  },
+  {
+   "name": "LED color by name",
+   "csv": "object,led_color\n0,Blue\n",
+   "problems": [
+    "preset number"
+   ]
+  },
+  {
+   "name": "every bad row is listed, and none applied",
+   "csv": "object,tag,mode\n0,FINE,\n1,,SSB\n2,THIS NAME IS TOO LONG,\n,NEW,\n",
+   "problems": [
+    "unknown mode",
+    "longer than 16",
+    "needs frequency_mhz"
+   ]
+  }
+ ]
+}

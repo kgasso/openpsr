@@ -1,0 +1,70 @@
+# Command line and web app: what differs
+
+How the `openpsr` command line tool and the [web app](web-app.md) differ. Checked
+against the code on 2026-12-04. Update this file when either tool gains a
+feature.
+
+The command line can now show everything the web app edits, and change all of it:
+with object commands, CSV files or a JSON copy of the image. What is left is
+mostly the difference between a screen and a script.
+
+In the tables, **Library** is what a Python script can do with the `openpsr`
+package.
+
+## Editing
+
+| Task | Web app | Command line | Library |
+|---|---|---|---|
+| Add, edit, duplicate, delete conventional channels | yes | `add`, `duplicate`, `delete`, CSV, JSON | yes |
+| Channels to and from CSV | yes | `export`, `import` | `csvio` |
+| General settings, scan lists, Quick Text, LED color presets | yes | `general`, JSON | yes |
+| Welcome text alignment (left, center, right) | yes | no: pad the lines in the JSON | no |
+| Weather, Advanced, SAME entries | yes | `advanced`, JSON | yes |
+| Trunking systems | yes | `add`, `duplicate`, `delete`, JSON | yes |
+| Trunking table choice when the system type changes | automatic | automatic in `add` and `apply` | `rules.with_system_type` |
+| Fleet map blocks that span 2, 4 or 8 | set together | written as given in JSON | `rules.set_fleet_block` |
+| Custom table presets | yes | `preset` | `rules` |
+| Talkgroups, including wildcards | yes | `add`, `duplicate`, `delete`, JSON | yes |
+| Copy, move, renumber talkgroups | yes | `tg-copy`, `tg-move`, `tg-renumber` | yes |
+| Cut and paste talkgroups between images | yes | through talkgroup CSV (loses unmapped bytes) | `objects.paste_talkgroups` |
+| Find duplicate talkgroups | yes | `duplicates` | `rules` |
+| Talkgroup CSV | yes, columns can be re-assigned | `tg-export`, `tg-import`, by header name | `tgcsv` |
+| Searches, sweepers, lockout list | yes | `search`, `add`, `delete`, JSON | yes |
+| Hit counts | shows and clears | shows, `clear-hits` | yes |
+
+## Looking through an image
+
+| Task | Web app | Command line |
+|---|---|---|
+| All scannable objects in one list, by scan list | Scanlist listing tab | no: `list`, `trunking` and `search` by kind |
+| Search by name, frequency range, ID range, lockout | yes | no |
+| Change lists and alerts on many objects at once | yes | edit the CSV or JSON |
+
+## Writing and safety
+
+| Behavior | Web app | Command line | Library |
+|---|---|---|---|
+| Backup before writing | on by default, can be turned off | always | `safe_upload`: required unless skipped explicitly |
+| Read back and compare | on by default, can be turned off | on unless `--no-verify` | `safe_upload`: on unless `verify=False` |
+| Asks before writing, showing how many bytes differ | when a backup is taken | yes, unless `-y` | through its `confirm` callback |
+| Refuses an unrecognised or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
+| Warnings and notes about doubtful settings | Problems tab | no | no |
+
+## Files
+
+Both tools open plain images and PSREdit500 `.bin` files and can write either.
+
+## Only in the command line
+
+- `lcd`, which shows the scanner's display, and `status` as a command of its own;
+- the JSON copy of an image;
+- use from scripts: exit status, `-y`, `--backup-dir`, `--baud`, `--gap`.
+
+Undo and redo, the restored working copy and **Recent downloads** belong to the
+web app by nature: the command line never changes its input file, and keeps its
+backups as files.
+
+## Not planned for the command line
+
+A search screen, batch editing by selection and the welcome text preview. A
+script covers the first two through the library or the JSON copy.

@@ -1,0 +1,323 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { imageFromFileBytes, toStreamFile } from "@openpsr/core/psr500";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { type StoredSession, clearSession, loadSession, saveSession } from "./shell/backups";
+import { type TabId, findProblems } from "./radios/psr500/lib/problems";
+import { mayReplaceImage } from "./shell/lib/session";
+import { FIX_FIRST, Validity } from "./shell/lib/validity";
+import { downloadFile } from "./shell/lib/write";
+import { store, useStoreVersion } from "./shell/lib/useStore";
+import { Advanced } from "./radios/psr500/tabs/Advanced";
+import { Conventional } from "./radios/psr500/tabs/Conventional";
+import { General } from "./radios/psr500/tabs/General";
+import { Listing } from "./radios/psr500/tabs/Listing";
+import { Problems } from "./radios/psr500/tabs/Problems";
+import { ScanLists } from "./radios/psr500/tabs/ScanLists";
+import { Search } from "./radios/psr500/tabs/Search";
+import { Sweepers } from "./radios/psr500/tabs/Sweepers";
+import { Trunking } from "./radios/psr500/tabs/Trunking";
+import { Weather } from "./radios/psr500/tabs/Weather";
+import { CompatibleScanners } from "./radios/psr500/ui/CompatibleScanners";
+import { BackupsDialog } from "./shell/ui/BackupsDialog";
+import { InstallButton } from "./shell/ui/InstallButton";
+import { RadioDialog } from "./shell/ui/RadioDialog";
+import { UpdateNotice, useUpdateState } from "./shell/ui/UpdateNotice";
+import { WriteDialog } from "./shell/ui/WriteDialog";
+import { Button, FormContext, Icon, Toasts, toast, useInvalid, useTheme } from "./shell/ui/kit";
+
+const PRE_ALPHA_KEY = "openpsr-hide-prealpha";
+
+const safeName = (s: string) => s.replace(/\.bin$/i, "").replace(/[^\w.-]+/g, "_") || "scanner";
+
+export function App() {
+  const version = useStoreVersion();
+  const [tab, setTab] = useState<TabId>("general");
+  const [radioOpen, setRadioOpen] = useState(false);
+  const [writeOpen, setWriteOpen] = useState(false);
+  const [backupsOpen, setBackupsOpen] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [restore, setRestore] = useState<StoredSession | null>(null);
+  const [hidePre, setHidePre] = useState(() => localStorage.getItem(PRE_ALPHA_KEY) === "1");
+  const [dragging, setDragging] = useState(false);
+  const [theme, toggleTheme] = useTheme();
+  const updateState = useUpdateState();
+  const [updateLater, setUpdateLater] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const saveMenu = useRef<HTMLDivElement>(null);
+  // The fields of the open tab. While one holds an unusable entry, saving, writing and leaving the tab wait.
+  const tabForm = useMemo(() => new Validity(), []);
+  const invalid = useInvalid(tabForm);
+
+  const loaded = store.loaded;
+  const img = store.image;
+  const problems = useMemo(() => (store.bytes ? findProblems(store.bytes) : []), [version]);
+  const counts = useMemo(
+    () => ({
+      conventional: img ? img.conventionalObjects().length : 0,
+      trunking: img ? img.trunkSystems().length : 0,
+      search: img ? img.searchObjects().length : 0,
+      sweepers: img ? img.sweepers().length : 0,
+    }),
+    [version],
+  );
+
+  // Offer the previous working copy once, on start-up.
+  useEffect(() => {
+    loadSession().then((s) => s && !store.loaded && setRestore(s), () => {});
+  }, []);
+
+  // Keep the working copy in this browser so a reload or crash loses nothing.
+  useEffect(() => {
+    if (!store.bytes) return;
+    const t = setTimeout(() => {
+      saveSession({ label: store.label, dirty: store.dirty, bytes: store.bytes!.slice().buffer }).catch(() => {});
+    }, 800);
+    return () => clearTimeout(t);
+  }, [version]);
+
+  // Ctrl/Cmd+Z and Ctrl+Y outside text fields.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || !(e.ctrlKey || e.metaKey)) return;
+      if (e.key.toLowerCase() === "z" && !e.shiftKey) (e.preventDefault(), store.undo());
+      else if (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey)) (e.preventDefault(), store.redo());
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Close the save menu on outside click.
+  useEffect(() => {
+    if (!saveOpen) return;
+    const off = (e: MouseEvent) => !saveMenu.current?.contains(e.target as Node) && setSaveOpen(false);
+    document.addEventListener("mousedown", off);
+    return () => document.removeEventListener("mousedown", off);
+  }, [saveOpen]);
+
+  async function openFile(f: File | undefined) {
+    if (!f) return;
+    if (!(await mayReplaceImage(store, loadSession, confirm))) return;
+    try {
+      const bytes = imageFromFileBytes(new Uint8Array(await f.arrayBuffer()));
+      store.load(bytes, f.name);
+      setRestore(null);
+      setTab("general");
+      toast(`Opened ${f.name}`);
+    } catch (e) {
+      toast(`${f.name}: ${(e as Error).message}`, "error");
+    }
+  }
+
+  function goTab(next: TabId) {
+    if (next === tab) return;
+    if (!tabForm.ok) return toast(FIX_FIRST, "error");
+    setTab(next);
+  }
+
+  function saveAs(kind: "image" | "stream") {
+    const b = store.bytes;
+    if (!b || !tabForm.ok) return;
+    const base = safeName(store.label);
+    downloadFile(kind === "stream" ? toStreamFile(b) : b, `${base}${kind === "stream" ? "_psredit" : ""}.bin`);
+    store.markSaved();
+    setSaveOpen(false);
+  }
+
+  const tabs: Array<{ id: TabId; label: string; badge?: number; kind?: "warn" | "error" }> = [
+    { id: "general", label: "General" },
+    { id: "scanlists", label: "Scan lists" },
+    { id: "weather", label: "Weather" },
+    { id: "advanced", label: "Advanced" },
+    { id: "conventional", label: "Conventional", badge: counts.conventional },
+    { id: "trunking", label: "Trunking", badge: counts.trunking },
+    { id: "search", label: "Search", badge: counts.search },
+    { id: "sweepers", label: "Sweepers", badge: counts.sweepers },
+    { id: "listing", label: "Scanlist listing" },
+    {
+      id: "problems",
+      label: "Problems",
+      badge: problems.length,
+      kind: problems.some((p) => p.severity === "error") ? "error" : problems.some((p) => p.severity === "warning") ? "warn" : undefined,
+    },
+  ];
+
+  return (
+    <div
+      onDragOver={(e) => (e.preventDefault(), setDragging(true))}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragging(false);
+        void openFile(e.dataTransfer?.files?.[0]);
+      }}
+    >
+      <header class="app-header">
+        <div class="inner">
+          <a class="brand" href="./" aria-label="OpenPSR home">
+            {Icon.logo()}
+            <span>
+              OpenPSR <small>scanner programming</small>
+            </span>
+          </a>
+          <span class="spacer" />
+          {updateState === "ready" && updateLater ? (
+            <Button small variant="primary" onClick={() => setUpdateLater(false)} title="A new version of OpenPSR is ready">
+              Update ready
+            </Button>
+          ) : null}
+          <InstallButton />
+          <span class="pill warn" title="Only the RadioShack PRO-652 has been validated">
+            Pre-alpha
+          </span>
+          <Button variant="ghost" icon={theme === "dark" ? Icon.sun() : Icon.moon()} onClick={toggleTheme} aria-label="Switch light and dark" title="Switch light and dark" />
+        </div>
+      </header>
+
+      <main class="page">
+        {!hidePre ? (
+          <div class="banner warn" role="note">
+            <div class="body">
+              <strong>Pre-alpha.</strong> Only the RadioShack PRO-652 is validated. You can read from a scanner, edit a copy here and write it back. Testing has been limited, all on PRO-652 scanners, so keep your own backup too.
+            </div>
+            <button class="close" aria-label="Dismiss" onClick={() => (localStorage.setItem(PRE_ALPHA_KEY, "1"), setHidePre(true))}>
+              ×
+            </button>
+          </div>
+        ) : null}
+
+        <section class="card command-bar" aria-label="File and radio commands">
+          <div class="command-row">
+            <input ref={fileInput} type="file" accept=".bin,application/octet-stream" hidden onChange={(e) => (void openFile(e.currentTarget.files?.[0]), (e.currentTarget.value = ""))} />
+            <Button icon={Icon.open()} onClick={() => fileInput.current?.click()}>
+              Open file
+            </Button>
+            <div class="menu" ref={saveMenu}>
+              <Button icon={Icon.save()} disabled={!loaded || invalid} title={invalid ? FIX_FIRST : undefined} onClick={() => setSaveOpen((o) => !o)}>
+                Save ▾
+              </Button>
+              {saveOpen && !invalid ? (
+                <div class="menu-list" role="menu">
+                  <button role="menuitem" onClick={() => saveAs("image")}>
+                    Image file (.bin)
+                    <small>Plain 65,408-byte image</small>
+                  </button>
+                  <button role="menuitem" onClick={() => saveAs("stream")}>
+                    PSREdit500 file (.bin)
+                    <small>Opens in PSREdit500</small>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+            <span class="divider" />
+            <Button variant="primary" icon={Icon.radio()} onClick={() => setRadioOpen(true)}>
+              Read from radio
+            </Button>
+            <Button icon={Icon.write()} disabled={!loaded || invalid} onClick={() => setWriteOpen(true)} title={invalid ? FIX_FIRST : loaded ? "Replace the scanner's memory with this image (a backup is taken first)" : "Open an image first"}>
+              Write to radio
+            </Button>
+            <span class="divider" />
+            <Button icon={Icon.undo()} disabled={!store.canUndo} onClick={() => store.undo()} title={store.undoLabel ? `Undo: ${store.undoLabel}` : "Nothing to undo"}>
+              Undo
+            </Button>
+            <Button icon={Icon.redo()} disabled={!store.canRedo} onClick={() => store.redo()} title={store.redoLabel ? `Redo: ${store.redoLabel}` : "Nothing to redo"}>
+              Redo
+            </Button>
+            <Button variant="ghost" onClick={() => setBackupsOpen(true)}>
+              Recent downloads
+            </Button>
+            <span class={`status ${store.dirty || invalid ? "dirty" : ""}`} aria-live="polite">
+              <span class="dot" />
+              <span class="name">{loaded ? store.label : "No image"}</span>
+              <span>·</span>
+              <span>{!loaded ? "open a file or read a radio" : invalid ? FIX_FIRST : store.dirty ? "Unsaved changes" : "No unsaved changes"}</span>
+            </span>
+          </div>
+        </section>
+
+        {restore && !loaded ? (
+          <div class="banner" role="status">
+            <div class="body">
+              Your previous session ({restore.label}, {new Date(restore.savedAt).toLocaleString()}
+              {restore.dirty ? ", with unsaved changes" : ""}) is available.
+            </div>
+            <Button
+              small
+              variant="primary"
+              onClick={() => {
+                try {
+                  store.load(new Uint8Array(restore.bytes), restore.label, { unsaved: restore.dirty });
+                  if (restore.dirty) toast("Restored with your unsaved changes. Save to a file to keep them; Undo only covers edits made from now on.");
+                } catch (e) {
+                  toast((e as Error).message, "error");
+                }
+                setRestore(null);
+              }}
+            >
+              Restore
+            </Button>
+            <Button small onClick={() => (void clearSession(), setRestore(null))}>
+              Discard
+            </Button>
+          </div>
+        ) : null}
+
+        {!loaded ? (
+          <section class={`card welcome ${dragging ? "drag" : ""}`}>
+            {Icon.logo()}
+            <h2>Open a scanner image to begin</h2>
+            <p>
+              Read the memory from your scanner with an appropriate serial cable, or open a saved image from this tool (or a PSREdit500 <span class="mono">.bin</span>). You can also drag a supported file onto this page. Everything stays local in your browser.
+            </p>
+            <div class="command-row" style="justify-content:center">
+              <Button variant="primary" icon={Icon.radio()} onClick={() => setRadioOpen(true)}>
+                Read from radio
+              </Button>
+              <Button icon={Icon.open()} onClick={() => fileInput.current?.click()}>
+                Open file
+              </Button>
+            </div>
+            <CompatibleScanners />
+          </section>
+        ) : (
+          <div class="workspace">
+            <nav class="card sidebar" aria-label="Sections">
+              <div class="tablist" role="tablist" aria-orientation="vertical">
+                {tabs.map((t) => (
+                  <button key={t.id} role="tab" class="tab" aria-selected={tab === t.id} onClick={() => goTab(t.id)}>
+                    <span>{t.label}</span>
+                    {t.badge !== undefined ? <span class={`badge ${t.kind ?? ""}`}>{t.badge}</span> : null}
+                  </button>
+                ))}
+              </div>
+            </nav>
+            <section class="card panel" role="tabpanel" aria-label={tabs.find((t) => t.id === tab)?.label}>
+              <FormContext.Provider value={tabForm} key={store.loads}>
+                  {tab === "general" && <General />}
+                  {tab === "scanlists" && <ScanLists />}
+                  {tab === "weather" && <Weather />}
+                  {tab === "advanced" && <Advanced />}
+                  {tab === "conventional" && <Conventional />}
+                  {tab === "trunking" && <Trunking />}
+                  {tab === "search" && <Search />}
+                  {tab === "sweepers" && <Sweepers />}
+                  {tab === "listing" && <Listing />}
+                  {tab === "problems" && <Problems problems={problems} go={setTab} />}
+              </FormContext.Provider>
+            </section>
+          </div>
+        )}
+      </main>
+
+      <footer class="app-footer">
+        OpenPSR is GPL-3.0-or-later and unaffiliated with GRE, RadioShack or Whistler. All processing happens in your browser. Version {__APP_VERSION__}.
+      </footer>
+
+      {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} /> : null}
+      {radioOpen ? <RadioDialog onClose={() => setRadioOpen(false)} onLoaded={() => (setTab("general"), setRestore(null))} /> : null}
+      {backupsOpen ? <BackupsDialog onClose={() => setBackupsOpen(false)} onOpened={() => (setBackupsOpen(false), setTab("general"))} /> : null}
+      {updateState === "applying" || (updateState === "ready" && !updateLater) ? <UpdateNotice state={updateState} onLater={() => setUpdateLater(true)} /> : null}
+      <Toasts />
+    </div>
+  );
+}

@@ -1,0 +1,246 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { type SerialLink, type UploadResult, type WebSerialLike, type WebSerialPortLike, openWebSerial, safeUpload } from "@openpsr/core";
+import { useRef, useState } from "preact/hooks";
+import { saveImage } from "../backups";
+import { radio } from "../lib/radio";
+import { beginTransfer } from "../lib/transfer";
+import { store } from "../lib/useStore";
+import { downloadFile, persistBackup, writeBlockers } from "../lib/write";
+import { Button, Modal } from "./kit";
+
+type Line = { text: string; kind: "" | "ok" | "err" };
+type Phase = "idle" | "connecting" | "backup" | "confirm" | "write" | "verify" | "finished";
+
+const BACKUP_PREF = "openpsr-write-backup";
+const VERIFY_PREF = "openpsr-write-verify";
+
+const PHASE_TEXT: Record<Phase, string> = {
+  idle: "",
+  connecting: "Connecting to the scanner…",
+  backup: "Reading the scanner's current memory for the backup (about 8 seconds)…",
+  confirm: "Waiting for your go-ahead…",
+  write: "Writing (about 25 seconds). Do not touch the scanner or the cable.",
+  verify: "Reading the scanner back to check it (about 8 seconds)…",
+  finished: "",
+};
+
+/**
+ * Write the working image to the scanner through safeUpload: the image is validated, the scanner's
+ * own memory is read and kept first if you ask for a backup (the default; if keeping it fails,
+ * nothing is written), you confirm, it is written, and the scanner is read back and compared (also
+ * on by default). The upload protocol has no acknowledgements, so the read-back is the only proof
+ * that the scanner kept what it was sent; both steps can be turned off here, and the choice is
+ * remembered.
+ */
+export function WriteDialog(props: { onClose: () => void }) {
+  const serial = (navigator as unknown as { serial?: WebSerialLike }).serial;
+  const bytes = store.bytes;
+  const blockers = bytes ? writeBlockers(bytes) : ["There is no image to write."];
+  const [lines, setLines] = useState<Line[]>([]);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [result, setResult] = useState<UploadResult | null>(null);
+  const [changed, setChanged] = useState<number | null>(null);
+  const [understood, setUnderstood] = useState(false);
+  const [backup, setBackup] = useState(() => localStorage.getItem(BACKUP_PREF) !== "0");
+  const [verify, setVerify] = useState(() => localStorage.getItem(VERIFY_PREF) !== "0");
+  const answer = useRef<((go: boolean) => void) | null>(null);
+
+  const busy = phase !== "idle" && phase !== "finished" && phase !== "confirm";
+  const log = (text: string, kind: Line["kind"] = "") => setLines((l) => [...l, { text: `${new Date().toLocaleTimeString()}  ${text}`, kind }]);
+
+  async function start() {
+    if (!serial || !bytes) return;
+    const image = Uint8Array.from(bytes); // exactly what was on screen when Write was pressed
+    let link: SerialLink | null = null;
+    const transfer = beginTransfer();
+    setResult(null);
+    setPhase("connecting");
+    try {
+      const port: WebSerialPortLike = await serial.requestPort();
+      link = await openWebSerial(port, radio.serial, { sleep: transfer.sleep });
+      log("Serial port open (115200 8N1).");
+      if (!(await radio.isResponding(link, transfer.timing))) {
+        log("The scanner did not answer. Check the crossover cable (scanner tip = TX, ring = RX) and that it is on its normal scan/hold screen, not the Clone menu. Nothing was written.", "err");
+        setPhase("idle");
+        return;
+      }
+      log("The scanner answered.", "ok");
+      const common = {
+        timing: transfer.timing,
+        verify,
+        onPhase: (p: "backup" | "write" | "verify") => setPhase(p),
+        onProgress: (d: number, t: number) => setProgress({ done: d, total: t }),
+      };
+      const res = await safeUpload(
+        radio,
+        link,
+        image,
+        backup
+          ? {
+              ...common,
+              onBackup: (b) => persistBackup(b, { save: (label, copy) => saveImage(label, copy, { radio: radio.id }), download: downloadFile, log }),
+              // With a backup we know how many bytes change, so this is the moment to look.
+              confirm: ({ changedBytes }) => {
+                setChanged(changedBytes);
+                setPhase("confirm");
+                return new Promise<boolean>((resolve) => {
+                  answer.current = resolve;
+                });
+              },
+            }
+          : { ...common, skipBackup: true },
+      );
+      setResult(res);
+      log(res.message, res.status === "verified" || res.status === "unchanged" || res.status === "cancelled" ? "ok" : res.status === "unverified" ? "" : "err");
+      setPhase("finished");
+    } catch (e) {
+      const msg = (e as Error).message;
+      log(/No port selected|NotFound|cancel/i.test(msg) ? "No port was chosen. Nothing was written." : `Failed: ${msg}`, "err");
+      setPhase("idle");
+    } finally {
+      transfer.end();
+      setProgress(null);
+      try {
+        await link?.close();
+      } catch {
+        /* already closed */
+      }
+    }
+  }
+
+  const decide = (go: boolean) => {
+    answer.current?.(go);
+    answer.current = null;
+    if (go) setPhase("write");
+  };
+
+  const finished = phase === "finished";
+  const ok = result?.status === "verified" || result?.status === "unchanged";
+  const unverified = result?.status === "unverified";
+
+  return (
+    <Modal
+      title="Write to scanner"
+      size="narrow"
+      onClose={() => !busy && phase !== "confirm" && props.onClose()}
+      footer={
+        phase === "confirm" ? (
+          <>
+            <Button onClick={() => decide(false)}>Cancel, write nothing</Button>
+            <Button variant="danger" onClick={() => decide(true)}>
+              Write {changed?.toLocaleString()} changed bytes
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button onClick={props.onClose} disabled={busy}>
+              {finished ? "Close" : "Cancel"}
+            </Button>
+            {!finished ? (
+              <Button variant="danger" onClick={start} disabled={busy || !serial || blockers.length > 0 || !understood}>
+                {lines.length ? "Try again" : "Choose port and write"}
+              </Button>
+            ) : null}
+          </>
+        )
+      }
+    >
+      {!finished && phase === "idle" ? (
+        <>
+          <p>
+            This replaces the scanner's memory with <strong>{store.label}</strong>.{" "}
+            {backup
+              ? "First the scanner's current memory is read and kept (in this browser and as a downloaded file), then you are asked to confirm, then it is written"
+              : "It is written"}
+            {verify ? " and read back to check it." : " and not read back."}
+          </p>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={backup}
+              onChange={(e) => {
+                setBackup(e.currentTarget.checked);
+                localStorage.setItem(BACKUP_PREF, e.currentTarget.checked ? "1" : "0");
+              }}
+            />
+            <span class="text">
+              <span>Back up the scanner's current memory first</span>
+              <span class="hint">About 8 seconds. Recommended: it is the only way to get back what was on the scanner. Your choice is remembered.</span>
+            </span>
+          </label>
+          {!backup ? (
+            <div class="banner warn" role="note">
+              No backup will be taken. If the write goes wrong, or you change your mind, what was on the scanner cannot be recovered from here unless you have your own copy.
+            </div>
+          ) : null}
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={verify}
+              onChange={(e) => {
+                setVerify(e.currentTarget.checked);
+                localStorage.setItem(VERIFY_PREF, e.currentTarget.checked ? "1" : "0");
+              }}
+            />
+            <span class="text">
+              <span>Read the scanner back afterwards to check it</span>
+              <span class="hint">About 8 seconds. Recommended: the scanner does not acknowledge a write, so this is the only proof it kept the data. Your choice is remembered.</span>
+            </span>
+          </label>
+          {!verify ? (
+            <div class="banner warn" role="note">
+              The scanner will not be read back. A write that failed silently would go unnoticed until you next read the scanner.
+            </div>
+          ) : null}
+          <p class="muted">Use a crossover cable with the scanner on its normal scan/hold screen, not the Clone menu.</p>
+          {blockers.length ? (
+            <div class="banner error" role="alert">
+              <strong>This image cannot be written:</strong>
+              <ul>
+                {blockers.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge or Opera on a computer.</div> : null}
+          <div class="banner warn" role="note">
+            Writing has had limited testing, and only the {radio.validatedOn} has been validated. Other scanners in the {radio.name} are expected to work but have not been tried.
+          </div>
+          <label class="check">
+            <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.currentTarget.checked)} />
+            <span class="text">I understand this overwrites everything programmed in the scanner.</span>
+          </label>
+        </>
+      ) : null}
+      {PHASE_TEXT[phase] ? <p aria-live="polite">{PHASE_TEXT[phase]}</p> : null}
+      {phase === "confirm" ? (
+        <div class="banner warn" role="alert">
+          The backup is safe. {changed?.toLocaleString()} bytes differ between the scanner and this image. Write now?
+        </div>
+      ) : null}
+      {progress && (phase === "backup" || phase === "write" || phase === "verify") ? <progress max={progress.total} value={progress.done} aria-label="Progress" /> : null}
+      {finished && result ? (
+        <div class={`banner ${ok ? "ok" : unverified ? "warn" : "error"}`} role="alert">
+          {result.status === "verified"
+            ? "Written and verified. The scanner's memory now matches this image."
+            : unverified
+              ? result.message
+            : result.status === "mismatch"
+              ? "The scanner read back differently from what was written. Open the backup under Recent downloads, check it, and write it back."
+              : result.message}
+        </div>
+      ) : null}
+      {lines.length ? (
+        <pre class="log" aria-live="polite">
+          {lines.map((l, i) => (
+            <span key={i} class={l.kind}>
+              {l.text + "\n"}
+            </span>
+          ))}
+        </pre>
+      ) : null}
+    </Modal>
+  );
+}

@@ -1,0 +1,454 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The `openpsr` command line tool."""
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+from pathlib import Path
+from typing import List, Optional
+
+from . import __version__, commands, show
+from .link import TransportError, open_port
+from .radios.psr500.conventional import MODES, describe_lists, describe_squelch
+from .radios.psr500.csvio import CsvError, export_csv, import_csv
+from .radios.psr500 import advanced as adv
+from .radios.psr500 import trunking as trunk
+from .radios.psr500 import general as gen
+from .radios.psr500.image import Image, ImageError
+from .radios.psr500.radio import PSR500
+from .upload import safe_upload
+
+RADIO = PSR500  # the only radio type; a second would need a way to choose here
+
+
+def _progress(label: str):
+    def cb(done: int, total: int) -> None:
+        print(f"\r  {label} {done}/{total}", end="", flush=True)
+    return cb
+
+
+def _stamp() -> str:
+    return time.strftime("%Y%m%d-%H%M%S")
+
+
+# ------------------------------------------------------------ hardware commands
+
+def _open(a):
+    return open_port(a.port, RADIO.serial, a.baud)
+
+
+def _confirm(question: str) -> bool:
+    try:
+        return input(question).strip().lower() == "y"
+    except EOFError:
+        return False
+
+def cmd_status(a) -> int:
+    s = _open(a)
+    try:
+        st = RADIO.get_status(s)
+    finally:
+        s.close()
+    if st is None:
+        print("No valid status reply. Check the crossover cable (scanner tip = TX, "
+              "ring = RX) and the baud rate.")
+        return 1
+    for k, v in st.items():
+        print(f"  {k:9s} {v if k == 'freq_raw' else f'0x{v:02x}'}")
+    print("Scanner is talking. Link confirmed.")
+    return 0
+
+
+def cmd_lcd(a) -> int:
+    s = _open(a)
+    try:
+        r = RADIO.get_lcd(s)
+    finally:
+        s.close()
+    if r is None:
+        print("No valid LCD reply.")
+        return 1
+    text, icons = r
+    print("display:")
+    for row in range(4):
+        print(f"  |{text[row * 16:(row + 1) * 16]}|")
+    print(f"icons: 0x{icons[0]:02x} 0x{icons[1]:02x}")
+    return 0
+
+
+def cmd_download(a) -> int:
+    out = Path(a.out or f"openpsr_{_stamp()}.bin")
+    if out.exists() and not a.force:
+        print(f"{out} already exists; choose another --out or pass --force.")
+        return 1
+    s = _open(a)
+    try:
+        image = RADIO.read_image(s, progress=_progress("bytes"))
+    except TransportError as e:
+        print(f"\nDownload failed: {e}")
+        return 1
+    finally:
+        s.close()
+    print()
+    out.write_bytes(image)
+    print(f"saved {len(image)} bytes -> {out}")
+    problems = RADIO.validate(image)
+    if problems:
+        print(f"WARNING: this does not look like a {RADIO.name} image: " + "; ".join(problems))
+        print("Upload will refuse it. Please report your scanner model in a compatibility issue.")
+    return 0
+
+
+def cmd_upload(a) -> int:
+    try:
+        image = Image.load(a.file)
+    except (ImageError, OSError) as e:
+        print(f"Refusing: {e}")
+        return 1
+    target = image.tobytes()
+    blockers = RADIO.write_blockers(target)
+    if blockers:
+        print("Refusing to write this image:")
+        for b in blockers:
+            print(f"  {b}")
+        return 1
+
+    backup = None
+    phase = "backup"
+
+    def started(name):
+        nonlocal phase
+        phase = name
+        print({"backup": "1/3 backing up current scanner memory...",
+               "write": "2/3 writing (do not touch the scanner or cable)...",
+               "verify": "3/3 verifying (waiting for scanner to come back)..."}[name])
+
+    def keep(before):
+        nonlocal backup
+        folder = Path(a.backup_dir)
+        folder.mkdir(parents=True, exist_ok=True)
+        backup = folder / f"openpsr_backup_{_stamp()}.bin"
+        backup.write_bytes(before)
+        if backup.read_bytes() != before:
+            raise OSError("the backup file did not read back correctly")
+        print(f"    saved {backup}")
+
+    def ask(changed):
+        print(f"    {changed} bytes will change")
+        print(f"Note: only the {RADIO.validated_on} has been validated. Other scanners in the "
+              f"{RADIO.name} are expected to work but have not been tried.")
+        return a.yes or _confirm("Write to the scanner now? [y/N] ")
+
+    show = _progress("block")
+
+    def sent(done, total):
+        show(done, total)
+        if done == total:
+            print()
+
+    s = _open(a)
+    try:
+        result = safe_upload(RADIO, s, target, on_backup=keep, confirm=ask, verify=not a.no_verify,
+                             gap=a.gap, on_phase=started, progress=sent)
+    except (TransportError, OSError) as e:
+        print(f"Backup failed ({e}); not writing anything." if phase == "backup" else f"\n{e}")
+        return 1
+    finally:
+        s.close()
+
+    if result.status in ("unchanged", "cancelled"):
+        print(result.message)
+        return 0 if result.status == "unchanged" else 1
+    if result.status == "verified":
+        print("    verify OK: scanner memory matches the file.")
+        return 0
+    if result.status == "mismatch":
+        print(f"    MISMATCH: {result.mismatch_bytes} bytes differ. Your backup is {backup}.")
+        return 1
+    if a.no_verify:
+        print("Skipped verification (--no-verify).")
+        return 0
+    print(f"    {result.message}")
+    return 1
+
+
+# ------------------------------------------------------------- offline commands
+
+def _load(path: str) -> Optional[Image]:
+    try:
+        return Image.load(path)
+    except (ImageError, OSError) as e:
+        print(f"{path}: {e}")
+        return None
+
+
+def cmd_list(a) -> int:
+    image = _load(a.file)
+    if image is None:
+        return 1
+    print(f"{len(image.used_indices())} conventional channel(s)")
+    for n, r in image.conventional_objects():
+        delay = f"{r.delay_seconds:g}s" if r.delay_seconds is not None else "off"
+        print(f"{n:04d}  {r.tag:<16s} {r.frequency_mhz:9.4f}  {MODES[r.mode]:<4s} "
+              f"{describe_squelch(r):<12s} delay={delay:<5s} lists={describe_lists(r)}{show.notes(r, image.hit_count(n))}")
+    others = ((len(image.talkgroups()), "talkgroup"), (len(image.trunk_systems()), "trunking system"),
+              (len(image.search_objects()), "search object"), (len(image.sweepers()), "sweeper"))
+    present = ", ".join(f"{n} {name}{'' if n == 1 else 's'}" for n, name in others if n)
+    if present:
+        print(f"also in this image, not listed here: {present} ('openpsr trunking' shows systems and talkgroups, 'openpsr search' the rest)")
+    odd = image.unrecognised_entries()
+    if odd:
+        print(f"note: {len(odd)} object table entr{'y' if len(odd) == 1 else 'ies'} "
+              f"with an unrecognised value (first: {odd[0]}); left untouched")
+    return 0
+
+
+def cmd_search(a) -> int:
+    image = _load(a.file)
+    if image is None:
+        return 1
+    for line in show.search_lines(image):
+        print(line)
+    return 0
+
+
+def cmd_general(a) -> int:
+    image = _load(a.file)
+    if image is None:
+        return 1
+    g = image.get_general()
+    print("Welcome text:")
+    for line in g.welcome:
+        print(f"  |{line:<16s}|")
+    on = lambda b: "on" if b else "off"  # noqa: E731
+    print(f"Sound: mode {gen.SOUND_MODES[g.sound_mode]}, alerts {gen.ALERTS[g.alerts]}")
+    print(f"Global flags: digital AGC {on(g.digital_agc)}, key repeat {on(g.key_repeat)}, "
+          f"SuperTrack {on(g.super_track)}, key beeps {on(g.key_beeps)}, contrast {g.display_contrast}")
+    print(f"Priority: on when scanning {on(g.priority_on_when_scanning)}, interrupts talkgroup "
+          f"{on(g.priority_interrupts_talkgroup)}, ignore tone {on(g.ignore_tone_settings)}, "
+          f"channels per check {g.channels_per_check}, interval {g.check_interval} x 0.1 s")
+    print("Other options:")
+    for name in ("enable_hit_counts", "temp_lockout_requires_func", "show_trunking_channel",
+                 "dupe_check_checks_tone", "wildcard_ignores_stored_talkgroups",
+                 "use_radio_id_alert_values", "enable_flex_step", "show_cc_information",
+                 "enable_cc_dump", "enable_dsp_dump", "enable_radio_id_display",
+                 "use_canadian_band_plan"):
+        print(f"  {name.replace('_', ' '):38s} {on(getattr(g, name))}")
+    print(f"Blink times: LED on {g.led_blink_on} / off {g.led_blink_off}, "
+          f"LCD on {g.lcd_blink_on} / off {g.lcd_blink_off}")
+    presets = ", ".join(f"{i} #{red:02x}{green:02x}{blue:02x}" for i, (red, green, blue) in enumerate(g.led_presets))
+    print(f"LED color presets (number and RGB): {presets}")
+    print(f"Backlight: mode {gen.BACKLIGHT_MODES[g.backlight_mode]}, area "
+          f"{gen.BACKLIGHT_AREAS[g.backlight_area]}, level {gen.BACKLIGHT_LEVELS[g.backlight_level]}, "
+          f"Dim LED {gen.DIM_LED[g.dim_led]}, timeout {g.backlight_timeout} s")
+    print(f"Battery: {gen.BATTERY_TYPES[g.battery_type]}, low-battery alert "
+          f"{g.low_battery_alert} s, charge time {g.battery_charge_time} h")
+    enabled = [str(i + 1) for i, e in enumerate(g.scan_list_enabled) if e]
+    print(f"Scan lists enabled: {', '.join(enabled) or 'none'}; default list {g.default_scan_list}")
+    for i, name in enumerate(g.scan_list_names):
+        print(f"  {i + 1:02d} {on(g.scan_list_enabled[i]):3s} {name!r}")
+    print("Quick Text:")
+    for i, text in enumerate(g.quick_text):
+        print(f"  {(i + 1) % 10} {text!r}")
+    print("Checksum:", "OK" if gen.general_checksum_ok(image.data) else "BAD (will be repaired on edit)")
+    return 0
+
+
+def cmd_trunking(a) -> int:
+    image = _load(a.file)
+    if image is None:
+        return 1
+    heads = image.trunk_systems()
+    tgs = image.talkgroups()
+    if not heads and not tgs:
+        print("No trunking systems or talkgroups.")
+        return 0
+    on = lambda b: "on" if b else "off"  # noqa: E731
+    for head in heads:
+        s = image.get_trunk_system(head)
+        chain = trunk.system_chain(bytes(image.data), head)
+        print(f"System {head} ({len(chain)} objects): {s.tag!r}, {trunk.SYSTEM_TYPES[s.system_type]}, "
+              f"multi site {trunk.MULTI_SITE_MODES[s.multi_site_mode]}, dwell {s.cc_dwell} x 100 ms, "
+              f"table {trunk.TRUNKING_TABLES[s.trunking_table]}")
+        print(f"  flags: audio boost {on(s.audio_boost)}, AGC {on(s.digital_agc)}, Super Track "
+              f"{on(s.super_track)}, lockout {on(s.lockout)}, NFM {on(s.nfm)}, attenuator {on(s.attenuator)}")
+        used = [f"{i + 1}: {hz / 1e6:.4f}" for i, hz in enumerate(s.frequencies_hz) if hz]
+        print(f"  LCNs: {', '.join(used) or 'none'}")
+        if s.scan_all_control_channels:
+            print("  STAT: scan all control channels")
+        if s.custom_tables is not None and s.trunking_table == 2:
+            for i, row in enumerate(s.custom_tables):
+                if any(row.values()):
+                    print(f"  table {i:2d}: ch {row['chLo']}-{row['chHi']}, base {row['baseHz'] / 1e6:.4f} MHz, "
+                          f"step {row['stepHz'] / 1e3:g} kHz, offset {row['offset']}")
+        if s.fleet_preset is not None:
+            print(f"  fleet map preset {s.fleet_preset}, custom blocks {s.fleet_custom}")
+        for i in tgs:
+            g = image.get_talkgroup(i)
+            if g.system_index == head:
+                kind = "private" if g.object_type == trunk.TG_OBJECT_PRIVATE else "talkgroup"
+                ident = "*" if g.wildcard else str(g.talkgroup_id)
+                print(f"  [{i}] {ident:>5} {g.tag!r} {kind}, delay {show.delay(g)}, lists {describe_lists(g)}"
+                      f"{show.notes(g, image.hit_count(i))}")
+    orphans = [i for i in tgs if image.get_talkgroup(i).system_index not in heads]
+    for i in orphans:
+        g = image.get_talkgroup(i)
+        print(f"Talkgroup [{i}] {g.talkgroup_id} {g.tag!r} belongs to system {g.system_index}, which is not in this image")
+    return 0
+
+
+def cmd_advanced(a) -> int:
+    image = _load(a.file)
+    if image is None:
+        return 1
+    g = image.get_advanced()
+    on = lambda b: "on" if b else "off"  # noqa: E731
+    wx = [str(i + 1) for i, e in enumerate(g.wx_attenuation) if e]
+    prio = "disabled" if g.wx_priority_channel == 0 else f"channel {g.wx_priority_channel}"
+    print(f"Weather: attenuator on channels {', '.join(wx) or 'none'}; priority {prio}, "
+          f"check interval {g.wx_check_interval / 10:g} s")
+    print(f"Alarm: length {g.alarm_length} s, listen {g.alarm_listen} s; 1050 Hz threshold "
+          f"{g.tone_detect_threshold}, timeout {g.tone_detect_timeout} (x 0.01 s)")
+    print(f"Signal bars: {', '.join(map(str, g.signal_bars))}")
+    print(f"Tune mode text: {adv.TUNE_MODE_TEXTS[g.tune_mode_text]}; LED shows RSSI {on(g.led_shows_rssi)}")
+    print(f"ZeroMatic: 5K {g.zeromatic_five_k_ranges}, other {g.zeromatic_other_ranges}, "
+          f"check delay {g.zeromatic_check_delay} ms")
+    print(f"Motorola: delay {g.motorola_delay_time}, end tone threshold {g.motorola_end_tone_threshold}, "
+          f"pattern {g.motorola_end_tone_pattern:04X}")
+    print(f"P25 timeouts: CC HD2 {g.p25_cc_hd2_timeout}, VC SQ {g.p25_vc_sq_timeout}, "
+          f"VC VF {g.p25_vc_vf_timeout}")
+    print(f"HD2: qualify analog {g.hd2_qualify_analog}, digital {g.hd2_qualify_digital}, "
+          f"mute {g.hd2_mute_time}; HD5: fade {g.hd5_fade_delay}, search {g.hd5_search_delay}, "
+          f"query {g.hd5_query_interval}")
+    print(f"EDACS: GCG unmute {g.edacs_gcg_unmute_delay}, end tone threshold "
+          f"{g.edacs_end_tone_threshold}, holdoff {g.edacs_end_tone_holdoff}")
+    print(f"Expert: squelch timeout same {g.squelch_timeout_same_band} / different "
+          f"{g.squelch_timeout_different_band}, RF fade {g.rf_fade_time}, digital detect "
+          f"{g.digital_detect_time}, noise threshold {g.noise_threshold}")
+    print(f"Sweeper/search: squelch delay scan {g.squelch_delay_scan}, search #1 "
+          f"{g.squelch_delay_search1}, #2 {g.squelch_delay_search2}; unmute AM {g.unmute_delay_am} / FM "
+          f"{g.unmute_delay_fm}; resume {g.resume_delay}; max lockouts {g.max_lockouts_per_range}; "
+          f"max tunes {g.max_search_tunes_per_scan_cycle}")
+    print("SAME entries:")
+    for i, e in enumerate(g.same_entries, 1):
+        print(f"  {i:2d} {e['name']:<16s} loc {e['location']} event {e['event']} "
+              f"{'enabled' if e['enabled'] else 'disabled'}"
+              f"{', locked out' if e['lockedOut'] else ''}, alert {e['alert']}")
+    print("Checksum:", "OK" if gen.general_checksum_ok(image.data) else "BAD (will be repaired on edit)")
+    return 0
+
+
+def cmd_export(a) -> int:
+    image = _load(a.file)
+    if image is None:
+        return 1
+    if a.out:
+        with open(a.out, "w", newline="", encoding="utf-8") as f:
+            n = export_csv(image, f)
+        print(f"exported {n} object(s) -> {a.out}")
+    else:
+        export_csv(image, sys.stdout)
+    return 0
+
+
+def cmd_import(a) -> int:
+    if Path(a.out).resolve() == Path(a.file).resolve():
+        print("Refusing to overwrite the input image; choose a different --out.")
+        return 1
+    image = _load(a.file)
+    if image is None:
+        return 1
+    original = image.tobytes()  # the image inside the file, which may be a PSREdit500 .bin
+    try:
+        with open(a.csv, newline="", encoding="utf-8-sig") as f:
+            done = import_csv(image, f)
+    except (CsvError, OSError) as e:
+        print(f"import failed, nothing written: {e}")
+        return 1
+    changed = sum(x != y for x, y in zip(original, image.data))
+    if a.stream:
+        image.save_stream(a.out)
+    else:
+        image.save(a.out)
+    print(f"{len(done.updated)} channel row(s) applied, {len(done.added)} added, {len(done.deleted)} deleted; "
+          f"{changed} byte(s) changed -> {a.out}")
+    print("Review with 'openpsr list', then 'openpsr upload' (a backup is taken first).")
+    return 0
+
+
+# ------------------------------------------------------------------------ main
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        prog="openpsr",
+        description="Open-source programming tool for GRE PSR-500-family scanners "
+                    "(validated: RadioShack PRO-652).")
+    ap.add_argument("--version", action="version", version=f"openpsr {__version__}")
+    sub = ap.add_subparsers(dest="command", required=True, metavar="COMMAND")
+
+    def hw(name, fn, help_):
+        p = sub.add_parser(name, help=help_)
+        p.add_argument("port", help="serial port, e.g. COM2 or /dev/ttyUSB0")
+        p.add_argument("--baud", type=int, help=f"serial speed (default {RADIO.serial.baudrate})")
+        p.set_defaults(func=fn)
+        return p
+
+    hw("status", cmd_status, "link test: send Get Status")
+    hw("lcd", cmd_lcd, "read the scanner display")
+    p = hw("download", cmd_download, "read the memory image from the scanner")
+    p.add_argument("-o", "--out", help="output file (default openpsr_<timestamp>.bin)")
+    p.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+    p = hw("upload", cmd_upload, "back up, write an image, then read back and verify")
+    p.add_argument("file", help="image file to write")
+    p.add_argument("--backup-dir", default="backups",
+                   help="where the pre-write backup goes (default ./backups)")
+    p.add_argument("--gap", type=float,
+                   help=f"seconds per block (default {RADIO.upload_gap_s})")
+    p.add_argument("--no-verify", action="store_true", help="skip the read-back check")
+    p.add_argument("-y", "--yes", action="store_true", help="don't ask before writing")
+
+    p = sub.add_parser("list", help="show the conventional channels in an image file")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_list)
+    p = sub.add_parser("search", help="show the searches, sweepers and lockout list in an image file")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_search)
+    p = sub.add_parser("trunking", help="show the trunking systems and talkgroups in an image file")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_trunking)
+    p = sub.add_parser("advanced", help="show the Weather/Advanced settings in an image file")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_advanced)
+    p = sub.add_parser("general", help="show the General Configuration settings in an image file")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_general)
+    p = sub.add_parser("export", help="write conventional objects to CSV")
+    p.add_argument("file")
+    p.add_argument("-o", "--out", help="CSV file (default: stdout)")
+    p.set_defaults(func=cmd_export)
+    p = sub.add_parser("import", help="change, add and delete channels from a CSV, writing a new image")
+    p.add_argument("file", help="source image (never modified)")
+    p.add_argument("csv")
+    p.add_argument("-o", "--out", required=True, help="new image to write")
+    p.add_argument("--psredit", dest="stream", action="store_true",
+                   help="write a PSREdit500-compatible .bin (raw block stream) instead of a plain image")
+    p.set_defaults(func=cmd_import)
+    commands.register(sub)
+    return ap
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    a = build_parser().parse_args(argv)
+    try:
+        return a.func(a)
+    except KeyboardInterrupt:
+        print("\nInterrupted.")
+        return 130
+    except OSError as e:  # serial port missing/busy, file errors
+        print(f"error: {e}")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

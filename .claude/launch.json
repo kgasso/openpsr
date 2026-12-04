@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "openpsr-web",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "web", "--port", "5173", "--strictPort"],
+      "port": 5173
+    }
+  ]
+}

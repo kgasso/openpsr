@@ -1,0 +1,302 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import {
+  ALARMS,
+  BACKLIGHT,
+  CTCSS_TONES,
+  DCS_CODES,
+  type Conventional as Conv,
+  MODES,
+  SQUELCH_TYPES,
+  channelCsvRows,
+  defaultConventional,
+  delaySeconds,
+  describeLists,
+  describeSquelch,
+} from "@openpsr/core/psr500";
+import { formatCsv } from "@openpsr/core";
+import { useMemo, useState } from "preact/hooks";
+import { DELAY_TENTHS, formatDelay, formatMHz, hex } from "../lib/format";
+import { change, store, useImage } from "../../../shell/lib/useStore";
+import { downloadFile } from "../../../shell/lib/write";
+import { ChannelImport } from "./ChannelImport";
+import { HitCount } from "../ui/HitCount";
+import { LedSelect } from "../ui/LedSelect";
+import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, Modal, Pill, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
+
+const opts = (names: readonly string[]) => names.map((label, value) => ({ value, label }));
+
+export function Conventional() {
+  const img = useImage();
+  const rows = useMemo(() => img.conventionalObjects().map(([n, r]) => ({ n, r })), [img]);
+  const lists = img.getGeneral().scanListNames;
+  const [sel, setSel] = useState<number | null>(null);
+  const [dlg, setDlg] = useState<{ kind: "edit" | "add"; n?: number } | null>(null);
+  const [confirmDel, setConfirmDel] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const cur = rows.find((x) => x.n === sel);
+  const editing = dlg?.kind === "edit" ? rows.find((x) => x.n === dlg.n) : undefined;
+
+  const duplicate = () => {
+    if (!cur) return;
+    let made = -1;
+    const err = change(`Duplicate channel ${cur.n}`, (i) => void (made = i.duplicateConventional(cur.n)));
+    if (err) return toast(err, "error");
+    setSel(made);
+    setDlg({ kind: "edit", n: made });
+    toast(`Duplicated as channel ${made}`);
+  };
+  const exportCsv = () => {
+    const name = store.label.replace(/\.bin$/i, "").replace(/[^\w.-]+/g, "_") || "scanner";
+    downloadFile(new TextEncoder().encode(formatCsv(channelCsvRows(img.toBytes()))), `${name}-channels.csv`);
+    toast(`Exported ${rows.length} channel${rows.length === 1 ? "" : "s"}`);
+  };
+  const remove = () => {
+    if (!cur) return;
+    const err = change(`Delete channel ${cur.n}`, (i) => i.deleteConventional(cur.n));
+    if (err) toast(err, "error");
+    else toast(`Deleted channel ${cur.n}. Undo brings it back.`);
+    setConfirmDel(false);
+    setSel(null);
+  };
+
+  return (
+    <>
+      <header>
+        <div class="grow">
+          <h2>Conventional channels</h2>
+          <p>Frequencies you listen to directly. Select a row to duplicate or delete it, double-click or press the pencil to edit.</p>
+        </div>
+      </header>
+      <DataTable
+        rows={rows}
+        rowKey={(x) => x.n}
+        onEdit={(x) => (setSel(x.n), setDlg({ kind: "edit", n: x.n }))}
+        onSelect={(x) => setSel(x.n)}
+        selectedKey={sel}
+        editLabel={(x) => `Edit channel ${x.n} ${x.r.tag}`}
+        filterPlaceholder="Filter by name, frequency, mode…"
+        empty="This image has no conventional channels. Add one."
+        toolbar={
+          <>
+            <Button variant="primary" small onClick={() => setDlg({ kind: "add" })}>
+              Add channel
+            </Button>
+            <Button small disabled={!cur} onClick={duplicate}>
+              Duplicate
+            </Button>
+            <Button small variant="danger" disabled={!cur} onClick={() => setConfirmDel(true)}>
+              Delete
+            </Button>
+            <Button small disabled={!rows.length} onClick={exportCsv} title="Save the channels as a CSV file">
+              Export CSV
+            </Button>
+            <Button small onClick={() => setImporting(true)} title="Change, add and delete channels from a CSV file">
+              Import CSV…
+            </Button>
+          </>
+        }
+        columns={[
+          { id: "n", header: "#", num: true, cell: (x) => x.n, sort: (x) => x.n, text: (x) => String(x.n) },
+          { id: "tag", header: "Name", cell: (x) => x.r.tag || <span class="muted">(no name)</span>, text: (x) => x.r.tag },
+          { id: "f", header: "MHz", num: true, cell: (x) => formatMHz(x.r.frequencyHz), sort: (x) => x.r.frequencyHz, title: (x) => `${x.r.frequencyHz} Hz` },
+          { id: "m", header: "Mode", cell: (x) => MODES[x.r.mode] ?? `#${x.r.mode}` },
+          { id: "sq", header: "Squelch", cell: (x) => describeSquelch(x.r) },
+          { id: "d", header: "Delay", cell: (x) => { const d = delaySeconds(x.r); return d === null ? "off" : `${d} s`; } },
+          { id: "l", header: "Lists", cell: (x) => describeLists(x.r) },
+          { id: "fl", header: "Flags", cell: (x) => <Flags r={x.r} />, text: (x) => flagText(x.r) },
+        ]}
+      />
+      {importing ? (
+        <ChannelImport
+          bytes={store.bytes!}
+          onClose={() => setImporting(false)}
+          onImport={(image, summary) => {
+            const err = change("Import channels", (i) => i.data.set(image));
+            if (!err) (setSel(null), toast(`Channels imported: ${summary}. Undo takes it all back.`));
+            return err;
+          }}
+        />
+      ) : null}
+      {dlg?.kind === "add" ? (
+        <ChannelDialog
+          title="New channel"
+          rec={defaultConventional()}
+          listNames={lists}
+          onClose={() => setDlg(null)}
+          onSave={(d) => {
+            let made = -1;
+            const err = change("Add channel", (i) => void (made = i.addConventional(d)));
+            if (!err) (setSel(made), toast(`Added channel ${made}`));
+            return err;
+          }}
+        />
+      ) : null}
+      {editing ? (
+        <ChannelDialog
+          title={`Channel ${editing.n}${editing.r.tag ? `: ${editing.r.tag}` : ""}`}
+          rec={editing.r}
+          hits={img.hitCount(editing.n)}
+          listNames={lists}
+          onClose={() => setDlg(null)}
+          onSave={(d, clearHits) => {
+            const err = change(`Channel ${editing.n}`, (i) => {
+              i.setConventional(editing.n, d);
+              if (clearHits) i.clearHitCounts([editing.n]);
+            });
+            if (!err) toast(`Channel ${editing.n} updated`);
+            return err;
+          }}
+        />
+      ) : null}
+      {confirmDel && cur ? (
+        <ConfirmDialog title="Delete channel?" confirmLabel="Delete" danger onClose={() => setConfirmDel(false)} onConfirm={remove}>
+          <p>
+            Delete channel {cur.n}
+            {cur.r.tag ? ` “${cur.r.tag}”` : ""} ({formatMHz(cur.r.frequencyHz)} MHz)? You can undo this.
+          </p>
+        </ConfirmDialog>
+      ) : null}
+    </>
+  );
+}
+
+const flagText = (r: Conv): string => [r.priority && "priority", r.lockout && "lockout", r.attenuator && "attenuator", r.audioBoost && "boost", !r.digitalAgc && "noagc"].filter(Boolean).join(" ");
+
+function Flags({ r }: { r: Conv }) {
+  return (
+    <span class="chips">
+      {r.priority ? <Pill kind="accent">Pri</Pill> : null}
+      {r.lockout ? <Pill kind="warn">L/O</Pill> : null}
+      {r.attenuator ? <Pill>Att</Pill> : null}
+      {r.audioBoost ? <Pill>Boost</Pill> : null}
+      {!r.digitalAgc ? <Pill>no AGC</Pill> : null}
+      {r.backlight ? <Pill>BL {BACKLIGHT[r.backlight] ?? `#${r.backlight}`}</Pill> : null}
+    </span>
+  );
+}
+
+function ChannelDialog(props: { title: string; rec: Conv; hits?: number; listNames: string[]; onClose: () => void; onSave: (d: Conv, clearHits: boolean) => string | null }) {
+  const [clearHits, setClearHits] = useState(false);
+  const [d, setD] = useState<Conv>({ ...props.rec, scanLists: [...props.rec.scanLists] });
+  const [error, setError] = useState<string | null>(null);
+  const set = <K extends keyof Conv>(k: K, v: Conv[K]) => (setD((x) => ({ ...x, [k]: v })), null);
+  const flag = (k: "priority" | "lockout" | "attenuator" | "digitalAgc" | "superTrack" | "audioBoost" | "ledLatch" | "ledFlash", label: string, hint?: string) => (
+    <Check label={label} hint={hint} checked={d[k]} onChange={(v) => set(k, v)} />
+  );
+  const save = () => {
+    const err = props.onSave(d, clearHits);
+    if (err) return setError(err);
+    props.onClose();
+  };
+
+  const squelchValue = () => {
+    if (d.squelchType === 1) {
+      return (
+        <Select
+          label="CTCSS tone"
+          value={d.squelchValue}
+          options={CTCSS_TONES.map((t, value) => ({ value, label: t === null ? "Srch" : `${t.toFixed(1)} Hz` }))}
+          onChange={(v) => set("squelchValue", v)}
+        />
+      );
+    }
+    if (d.squelchType === 3) {
+      return (
+        <TextInput
+          label="NAC"
+          value={hex(d.squelchValue, 3)}
+          normalize={(v) => (/^[0-9a-f]{1,3}$/i.test(v) ? hex(parseInt(v, 16), 3) : v)}
+          maxLength={3}
+          mono
+          hint="Hexadecimal, 000 to FFF"
+          onChange={(v) => (/^[0-9a-f]{1,3}$/i.test(v) ? set("squelchValue", parseInt(v, 16)) : "Enter 1 to 3 hex digits")}
+        />
+      );
+    }
+    if (d.squelchType === 2) {
+      return (
+        <Select
+          label="DCS code"
+          value={d.squelchValue}
+          options={DCS_CODES.map((c, value) => ({ value, label: c === null ? "Srch" : c }))}
+          onChange={(v) => set("squelchValue", v)}
+        />
+      );
+    }
+    return null;
+  };
+
+  return (
+    <Modal
+      title={props.title}
+      onClose={props.onClose}
+      footer={
+        <>
+          <Button onClick={props.onClose}>Cancel</Button>
+          <SubmitButton variant="primary" onClick={save}>
+            Save
+          </SubmitButton>
+        </>
+      }
+    >
+      {error ? (
+        <div class="banner error" role="alert">
+          {error}
+        </div>
+      ) : null}
+      <div class="section-grid">
+        <section class="section">
+          <h3>Channel</h3>
+          <div class="form-grid">
+            <TextInput label="Name" value={d.tag} maxLength={16} onChange={(v) => set("tag", v)} />
+            <MHzInput label="Frequency" hz={d.frequencyHz} onChange={(v) => set("frequencyHz", v)} />
+            <Select label="Mode" value={d.mode} options={opts(MODES)} onChange={(v) => set("mode", v)} />
+          </div>
+          <div class="form-grid">
+            <Select label="Squelch type" value={d.squelchType} options={opts(SQUELCH_TYPES)} onChange={(v) => set("squelchType", v)} />
+            {squelchValue()}
+          </div>
+          {props.hits !== undefined ? <HitCount count={props.hits} cleared={clearHits} onClear={() => setClearHits(true)} /> : null}
+        </section>
+
+        <section class="section">
+          <h3>Scanning</h3>
+          <Check label="Delay enabled" checked={d.delayEnabled} onChange={(v) => set("delayEnabled", v)} />
+          <Select label="Delay time" value={d.delayTenths} disabled={!d.delayEnabled} options={DELAY_TENTHS.map((t) => ({ value: t, label: formatDelay(t) }))} onChange={(v) => set("delayTenths", v)} />
+          {flag("priority", "Priority")}
+          {flag("lockout", "Lockout")}
+          {flag("superTrack", "SuperTrack")}
+        </section>
+
+        <section class="section">
+          <h3>Audio</h3>
+          {flag("digitalAgc", "Digital AGC")}
+          {flag("attenuator", "Attenuator")}
+          {flag("audioBoost", "Audio boost")}
+        </section>
+
+        <section class="section">
+          <h3>Alert</h3>
+          <div class="form-grid">
+            <Select label="Alarm type" value={d.alarm} options={opts(ALARMS)} onChange={(v) => set("alarm", v)} hint="Values confirmed from saved objects; how each sounds is not documented." />
+            <Select label="Backlight" value={d.backlight} options={opts(BACKLIGHT)} onChange={(v) => set("backlight", v)} />
+            <LedSelect value={d.ledColor} onChange={(v) => set("ledColor", v)} />
+          </div>
+          {flag("ledLatch", "LED latch")}
+          {flag("ledFlash", "LED flash")}
+        </section>
+      </div>
+
+      <section class="section">
+        <h3>Scan lists</h3>
+        <ListsPicker
+          lists={d.scanLists}
+          favorites={d.favorites}
+          skywarn={d.skywarn}
+          names={props.listNames}
+          onChange={(n) => setD((x) => ({ ...x, scanLists: n.lists, favorites: n.favorites, skywarn: n.skywarn }))}
+        />
+      </section>
+    </Modal>
+  );
+}
