@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Faults that make an image one that must not be written to a scanner: it is not
-recognised, or it holds an object that cannot be decoded or a talkgroup with no
+recognized, or it holds an object that cannot be decoded or a talkgroup with no
 system. Doubtful but well-formed settings are not faults. Both implementations
 report the same faults (vectors: checks.json).
 """
@@ -24,7 +24,7 @@ def image_faults(data) -> List[ImageFault]:
     data = bytes(data)
     out = [ImageFault("general", f"Image check: {p}") for p in validate(data)]
     if out:
-        return out  # nothing below means anything in an unrecognised image
+        return out  # nothing below means anything in an unrecognized image
 
     def decoding(area: str, what: str, decode):
         try:

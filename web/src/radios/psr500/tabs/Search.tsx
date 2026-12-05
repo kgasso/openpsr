@@ -218,7 +218,7 @@ function SearchDialog(props: { title: string; obj: SearchObject; hits?: number; 
           labels={SERVICE_GROUPS[svc.serviceType] ?? []}
           on={svc.enabled}
           onChange={(enabled) => patch({ enabled } as Partial<SearchObject>)}
-          note={svc.serviceType >= 3 && svc.serviceType <= 5 ? "Tick the channels to search. Their frequencies are not shown yet." : "Tick the ones to search."}
+          note={svc.serviceType >= 3 && svc.serviceType <= 5 ? "Check the channels to search. Their frequencies are not shown yet." : "Check the ones to search."}
         />
       ) : null}
       <CommonSections d={d as SearchCommon} patch={(p) => patch(p as Partial<SearchObject>)} listNames={props.listNames} />

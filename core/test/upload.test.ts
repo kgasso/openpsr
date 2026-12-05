@@ -52,11 +52,11 @@ describe("safeUpload", () => {
   it("declining the confirmation writes nothing", async () => {
     const s = new FakeScanner(current());
     const r = await safeUpload(PSR500, s, wanted(), { onBackup: () => {}, confirm: () => false, timing: fastTiming() });
-    expect(r.status).toBe("cancelled");
+    expect(r.status).toBe("canceled");
     expect(wroteBlocks(s)).toBe(false);
   });
 
-  it("refuses an unrecognised image without opening a conversation", async () => {
+  it("refuses an unrecognized image without opening a conversation", async () => {
     const s = new FakeScanner(current());
     const bad = wanted();
     bad[0] = 9;
@@ -132,7 +132,7 @@ describe("safeUpload", () => {
   it("skipBackup still declines on request and still reports a bad write", async () => {
     const a = new FakeScanner(current());
     const declined = await safeUpload(PSR500, a, wanted(), { skipBackup: true, confirm: () => false, timing: fastTiming() });
-    expect(declined.status).toBe("cancelled");
+    expect(declined.status).toBe("canceled");
     expect(wroteBlocks(a)).toBe(false);
     const b = new FakeScanner(current());
     b.postWriteCorruption = (m) => { m[0x1800 + 4] = m[0x1800 + 4]! ^ 0xff; };

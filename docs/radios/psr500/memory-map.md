@@ -69,7 +69,7 @@ that changes a byte in `0x0000..0x06FA` **must recompute it**, or the scanner
 
 | Offset | Setting | Encoding | Confidence |
 |---|---|---|---|
-| 0x0000-0x0001 | `01 05`, format signature | never changed; the only header bytes safe to use for recognising an image (byte 2 and others are settings) | structural |
+| 0x0000-0x0001 | `01 05`, format signature | never changed; the only header bytes safe to use for recognizing an image (byte 2 and others are settings) | structural |
 | 0x0002 | Global flags | `0x02` Digital AGC, `0x04` Key Repeat, `0x20` SuperTrack. The other bits have no control; see "Bytes with no control" below (editor default `0x2F`; local radio downloads `0x3F` except one, see "Bytes with no control") | confirmed (named bits) |
 | 0x0006 | Backlight mode | 0 Normal, 1 Key Press, 2 Ignore, 3 Always On, 4 Stealth | confirmed |
 | 0x0007 | Backlight area / level / Dim LED / three options | bits 0-1 area (0 Both, 1 LCD Only, 2 Keypad Only); bits 2-3 level (0 Bright, 1 Dim, 2 Off); `0x10` Dim LED = Dim (clear = Bright); `0x20` Enable Radio ID Display; `0x40` Use Canadian Band Plan (also checked from the radio's own menu, PRO-652, 2026-12-03); `0x80` Use RadioID Alert Values | confirmed |
@@ -82,7 +82,7 @@ that changes a byte in `0x0000..0x06FA` **must recompute it**, or the scanner
 | 0x0057 | Battery type | 0 NiMH, 1 Alkaline (default), 2 NiCad | confirmed |
 | 0x0058-0x006F | Battery voltage thresholds | 12 x LE16 counts, three groups of four in the order NiMH, Alkaline, NiCad; within a group: Icon Off, Icon On, Blink Off, Blink On. Voltage = counts x ~0.008904 V (511 = 4.55 V). Defaults: NiMH 511/502/497/484, Alkaline 471/462/444/430, NiCad 502/493/480/466. The screen shows them read-only | structural (values match the on-screen table) |
 | 0x0070 | Quick Text 1..0 | 10 x (16 chars + `00`), stride 17 | structural |
-| 0x011A | LED color presets 0-7 | 8 x (R, G, B), stride 3; default black, red, yellow, green, aqua, blue, magenta, white at 00/FF | structural |
+| 0x011A | LED color presets 0-7 | 8 x (R, G, B), stride 3; default black, red, yellow, green, aqua, blue, magenta, white at 00/FF | confirmed (two changed presets showed on the scanner's LED) |
 | 0x0132 | Scan lists 1-20 | 20 x (16-char name, `00`, enable byte), stride 18; enable byte `01` = checked in EN | confirmed (enable byte of list 2 at 0x0155) |
 | 0x029A | Default scan list | 0 = none, 1-20, 21 Favorites, 22 Skywarn | confirmed |
 | 0x029B-0x0588 | Search/Sweeper lockout frequencies | a packed, ascending list of 3-byte LE entries in 625 Hz units (150.000 MHz = `80 A9 03`); unused space is zero and a zero entry ends the list. The editor sorts on add and compacts on delete. 750 bytes = 250 entries (capacity validated on a PRO-652). **Inside the checksummed area, so the checksum must be refreshed** | confirmed (add 4, delete 1) |
@@ -111,8 +111,8 @@ that changes a byte in `0x0000..0x06FA` **must recompute it**, or the scanner
 | 0x06D6 | Tune mode text, "Alternate Line 3 text" | dropdown Off `00`, RSSI `01`, ZeroMatic `02`, DSP `03` (`research/loose/31`, `32`); Reload Defaults leaves it alone | confirmed |
 | 0x06D7 | LCD blink On | 1-250 (default 50) | confirmed |
 | 0x06D8 | LCD blink Off | 1-250 (default 150) | confirmed |
-| 0x06D9 | LED blink On | 1-250 (default 5) | confirmed |
-| 0x06DA | LED blink Off | 1-250 (default 50) | confirmed |
+| 0x06D9 | LED blink On | 1-250 (default 5), in hundredths of a second | confirmed |
+| 0x06DA | LED blink Off | 1-250 (default 50), in hundredths of a second | confirmed |
 | 0x06DB | HD5 fade delay | LE16, default 2000 | confirmed |
 | 0x06DD | HD2 mute time | LE16, default 500 | confirmed |
 | 0x06DF-0x06E0 | HD2 qualify time, analog | LE16; default 75 | confirmed |
@@ -191,10 +191,13 @@ Dim/Bright; backlight area Both/LCD Only/Keypad Only; battery type
 NiMH/Alkaline/NiCad.
 
 Not tested: the exact editable ranges of check interval, channels per check,
-low battery alert, charge time and timeout (only a few steps were tried); the
-LED color preset bytes (matched structurally, no edit); scan list names; quick
-text edits; whether the LED color presets actually change the LED on the
-scanner (the owner could not check).
+low battery alert, charge time and timeout (only a few steps were tried); scan
+list names; quick text edits.
+
+The LED color presets and LED blink times were checked on a PRO-652 on
+2026-12-04 by reading the status replies while channels were received: changed
+presets set the color shown, and a flashing LED with blink times 5 and 50 was lit
+about 50 ms in every 550 ms (see protocol.md, "LED").
 
 ### How this was mapped (reproducible)
 
@@ -252,7 +255,7 @@ Fully mapped; +0x18 is the scanner-maintained hit count.
 | +0x15 | 1 | **Flags A**: 0x01 Priority, 0x02 Digital AGC, 0x04 Attenuator, bits3-4 Backlight (0 Off, 1 On, 2 Flash), 0x20 Lockout, 0x40 Delay enabled, 0x80 Audio Boost |
 | +0x16 | 1 | **Alert**: bits0-2 Alarm type, 0x08 LED Latch, bits4-6 LED color 0-7, 0x80 LED Flash |
 | +0x17 | 1 | Delay in 0.1 s units (0x0A = 1.0 s, 0xFA = 25.0 s). UI allows 0.5-25 s in 0.5 s steps |
-| +0x18 | 2 | **Hit count**, little-endian, incremented by the scanner each time the object becomes active (when Enable Hit Counts is on). Zero in all older images; a later download showed 224, 400, 64 and 32 on objects 0-3 (`E0 00`, `90 01`, `40 00`, `20 00`). Strong evidence from one download; not yet checked against a known number of hits. PSREdit500 shows the count in its channel and talkgroup editors with a Clear button; an edit keeps it, **Duplicate starts the copy at 0**, and Copy to another system keeps it (known counts in `research/loose/30`, saved back as `33`). Clear zeroes these two bytes and nothing else (`35`); the limit search editor has the same button. OpenPSR has it in every object editor and for the ticked rows of the Scanlist listing |
+| +0x18 | 2 | **Hit count**, little-endian, incremented by the scanner each time the object becomes active (when Enable Hit Counts is on). Zero in all older images; a later download showed 224, 400, 64 and 32 on objects 0-3 (`E0 00`, `90 01`, `40 00`, `20 00`). Strong evidence from one download; not yet checked against a known number of hits. PSREdit500 shows the count in its channel and talkgroup editors with a Clear button; an edit keeps it, **Duplicate starts the copy at 0**, and Copy to another system keeps it (known counts in `research/loose/30`, saved back as `33`). Clear zeroes these two bytes and nothing else (`35`); the limit search editor has the same button. OpenPSR has it in every object editor and for the checked rows of the Scanlist listing |
 | +0x1A | 3 | Frequency, little-endian, **units of 625 Hz** |
 | +0x1D | 1 | **Mode/squelch**: bits0-1 Mode (0 AM, 1 FM, 2 NFM, 3 AUTO), bits4-6 Squelch type (0 None, 1 CTCSS, 2 DCS, 3 P25 NAC, 4 Search), 0x80 Super Track |
 | +0x1E | 2 | Squelch value, little-endian: CTCSS = tone-list index (0 = Srch, 13 = 100.0, 24 = 146.2); DCS = code-list index (0 = Srch, 6 = 023); NAC = 12-bit NAC (0x293) |
@@ -313,7 +316,7 @@ diff):
 | +0x01..+0x03 | scan lists, as above |
 | +0x04 | Alpha tag, 16 chars; +0x14 `00` |
 | +0x15 | Flags A as conventional: `0x01` Priority, bits 3-4 backlight (1 On = `0x08`, 2 Flash = `0x10`; Flash seen), `0x20` Lockout, `0x40` Delay enabled, `0x80` Audio Boost. **Bit `0x02` is the object type** here instead of Digital AGC: `0` Talkgroup, `1` (`0x02`) **Private**. The editor's Object Type dropdown has only those two on every system type (Motorola, P25, EDACS, LTR), and a Private made with it, or an existing talkgroup switched to Private, wrote `0x42` / `0x40 -> 0x42` (`research/images/ranges/09_private.bin`, `10_edit_private.bin`); 138 objects in a real image use type 1 and none use 3. **Bit `0x04` is not part of the type.** PSREdit500 sets it whenever the LED color spinner in its talkgroup dialog is moved, on Talkgroup and Private alike, even if the spinner ends where it started (`40 00` -> `44 30` for color 3, `44 50` for color 5, `44 00` after up 3 and down 3; `research/loose/22` to `26`), and the next Apply that leaves the spinner alone clears it again (`research/loose/23`). That explains an early save with `0xF7` (`trunking/04_tgrp_edit`, reproduced byte for byte in `research/loose/10_replay`), which is why the codecs once used 3 for Private. Both codecs now read the type from bit `0x02` only and preserve bit `0x04` |
-| +0x16 | Alert, as conventional (alarm 0-7, `0x08` latch, bits 4-6 LED colour, `0x80` flash) |
+| +0x16 | Alert, as conventional (alarm 0-7, `0x08` latch, bits 4-6 LED color, `0x80` flash) |
 | +0x17 | Delay, 0.1 s units |
 | +0x18 | Hit count, LE16 (assumed as conventional) |
 | +0x1A | **Index of the system object (its head), LE16** (1841 = `31 07`) |
@@ -330,7 +333,7 @@ straddling two objects) are contiguous in R, not in the image.
 | R | Field |
 |---|---|
 | 0x00 | `02` (kind: system head) |
-| 0x01 | bits 0-2 **System Type**: 0 Motorola 800/900, 1 Motorola VHF/UHF, 2 P25 Manual, 3 P25 Auto, 4 EDACS Standard, 5 EDACS Narrow, 6 LTR. `0x08` Audio Boost. `0x10` LTR Auto-HR. Bits 5-6 **Multi Site Mode**: 0 Off, 1 (`0x20`) ROAM, 2 (`0x40`) STAT. `0x80` **EDACS Narrow Invert**: ticking the box on a new EDACS Narrow system changed this byte `05` -> `85` and nothing else (the editor enables the box for type 5 only; the codec keeps the bit for any type). An earlier note called the box a greyed mirror of type 5, which was wrong |
+| 0x01 | bits 0-2 **System Type**: 0 Motorola 800/900, 1 Motorola VHF/UHF, 2 P25 Manual, 3 P25 Auto, 4 EDACS Standard, 5 EDACS Narrow, 6 LTR. `0x08` Audio Boost. `0x10` LTR Auto-HR. Bits 5-6 **Multi Site Mode**: 0 Off, 1 (`0x20`) ROAM, 2 (`0x40`) STAT. `0x80` **EDACS Narrow Invert**: checking the box on a new EDACS Narrow system changed this byte `05` -> `85` and nothing else (the editor enables the box for type 5 only; the codec keeps the bit for any type). An earlier note called the box a grayed mirror of type 5, which was wrong |
 | 0x02 | Alpha tag, 16 chars, space padded |
 | 0x13 + 3(n-1) | **LCN n frequency, n = 1..32**, 3 bytes LE, units of 625 Hz (0x13..0x72) |
 | 0x73 | CC Dwell Time (x 100 ms), set 3 -> `03`. The editor's box is an editable combo and stored 9, 99, 100 and 200; 255 and 256 snapped to 200 (`research/images/ranges`), so its range is 0-200. The codec accepts any byte |
@@ -339,7 +342,7 @@ straddling two objects) are contiguous in R, not in the image.
 | 0x75 | ROAM threshold High (default 95). Range 0-99 in the editor (its spin box saturated at 99 and 0, stored as `63` and `00`); typed text is not committed, only spinning, and there is no Low < High rule (99/99 and 0/0 were stored) |
 | 0x76 | ROAM threshold Low (default 75), same range |
 | 0x137 (Motorola, last object +0x17) | Fleet map preset: 0 Type II, 1-16 = E1P1..E1P16, 17 Custom (E1P2 gave `02`, Custom `11`) |
-| 0x138..0x13F (Motorola) | Custom fleet map blocks B0..B7, one byte each: S00 = 0 ... S14 = 14 (the dropdown ends at S14). **The editor sets blocks in aligned groups:** size codes S12, S13 and S14 cover 2, 4 and all 8 blocks, so choosing one sets the whole group (S12: B0-B1, B2-B3, B4-B5 or B6-B7; S13: B0-B3 or B4-B7; S14: all eight); S11 and below change only their own block. Seen from a clean dialog (all S00): B0 or B1 = S12 gave B0,B1; B2 or B3 = S12 gave B2,B3; B2 = S13 gave B0-B3; B6 = S13 gave B4-B7; B4 = S14 gave all eight; B3 = S11 and B5 = S10 changed one block. A later edit that cuts across an earlier group leaves the rest of it as it was (B0=S13, B6=S12, B1=S12, B3=S5 gave `12 12 13 5 0 0 12 12`). That explains the earlier `0D 0D 0D 0D 0E 0E 0E 0E` (B0 = S13 over an all-S14 map). Re-checked from a clean dialog at every position: S12 on B0..B7, S13 on B0..B7 and S14 on B0..B7 each set exactly the aligned group above, and lowering a block inside a bigger group (from all-S14: B7, B3 or B4 = S00, B0 = S12) changes only that block or its S12 pair. Setting B6 = S12 over `13x4 14x4` gave `13x4 14 14 12 12` both when built in the dialog and when the values were loaded from a saved system. The earlier "extra changes" were an artefact of the probing keystrokes: the combo box applies every highlighted value as the keys move (End then Up is S14, then S13: the whole map is set to S14 and then a group to S13; End on a block that already holds S14 changes nothing). B6 = S12 reached by End, Up, Up over `13x4 14x4` gives `13x4 13 13 12 12`, which is the old observation. There are no unexplained block changes. Changing the preset resets the table to all S00. The web app applies the group rule (`setFleetBlock` in `core/src/radios/psr500/rules.ts`, `set_fleet_block` in `rules.py`); the codec, and the command line's JSON `apply`, store whatever bytes they are given |
+| 0x138..0x13F (Motorola) | Custom fleet map blocks B0..B7, one byte each: S00 = 0 ... S14 = 14 (the dropdown ends at S14). **The editor sets blocks in aligned groups:** size codes S12, S13 and S14 cover 2, 4 and all 8 blocks, so choosing one sets the whole group (S12: B0-B1, B2-B3, B4-B5 or B6-B7; S13: B0-B3 or B4-B7; S14: all eight); S11 and below change only their own block. Seen from a clean dialog (all S00): B0 or B1 = S12 gave B0,B1; B2 or B3 = S12 gave B2,B3; B2 = S13 gave B0-B3; B6 = S13 gave B4-B7; B4 = S14 gave all eight; B3 = S11 and B5 = S10 changed one block. A later edit that cuts across an earlier group leaves the rest of it as it was (B0=S13, B6=S12, B1=S12, B3=S5 gave `12 12 13 5 0 0 12 12`). That explains the earlier `0D 0D 0D 0D 0E 0E 0E 0E` (B0 = S13 over an all-S14 map). Re-checked from a clean dialog at every position: S12 on B0..B7, S13 on B0..B7 and S14 on B0..B7 each set exactly the aligned group above, and lowering a block inside a bigger group (from all-S14: B7, B3 or B4 = S00, B0 = S12) changes only that block or its S12 pair. Setting B6 = S12 over `13x4 14x4` gave `13x4 14 14 12 12` both when built in the dialog and when the values were loaded from a saved system. The earlier "extra changes" were an artifact of the probing keystrokes: the combo box applies every highlighted value as the keys move (End then Up is S14, then S13: the whole map is set to S14 and then a group to S13; End on a block that already holds S14 changes nothing). B6 = S12 reached by End, Up, Up over `13x4 14x4` gives `13x4 13 13 12 12`, which is the old observation. There are no unexplained block changes. Changing the preset resets the table to all S00. The web app applies the group rule (`setFleetBlock` in `core/src/radios/psr500/rules.ts`, `set_fleet_block` in `rules.py`); the codec, and the command line's JSON `apply`, store whatever bytes they are given |
 
 When the type changed to P25 Auto the Custom-table bit (`0x08` at R[0x74]) was
 cleared, and when it changed to EDACS/LTR the ROAM thresholds were zeroed, so
@@ -354,10 +357,10 @@ the codec leaves it alone on a type change. The frequencies of LCNs 1-5,
 the object straddling rule (a blank LCN is 0).
 
 **Which controls apply to which system type** (read from the TSYS Object Editor, which
-greys out the rest; OpenPSR follows it, `core/src/radios/psr500/rules.ts` and `rules.py`). Multi Site
+grays out the rest; OpenPSR follows it, `core/src/radios/psr500/rules.ts` and `rules.py`). Multi Site
 Mode: Motorola and P25 only. Trunking Tables: Motorola 800/900 any of Normal, Splinter,
-Custom; Motorola VHF/UHF Custom only (the others greyed); P25 Manual Normal or Custom
-(no Splinter); P25 Auto none (shows Normal, greyed); EDACS and LTR none. "Edit Tables"
+Custom; Motorola VHF/UHF Custom only (the others grayed); P25 Manual Normal or Custom
+(no Splinter); P25 Auto none (shows Normal, grayed); EDACS and LTR none. "Edit Tables"
 is enabled only when Custom is selected. Fleet map presets: Motorola 800/900 and VHF/UHF
 only; the eight custom blocks B0-B7 only when the preset is Custom. "EDACS Narrow Invert":
 EDACS Narrow only (R[1] bit `0x80`). "Auto-HR": LTR only. Frequencies (32 LCNs), the options
@@ -374,7 +377,7 @@ low 8 bits, so raw = `(A << 13) | (HH << 8) | UUU` (1234 = `0-04-210`; read from
 0x3FFF = `1-31-255`, 0xFFFF = `7-31-255`). The editor accepted every 16-bit raw value, even 65535.
 
 **Wildcards.** The talkgroup list's right-click menu has "Add Wildcard". It creates a talkgroup whose
-ID and Alpha Tag are fixed (greyed) as `WILDCARD`: the record is `01 01 00 00`, the tag `WILDCARD` padded
+ID and Alpha Tag are fixed (grayed) as `WILDCARD`: the record is `01 01 00 00`, the tag `WILDCARD` padded
 with spaces, `+0x15 = 0x40`, `+0x17 = 0x14`, the system link, and `+0x1C..+0x1F = FF FF FF 00`. A real
 image holds 49 such objects, 34 of type Talkgroup and 15 of type Private (`+0x15` bit `0x02`), with other
 tags. Only the `FF FF FF` ID marks a wildcard; the tag is not fixed in stored data. Both codecs
@@ -397,7 +400,7 @@ the web editor's "Add wildcard" button does the same.
   The codecs implement these three as `copyTalkgroups`, `moveTalkgroups` and `renumberTalkgroups` (Python
   `copy_talkgroups` etc.), replayed byte for byte against the saves; renumbering requires every target slot to be
   free, since what the editor does with an occupied one was not tried. The web editor has Copy to, Move to and
-  Renumber for the ticked talkgroups.
+  Renumber for the checked talkgroups.
 - **Delete Talkgroup** ("Delete 1 Talkgroup! Are you sure?"): the table entry becomes `FFFF` and the
   whole 32-byte slot is zeroed. A zeroed slot is also what a free slot looks like.
 - **Edit TSYS > Rebanding**: a one-time tool that moves the LCN frequencies in 866.0125-868.9875 MHz down
@@ -431,7 +434,7 @@ read from files exported by the editor (`research/csv/`, local only):
 **Check for Duplicates** (talkgroup menu), observed on a synthetic image (`research/dupes/`, local only): it looks
 at the current system only, and lists every talkgroup whose ID **and object type** match another's. Names and
 settings do not matter; a Private and a Group with one ID are not duplicates; wildcards are duplicates of each
-other; the same ID in another system is not counted. Each row has a Delete box; Apply deletes the ticked ones with
+other; the same ID in another system is not counted. Each row has a Delete box; Apply deletes the checked ones with
 the same bytes as an ordinary delete (the list behind did not refresh until the system was reselected). The web
 editor's "Find duplicates" and `openpsr duplicates` do the same (`core/src/radios/psr500/rules.ts`, `rules.py`).
 
@@ -443,7 +446,7 @@ paste adds new talkgroups from text and carries neither unmapped bytes nor (its 
 lists. The web editor's Cut and Copy keep the 32-byte records and Paste writes them into the lowest free slots
 with only the system link changed (`pasteTalkgroups` / `paste_talkgroups`; vector "paste a copied talkgroup
 record"); they also put tab-separated text on the system clipboard, and the import dialog takes pasted rows,
-recognising PSREdit500's nine columns.
+recognizing PSREdit500's nine columns.
 
 **Scanlist Listing and Object Search.** The "Scanlist Listing" tab shows every scannable object (not trunking
 systems): ID, Type (CONV, TGRP, SRCH, SWPR), Frequency (talkgroup ID; `GRP: WildCard!`; N/A for searches), Alpha
@@ -489,7 +492,7 @@ Replayed from the editor's own saves, the rules are:
   *type change* on an existing system, which keeps the head and takes new continuation objects
   from the lowest free slots, as described below.) The Search and Sweeper tabs have no
   Duplicate command in the editor, so duplicating those (copied to the two lowest free slots,
-  hit count zeroed) is our own behaviour.
+  hit count zeroed) is our own behavior.
 - **Deleting** an object sets its table entry to `FFFF` and zeroes its 32 bytes;
   deleting a system does that for every chain object and every talkgroup whose
   system index is the head.

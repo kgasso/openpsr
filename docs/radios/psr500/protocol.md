@@ -24,10 +24,125 @@ of the serial wire traffic. Clean-room only; see CONTRIBUTING.md.
 |---|---|---|
 | Get Status | `02 41 03 44` | `02 41 <16 bytes> 03 sum` |
 | Get LCD | `02 4C 03 4F` | `02 4C <64 LCD + 2 icon bytes> 03 sum` |
+| Send Key | `02 4B <key> 03 sum` | none |
+| Tune | `02 54 <freq, 4 bytes> <rx mode> 03 sum` | none |
 
-Status bytes: mode, sq, battL, battH, rssiL, rssiH, zmL, zmH, ledR, ledG, ledB,
-freq (4 bytes little-endian, in Hz), rxMode. The 64 LCD bytes are the screen's
-4 rows of 16 characters. Both validated on a PRO-652.
+The scanner answers these at any time; there is no mode to switch on first.
+
+## Remote control
+
+The commands, the status and icon bit meanings and the key codes are from GRE's
+published spec (Appendix A). "Seen" below means observed on a PRO-652 by
+recording replies while its keys were used, or by sending key presses to it
+(2026-12-04). Code: `remote.ts` and `remote.py`.
+
+### Status reply (16 bytes)
+
+| Bytes | Meaning |
+|---|---|
+| mode | Seen: 0 Tune, 1 Scan (also while stopped on a signal, and in Skywarn), 2 Manual, 3 Program and its menus, 4 Search, 5 Weather |
+| sq | bit 0 RF squelch, bit 1 unmuted, bit 2 digital voice (IMBE) detected, bit 3 HD2 (P25 control channel, or a CTCSS/DCS turn-off code), bit 4 CTCSS/DCS/NAC detected, bit 5 desktop model, bit 6 backlight dim (desktop). All but bit 3 seen |
+| battL, battH | battery reading, little-endian; battH bit 7 set on external power. Units unknown |
+| rssiL, rssiH | signal strength, units unknown. Seen about 145-195 with nothing received, typically 370 on a signal |
+| zmL, zmH | ZeroMatic reading, units unknown |
+| ledR, ledG, ledB | the color the LED is showing, all zero while it is dark; blue is on a shorter scale (see "LED") |
+| freq | 4 bytes little-endian, in Hz (validated) |
+| rxMode | meaning unknown (seen 1, and 0 throughout one recording in Program mode) |
+
+### LED
+
+The reply carries the color itself, so a program need not know which channel is
+active or read the memory. Red and green arrive as the channel's LED color preset
+stores them (0-255). Blue arrives as the stored value divided by 16 with the
+remainder dropped (0-15); `ledColor` / `led_color` multiplies it by 17, which keeps
+dark and full exact and is at most 15 off in between.
+
+Seen on a PRO-652 while channels were received (2026-12-04), the last two with
+presets changed for the purpose:
+
+| Preset (R, G, B) | Reply |
+|---|---|
+| 0, 0, 255 | 0, 0, 15 |
+| 255, 0, 255 | 255, 0, 15 |
+| 255, 255, 255 | 255, 255, 15 |
+| 40, 220, 200 | 40, 220, 12 |
+| 200, 100, 60 | 200, 100, 3 |
+
+The owner found that the changed colors looked fairly accurate on the LED itself.
+A channel set to flash shows in the replies: with LED blink times 5 and 50 it was
+lit for about 40-90 ms (one or two polls at about 25 a second) and dark for about
+470-520 ms. A single slow reply (about 190 ms seen once) could hide a flash. The
+color sometimes stayed on a little after a reception.
+
+**Not seen:** the other presets (red, yellow, green, aqua), a blue below 16 (it
+should arrive as 0), LED latch, alarm or weather alert colors, and any handheld.
+
+### Screen reply (66 bytes)
+
+The first 64 bytes are the screen's 4 rows of 16 characters (validated). Most are
+ASCII. Seen besides:
+
+| Byte | On the screen |
+|---|---|
+| `F6` | arrow pointing right (around "Scanning", and before titles such as "Paused") |
+| `F7` | arrow pointing left |
+| `CD` | small square: in the scanning screen's two rows of scan lists 1-20, a list that is not enabled |
+
+The bottom row holds the labels of F1, F2 and F3. **A cursor is not sent:** the
+scanner shows a blinking one while a frequency is typed in Tune, and nothing in
+either reply marks it.
+
+The two icon bytes (all seen except T):
+
+| Byte | Bits |
+|---|---|
+| first | 0-2 signal bars (0-5), 3 S, 4 battery on, 5 battery blinking |
+| second | 0 F, 1 G, 2 A, 3 T, 4 up arrow, 5 down arrow, 6 backlight on |
+
+On the glass they read F, T, G, A, S, signal bars, battery, up, down.
+
+### Send Key
+
+| Keys (desktop front panel) | Codes |
+|---|---|
+| 0 1 2 3 4 5 6 7 8 9 | 30 33 27 21 34 28 22 35 29 23 |
+| Up, Down, Left, Right, SEL | 7, 9, 14, 2, 8 |
+| F1, F2, F3 | 31, 25, 19 |
+| SCAN, MAN, SRCH, PROG, TUNE, WX | 15, 3, 10, 12, 16, 17 |
+| FUNC, PRI, FAV, ATT, L/OUT | 1, 11, 4, 26, 5 |
+| ENT, decimal point, PAUSE, CLR, DIM | 18, 24, 6, 36, 32 |
+
+The published table calls PROG, PAUSE, CLR and DIM "PGM", "PSE", "CL" and Light
+(the handheld's key). The 34 codes match the 34 keys on a PRO-652's front panel.
+The PSR-500 manual also gives `0xA0` (32 with bit 7) as holding the Light key.
+
+Seen: FUNC, DIM, MAN, SCAN and WX do what the keys do, and nothing is sent back.
+The effect showed in the replies within about 60 ms (FUNC, MAN, WX), 120 ms (DIM)
+and 170 ms (SCAN). FUNC lights the F icon and a second FUNC clears it. FUNC then
+WX (the function printed above WX) opened Skywarn and cleared F by itself, and
+SCAN went back to scanning. DIM goes bright, dim, off; the dim flag and the
+backlight icon bit followed each step. These keys were sent first by a test script
+and again through `openpsr key` and the Python library, which also sent only WX
+for FUNC+WX when F was already lit. **Not tried:** the other keys, holding a key,
+keys less than half a second apart. The owner later reported that the web app's
+Remote tab, which uses the TypeScript library, works well on the same model.
+
+Keys act as the scanner's own, so some change its programming.
+
+### Tune
+
+Not implemented and not tried: the pages read do not list the values of the rx
+mode byte.
+
+### Timing and other traffic
+
+Seen: a status reply typically in 14 ms (once 174 ms) and a screen reply in 23 ms,
+about 26 pairs a second back to back, no bad frames in some 10,000 pairs. The
+two are separate requests, so during fast changes they can be a step apart.
+
+With CCDump switched on (Appendix B of the manual) the scanner also sends control
+channel data unasked. Replies are found by their frame, which should skip it;
+this has not been tried.
 
 ## Memory download (radio to PC)
 
@@ -71,7 +186,7 @@ count, not a truncated transfer.
 - Our upload blocks are byte-identical to what PSREdit500 sends.
 - Full hardware round trip: backup, upload original image, read-back verify OK; PSREdit500 independently confirmed the restored channel.
 - Round trip with the Python CLI after the editor work (PRO-652, FTDI cable): two downloads were byte-identical; an image with one scan list renamed (13 bytes changed, checksum refreshed by the codec) wrote and read back identical; writing the original back and downloading again was byte-identical to the first download. Note: a download started within a second or two of the previous one found no data; waiting about 8 seconds fixed it (the scanner needs a moment after a transfer).
-- Web Serial round trip (Chrome, same PRO-652): read from radio, rename scan list 20, Write to radio (backup kept, confirm, write, read-back verified), then write the original back; a CLI download afterwards was byte-identical to the original image.
+- Web Serial round trip (Chrome, same PRO-652): read from radio, rename scan list 20, Write to radio (backup kept, confirm, write, read-back verified), then write the original back; a CLI download afterward was byte-identical to the original image.
 - Background tab (PRO-652, Chrome, Web Serial, 2026-12-02, reported by the owner): a read and a write both ran at the normal pace with the tab backgrounded and with the whole browser backgrounded, using the Web Worker timer and Web Lock in `web/src/shell/lib/transfer.ts`.
 - Larger write (PRO-652, CLI): an image differing in 326 bytes from the original (conventional, trunking Motorola and EDACS with talkgroups, limit and service search, sweeper, lockout list, Quick Text) wrote and read back identical; writing the original back and downloading again was byte-identical to the first download.
 - Objects created by OpenPSR (PRO-652, reported by the owner, 2026-12-04): the radio works correctly with them.
@@ -90,5 +205,5 @@ editor can be used to produce single-change files without the scanner.
 
 FTDI bulk-IN transfers carry 2 modem-status bytes (`01 60`) at the start of
 **every 64-byte USB packet**. Strip them (see `tools/stream.py`) before
-analysing captures. OUT transfers have no such header. This only matters for
+analyzing captures. OUT transfers have no such header. This only matters for
 capture analysis; serial APIs (including Web Serial) never show those bytes.

@@ -41,7 +41,7 @@ MAX_OBJECTS = min((OBJECT_BASE - IN_USE_TABLE) // 2,
 
 
 class ImageError(ValueError):
-    """The data is not a recognised scanner image."""
+    """The data is not a recognized scanner image."""
 
 
 class Image:
@@ -102,7 +102,7 @@ class Image:
     def used_indices(self) -> List[int]:
         return [n for n in range(MAX_OBJECTS) if self.in_use(n)]
 
-    def unrecognised_entries(self) -> List[int]:
+    def unrecognized_entries(self) -> List[int]:
         """Object table entries that are neither free, a conventional channel, nor
         part of a talkgroup, trunking system, search object or sweeper."""
         # The top four bits of an entry are the kind; kind 0 is only known as FF 0F.

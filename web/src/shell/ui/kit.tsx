@@ -21,6 +21,7 @@ export const Icon = {
   save: () => svg("M5 3h11l3 3v15H5z M8 3v5h7V3 M8 21v-7h8v7"),
   radio: () => svg("M4 9h16v11H4z M8 9l8-6 M8 14h2 M8 17h8"),
   write: () => svg("M12 20V6 M6 12l6-6 6 6 M5 20h14"),
+  remote: () => svg("M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M9 7h6 M9.5 12h.01 M14.5 12h.01 M9.5 16.5h.01 M14.5 16.5h.01"),
   install: () => svg("M12 3v12 M7 10l5 5 5-5 M5 20h14"),
   undo: () => svg("M9 14L4 9l5-5 M4 9h10a6 6 0 0 1 0 12h-3"),
   redo: () => svg("M15 14l5-5-5-5 M20 9H10a6 6 0 0 0 0 12h3"),
@@ -85,10 +86,12 @@ export function Button(props: {
   class?: string;
   type?: "button" | "submit";
   "aria-label"?: string;
+  /** for a button that shows what is open: true draws it as selected */
+  "aria-pressed"?: boolean;
 }) {
   const cls = ["btn", props.variant ?? "", props.small ? "small" : "", props.icon && !props.children ? "icon" : "", props.class ?? ""].join(" ").trim();
   return (
-    <button type={props.type ?? "button"} class={cls} onClick={props.onClick} disabled={props.disabled} title={props.title} aria-label={props["aria-label"]}>
+    <button type={props.type ?? "button"} class={cls} onClick={props.onClick} disabled={props.disabled} title={props.title} aria-label={props["aria-label"]} aria-pressed={props["aria-pressed"]}>
       {props.icon}
       {props.children}
     </button>
@@ -543,7 +546,7 @@ export function Segmented<T extends string>(props: {
 
 /**
  * `off` is the reason a section does not apply right now (shown instead of the note). Its controls are
- * then greyed out and cannot be used, but still show their values.
+ * then grayed out and cannot be used, but still show their values.
  */
 export function Section(props: { title: string; children: ComponentChildren; note?: ComponentChildren; class?: string; off?: string }) {
   return (

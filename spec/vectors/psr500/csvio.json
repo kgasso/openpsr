@@ -201,7 +201,7 @@
   },
   {
    "name": "unknown column",
-   "csv": "object,colour\n0,1\n",
+   "csv": "object,color\n0,1\n",
    "problems": [
     "unknown column"
    ]

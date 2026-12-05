@@ -27,6 +27,7 @@ from checks_vectors import checks  # noqa: E402
 from csvio_vectors import csvio  # noqa: E402
 from general_vectors import general  # noqa: E402
 from objects_vectors import objects  # noqa: E402
+from remote_vectors import remote  # noqa: E402
 from rules_vectors import rules_vectors  # noqa: E402
 from search_vectors import search  # noqa: E402
 from tgcsv_vectors import tgcsv_vectors  # noqa: E402
@@ -178,7 +179,7 @@ def main():
     for name, data in (("transport", frames()), ("conventional", conventional()),
                        ("general", general()), ("advanced", advanced()),
                        ("trunking", trunking()), ("objects", objects()),
-                       ("search", search()), ("checks", checks()), ("csvio", csvio()), ("rules", rules_vectors()), ("tgcsv", tgcsv_vectors())):
+                       ("search", search()), ("checks", checks()), ("csvio", csvio()), ("rules", rules_vectors()), ("tgcsv", tgcsv_vectors()), ("remote", remote())):
         (OUT / f"{name}.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         print("wrote", OUT / f"{name}.json")
 

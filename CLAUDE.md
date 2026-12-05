@@ -4,7 +4,7 @@ Open-source (GPL-3.0-or-later) programming tool for GRE PSR-500-family
 scanners; only the RadioShack PRO-652 is validated. The product is a **web app
 using the Web Serial API (Chromium-only for v1)**. Read
 docs/radios/psr500/protocol.md and memory-map.md before touching codec or
-transport code; docs/radios/README.md says how radio types are organised.
+transport code; docs/radios/README.md says how radio types are organized.
 
 ## Ground rules
 
@@ -13,11 +13,11 @@ transport code; docs/radios/README.md says how radio types are organised.
   diffs of memory images after one known change. Code (comments, names, tests) describes what was observed
   without naming other programs, except where user-facing text states file or paste compatibility; the docs
   record how things were learned.
-- **Writes go through `safeUpload`, are backed up and read back unless the user opts out of either.** `safeUpload` (core/src/shared/upload.ts; takes the radio definition; Python: `safe_upload` in openpsr/upload.py, which `openpsr upload` uses): refuse unknown or broken images (the definition's `writeBlockers` / `write_blockers`), backup (the caller must persist it or the upload aborts), write, read-back verify (on by default; `verify: false` is an explicit user choice and gives the status `unverified`). The backup is the default and the web dialog asks each time (remembered, on by default); skipping it needs an explicit `skipBackup: true` from a user choice, and a caller that passes neither is refused. The read-back is the only proof the radio kept the data (the upload protocol has no acks), so it is on by default and the web dialog remembers the user's choice like the backup's; a caller that turns it off must say so and must not report the write as verified. Never run download/upload against real hardware unless the user asks.
+- **Writes go through `safeUpload`, are backed up and read back unless the user opts out of either.** `safeUpload` (core/src/shared/upload.ts; takes the radio definition; Python: `safe_upload` in openpsr/upload.py, which `openpsr upload` uses): refuse unknown or broken images (the definition's `writeBlockers` / `write_blockers`), backup (the caller must persist it or the upload aborts), write, read-back verify (on by default; `verify: false` is an explicit user choice and gives the status `unverified`). The backup is the default and the web dialog asks each time (remembered, on by default); skipping it needs an explicit `skipBackup: true` from a user choice, and a caller that passes neither is refused. The read-back is the only proof the radio kept the data (the upload protocol has no acks), so it is on by default and the web dialog remembers the user's choice like the backup's; a caller that turns it off must say so and must not report the write as verified. Never run download/upload or send key presses to real hardware unless the user asks.
 - **Preserve unknown bytes.** Records are edited in place over the original
   bytes (`encodeConventional(rec, base)`); decode then encode must be
   byte-identical.
-- **Never assume compatibility.** Refuse/warn on unrecognised image size/header
+- **Never assume compatibility.** Refuse/warn on unrecognized image size/header
   (signature = bytes 0-1 only; byte 2 and others are settings). There is no model
   selection (the owner's decision, 2026-12-04: the ten models share one layout in
   the editor's files, and the choice changed nothing in a transfer). Before a
@@ -47,7 +47,7 @@ commands import psr500 directly (listed in docs/radios/README.md).
   (safeUpload), `csv.ts` (delimited text), `webserial.ts` (the only browser-specific file);
   `src/radios/index.ts` lists the types. `src/radios/psr500/`
   (`@openpsr/core/psr500`): `radio.ts` (the definition),
-  `transport.ts` (frames, blocks), `conventional.ts` (32-byte record codec),
+  `transport.ts` (frames, blocks, status and screen requests), `remote.ts` (key presses and what the replies mean; vectors remote.json), `conventional.ts` (32-byte record codec),
   `general.ts` (General Configuration codec + checksum), `checks.ts` (image faults that block a write; vectors checks.json), `csvio.ts` (channel CSV: change, add, delete) and `tgcsv.ts` (talkgroup CSV), `rules.ts` (what an editor does beyond the bytes: table choice per system type, fleet map blocks, table presets, duplicates; the codecs do not apply these themselves; all three with vectors), `advanced.ts`
   (Weather/Advanced tab: WX, timers, ZeroMatic, SAME entries; same edit-in-place
   contract), `trunking.ts` (trunking systems and talkgroups; works on the whole
@@ -57,8 +57,8 @@ commands import psr500 directly (listed in docs/radios/README.md).
 - `web/` Vite + Preact app (TSX, no other UI dependency); uses core via the npm workspace. `src/App.tsx` composes the two halves.
   `src/shell/`: `lib/` is DOM-free apart from `transfer.ts` (worker timer + Web Lock for transfers) and `useStore.ts` (`store.ts` undo/redo image store, `radio.ts` the one radio type, `numbers.ts`); `ui/kit.tsx` is the
   field/modal/table kit (fields return codec errors instead of throwing); `ui/` also has the read, write and backup dialogs.
-  `src/radios/psr500/`: `tabs/` one file per tab, `lib/` DOM-free helpers (`format.ts`, `problems.ts`, `clipboard.ts` for talkgroup cut/copy, `listing.ts` for the Scanlist listing and object search), `ui/`.
-  Tests in `web/test/`. `src/styles/tokens.css` holds all colours (light/dark). Every change goes through `store.edit()` so the codec validates it.
+  `src/radios/psr500/`: `tabs/` one file per tab, `lib/` DOM-free helpers (`format.ts`, `problems.ts`, `clipboard.ts` for talkgroup cut/copy, `listing.ts` for the Scanlist listing and object search, `remoteSession.ts` the Remote tab's polling and key queue, `lcdFont.ts` the screen font), `ui/` (`ui/remote/` the desktop and handheld front panels; colors `--sc-*` in tokens.css). The Remote tab needs no image, owns the serial port while connected and lets go for Read and Write.
+  Tests in `web/test/`. `src/styles/tokens.css` holds all colors (light/dark). Every change goes through `store.edit()` so the codec validates it.
   **Nothing saves while a field is invalid:** fields keep the refused text and report to a `Validity` form (`shell/lib/validity.ts`);
   dialogs use `SubmitButton` for their saving button, and `App.tsx` holds back Save, Write and tab changes for the open tab.
   Offline use: `public/manifest.webmanifest`, `pwa/sw.js` (hand-written service worker; `pwa/plugin.ts` writes it
@@ -67,12 +67,12 @@ commands import psr500 directly (listed in docs/radios/README.md).
   `src/shell/lib/updates.ts` + `src/shell/pwa.ts` + `src/shell/ui/UpdateNotice.tsx`; the header's Install app button is
   `src/shell/lib/install.ts` + `src/shell/ui/InstallButton.tsx` (built app only). **A new version never reloads a page by
   itself**: no `skipWaiting` on install; the user chooses, and not during a transfer (`transferRunning()`).
-  The theme colour in the manifest, `index.html` and the icons is a literal copy of the light accent
+  The theme color in the manifest, `index.html` and the icons is a literal copy of the light accent
 - `spec/vectors/psr500/*.json` shared contract; generated by `python/tools/psr500/gen_vectors.py`
   (hand-written known answers plus codec-generated fuzz). Both the TS and Python
   implementations must pass them. Change a codec rule: update the generator,
   regenerate, make every implementation pass.
-- `python/` reference implementation + `openpsr` CLI (test oracle): `openpsr/link.py`, `openpsr/upload.py` and `openpsr/radios/base.py` shared, codecs in `openpsr/radios/psr500/` (with `csvio.py`, `tgcsv.py`, `rules.py` mirroring the TypeScript and `config.py` for the JSON dump/apply); the CLI is `cli.py` (scanner commands, listings via `show.py`) plus `commands.py` (editing commands: input never modified, output always a new file); `python/tools/psr500/general_vectors.py` `advanced_vectors.py` `trunking_vectors.py` and `search_vectors.py` build the General, Weather/Advanced, trunking and search/sweeper/lockout vectors from the hand-built `general_header()`/`advanced_header()`/
+- `python/` reference implementation + `openpsr` CLI (test oracle): `openpsr/link.py`, `openpsr/upload.py` and `openpsr/radios/base.py` shared, codecs in `openpsr/radios/psr500/` (with `remote.py`, `csvio.py`, `tgcsv.py`, `rules.py` mirroring the TypeScript and `config.py` for the JSON dump/apply); the CLI is `cli.py` (scanner commands, listings via `show.py`) plus `commands.py` (editing commands: input never modified, output always a new file); `python/tools/psr500/general_vectors.py` `advanced_vectors.py` `trunking_vectors.py` and `search_vectors.py` build the General, Weather/Advanced, trunking and search/sweeper/lockout vectors from the hand-built `general_header()`/`advanced_header()`/
   `build_trunk_scene()` in tests/synthetic.py (trunking scenes are sparse: table entries plus objects)
 - `docs/radios/` protocol and memory-map notes per radio type; `docs/web-app.md`, `docs/cli.md` and `docs/cable.md` are the user guides (keep them in step with the UI and CLI; `docs/images/` screenshots use made-up data only); `docs/cli-parity.md` compares the CLI with the web app (update it when either gains a feature)
 - `tools/` USB-capture parsers and the original probe prototype
@@ -108,7 +108,7 @@ Before a pull request:
 - `npm run typecheck`, `npm test`, `npm run build` and `pytest` (in `python/`) pass.
   Tests that need private scanner images skip without them.
 - Codec rule changed: update the generator, regenerate and commit the vectors.
-- Web or CLI behaviour changed: update docs/web-app.md, docs/cli.md and docs/cli-parity.md.
+- Web or CLI behavior changed: update docs/web-app.md, docs/cli.md and docs/cli-parity.md.
 - New source files start with the SPDX license line. Python must stay 3.9 compatible.
 - Say what was tried on a scanner (model, firmware, tool), or that nothing was.
   Never write "validated" or "confirmed" for something that was not tried.
@@ -118,13 +118,13 @@ Before a pull request:
 ## Known gaps
 
 - The web UI edits every mapped setting (General, Scan lists, Weather, Advanced, conventional channels, trunking systems and talkgroups, search objects, sweepers and the lockout list) with undo/redo, but
-  **Write to radio is enabled** (WriteDialog: safeUpload; the backup is optional, on by default, kept in IndexedDB and downloaded as a file; then a confirm step showing the changed-byte count, write, read-back). Verified on a PRO-652 through the Python CLI and through Chrome/Web Serial (a one-name change written and verified, then the original written back; a CLI download afterwards was byte-identical to the original). A larger edit (326 bytes: 4 channels, 2 trunking systems with 3 talkgroups, a limit and a service search, a sweeper, 2 lockouts, a Quick Text change) also wrote and verified through the CLI and the original was restored byte-identically. The owner reported on 2026-12-04 that the radio works correctly with objects OpenPSR created.
+  **Write to radio is enabled** (WriteDialog: safeUpload; the backup is optional, on by default, kept in IndexedDB and downloaded as a file; then a confirm step showing the changed-byte count, write, read-back). Verified on a PRO-652 through the Python CLI and through Chrome/Web Serial (a one-name change written and verified, then the original written back; a CLI download afterward was byte-identical to the original). A larger edit (326 bytes: 4 channels, 2 trunking systems with 3 talkgroups, a limit and a service search, a sweeper, 2 lockouts, a Quick Text change) also wrote and verified through the CLI and the original was restored byte-identically. The owner reported on 2026-12-04 that the radio works correctly with objects OpenPSR created.
   Add/duplicate/delete work for channels, talkgroups, systems, search objects and sweepers. The owner reported on 2026-12-04 having tested the web UI
   fairly extensively on multiple PRO-652 scanners. Layout at phone width, offline use and the update prompt were checked only in the in-app browser; installing the app from Chrome or Edge has not been tried.
 - The CLI's editing commands (add/delete/duplicate, talkgroup copy/move/renumber and CSV, preset, dump/apply, channel CSV add/delete): an image built with them was written to a PRO-652, read back identical and restored (2026-12-04); The owner then reported (2026-12-04) that the scanner behaves correctly with objects made by those commands, and that a channel CSV import written from the browser works.
 - Trunking: systems, talkgroups and the custom frequency tables are mapped; the
   codec preserves everything unmapped; add, duplicate and delete are implemented from
-  the editor's behaviour (docs/radios/psr500/memory-map.md).
+  the editor's behavior (docs/radios/psr500/memory-map.md).
   Talkgroup IDs are raw LE16 (EDACS AFS, LTR formats are display only).
 - General Configuration: a few bytes with no editor control, meaning unknown (docs/radios/psr500/memory-map.md);
   editable ranges of some numeric fields are untested. Weather/Advanced: field widths
@@ -134,4 +134,5 @@ Before a pull request:
 - Background tabs: browsers clamp `setTimeout` to ~1 s in a hidden tab, which stretched the per-block upload pacing. Transfers now take their sleeps from a Web Worker timer and hold a Web Lock (`web/src/shell/lib/transfer.ts`); the worker timer is unit-tested, and the owner confirmed on a PRO-652 that a read and a write run at the normal pace with the tab in the background and with the whole browser in the background (Chrome).
 - Search/sweeper: mapped from PSREdit500 saves (docs/radios/psr500/memory-map.md). The lockout list's capacity of 250 is validated on a PRO-652. Not probed: the meaning of a few constant bytes (preserved). The service-search frequencies are the editor's own band plans, not stored.
 - CTCSS and DCS lists were read from the editor's dropdowns and the owner has validated both in full; the scanners do not support inverted DCS codes. Alarm types 0-7 are confirmed.
+- Remote control (docs/radios/psr500/protocol.md, "Remote control"): library, CLI (`status`, `lcd`, `key`) and the web app's Remote tab. On a PRO-652 (2026-12-04) status and screen replies were recorded, and the keys FUNC, DIM, MAN, SCAN, WX and FUNC+WX worked through `openpsr key` and the Python library (`status` and `lcd` too). The LED color in status replies was matched against the color presets, factory and changed (blue arrives divided by 16; red, yellow, green, aqua and LED latch not seen). The owner reported (2026-12-04) that the Remote tab, and so the TypeScript library, works well on a PRO-652; no handheld has been tried, and the handheld panel's key symbol is only assumed to be keypad lock (FUNC then Light). Other keys, holding a key, fast key sequences and Tune are untried (Tune is not implemented).
 - See docs/radios/psr500/memory-map.md "Not yet mapped" for decoding work.

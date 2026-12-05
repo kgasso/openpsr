@@ -10,7 +10,7 @@ const OUT = new URL("../public/icons/", import.meta.url);
 const TEAL = [0x0f, 0x76, 0x6e];
 const WHITE = [0xff, 0xff, 0xff];
 
-// The mark, in a 32 x 32 box. Its visual centre is (16, 19).
+// The mark, in a 32 x 32 box. Its visual center is (16, 19).
 const HALF = 1.1; // half the stroke width
 const ARCS = [10, 6]; // upper half circles around (16, 20)
 const DOT = 1.8 + HALF;

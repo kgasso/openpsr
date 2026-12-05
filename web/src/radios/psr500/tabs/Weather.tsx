@@ -26,7 +26,7 @@ export function Weather() {
             <Check key={i} label={`${i + 1}  ${WX_FREQS[i]}`} hint={undefined} checked={on} onChange={(v) => edit(`WX ${i + 1} attenuation`, (c) => ({ ...c, wxAttenuation: c.wxAttenuation.map((x, k) => (k === i ? v : x)) }))} />
           ))}
         </div>
-        <p class="small muted">Tick a channel to attenuate it.</p>
+        <p class="small muted">Check a channel to attenuate it.</p>
         <div class="form-grid">
           <Select
             label="Priority channel"

@@ -68,6 +68,16 @@ export class FakeScanner implements SerialLink {
   writes: Uint8Array[] = [];
   /** applied to memory after an upload, to simulate a bad write */
   postWriteCorruption?: (m: Uint8Array) => void;
+  /** key codes received */
+  keys: number[] = [];
+  /** for each key received, whether the F icon was lit at that moment */
+  keySawFunc: boolean[] = [];
+  funcLit = false;
+  /** receive keys but do nothing with them */
+  ignoreKeys = false;
+  /** screen requests answered before a pressed FUNC lights the F icon */
+  funcDelay = 0;
+  private funcPending: number | null = null;
 
   private tx: Uint8Array = new Uint8Array();
   private mode: "send" | "recv" | null = null;
@@ -88,6 +98,20 @@ export class FakeScanner implements SerialLink {
       if (this.readyForUpload) this.tx = concat(this.tx, Uint8Array.of(BYTE_E));
     } else if (hex === toHex(frame(0x41))) {
       this.tx = concat(this.tx, frame(0x41, new Uint8Array(16)));
+    } else if (hex === toHex(frame(0x4c))) {
+      if (this.funcPending !== null && this.funcPending-- <= 0) {
+        this.funcLit = true;
+        this.funcPending = null;
+      }
+      const screen = new Uint8Array(66).fill(0x20, 0, 64);
+      screen[65] = this.funcLit ? 0x41 : 0x40;
+      this.tx = concat(this.tx, frame(0x4c, screen));
+    } else if (data.length === 5 && data[1] === 0x4b) {
+      this.keys.push(data[2]!);
+      this.keySawFunc.push(this.funcLit);
+      if (this.ignoreKeys) return;
+      if (data[2] === 1 && !this.funcLit) this.funcPending = this.funcDelay;
+      else this.funcLit = false;
     } else if (data.length === 1 && data[0] === BYTE_E && this.mode === "send") {
       const blocks = buildBlocks(this.memory);
       if (this.failBlock !== null) {

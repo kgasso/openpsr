@@ -11,7 +11,7 @@ Same rules as core/src/radios/psr500/objects.ts, observed in saved images byte f
   deletes its talkgroups.
 
 Every function returns new bytes and never changes its input. Duplicating a search object or
-sweeper has no observed behaviour to follow; it copies the chain to
+sweeper has no observed behavior to follow; it copies the chain to
 the two lowest free slots.
 """
 from __future__ import annotations
@@ -399,7 +399,7 @@ def _duplicate_chain(image, head: int, kind: int) -> Tuple[bytes, int]:
 
 
 def duplicate_search_object(image, head: int) -> Tuple[bytes, int]:
-    """A copy (hit count 0) in the two lowest free slots; there is no observed behaviour to compare with."""
+    """A copy (hit count 0) in the two lowest free slots; there is no observed behavior to compare with."""
     return _duplicate_chain(image, head, KIND_SEARCH)
 
 

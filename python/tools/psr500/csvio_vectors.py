@@ -82,7 +82,7 @@ def csvio():
         ],
         bad=[
             bad("no object column", lines("tag", "X"), "'object' column"),
-            bad("unknown column", lines("object,colour", "0,1"), "unknown column"),
+            bad("unknown column", lines("object,color", "0,1"), "unknown column"),
             bad("channel that is not there", lines("object,tag", "99,X"), "not in use"),
             bad("object twice", lines("object,tag", "0,X", "0,Y"), "twice"),
             bad("bad object number", lines("object,tag", "zero,X"), "bad object"),

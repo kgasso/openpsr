@@ -77,7 +77,7 @@ describe("talkgroup clipboard", () => {
     expect(start.header).toBe(true);
     expect(buildTalkgroupRows(rows.slice(1), start.mapping, { systemType: 3 })[0]!.patch).toMatchObject({ talkgroupId: 100, tag: "ALPHA" });
   });
-  it("recognises the columns of a copied list that has no header", () => {
+  it("recognizes the columns of a copied list that has no header", () => {
     const row = ["0004", "100", "Pvt", "ALPHA", "2.0", "", "Yes", "1---------------------", "0"];
     expect(headerlessCopyMapping(row)).toEqual([null, "id", "type", "tag", "delay", "priority", "lockout", "lists", null]);
     const start = initialMapping([row]);

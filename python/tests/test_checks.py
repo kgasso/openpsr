@@ -77,10 +77,10 @@ def test_backs_up_writes_and_verifies():
     assert r.changed_bytes > 0 and phases == ["backup", "write", "verify"]
 
 
-def test_writes_nothing_when_unchanged_cancelled_or_the_backup_fails():
+def test_writes_nothing_when_unchanged_canceled_or_the_backup_fails():
     scanner = Scanner(OLD)
     assert run(scanner, image=OLD).status == "unchanged"
-    assert run(scanner, confirm=lambda n: False).status == "cancelled"
+    assert run(scanner, confirm=lambda n: False).status == "canceled"
 
     def full(backup):
         raise OSError("disk full")

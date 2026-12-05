@@ -12,7 +12,7 @@ import { type CustomTable, CUSTOM_TABLE_COUNT, type Talkgroup, type TrunkSystem 
 /**
  * Which parts of a trunking system apply to each system type.
  *
- * Found by observation (clean-room: only which controls are enabled or greyed out for each type).
+ * Found by observation (clean-room: only which controls are enabled or grayed out for each type).
  * Types are the indices of SYSTEM_TYPES: 0 Motorola 800/900, 1 Motorola VHF/UHF, 2 P25 Manual,
  * 3 P25 Auto, 4 EDACS Standard, 5 EDACS Narrow, 6 LTR.
  *

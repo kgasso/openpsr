@@ -28,7 +28,7 @@ const PHASE_TEXT: Record<Phase, string> = {
  * Write the working image to the scanner through safeUpload: the image is validated, the scanner's
  * own memory is read and kept first if you ask for a backup (the default; if keeping it fails,
  * nothing is written), you confirm, it is written, and the scanner is read back and compared (also
- * on by default). The upload protocol has no acknowledgements, so the read-back is the only proof
+ * on by default). The upload protocol has no acknowledgments, so the read-back is the only proof
  * that the scanner kept what it was sent; both steps can be turned off here, and the choice is
  * remembered.
  */
@@ -92,7 +92,7 @@ export function WriteDialog(props: { onClose: () => void }) {
           : { ...common, skipBackup: true },
       );
       setResult(res);
-      log(res.message, res.status === "verified" || res.status === "unchanged" || res.status === "cancelled" ? "ok" : res.status === "unverified" ? "" : "err");
+      log(res.message, res.status === "verified" || res.status === "unchanged" || res.status === "canceled" ? "ok" : res.status === "unverified" ? "" : "err");
       setPhase("finished");
     } catch (e) {
       const msg = (e as Error).message;
@@ -184,7 +184,7 @@ export function WriteDialog(props: { onClose: () => void }) {
               }}
             />
             <span class="text">
-              <span>Read the scanner back afterwards to check it</span>
+              <span>Read the scanner back afterward to check it</span>
               <span class="hint">About 8 seconds. Recommended: the scanner does not acknowledge a write, so this is the only proof it kept the data. Your choice is remembered.</span>
             </span>
           </label>

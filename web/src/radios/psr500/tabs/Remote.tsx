@@ -1,0 +1,206 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { type SerialLink, type WebSerialLike, openWebSerial } from "@openpsr/core";
+import { type KeyName, describeIcons, lightState } from "@openpsr/core/psr500";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { radio } from "../../../shell/lib/radio";
+import { Button, Segmented, toast } from "../../../shell/ui/kit";
+import { textBytes } from "../lib/lcdFont";
+import { type RemoteSnapshot, RemoteSession } from "../lib/remoteSession";
+import { DesktopPanel } from "../ui/remote/DesktopPanel";
+import { HandheldPanel } from "../ui/remote/HandheldPanel";
+import type { ScreenView } from "../ui/remote/parts";
+
+type Panel = "desktop" | "handheld";
+type Choice = "auto" | Panel;
+
+const CHOICE_PREF = "openpsr-remote-panel";
+const DETECTED_PREF = "openpsr-remote-detected";
+
+const MODE_TEXT = { tune: "Tune", scan: "Scanning", manual: "Manual", program: "Program", search: "Search", wx: "Weather" } as const;
+
+const NOT_CONNECTED: ScreenView = {
+  bytes: textBytes(["", " Not connected", "", ""]),
+  icons: describeIcons([0, 0]),
+  light: "off",
+};
+
+const stored = <T extends string>(key: string, values: readonly T[]): T | null => {
+  const v = localStorage.getItem(key);
+  return values.includes(v as T) ? (v as T) : null;
+};
+
+/**
+ * The scanner's screen and keys over the cable. Nothing here reads or writes its
+ * memory. `suspended` is true while something else needs the serial port: the
+ * connection is dropped then, and the user connects again afterward.
+ */
+export function Remote(props: { suspended: boolean }) {
+  const serial = (navigator as unknown as { serial?: WebSerialLike }).serial;
+  const [phase, setPhase] = useState<"off" | "connecting" | "on">("off");
+  const [snapshot, setSnapshot] = useState<RemoteSnapshot | null>(null);
+  const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+  const [choice, setChoice] = useState<Choice>(() => stored(CHOICE_PREF, ["auto", "desktop", "handheld"]) ?? "auto");
+  const [detected, setDetected] = useState<Panel | null>(() => stored(DETECTED_PREF, ["desktop", "handheld"]));
+  const session = useRef<RemoteSession | null>(null);
+  /** bumped to abandon a connection that is still being made */
+  const attempt = useRef(0);
+
+  async function disconnect(why?: string) {
+    attempt.current++;
+    const s = session.current;
+    session.current = null;
+    setPhase("off");
+    setSnapshot(null);
+    setMessage(why ? { text: why } : null);
+    await s?.stop();
+  }
+
+  async function connect() {
+    if (!serial || props.suspended) return;
+    const mine = ++attempt.current;
+    const abandoned = () => mine !== attempt.current;
+    let link: SerialLink | null = null;
+    setPhase("connecting");
+    setMessage(null);
+    try {
+      const port = await serial.requestPort();
+      if (abandoned()) return;
+      link = await openWebSerial(port, radio.serial);
+      const answered = !abandoned() && (await radio.isResponding(link));
+      if (abandoned()) return;
+      if (!answered) {
+        setPhase("off");
+        setMessage({ text: "The scanner did not answer. Check the crossover cable (scanner tip = TX, ring = RX) and that it is on.", error: true });
+        return;
+      }
+      const lost = (text: string) => {
+        if (abandoned()) return;
+        session.current = null;
+        setPhase("off");
+        setSnapshot(null);
+        setMessage({ text, error: true });
+      };
+      session.current = new RemoteSession(link, { onUpdate: (s) => !abandoned() && setSnapshot(s), onNotice: (m) => toast(m, "error"), onLost: lost });
+      link = null; // the session closes it
+      setPhase("on");
+    } catch (e) {
+      if (abandoned()) return;
+      const msg = (e as Error).message;
+      setPhase("off");
+      setMessage(/No port selected|NotFound|cancel/i.test(msg) ? { text: "No port was chosen." } : { text: `Could not connect: ${msg}`, error: true });
+    } finally {
+      try {
+        await link?.close();
+      } catch {
+        /* already closed */
+      }
+    }
+  }
+
+  // Leaving the tab lets go of the port.
+  useEffect(
+    () => () => {
+      attempt.current++;
+      void session.current?.stop();
+      session.current = null;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (props.suspended && (session.current || phase === "connecting")) void disconnect("Disconnected so that the scanner can be read or written. Connect again when that is done.");
+  }, [props.suspended]);
+
+  const status = snapshot?.status ?? null;
+  useEffect(() => {
+    if (!status) return;
+    const found: Panel = status.desktop ? "desktop" : "handheld";
+    localStorage.setItem(DETECTED_PREF, found);
+    setDetected(found);
+  }, [status?.desktop]);
+
+  const panel: Panel = choice === "auto" ? (detected ?? "desktop") : choice;
+
+  function press(key: KeyName, func?: boolean) {
+    if (!session.current) return setMessage({ text: "Connect to the scanner first." });
+    session.current.press(key, func);
+  }
+
+  let screen = NOT_CONNECTED;
+  if (snapshot?.lcd && status) {
+    const icons = describeIcons(snapshot.lcd.icons);
+    screen = { bytes: snapshot.lcd.bytes, icons, light: lightState(status, icons) };
+  }
+  const led = status && status.led.some((v) => v > 0) ? status.led : null;
+  const stale = phase === "on" && snapshot !== null && !snapshot.answering;
+
+  const state =
+    phase === "connecting"
+      ? "Connecting…"
+      : phase === "off"
+        ? "Not connected"
+        : stale
+          ? "The scanner is not answering. The picture is old."
+          : status
+            ? `Connected · ${status.mode ? MODE_TEXT[status.mode] : "Unknown mode"} · ${(status.frequencyHz / 1e6).toFixed(6)} MHz · ${status.unmuted ? "audio on" : "quiet"}`
+            : "Connected";
+
+  const Face = panel === "handheld" ? HandheldPanel : DesktopPanel;
+
+  return (
+    <>
+      <header>
+        <div class="grow">
+          <h2>Remote control</h2>
+          <p>See the scanner's screen and press its keys over the cable. Nothing here reads or writes its memory.</p>
+        </div>
+      </header>
+
+      {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge or Opera on a computer.</div> : null}
+
+      <div class="remote-bar">
+        {phase === "on" ? (
+          <Button onClick={() => void disconnect()}>Disconnect</Button>
+        ) : (
+          <Button variant="primary" onClick={() => void connect()} disabled={!serial || phase === "connecting" || props.suspended}>
+            Connect
+          </Button>
+        )}
+        <Segmented<Choice>
+          label="Front panel"
+          value={choice}
+          options={[
+            { value: "auto", label: "Automatic" },
+            { value: "desktop", label: "Desktop" },
+            { value: "handheld", label: "Handheld" },
+          ]}
+          onChange={(v) => (localStorage.setItem(CHOICE_PREF, v), setChoice(v))}
+        />
+        <p class={`remote-state ${phase === "on" && !stale ? "on" : ""}`}>{state}</p>
+      </div>
+
+      {message ? (
+        <div class={`banner ${message.error ? "error" : ""}`} role="status">
+          <div class="body">{message.text}</div>
+        </div>
+      ) : null}
+
+      <div class={`remote-face ${panel} ${stale ? "stale" : ""}`}>
+        <Face screen={screen} led={led} onKey={press} />
+      </div>
+
+      <ul class="remote-notes small muted">
+        <li>
+          <strong>Keys act like the scanner's own.</strong> Some change its programming (for example L/OUT, PRI, ATT, or anything under {panel === "handheld" ? "PGM" : "PROG"}), with no backup and no
+          undo.
+        </li>
+        <li>The symbols and words printed beside some keys can be pressed too: FUNC is sent, and the key only once the screen shows F.</li>
+        <li>The scanner does not send the blinking cursor it draws while you type, and volume and squelch cannot be set from here.</li>
+        <li>
+          On a PRO-652, FUNC, DIM, MAN, SCAN, WX and Skywarn have been checked one by one. The other keys have not
+          {panel === "handheld" ? ", and no handheld scanner has been tried at all" : ""}.
+        </li>
+      </ul>
+    </>
+  );
+}

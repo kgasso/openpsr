@@ -46,7 +46,7 @@ def checks():
     cases = [
         case("empty memory", {}, {}, []),
         case("sound systems and talkgroups", *sound, []),
-        case("unrecognised header", {5: 0x1FFF}, {5: talkgroup("LOST", 1500)},
+        case("unrecognized header", {5: 0x1FFF}, {5: talkgroup("LOST", 1500)},
              [("general", "Image check: header 00 00 does not match the PSR-500-family signature 01 05")],
              header=b"\x00\x00"),
         case("talkgroup whose system does not exist", {5: 0x1FFF}, {5: talkgroup("LOST", 1500)}, [ORPHAN]),

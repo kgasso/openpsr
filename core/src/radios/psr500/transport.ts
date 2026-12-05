@@ -77,15 +77,30 @@ export function parseStatus(data: Uint8Array): Status {
   return out;
 }
 
+/** Display codes outside ASCII, and the plain character that stands in for each in `text`. */
+export const LCD_MARKS: Readonly<Record<number, string>> = {
+  0xf6: ">", // arrow pointing right
+  0xf7: "<", // arrow pointing left
+  0xcd: ".", // small square: a scan list that is not enabled
+};
+
+export interface Lcd {
+  /** 64 characters, 4 rows of 16; LCD_MARKS stand in for the scanner's own marks, "?" for anything else. */
+  text: string;
+  /** The same 64 characters as sent. */
+  bytes: Uint8Array;
+  icons: [number, number];
+}
+
 /** 64 display characters (4 rows of 16) plus two icon bytes. */
-export function parseLcd(data: Uint8Array): { text: string; icons: [number, number] } {
+export function parseLcd(data: Uint8Array): Lcd {
   if (data.length !== 66) throw new Error(`LCD payload must be 66 bytes, got ${data.length}`);
   let text = "";
   for (let i = 0; i < 64; i++) {
     const c = data[i]!;
-    text += c >= 32 && c < 127 ? String.fromCharCode(c) : ".";
+    text += c >= 32 && c < 127 ? String.fromCharCode(c) : (LCD_MARKS[c] ?? "?");
   }
-  return { text, icons: [data[64]!, data[65]!] };
+  return { text, bytes: data.slice(0, 64), icons: [data[64]!, data[65]!] };
 }
 
 // -------------------------------------------------------------------- blocks
@@ -140,40 +155,54 @@ export function parseBlocks(raw: Uint8Array): { image: Uint8Array; good: number;
 
 // ------------------------------------------------------------------ commands
 
-/** Send `pkt` and collect the reply, stripping local echo if the cable echoes. */
+/**
+ * Send `pkt` and collect the reply, stripping local echo if the cable echoes. Stops as
+ * soon as `done` accepts what has arrived; otherwise after `waitMs`, or once enough
+ * bytes for an echo and the reply are in.
+ */
 export async function transact(
   link: SerialLink,
   pkt: Uint8Array,
   expectLen: number,
   waitMs = 1000,
   timing?: Partial<Timing>,
+  done?: (received: Uint8Array) => boolean,
 ): Promise<{ data: Uint8Array; echoed: boolean }> {
   const t = withTiming(timing);
   await link.discardInput();
   await link.write(pkt);
   let buf: Uint8Array = new Uint8Array();
   const end = t.now() + waitMs;
-  while (t.now() < end && buf.length < expectLen + pkt.length) {
+  while (t.now() < end && buf.length < expectLen + pkt.length && !done?.(buf)) {
     buf = concat(buf, await link.read(Math.min(50, Math.max(1, end - t.now()))));
   }
   const echoed = buf.length >= pkt.length && pkt.every((v, i) => buf[i] === v);
   return { data: echoed ? buf.slice(pkt.length) : buf, echoed };
 }
 
-/** Get Status. Returns null if there is no valid reply. */
-export async function getStatus(link: SerialLink, timing?: Partial<Timing>): Promise<Status | null> {
-  const { data } = await transact(link, frame(CODE_STATUS), 20, 1000, timing);
-  const f = findFrame(data, CODE_STATUS, 16);
-  return f && f.checksumOk ? parseStatus(f.data) : null;
+/** Send a request and return the data of its reply, as soon as one with a good checksum is in. */
+async function request(
+  link: SerialLink,
+  code: number,
+  dataLen: number,
+  waitMs: number,
+  timing?: Partial<Timing>,
+): Promise<Uint8Array | null> {
+  const whole = (received: Uint8Array) => findFrame(received, code, dataLen)?.checksumOk === true;
+  const { data } = await transact(link, frame(code), dataLen + 4, waitMs, timing, whole);
+  const f = findFrame(data, code, dataLen);
+  return f && f.checksumOk ? f.data : null;
 }
 
-export async function getLcd(
-  link: SerialLink,
-  timing?: Partial<Timing>,
-): Promise<{ text: string; icons: [number, number] } | null> {
-  const { data } = await transact(link, frame(CODE_LCD), 70, 1000, timing);
-  const f = findFrame(data, CODE_LCD, 66);
-  return f && f.checksumOk ? parseLcd(f.data) : null;
+/** Get Status. Returns null if there is no valid reply. */
+export async function getStatus(link: SerialLink, timing?: Partial<Timing>): Promise<Status | null> {
+  const data = await request(link, CODE_STATUS, 16, 1000, timing);
+  return data && parseStatus(data);
+}
+
+export async function getLcd(link: SerialLink, timing?: Partial<Timing>): Promise<Lcd | null> {
+  const data = await request(link, CODE_LCD, 66, 1000, timing);
+  return data && parseLcd(data);
 }
 
 /** Poll Get Status until the scanner answers (e.g. after an upload). */
@@ -185,9 +214,7 @@ export async function waitForScanner(
   const t = withTiming(timing);
   const end = t.now() + timeoutMs;
   while (t.now() < end) {
-    const { data } = await transact(link, frame(CODE_STATUS), 20, 500, timing);
-    const f = findFrame(data, CODE_STATUS, 16);
-    if (f && f.checksumOk) return true;
+    if (await request(link, CODE_STATUS, 16, 500, timing)) return true;
     await t.sleep(500);
   }
   return false;

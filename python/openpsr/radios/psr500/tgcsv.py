@@ -20,7 +20,7 @@ from .conventional import ALARMS, BACKLIGHT, DELAY_TENTHS, LED_COLORS
 from .image import Image
 from .trunking import TG_OBJECT_PRIVATE, TG_OBJECT_TALKGROUP, Talkgroup
 
-# (field, header, normalised header spellings that mean it)
+# (field, header, normalized header spellings that mean it)
 FIELDS = (
     ("id", "Talkgroup/Radio ID", ("talkgroupradioid", "talkgroup", "talkgroupid", "tgid", "tg", "radioid", "id", "decimal")),
     ("type", "Object Type", ("objecttype", "type", "calltype")),

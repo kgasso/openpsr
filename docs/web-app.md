@@ -1,8 +1,9 @@
 # Using the web app
 
 The web app reads your scanner's whole memory, lets you edit a copy in the
-browser, and writes it back. Nothing is uploaded anywhere: your programming
-stays on your computer.
+browser, and writes it back. It can also show the scanner's screen and press its
+keys ([remote control](#remote-control)). Nothing is uploaded anywhere: your
+programming stays on your computer.
 
 > **Pre-alpha.** Only the RadioShack PRO-652 has been tried on hardware, and
 > writing has had limited testing. Save your own copy of what was on the scanner
@@ -21,7 +22,7 @@ stays on your computer.
 2. Open the app, choose **Read from radio**, then **Choose port and read**, and
    pick your adapter. Reading takes about 8 seconds and never changes the
    scanner.
-3. Use **Save ▾** to save a file straight away, and keep it somewhere safe. This
+3. Use **Save ▾** to save a file right away, and keep it somewhere safe. This
    is your way back.
 4. Edit.
 5. Choose **Write to radio** (see [Writing](#writing-to-the-scanner)).
@@ -59,7 +60,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 
 | Tab | What you can do there |
 |---|---|
-| General | Welcome text (with a preview and left, center or right alignment), global and priority options, sound, blink times, backlight, battery, Quick Text, LED color presets. Settings used only by desktop or only by handheld scanners are grouped and labelled. |
+| General | Welcome text (with a preview and left, center or right alignment), global and priority options, sound, blink times, backlight, battery, Quick Text, LED color presets. Settings used only by desktop or only by handheld scanners are grouped and labeled. |
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
@@ -69,6 +70,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Sweepers | Add, edit, duplicate and delete sweepers. |
 | Scanlist listing | Everything scannable in one table, by list, with search and changes to several objects at once. |
 | Problems | Checks on the current image. Errors stop a write; warnings and notes do not. |
+| Remote | The scanner's screen and keys over the cable ([remote control](#remote-control)). Needs no image. |
 
 In the tables, type in the filter box to narrow the rows, click a column heading
 to sort, double-click a row (or press its pencil) to edit it, and click a row to
@@ -81,7 +83,7 @@ select it for **Duplicate** or **Delete**.
 Pick a system, then work on its talkgroups:
 
 - **Add**, **Add wildcard**, **Duplicate** and **Delete**.
-- Tick talkgroups to **Copy to** or **Move to** another system, **Renumber**
+- Check talkgroups to **Copy to** or **Move to** another system, **Renumber**
   their object IDs, or **Cut**, **Copy** and **Paste** them.
 - **Find duplicates** lists talkgroups with the same ID and type and lets you
   delete the extra copies.
@@ -90,13 +92,13 @@ Duplicating a system does not copy its talkgroups.
 
 ### Talkgroups from a spreadsheet (CSV)
 
-**Export CSV** saves the current system's talkgroups (only the ticked ones, if
-any are ticked). **Import CSV** takes a file or pasted rows, guesses which column
+**Export CSV** saves the current system's talkgroups (only the checked ones, if
+any are checked). **Import CSV** takes a file or pasted rows, guesses which column
 is which, lets you correct the guess, and **adds** the rows as new talkgroups.
 Existing talkgroups are never changed, and by default IDs already in the system
 are skipped.
 
-The columns an export writes, which an import recognises by name:
+The columns an export writes, which an import recognizes by name:
 
 | Column | Values |
 |---|---|
@@ -142,16 +144,16 @@ browser.
 2. Leave both safety options on unless you have a reason not to:
    - **Back up the scanner's current memory first** (about 8 seconds). The backup
      is kept in the browser and also downloaded as a file.
-   - **Read the scanner back afterwards to check it** (about 8 seconds). The
+   - **Read the scanner back afterward to check it** (about 8 seconds). The
      scanner does not acknowledge a write, so this is the only proof that it kept
      the data.
-3. Tick the box saying you understand, then **Choose port and write**.
+3. Check the box saying you understand, then **Choose port and write**.
 4. With a backup, the app shows how many bytes differ and waits for you to
    confirm.
 5. Writing takes about 25 seconds. Do not touch the scanner or the cable.
 
 The app remembers your two safety choices. It will not write an image whose size
-or header it does not recognise, or one with errors on the Problems tab (the
+or header it does not recognize, or one with errors on the Problems tab (the
 command line refuses the same ones).
 
 ![The write dialog](images/write.png)
@@ -172,6 +174,42 @@ command line refuses the same ones).
 **Recent downloads** keeps the 20 newest reads and backups. It lives in the
 browser's storage, which can be cleared, so files you save yourself are the only
 copy you can count on.
+
+## Remote control
+
+The **Remote** tab shows the scanner's screen and LED and presses its keys over
+the same cable. It neither reads nor writes the memory, and needs no image. Get
+there with **Remote control** in the toolbar or on the start page.
+
+![The Remote tab with made-up data](images/remote.png)
+
+1. Connect the cable and turn the scanner on.
+2. Choose **Remote control**, then **Connect**, and pick your adapter.
+3. Press keys on the picture with the mouse, by touch, or with Tab and Enter.
+
+**Front panel** chooses the desktop or the handheld layout. **Automatic** follows
+what the scanner reports about itself.
+
+> **Keys act like the scanner's own.** Some change its programming (for example
+> L/OUT, PRI, ATT, or anything under PROG or PGM), with no backup and no undo.
+
+- The words and symbols printed beside some keys can be pressed too. The app
+  presses FUNC, waits for the **F** on the screen, and only then presses the key.
+  If F does not appear, nothing more is sent. The key symbol on the handheld
+  layout is taken to be keypad lock, from where it is printed.
+- Keys are sent one at a time, at least a fifth of a second apart. A key cannot be
+  held down.
+- The scanner does not send the blinking cursor it draws while you type, and
+  volume and squelch cannot be set remotely.
+- The LED shows the color the scanner reports, including flashing; a very short
+  flash can be missed.
+- If the scanner stops answering, the picture dims and keys are not sent.
+- Leaving the tab, or opening **Read from radio** or **Write to radio**,
+  disconnects.
+
+The owner reported (2026-12-04) that this tab works well on a PRO-652. The keys
+checked one by one there are FUNC, DIM, MAN, SCAN, WX and Skywarn; the others
+have not been, and no handheld has been tried at all.
 
 ## Installing and offline use
 

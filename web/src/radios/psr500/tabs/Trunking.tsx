@@ -65,7 +65,7 @@ export function Trunking() {
   const orphans = tgs.filter((t) => !heads.includes(t.tg.systemIndex));
   const tgCur = tgDlg?.kind === "edit" ? tgs.find((t) => t.index === tgDlg.index) : undefined;
   const tgSelected = tgs.find((t) => t.index === tgSel);
-  /** The ticked talkgroups of this system, or the clicked row when none are ticked; in list (index) order. */
+  /** The checked talkgroups of this system, or the clicked row when none are checked; in list (index) order. */
   const picked = (checked.size ? mine.filter((t) => checked.has(t.index)) : tgSelected && tgSelected.tg.systemIndex === sel ? [tgSelected] : []).map((t) => t.index).sort((a, b) => a - b);
   const otherSystems = systems.filter((s) => s.head !== sel);
   const pickedTgs = () => picked.map((i) => ({ index: i, tg: img.getTalkgroup(i) }));
@@ -147,7 +147,7 @@ export function Trunking() {
       <header>
         <div class="grow">
           <h2>Trunking</h2>
-          <p>Trunked radio systems and their talkgroups. Select a system or talkgroup to duplicate or delete it. Changing a system between Motorola/P25 and EDACS/LTR reorganises its stored data and drops settings the other kind does not have.</p>
+          <p>Trunked radio systems and their talkgroups. Select a system or talkgroup to duplicate or delete it. Changing a system between Motorola/P25 and EDACS/LTR reorganizes its stored data and drops settings the other kind does not have.</p>
         </div>
       </header>
 
@@ -215,19 +215,19 @@ export function Trunking() {
                     <Button small variant="danger" disabled={!tgSelected} onClick={() => setConfirm("talkgroup")}>
                       Delete
                     </Button>
-                    <Button small disabled={!picked.length || !otherSystems.length} onClick={() => setCmd("copy")} title="Copy the ticked talkgroups into another system">
+                    <Button small disabled={!picked.length || !otherSystems.length} onClick={() => setCmd("copy")} title="Copy the checked talkgroups into another system">
                       Copy to…
                     </Button>
-                    <Button small disabled={!picked.length || !otherSystems.length} onClick={() => setCmd("move")} title="Move the ticked talkgroups to another system">
+                    <Button small disabled={!picked.length || !otherSystems.length} onClick={() => setCmd("move")} title="Move the checked talkgroups to another system">
                       Move to…
                     </Button>
-                    <Button small disabled={!picked.length} onClick={() => setCmd("renumber")} title="Give the ticked talkgroups consecutive object IDs">
+                    <Button small disabled={!picked.length} onClick={() => setCmd("renumber")} title="Give the checked talkgroups consecutive object IDs">
                       Renumber…
                     </Button>
-                    <Button small disabled={!picked.length} onClick={cutTg} title="Take the ticked talkgroups out, to paste somewhere else">
+                    <Button small disabled={!picked.length} onClick={cutTg} title="Take the checked talkgroups out, to paste somewhere else">
                       Cut
                     </Button>
-                    <Button small disabled={!picked.length} onClick={copyTg} title="Copy the ticked talkgroups">
+                    <Button small disabled={!picked.length} onClick={copyTg} title="Copy the checked talkgroups">
                       Copy
                     </Button>
                     <Button small disabled={!getClip()} onClick={pasteTg} title={getClip() ? `Add the ${getClip()!.records.length} cut or copied talkgroup(s) to this system` : "Cut or copy talkgroups first"}>
@@ -236,7 +236,7 @@ export function Trunking() {
                     <Button small disabled={mine.length < 2} onClick={() => setDupOpen(true)} title="Find talkgroups in this system with the same ID and type">
                       Find duplicates…
                     </Button>
-                    <Button small disabled={!mine.length} onClick={exportCsv} title="Save this system's talkgroups (the ticked ones, if any) as a CSV file">
+                    <Button small disabled={!mine.length} onClick={exportCsv} title="Save this system's talkgroups (the checked ones, if any) as a CSV file">
                       Export CSV
                     </Button>
                     <Button small onClick={() => setCsvOpen(true)} title="Add talkgroups from a CSV file">
@@ -459,7 +459,7 @@ function SystemDialog(props: { title: string; sys: TrunkSystem; onClose: () => v
               value={d.systemType}
               options={opts(SYSTEM_TYPES)}
               onChange={(v) => (setD((x) => ({ ...x, systemType: v, trunkingTable: tableForType(v, x.trunkingTable) })), null)}
-              hint={crossing ? "Changing between Motorola/P25 and EDACS/LTR reorganises the stored data; settings the new kind lacks are dropped." : undefined}
+              hint={crossing ? "Changing between Motorola/P25 and EDACS/LTR reorganizes the stored data; settings the new kind lacks are dropped." : undefined}
             />
             <NumberInput label="Control channel dwell" value={d.ccDwell} min={0} max={200} unit="×100 ms" onChange={(v) => set("ccDwell", v)} />
           </div>

@@ -31,7 +31,7 @@ describe("Installer", () => {
     await Promise.all([first, installer.install()]);
     expect(calls.prompted).toBe(1);
     expect(installer.available).toBe(false);
-    offerNow(); // offered again, e.g. after the user cancelled
+    offerNow(); // offered again, e.g. after the user canceled
     expect(installer.available).toBe(true);
   });
 

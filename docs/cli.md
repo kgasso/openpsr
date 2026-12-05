@@ -38,13 +38,14 @@ full path as above. Replace `COM3` with [your port](cable.md#which-port-is-it).
 
 ## Commands
 
-Only the first four talk to the scanner. All the others work on image files, and
+Only the first five talk to the scanner. All the others work on image files, and
 those that change anything write a **new** file: the input is never modified.
 
 | Command | What it does |
 |---|---|
-| `openpsr status COM3` | Link test: asks the scanner for its status |
-| `openpsr lcd COM3` | Shows what is on the scanner's display |
+| `openpsr status COM3` | Link test: shows mode, frequency, squelch, signal and power |
+| `openpsr lcd COM3` | Shows the scanner's display and its icons |
+| `openpsr key COM3 SCAN` | [Presses keys](#remote-control) and shows the display |
 | `openpsr download COM3 -o mine.bin` | Saves the scanner's memory to a file. Writes nothing to the scanner |
 | `openpsr upload COM3 new.bin` | Backs up, writes a file to the scanner, reads back and compares |
 | `openpsr list mine.bin` | Lists the conventional channels |
@@ -93,6 +94,36 @@ openpsr download COM3 -o mine.bin
 
 Reading takes about 8 seconds. Keep `mine.bin` somewhere safe: it is your way
 back. Wait about 10 seconds before starting another transfer.
+
+## Remote control
+
+(The web app has a [Remote tab](web-app.md#remote-control) that does this with a
+picture of the scanner.)
+
+`status` and `lcd` only ask. `status` gives the LED as the color it is showing
+(red, green and blue, 0-255; all zero while dark). `key` presses keys on the
+scanner and shows the display after each one:
+
+```powershell
+openpsr key COM3 MAN
+```
+
+```powershell
+openpsr key COM3 FUNC+WX
+```
+
+`openpsr key --help` lists the key names; give several to press them in turn,
+half a second apart (`--gap`). `FUNC+KEY` presses the function printed above a
+key: the second key is only sent once the display shows the **F** icon, so a
+missed FUNC cannot turn it into the key's ordinary action.
+
+**Keys act like the scanner's own.** Some change its programming (for example
+L/OUT, PRI, ATT, or anything under PROG), with no backup and no read-back. The
+scanner does not answer a key press; look at the display to see what happened.
+
+SCAN, MAN, WX, DIM and FUNC have been tried on a PRO-652. The other key codes
+come from GRE's published table. On the display, `>` and `<` stand for the
+scanner's arrows, and `.` in the scan list rows is a list that is not enabled.
 
 ## Editing channels in a spreadsheet
 
@@ -214,7 +245,7 @@ The file holds `general` (including scan list names and Quick Text), `advanced`
   `version` lines. Anything left out stays as it is.
 - `apply` changes objects that exist. Use `add` and `delete` to make or remove
   them.
-- Types are checked: a tick box takes `true` or `false`, not `"yes"`.
+- Types are checked: a checkbox takes `true` or `false`, not `"yes"`.
 - Changing a system's `system_type` also picks a trunking table the new type
   allows, unless you set one.
 - Custom fleet map blocks are written exactly as given. Sizes S12 to S14 cover
@@ -234,7 +265,7 @@ openpsr upload COM3 new.bin
 
 What happens:
 
-1. The file is checked. An unrecognised size or header is refused, and so is an
+1. The file is checked. An unrecognized size or header is refused, and so is an
    image holding something broken: a talkgroup whose system does not exist, or a
    system, search or sweeper that cannot be decoded. The scanner is not contacted.
 2. The scanner's current memory is saved to `backups/` (change the folder with
@@ -253,7 +284,7 @@ What happens:
 | `--gap SECONDS` | Time per block, if you need to change the default |
 
 The command exits with status 0 on success (or when there was nothing to do),
-and non-zero if it was cancelled or anything failed.
+and non-zero if it was canceled or anything failed.
 
 ## Restoring a backup
 

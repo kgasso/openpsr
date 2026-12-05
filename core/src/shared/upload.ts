@@ -4,7 +4,7 @@
  * images, take a fresh backup and hand it to the caller to persist (unless the caller
  * explicitly opts out with `skipBackup`), write, then read the scanner back and
  * compare (unless the caller opts out with `verify: false`). The upload protocol
- * has no acknowledgements, so the read-back is the only proof that the scanner
+ * has no acknowledgments, so the read-back is the only proof that the scanner
  * kept what it was sent; without it the result is "unverified".
  */
 import { ImageError } from "./errors";
@@ -13,7 +13,7 @@ import type { RadioDefinition } from "./radio";
 
 export type UploadStatus =
   | "unchanged" // scanner already matches; nothing written
-  | "cancelled" // caller declined at the confirm step; nothing written
+  | "canceled" // caller declined at the confirm step; nothing written
   | "verified" // written and read back identical
   | "mismatch" // written, but read-back differs
   | "unverified"; // written, but the scanner could not be read back
@@ -85,7 +85,7 @@ export async function safeUpload(
     }
   }
   if (opts.confirm && !(await opts.confirm({ changedBytes }))) {
-    return { status: "cancelled", changedBytes, message: "Cancelled; nothing was written." };
+    return { status: "canceled", changedBytes, message: "Canceled; nothing was written." };
   }
   await t.sleep(1000);
 

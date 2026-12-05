@@ -5,7 +5,7 @@ import { useState } from "preact/hooks";
 import { formatDelay, talkgroupIdText } from "../lib/format";
 import { Button, Modal } from "../../../shell/ui/kit";
 
-/** Lists a system's duplicate talkgroups and deletes the ones ticked. Nothing is ticked to start with. */
+/** Lists a system's duplicate talkgroups and deletes the ones checked. Nothing is checked to start with. */
 export function DuplicatesDialog(props: {
   systemName: string;
   systemType: number;
@@ -40,7 +40,7 @@ export function DuplicatesDialog(props: {
           <Button onClick={props.onClose}>{groups.length ? "Cancel" : "Close"}</Button>
           {groups.length ? (
             <Button variant="danger" disabled={doomed.size === 0} onClick={run}>
-              Delete {doomed.size} ticked
+              Delete {doomed.size} checked
             </Button>
           ) : null}
         </>
@@ -52,17 +52,17 @@ export function DuplicatesDialog(props: {
       ) : (
         <>
           <p class="muted small">
-            Talkgroups with the same ID and type are grouped, whatever their names and settings. Tick the ones to delete.
+            Talkgroups with the same ID and type are grouped, whatever their names and settings. Check the ones to delete.
           </p>
           <div class="toolbar">
             <Button small onClick={() => setDoomed(new Set(extraCopies(groups)))}>
-              Tick all but the first of each
+              Check all but the first of each
             </Button>
             <Button small disabled={doomed.size === 0} onClick={() => setDoomed(new Set())}>
               Clear
             </Button>
           </div>
-          {emptied ? <div class="banner warn">{emptied === 1 ? "One group has" : `${emptied} groups have`} every copy ticked, so none of that ID would be left.</div> : null}
+          {emptied ? <div class="banner warn">{emptied === 1 ? "One group has" : `${emptied} groups have`} every copy checked, so none of that ID would be left.</div> : null}
           <div class="table-wrap">
             <table class="data">
               <thead>
