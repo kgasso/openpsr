@@ -129,7 +129,7 @@ const SCOPE = "https://example.test/tools/openpsr/";
 function loadWorker(existing: string[] = []) {
   const handlers: Record<string, (e: any) => void> = {};
   const stores = new Map<string, Map<string, string>>(existing.map((n) => [n, new Map()]));
-  const log = { skipped: 0, claimed: 0 };
+  const log = { skipped: 0, claimed: 0, requested: [] as Request[] };
   const self = {
     registration: { scope: SCOPE },
     clients: { claim: async () => void log.claimed++ },
@@ -143,12 +143,12 @@ function loadWorker(existing: string[] = []) {
       const files = stores.get(n) ?? new Map<string, string>();
       stores.set(n, files);
       return {
-        addAll: async (requests: Request[]) => requests.forEach((r) => files.set(r.url, `cached ${r.url}`)),
+        addAll: async (requests: Request[]) => requests.forEach((r) => (log.requested.push(r), files.set(r.url, `cached ${r.url}`))),
         match: async (url: string) => files.get(url),
       };
     },
   };
-  const code = swTemplate.replace('"__VERSION__"', '"v2"').replace("= __FILES__;", '= ["./", "./assets/app.js"];');
+  const code = swTemplate.replace('"__VERSION__"', '"v2"').replace("= __FILES__;", '= [["./", "sha256-page"], ["./assets/app.js", "sha256-app"]];');
   new Function("self", "caches", "fetch", code)(self, caches, async () => "network");
 
   const run = async (type: string) => {
@@ -175,6 +175,15 @@ describe("service worker", () => {
     expect(w.log.skipped).toBe(0);
     w.handlers.message!({ data: "skip-waiting" });
     expect(w.log.skipped).toBe(1);
+  });
+
+  it("asks the server for each file afresh and accepts only the build's own contents", async () => {
+    const w = loadWorker();
+    await w.run("install");
+    expect(w.log.requested.map((r) => [r.url, r.integrity, r.cache])).toEqual([
+      [SCOPE, "sha256-page", "reload"],
+      [`${SCOPE}assets/app.js`, "sha256-app", "reload"],
+    ]);
   });
 
   it("removes only this app's older caches", async () => {

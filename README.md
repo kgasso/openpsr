@@ -104,10 +104,13 @@ On Linux or macOS use `python3` and `.venv/bin/python`.
 
 Web Serial and the service worker need a secure context: `localhost` for
 development, HTTPS when deployed. The built site uses relative paths, so it can
-sit under any sub-path (serve it with a trailing slash, as static hosts do). To
-try the offline behavior locally, `npm run build` and then
-`npm run preview -w web`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the clean-room rule and
-how vectors are generated.
+sit under any sub-path (serve it with a trailing slash, as static hosts do). The
+service worker checks every file against the build, so serve the files unchanged:
+a host that rewrites them (by minifying or adding scripts, for example) stops the
+offline copy from being made or updated. To try the offline behavior
+locally, `npm run build` and then `npm run preview -w web`. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the clean-room rule and how vectors are
+generated.
 
 ## GitHub Pages
 

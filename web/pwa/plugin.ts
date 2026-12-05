@@ -36,9 +36,14 @@ export function serviceWorker(): Plugin {
         .sort();
       const template = source("./sw.js");
       const hash = createHash("sha256").update(template);
-      for (const f of files) hash.update(`\0${f}\0`).update(readFileSync(join(outDir, f)));
-      // The page itself is kept as "./": some hosts redirect index.html there.
-      const list = files.map((f) => (f === "index.html" ? "./" : `./${f}`));
+      const list = files.map((f) => {
+        const contents = readFileSync(join(outDir, f));
+        hash.update(`\0${f}\0`).update(contents);
+        // The page itself is kept as "./": some hosts redirect index.html there.
+        const path = f === "index.html" ? "./" : `./${f}`;
+        // The browser refuses a download that does not match this.
+        return [path, `sha256-${createHash("sha256").update(contents).digest("base64")}`];
+      });
       const code = template
         .replace('"__VERSION__"', () => JSON.stringify(hash.digest("hex").slice(0, 16)))
         .replace("= __FILES__;", () => `= ${JSON.stringify(list)};`);

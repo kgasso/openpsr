@@ -62,8 +62,8 @@ commands import psr500 directly (listed in docs/radios/README.md).
   **Nothing saves while a field is invalid:** fields keep the refused text and report to a `Validity` form (`shell/lib/validity.ts`);
   dialogs use `SubmitButton` for their saving button, and `App.tsx` holds back Save, Write and tab changes for the open tab.
   Offline use: `public/manifest.webmanifest`, `pwa/sw.js` (hand-written service worker; `pwa/plugin.ts` writes it
-  into the build with the file list and a version hash, and the dev server serves `pwa/dev-sw.js`, which only
-  removes a leftover one), `pwa/gen-icons.mjs` (`npm run icons -w web` redraws `public/icons`),
+  into the build with the file list, a fingerprint of each file that the browser checks on download, and a version
+  hash; the dev server serves `pwa/dev-sw.js`, which only removes a leftover one), `pwa/gen-icons.mjs` (`npm run icons -w web` redraws `public/icons`),
   `src/shell/lib/updates.ts` + `src/shell/pwa.ts` + `src/shell/ui/UpdateNotice.tsx`; the header's Install app button is
   `src/shell/lib/install.ts` + `src/shell/ui/InstallButton.tsx` (built app only). **A new version never reloads a page by
   itself**: no `skipWaiting` on install; the user chooses, and not during a transfer (`transferRunning()`).

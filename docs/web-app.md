@@ -216,7 +216,14 @@ have not been, and no handheld has been tried at all.
 The **Install app** button (or the install button in the address bar) installs
 the app. Once opened, it also works without a network connection. When a newer
 version has downloaded, the app says so and keeps running the old one until you
-choose **Update now**; it never reloads by itself.
+choose **Update now**; it never reloads by itself. Closing every tab and
+installed window of the app also lets the new version take over; reloading the
+page alone does not.
+
+A new version is accepted only if every file downloads exactly as it was built.
+If the web server hands out an old copy of one, as can happen for a short while
+after a new release, the old version keeps running and the browser tries again
+later.
 
 ## Privacy
 
