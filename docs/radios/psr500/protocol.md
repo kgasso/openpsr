@@ -124,7 +124,8 @@ SCAN went back to scanning. DIM goes bright, dim, off; the dim flag and the
 backlight icon bit followed each step. These keys were sent first by a test script
 and again through `openpsr key` and the Python library, which also sent only WX
 for FUNC+WX when F was already lit. **Not tried:** the other keys, holding a key,
-keys less than half a second apart, and the TypeScript library.
+keys less than half a second apart. The owner later reported that the web app's
+Remote tab, which uses the TypeScript library, works well on the same model.
 
 Keys act as the scanner's own, so some change its programming.
 

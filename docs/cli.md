@@ -97,6 +97,9 @@ back. Wait about 10 seconds before starting another transfer.
 
 ## Remote control
 
+(The web app has a [Remote tab](web-app.md#remote-control) that does this with a
+picture of the scanner.)
+
 `status` and `lcd` only ask. `status` gives the LED as the color it is showing
 (red, green and blue, 0-255; all zero while dark). `key` presses keys on the
 scanner and shows the display after each one:

@@ -1,0 +1,32 @@
+/* The Remote tab. Colors come from tokens.css (--sc-* are the scanner's own and do not follow the theme). */
+.remote-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; }
+.remote-state { margin: 0; padding-bottom: 0.35rem; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.remote-state.on { color: var(--ok); }
+.remote-notes { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+
+.remote-face { overflow-x: auto; padding: 0.25rem 0; }
+.remote-face.stale { opacity: 0.55; }
+.scanner { display: block; margin: 0 auto; height: auto; user-select: none; }
+.scanner-desktop { width: 100%; min-width: 40rem; }
+/* narrower on a short screen, so that the whole handheld stays in view */
+.scanner-handheld { width: min(100%, 24rem, max(18rem, (100vh - 6rem) * 600 / 1300)); }
+
+.sc-text { text-anchor: middle; dominant-baseline: central; font-family: Arial, Helvetica, sans-serif; pointer-events: none; }
+.sc-key { cursor: pointer; touch-action: manipulation; }
+.sc-key:focus { outline: none; }
+.sc-key:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.sc-key:hover .sc-cap { filter: brightness(1.1); }
+.sc-key:active .sc-cap { filter: brightness(0.82); }
+.sc-hit { fill: transparent; }
+.sc-key:hover .sc-hit { fill: var(--sc-hover); }
+.sc-faded { opacity: 0.45; }
+.sc-halo { fill: none; stroke: var(--sc-halo); stroke-width: 6; opacity: 0.55; }
+.sc-halo-off { opacity: 0; }
+
+.sc-lit { fill: var(--sc-lcd-ink); }
+.sc-unlit { fill: var(--sc-lcd-ink); opacity: 0.11; }
+.sc-cells { fill: var(--sc-lcd-ink); opacity: 0.055; }
+.sc-outline { fill: none; stroke: var(--sc-lcd-ink); stroke-width: 3; }
+.sc-outline.sc-unlit, .sc-outline.sc-lit { fill: none; }
+.sc-blink { animation: sc-blink 1s steps(2, start) infinite; }
+@keyframes sc-blink { to { visibility: hidden; } }

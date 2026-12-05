@@ -56,8 +56,8 @@ Both tools open plain images and PSREdit500 `.bin` files and can write either.
 
 ## Only in the command line
 
-- remote control: `key` presses keys on the scanner, `lcd` shows its display and
-  `status` its state (in the library: `remote`);
+- pressing keys from a script (`key`, `lcd` and `status`; the web app's Remote
+  tab does the same by hand, with a picture of the front panel);
 - the JSON copy of an image;
 - use from scripts: exit status, `-y`, `--backup-dir`, `--baud`, `--gap`.
 

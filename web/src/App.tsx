@@ -12,6 +12,7 @@ import { Conventional } from "./radios/psr500/tabs/Conventional";
 import { General } from "./radios/psr500/tabs/General";
 import { Listing } from "./radios/psr500/tabs/Listing";
 import { Problems } from "./radios/psr500/tabs/Problems";
+import { Remote } from "./radios/psr500/tabs/Remote";
 import { ScanLists } from "./radios/psr500/tabs/ScanLists";
 import { Search } from "./radios/psr500/tabs/Search";
 import { Sweepers } from "./radios/psr500/tabs/Sweepers";
@@ -27,11 +28,14 @@ import { Button, FormContext, Icon, Toasts, toast, useInvalid, useTheme } from "
 
 const PRE_ALPHA_KEY = "openpsr-hide-prealpha";
 
+/** The tabs that show the image, and the Remote tab, which needs only the cable. */
+type AppTab = TabId | "remote";
+
 const safeName = (s: string) => s.replace(/\.bin$/i, "").replace(/[^\w.-]+/g, "_") || "scanner";
 
 export function App() {
   const version = useStoreVersion();
-  const [tab, setTab] = useState<TabId>("general");
+  const [tab, setTab] = useState<AppTab>("general");
   const [radioOpen, setRadioOpen] = useState(false);
   const [writeOpen, setWriteOpen] = useState(false);
   const [backupsOpen, setBackupsOpen] = useState(false);
@@ -109,7 +113,7 @@ export function App() {
     }
   }
 
-  function goTab(next: TabId) {
+  function goTab(next: AppTab) {
     if (next === tab) return;
     if (!tabForm.ok) return toast(FIX_FIRST, "error");
     setTab(next);
@@ -124,7 +128,12 @@ export function App() {
     setSaveOpen(false);
   }
 
-  const tabs: Array<{ id: TabId; label: string; badge?: number; kind?: "warn" | "error" }> = [
+  const tabs: Array<{ id: AppTab; label: string; badge?: number; kind?: "warn" | "error" }> = !loaded
+    ? [
+        { id: "general", label: "Start" },
+        { id: "remote", label: "Remote" },
+      ]
+    : [
     { id: "general", label: "General" },
     { id: "scanlists", label: "Scan lists" },
     { id: "weather", label: "Weather" },
@@ -140,6 +149,7 @@ export function App() {
       badge: problems.length,
       kind: problems.some((p) => p.severity === "error") ? "error" : problems.some((p) => p.severity === "warning") ? "warn" : undefined,
     },
+    { id: "remote", label: "Remote" },
   ];
 
   return (
@@ -216,6 +226,9 @@ export function App() {
             <Button icon={Icon.write()} disabled={!loaded || invalid} onClick={() => setWriteOpen(true)} title={invalid ? FIX_FIRST : loaded ? "Replace the scanner's memory with this image (a backup is taken first)" : "Open an image first"}>
               Write to radio
             </Button>
+            <Button icon={Icon.remote()} aria-pressed={tab === "remote"} onClick={() => goTab("remote")} title="See the scanner's screen and press its keys over the cable">
+              Remote control
+            </Button>
             <span class="divider" />
             <Button icon={Icon.undo()} disabled={!store.canUndo} onClick={() => store.undo()} title={store.undoLabel ? `Undo: ${store.undoLabel}` : "Nothing to undo"}>
               Undo
@@ -262,7 +275,7 @@ export function App() {
           </div>
         ) : null}
 
-        {!loaded ? (
+        {!loaded && tab !== "remote" ? (
           <section class={`card welcome ${dragging ? "drag" : ""}`}>
             {Icon.logo()}
             <h2>Open a scanner image to begin</h2>
@@ -275,6 +288,9 @@ export function App() {
               </Button>
               <Button icon={Icon.open()} onClick={() => fileInput.current?.click()}>
                 Open file
+              </Button>
+              <Button icon={Icon.remote()} onClick={() => goTab("remote")} title="See the scanner's screen and press its keys over the cable">
+                Remote control
               </Button>
             </div>
             <CompatibleScanners />
@@ -292,7 +308,10 @@ export function App() {
               </div>
             </nav>
             <section class="card panel" role="tabpanel" aria-label={tabs.find((t) => t.id === tab)?.label}>
-              <FormContext.Provider value={tabForm} key={store.loads}>
+              {tab === "remote" ? (
+                <Remote suspended={radioOpen || writeOpen} />
+              ) : (
+                <FormContext.Provider value={tabForm} key={store.loads}>
                   {tab === "general" && <General />}
                   {tab === "scanlists" && <ScanLists />}
                   {tab === "weather" && <Weather />}
@@ -303,7 +322,8 @@ export function App() {
                   {tab === "sweepers" && <Sweepers />}
                   {tab === "listing" && <Listing />}
                   {tab === "problems" && <Problems problems={problems} go={setTab} />}
-              </FormContext.Provider>
+                </FormContext.Provider>
+              )}
             </section>
           </div>
         )}

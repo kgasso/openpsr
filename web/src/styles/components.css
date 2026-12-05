@@ -11,6 +11,7 @@
 .btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
 .btn.ghost { background: none; border-color: transparent; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong-text); }
 .btn.small { min-height: 1.9rem; padding: 0.25rem 0.6rem; font-size: 0.88rem; }
 .btn.icon { padding: 0.4rem; min-width: 2.25rem; }
 .btn:disabled { opacity: 0.45; }
