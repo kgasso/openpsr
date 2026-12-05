@@ -26,6 +26,7 @@ import {
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { DELAY_TENTHS, edacsAfs, formatDelay, formatMHz, ltrParts, pad2, parseIntIn, parseMHz, talkgroupIdText } from "../lib/format";
 import { clipText, getClip, setClip } from "../lib/clipboard";
+import { duplicateMany, nameList, pickRows, pruneChecked } from "../lib/selection";
 import { DuplicatesDialog } from "./Duplicates";
 import { formatCsv } from "@openpsr/core";
 import { downloadFile } from "../../../shell/lib/write";
@@ -59,6 +60,7 @@ export function Trunking() {
     if (sel === null || !heads.includes(sel)) setSel(heads[0] ?? null);
   }, [img]);
   useEffect(() => setChecked(new Set()), [sel]);
+  useEffect(() => setChecked((c) => pruneChecked(c, tgs.map((t) => t.index))), [img]);
 
   const cur = systems.find((s) => s.head === sel);
   const mine = tgs.filter((t) => t.tg.systemIndex === sel);
@@ -66,9 +68,10 @@ export function Trunking() {
   const tgCur = tgDlg?.kind === "edit" ? tgs.find((t) => t.index === tgDlg.index) : undefined;
   const tgSelected = tgs.find((t) => t.index === tgSel);
   /** The checked talkgroups of this system, or the clicked row when none are checked; in list (index) order. */
-  const picked = (checked.size ? mine.filter((t) => checked.has(t.index)) : tgSelected && tgSelected.tg.systemIndex === sel ? [tgSelected] : []).map((t) => t.index).sort((a, b) => a - b);
+  const picked = pickRows(mine.map((t) => t.index), checked, tgSel);
   const otherSystems = systems.filter((s) => s.head !== sel);
   const pickedTgs = () => picked.map((i) => ({ index: i, tg: img.getTalkgroup(i) }));
+  const onlyPicked = picked.length === 1 ? mine.find((t) => t.index === picked[0]) : undefined;
   /** Keeps the picked talkgroups for Paste, and offers them as text to other programs. */
   const copyPicked = () => {
     const items = pickedTgs();
@@ -126,19 +129,30 @@ export function Trunking() {
     setConfirm(null);
   };
   const dupTg = () => {
-    if (!tgSelected) return;
-    let made = -1;
-    const err = change(`Duplicate talkgroup "${tgSelected.tg.tag}"`, (i) => void (made = i.duplicateTalkgroup(tgSelected.index)));
+    const n = picked.length;
+    if (!n) return;
+    let made: number[] = [];
+    const label = n === 1 ? `Duplicate talkgroup "${tgs.find((t) => t.index === picked[0])?.tg.tag ?? picked[0]}"` : `Duplicate ${n} talkgroups`;
+    const err = change(label, (i) => void (made = duplicateMany(i, "talkgroup", picked)));
     if (err) return toast(err, "error");
-    setTgSel(made);
-    setTgDlg({ kind: "edit", index: made });
+    if (n > 1) {
+      setTgSel(null);
+      setChecked(new Set(made));
+      return toast(`Duplicated ${n} talkgroups. The copies are checked.`);
+    }
+    setChecked(new Set());
+    setTgSel(made[0]!);
+    setTgDlg({ kind: "edit", index: made[0]! });
   };
   const delTg = () => {
-    if (!tgSelected) return;
-    const err = change(`Delete talkgroup "${tgSelected.tg.tag}"`, (i) => i.deleteTalkgroup(tgSelected.index));
-    if (err) toast(err, "error");
-    else toast("Talkgroup deleted. Undo brings it back.");
+    const gone = [...picked];
+    const n = gone.length;
+    if (!n) return;
+    const err = change(onlyPicked ? `Delete talkgroup "${onlyPicked.tg.tag}"` : `Delete ${n} talkgroups`, (i) => gone.forEach((x) => i.deleteTalkgroup(x)));
     setConfirm(null);
+    if (err) return toast(err, "error");
+    toast(n === 1 ? "Talkgroup deleted. Undo brings it back." : `Deleted ${n} talkgroups. Undo brings them back.`);
+    setChecked(new Set());
     setTgSel(null);
   };
 
@@ -147,7 +161,7 @@ export function Trunking() {
       <header>
         <div class="grow">
           <h2>Trunking</h2>
-          <p>Trunked radio systems and their talkgroups. Select a system or talkgroup to duplicate or delete it. Changing a system between Motorola/P25 and EDACS/LTR reorganizes its stored data and drops settings the other kind does not have.</p>
+          <p>Trunked radio systems and their talkgroups. Select a system to duplicate or delete it. Select a talkgroup, or check several, to do the same with talkgroups. Changing a system between Motorola/P25 and EDACS/LTR reorganizes its stored data and drops settings the other kind does not have.</p>
         </div>
       </header>
 
@@ -209,10 +223,10 @@ export function Trunking() {
                     <Button small onClick={() => setTgDlg({ kind: "add", wildcard: true })} title="A talkgroup that matches any ID on this system">
                       Add wildcard
                     </Button>
-                    <Button small disabled={!tgSelected} onClick={dupTg}>
+                    <Button small disabled={!picked.length} onClick={dupTg} title="Copy the checked talkgroups, or the selected one, within this system">
                       Duplicate
                     </Button>
-                    <Button small variant="danger" disabled={!tgSelected} onClick={() => setConfirm("talkgroup")}>
+                    <Button small variant="danger" disabled={!picked.length} onClick={() => setConfirm("talkgroup")} title="Delete the checked talkgroups, or the selected one">
                       Delete
                     </Button>
                     <Button small disabled={!picked.length || !otherSystems.length} onClick={() => setCmd("copy")} title="Copy the checked talkgroups into another system">
@@ -400,9 +414,16 @@ export function Trunking() {
           </p>
         </ConfirmDialog>
       ) : null}
-      {confirm === "talkgroup" && tgSelected ? (
-        <ConfirmDialog title="Delete talkgroup?" confirmLabel="Delete" danger onClose={() => setConfirm(null)} onConfirm={delTg}>
-          <p>Delete the talkgroup “{tgSelected.tg.tag}”? You can undo this.</p>
+      {confirm === "talkgroup" && picked.length ? (
+        <ConfirmDialog title={onlyPicked ? "Delete talkgroup?" : `Delete ${picked.length} talkgroups?`} confirmLabel="Delete" danger onClose={() => setConfirm(null)} onConfirm={delTg}>
+          {onlyPicked ? (
+            <p>Delete the talkgroup “{onlyPicked.tg.tag}”? You can undo this.</p>
+          ) : (
+            <>
+              <p>Delete these {picked.length} talkgroups? You can undo this.</p>
+              <p class="small muted">{nameList(pickedTgs().map((t) => t.tg.tag || `object ${t.index}`))}</p>
+            </>
+          )}
         </ConfirmDialog>
       ) : null}
     </>

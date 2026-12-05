@@ -64,7 +64,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
-| Conventional | Add, edit, duplicate and delete channels, or do all of that from a CSV file. |
+| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file. |
 | Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups. |
 | Search | Limit and service searches, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers. |
@@ -76,6 +76,13 @@ In the tables, type in the filter box to narrow the rows, click a column heading
 to sort, double-click a row (or press its pencil) to edit it, and click a row to
 select it for **Duplicate** or **Delete**.
 
+On the Conventional and Trunking tabs you can also check several channels or
+talkgroups. **Duplicate** and **Delete** then act on all the checked rows,
+including any the filter is hiding; with none checked they act on the selected
+row. **Delete** asks first and names what it will remove. Several copies go into
+free slots with their hit counts at zero and are left checked, while a single
+copy opens for editing. One **Undo** takes back the whole step.
+
 ### Talkgroups
 
 ![The Trunking tab with made-up data](images/trunking.png)
@@ -83,8 +90,9 @@ select it for **Duplicate** or **Delete**.
 Pick a system, then work on its talkgroups:
 
 - **Add**, **Add wildcard**, **Duplicate** and **Delete**.
-- Check talkgroups to **Copy to** or **Move to** another system, **Renumber**
-  their object IDs, or **Cut**, **Copy** and **Paste** them.
+- Check talkgroups to **Duplicate** or **Delete** them together, **Copy to** or
+  **Move to** another system, **Renumber** their object IDs, or **Cut**,
+  **Copy** and **Paste** them.
 - **Find duplicates** lists talkgroups with the same ID and type and lets you
   delete the extra copies.
 
@@ -120,8 +128,9 @@ The command line tool reads and writes the same file
 
 ### Channels from a spreadsheet (CSV)
 
-On the Conventional tab, **Export CSV** saves the channels and **Import CSV**
-takes a file or pasted rows (with the header row). A row with an object number
+On the Conventional tab, **Export CSV** saves the channels (only the checked
+ones, if any are checked; importing such a file leaves the others alone) and
+**Import CSV** takes a file or pasted rows (with the header row). A row with an object number
 changes that channel, a row with a blank object number adds one (it needs a
 frequency), and a column named `delete` holding `yes` deletes it. The app shows
 what will change before you apply it, and nothing is applied while any row is
