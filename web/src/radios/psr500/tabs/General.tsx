@@ -221,7 +221,7 @@ export function General() {
           </div>
         </Section>
 
-        <Section title="LED color presets" note="Eight colors the channel LED can use. Whether the scanner shows exactly these colors has not been verified on hardware.">
+        <Section title="LED color presets" note="Eight colors the channel LED can use. Changed colors showed fairly accurately on a PRO-652's LED.">
           <div class="form-grid" style="grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr))">
             {g.ledPresets.map(([r = 0, gr = 0, b = 0], i) => (
               <div class="field" key={i}>

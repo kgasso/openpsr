@@ -82,8 +82,19 @@ def send_func_key(s, typed: str, timeout: float = 1.0) -> None:
     send_key(s, name)
 
 
+def led_color(red: int, green: int, blue: int) -> list:
+    """The LED color a status reply stands for, 0-255 per component.
+
+    The reply gives red and green as the color preset stores them, but only the top
+    four bits of blue (0-15), which are spread over the full range here. A blue above
+    15 is left alone.
+    """
+    return [red, green, blue * 17 if blue <= 15 else blue]
+
+
 def describe_status(status: dict) -> dict:
-    """What a parsed status means. Battery, signal and ZeroMatic units are unknown, as is rx_mode."""
+    """What a parsed status means. `led` is the color showing, all zero while dark.
+    Battery, signal and ZeroMatic units are unknown, as is rx_mode."""
     sq, mode = status["sq"], status["mode"]
     names = ("rf_squelch", "unmuted", "imbe", "hd2", "tone", "desktop", "dimmed")
     out = {name: bool(sq >> n & 1) for n, name in enumerate(names)}
@@ -93,7 +104,7 @@ def describe_status(status: dict) -> dict:
         battery=(status["battH"] & 0x7F) << 8 | status["battL"],
         rssi=status["rssiH"] << 8 | status["rssiL"],
         zeromatic=status["zmH"] << 8 | status["zmL"],
-        led=[status["ledR"], status["ledG"], status["ledB"]],
+        led=led_color(status["ledR"], status["ledG"], status["ledB"]),
         frequency_hz=status["freq_raw"],
         rx_mode=status["rxMode"],
     )

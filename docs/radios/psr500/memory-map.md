@@ -82,7 +82,7 @@ that changes a byte in `0x0000..0x06FA` **must recompute it**, or the scanner
 | 0x0057 | Battery type | 0 NiMH, 1 Alkaline (default), 2 NiCad | confirmed |
 | 0x0058-0x006F | Battery voltage thresholds | 12 x LE16 counts, three groups of four in the order NiMH, Alkaline, NiCad; within a group: Icon Off, Icon On, Blink Off, Blink On. Voltage = counts x ~0.008904 V (511 = 4.55 V). Defaults: NiMH 511/502/497/484, Alkaline 471/462/444/430, NiCad 502/493/480/466. The screen shows them read-only | structural (values match the on-screen table) |
 | 0x0070 | Quick Text 1..0 | 10 x (16 chars + `00`), stride 17 | structural |
-| 0x011A | LED color presets 0-7 | 8 x (R, G, B), stride 3; default black, red, yellow, green, aqua, blue, magenta, white at 00/FF | structural |
+| 0x011A | LED color presets 0-7 | 8 x (R, G, B), stride 3; default black, red, yellow, green, aqua, blue, magenta, white at 00/FF | confirmed (two changed presets showed on the scanner's LED) |
 | 0x0132 | Scan lists 1-20 | 20 x (16-char name, `00`, enable byte), stride 18; enable byte `01` = checked in EN | confirmed (enable byte of list 2 at 0x0155) |
 | 0x029A | Default scan list | 0 = none, 1-20, 21 Favorites, 22 Skywarn | confirmed |
 | 0x029B-0x0588 | Search/Sweeper lockout frequencies | a packed, ascending list of 3-byte LE entries in 625 Hz units (150.000 MHz = `80 A9 03`); unused space is zero and a zero entry ends the list. The editor sorts on add and compacts on delete. 750 bytes = 250 entries (capacity validated on a PRO-652). **Inside the checksummed area, so the checksum must be refreshed** | confirmed (add 4, delete 1) |
@@ -111,8 +111,8 @@ that changes a byte in `0x0000..0x06FA` **must recompute it**, or the scanner
 | 0x06D6 | Tune mode text, "Alternate Line 3 text" | dropdown Off `00`, RSSI `01`, ZeroMatic `02`, DSP `03` (`research/loose/31`, `32`); Reload Defaults leaves it alone | confirmed |
 | 0x06D7 | LCD blink On | 1-250 (default 50) | confirmed |
 | 0x06D8 | LCD blink Off | 1-250 (default 150) | confirmed |
-| 0x06D9 | LED blink On | 1-250 (default 5) | confirmed |
-| 0x06DA | LED blink Off | 1-250 (default 50) | confirmed |
+| 0x06D9 | LED blink On | 1-250 (default 5), in hundredths of a second | confirmed |
+| 0x06DA | LED blink Off | 1-250 (default 50), in hundredths of a second | confirmed |
 | 0x06DB | HD5 fade delay | LE16, default 2000 | confirmed |
 | 0x06DD | HD2 mute time | LE16, default 500 | confirmed |
 | 0x06DF-0x06E0 | HD2 qualify time, analog | LE16; default 75 | confirmed |
@@ -191,10 +191,13 @@ Dim/Bright; backlight area Both/LCD Only/Keypad Only; battery type
 NiMH/Alkaline/NiCad.
 
 Not tested: the exact editable ranges of check interval, channels per check,
-low battery alert, charge time and timeout (only a few steps were tried); the
-LED color preset bytes (matched structurally, no edit); scan list names; quick
-text edits; whether the LED color presets actually change the LED on the
-scanner (the owner could not check).
+low battery alert, charge time and timeout (only a few steps were tried); scan
+list names; quick text edits.
+
+The LED color presets and LED blink times were checked on a PRO-652 on
+2026-12-04 by reading the status replies while channels were received: changed
+presets set the color shown, and a flashing LED with blink times 5 and 50 was lit
+about 50 ms in every 550 ms (see protocol.md, "LED").
 
 ### How this was mapped (reproducible)
 

@@ -97,8 +97,9 @@ back. Wait about 10 seconds before starting another transfer.
 
 ## Remote control
 
-`status` and `lcd` only ask. `key` presses keys on the scanner and shows the
-display after each one:
+`status` and `lcd` only ask. `status` gives the LED as the color it is showing
+(red, green and blue, 0-255; all zero while dark). `key` presses keys on the
+scanner and shows the display after each one:
 
 ```powershell
 openpsr key COM3 MAN

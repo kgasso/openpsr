@@ -9,6 +9,7 @@ import {
   getLcd,
   keyFrame,
   keyName,
+  ledColor,
   lightState,
   parseLcd,
   parseStatus,
@@ -40,6 +41,11 @@ describe("remote control vectors", () => {
 
   it.each<any>(V.status)("status: $name", (v: any) => {
     expect(describeStatus(parseStatus(fromHex(v.dataHex)))).toEqual(v.expected);
+  });
+
+  it.each<any>(V.leds)("LED: $name", (v: any) => {
+    const [r, g, b] = v.reported;
+    expect(ledColor(r, g, b)).toEqual(v.color);
   });
 
   it.each<any>(V.icons)("icons: $name", (v: any) => {

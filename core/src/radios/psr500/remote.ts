@@ -104,10 +104,20 @@ export interface StatusInfo {
   battery: number;
   rssi: number;
   zeromatic: number;
+  /** The color the LED is showing, red, green and blue, 0-255; all zero while it is dark. */
   led: [number, number, number];
   frequencyHz: number;
   /** Meaning unknown. */
   rxMode: number;
+}
+
+/**
+ * The LED color a status reply stands for, 0-255 per component. The reply gives red
+ * and green as the color preset stores them, but only the top four bits of blue
+ * (0-15), which are spread over the full range here. A blue above 15 is left alone.
+ */
+export function ledColor(red: number, green: number, blue: number): [number, number, number] {
+  return [red, green, blue <= 15 ? blue * 17 : blue];
 }
 
 export function describeStatus(st: Status): StatusInfo {
@@ -125,7 +135,7 @@ export function describeStatus(st: Status): StatusInfo {
     battery: ((st.battH & 0x7f) << 8) | st.battL,
     rssi: (st.rssiH << 8) | st.rssiL,
     zeromatic: (st.zmH << 8) | st.zmL,
-    led: [st.ledR, st.ledG, st.ledB],
+    led: ledColor(st.ledR, st.ledG, st.ledB),
     frequencyHz: st.freqRaw,
     rxMode: st.rxMode,
   };

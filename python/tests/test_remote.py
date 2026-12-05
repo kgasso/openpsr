@@ -47,6 +47,11 @@ def test_status(v):
     assert r.describe_status(t.parse_status(bytes.fromhex(v["dataHex"]))) == snaked(v["expected"])
 
 
+@pytest.mark.parametrize("v", V["leds"], ids=lambda v: v["name"])
+def test_leds(v):
+    assert r.led_color(*v["reported"]) == v["color"]
+
+
 @pytest.mark.parametrize("v", V["icons"], ids=lambda v: v["name"])
 def test_icons(v):
     assert r.describe_icons((v["first"], v["second"])) == snaked(v["expected"])

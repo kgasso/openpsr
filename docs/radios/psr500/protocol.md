@@ -45,9 +45,37 @@ recording replies while its keys were used, or by sending key presses to it
 | battL, battH | battery reading, little-endian; battH bit 7 set on external power. Units unknown |
 | rssiL, rssiH | signal strength, units unknown. Seen about 145-195 with nothing received, typically 370 on a signal |
 | zmL, zmH | ZeroMatic reading, units unknown |
-| ledR, ledG, ledB | LED color. Seen (0, 0, 15) during reception, sometimes lingering |
+| ledR, ledG, ledB | the color the LED is showing, all zero while it is dark; blue is on a shorter scale (see "LED") |
 | freq | 4 bytes little-endian, in Hz (validated) |
 | rxMode | meaning unknown (seen 1, and 0 throughout one recording in Program mode) |
+
+### LED
+
+The reply carries the color itself, so a program need not know which channel is
+active or read the memory. Red and green arrive as the channel's LED color preset
+stores them (0-255). Blue arrives as the stored value divided by 16 with the
+remainder dropped (0-15); `ledColor` / `led_color` multiplies it by 17, which keeps
+dark and full exact and is at most 15 off in between.
+
+Seen on a PRO-652 while channels were received (2026-12-04), the last two with
+presets changed for the purpose:
+
+| Preset (R, G, B) | Reply |
+|---|---|
+| 0, 0, 255 | 0, 0, 15 |
+| 255, 0, 255 | 255, 0, 15 |
+| 255, 255, 255 | 255, 255, 15 |
+| 40, 220, 200 | 40, 220, 12 |
+| 200, 100, 60 | 200, 100, 3 |
+
+The owner found that the changed colors looked fairly accurate on the LED itself.
+A channel set to flash shows in the replies: with LED blink times 5 and 50 it was
+lit for about 40-90 ms (one or two polls at about 25 a second) and dark for about
+470-520 ms. A single slow reply (about 190 ms seen once) could hide a flash. The
+color sometimes stayed on a little after a reception.
+
+**Not seen:** the other presets (red, yellow, green, aqua), a blue below 16 (it
+should arrive as 0), LED latch, alarm or weather alert colors, and any handheld.
 
 ### Screen reply (66 bytes)
 

@@ -32,9 +32,24 @@ def _status(mode, sq, batt_l, batt_h, rssi, zm, led, freq_hz, rx):
         + bytes(led) + freq_hz.to_bytes(4, "little") + bytes([rx])
 
 
+# LED bytes in a status reply, and the color they stand for (blue arrives as 0-15).
+# All but the last two were seen on a PRO-652 with those color presets.
+LEDS = [
+    ("dark", (0, 0, 0), (0, 0, 0)),
+    ("blue preset", (0, 0, 15), (0, 0, 255)),
+    ("magenta preset", (255, 0, 15), (255, 0, 255)),
+    ("white preset", (255, 255, 15), (255, 255, 255)),
+    ("a custom turquoise", (40, 220, 12), (40, 220, 204)),
+    ("a custom orange", (200, 100, 3), (200, 100, 51)),
+    ("small numbers", (1, 2, 3), (1, 2, 51)),
+    ("a blue past the short scale", (0, 0, 200), (0, 0, 200)),
+]
+
+
 def _decoded(mode, flags, battery, rssi, zm, led, freq_hz, rx):
     names = ("rfSquelch", "unmuted", "imbe", "hd2", "tone", "desktop", "dimmed", "externalPower")
-    out = dict(mode=mode, battery=battery, rssi=rssi, zeromatic=zm, led=list(led),
+    shown = next(color for _, reported, color in LEDS if reported == led)
+    out = dict(mode=mode, battery=battery, rssi=rssi, zeromatic=zm, led=list(shown),
                frequencyHz=freq_hz, rxMode=rx)
     out.update({n: n in flags for n in names})
     return out
@@ -122,6 +137,7 @@ def remote():
         spellings=[dict(typed=t, name=n) for t, n in SPELLINGS],
         notKeys=NOT_KEYS,
         status=_statuses(),
+        leds=[dict(name=n, reported=list(r), color=list(c)) for n, r, c in LEDS],
         icons=_icons(),
         lights=_lights(),
         screens=_screens(),

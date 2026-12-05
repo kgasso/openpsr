@@ -258,7 +258,7 @@
     "led": [
      0,
      0,
-     15
+     255
     ],
     "frequencyHz": 146520000,
     "rxMode": 1,
@@ -283,7 +283,7 @@
     "led": [
      0,
      0,
-     15
+     255
     ],
     "frequencyHz": 851012500,
     "rxMode": 1,
@@ -383,7 +383,7 @@
     "led": [
      1,
      2,
-     3
+     51
     ],
     "frequencyHz": 0,
     "rxMode": 0,
@@ -446,6 +446,112 @@
     "dimmed": false,
     "externalPower": false
    }
+  }
+ ],
+ "leds": [
+  {
+   "name": "dark",
+   "reported": [
+    0,
+    0,
+    0
+   ],
+   "color": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "blue preset",
+   "reported": [
+    0,
+    0,
+    15
+   ],
+   "color": [
+    0,
+    0,
+    255
+   ]
+  },
+  {
+   "name": "magenta preset",
+   "reported": [
+    255,
+    0,
+    15
+   ],
+   "color": [
+    255,
+    0,
+    255
+   ]
+  },
+  {
+   "name": "white preset",
+   "reported": [
+    255,
+    255,
+    15
+   ],
+   "color": [
+    255,
+    255,
+    255
+   ]
+  },
+  {
+   "name": "a custom turquoise",
+   "reported": [
+    40,
+    220,
+    12
+   ],
+   "color": [
+    40,
+    220,
+    204
+   ]
+  },
+  {
+   "name": "a custom orange",
+   "reported": [
+    200,
+    100,
+    3
+   ],
+   "color": [
+    200,
+    100,
+    51
+   ]
+  },
+  {
+   "name": "small numbers",
+   "reported": [
+    1,
+    2,
+    3
+   ],
+   "color": [
+    1,
+    2,
+    51
+   ]
+  },
+  {
+   "name": "a blue past the short scale",
+   "reported": [
+    0,
+    0,
+    200
+   ],
+   "color": [
+    0,
+    0,
+    200
+   ]
   }
  ],
  "icons": [
