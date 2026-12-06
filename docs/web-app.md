@@ -191,6 +191,27 @@ Nothing existing is changed, and one **Undo** takes the whole import back.
 The layout comes from sample rows supplied by the owner (2026-12-06). It was tried
 only with made-up files in that layout, not with a real download or on a scanner.
 
+### Order, and scan lists as a whole
+
+- **Move up** and **Move down** (Conventional tab, and the talkgroups on the Trunking
+  tab) swap the selected channel or talkgroup with the one before or after it in
+  object order, which is the order shown when the table is sorted by `#` or
+  Object. For a talkgroup, the neighbor is the previous or next talkgroup of the
+  same system. Each keeps its own settings, scan lists and hit count. The buttons
+  are off while any row is checked. Whether the scanner scans in this order has
+  not been checked on a scanner.
+- On the **Scanlist listing** tab, **Copy, move or swap lists…** puts everything on
+  one scan list onto another: *copy* adds the second list to everything on the
+  first, *move* takes everything off the first and puts it on the second, *swap*
+  trades the two lists' contents. It covers channels, talkgroups, searches and
+  sweepers, and can copy or swap the two names too. Favorites, Skywarn and whether
+  a list is enabled are not changed.
+- With a numbered list shown, **Move to list…** takes the checked objects off that
+  list and puts them on another. (**Edit lists and alerts…** still adds to, removes
+  from or sets the lists of the checked objects.)
+
+One **Undo** takes back each of these.
+
 ### Hit counts
 
 The scanner counts how often each object has been active, if the option is on.

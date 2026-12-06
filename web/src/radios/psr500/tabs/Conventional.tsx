@@ -60,6 +60,17 @@ export function Conventional() {
     setDlg({ kind: "edit", n: made[0]! });
     toast(`Duplicated as channel ${made[0]}`);
   };
+  /** Move up and down act on the selected channel, swapping it with the one before or after it in object order. */
+  const MOVE_HINT = "Swap the selected channel with the previous or next one in object order (the order shown when sorted by #). Uncheck all rows first.";
+  const at = rows.findIndex((x) => x.n === sel);
+  const canMove = (dir: -1 | 1) => checked.size === 0 && at >= 0 && at + dir >= 0 && at + dir < rows.length;
+  const move = (dir: -1 | 1) => {
+    if (sel === null || !canMove(dir)) return;
+    let to: number | null = null;
+    const err = change(`Move channel ${dir < 0 ? "up" : "down"}`, (i) => void (to = i.moveObject(sel, dir)));
+    if (err) return toast(err, "error");
+    if (to !== null) setSel(to);
+  };
   const exportCsv = () => {
     const name = store.label.replace(/\.bin$/i, "").replace(/[^\w.-]+/g, "_") || "scanner";
     const csv = channelCsvFor(img.toBytes(), checked);
@@ -108,6 +119,12 @@ export function Conventional() {
             </Button>
             <Button small variant="danger" disabled={!picked.length} onClick={() => setConfirmDel(true)} title="Delete the checked channels, or the selected one">
               Delete
+            </Button>
+            <Button small disabled={!canMove(-1)} onClick={() => move(-1)} title={MOVE_HINT}>
+              Move up
+            </Button>
+            <Button small disabled={!canMove(1)} onClick={() => move(1)} title={MOVE_HINT}>
+              Move down
             </Button>
             <Button small disabled={!rows.length} onClick={exportCsv} title="Save the channels (the checked ones, if any) as a CSV file">
               Export CSV

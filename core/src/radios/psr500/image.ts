@@ -39,6 +39,7 @@ import {
   pasteTalkgroups,
   renumberTalkgroups,
   duplicateConventional,
+  moveObject,
   duplicateTalkgroup,
   duplicateTrunkSystem,
   addSearchObject,
@@ -226,6 +227,13 @@ export class ScannerImage {
   }
   deleteConventional(n: number): void {
     this.data.set(deleteConventional(this.data, n));
+  }
+  /** Moves a channel or talkgroup one place earlier (-1) or later (1) in object order; returns its new index, or null at the end. */
+  moveObject(index: number, direction: -1 | 1): number | null {
+    const r = moveObject(this.data, index, direction);
+    if (!r) return null;
+    this.data.set(r.image);
+    return r.index;
   }
 
   /** A talkgroup with the default settings for the system whose head object is `systemIndex`. */

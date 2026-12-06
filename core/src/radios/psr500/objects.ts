@@ -133,6 +133,51 @@ export function deleteConventional(image: Uint8Array, n: number): Uint8Array {
   return out;
 }
 
+// ----------------------------------------------------------------- order
+
+/**
+ * Changing the order of channels or of talkgroups. This is not something the other editor was seen
+ * doing: it is the plain reading of "object index order" (the order the Scanlist Listing shows), by
+ * exchanging two records. Each keeps its own settings, hit count and scan lists; nothing else refers to
+ * a channel's or talkgroup's own index.
+ */
+
+/** Swaps two channels or two talkgroups (both of the same kind). */
+export function swapObjects(image: Uint8Array, a: number, b: number): Uint8Array {
+  need(image);
+  if (a === b) throw new ObjectError("Choose two different objects.");
+  const kind = tableEntry(image, a);
+  if (kind !== ENTRY_CONVENTIONAL && kind !== ENTRY_TALKGROUP) throw new ObjectError(`object ${a} is not a channel or a talkgroup`);
+  entryIs(image, b, kind, kind === ENTRY_CONVENTIONAL ? "conventional channel" : "trunking talkgroup");
+  const out = Uint8Array.from(image);
+  out.set(image.subarray(offset(a), offset(a) + OBJECT_SIZE), offset(b));
+  out.set(image.subarray(offset(b), offset(b) + OBJECT_SIZE), offset(a));
+  return out;
+}
+
+/**
+ * The object next to `index` in object order, before (-1) or after (1): among the channels, or among
+ * the talkgroups of the same system. Null at the first or last one.
+ */
+export function neighborOf(image: Uint8Array, index: number, direction: -1 | 1): number | null {
+  need(image);
+  const kind = tableEntry(image, index);
+  if (kind !== ENTRY_CONVENTIONAL && kind !== ENTRY_TALKGROUP) throw new ObjectError(`object ${index} is not a channel or a talkgroup`);
+  const system = kind === ENTRY_TALKGROUP ? decodeTalkgroup(image, index).systemIndex : -1;
+  for (let i = index + direction; i >= 0 && i < OBJECT_COUNT; i += direction) {
+    if (tableEntry(image, i) !== kind) continue;
+    if (kind === ENTRY_TALKGROUP && decodeTalkgroup(image, i).systemIndex !== system) continue;
+    return i;
+  }
+  return null;
+}
+
+/** Moves a channel or talkgroup one place earlier (-1) or later (1) by swapping with its neighbor; null when it is already at that end. */
+export function moveObject(image: Uint8Array, index: number, direction: -1 | 1): { image: Uint8Array; index: number } | null {
+  const other = neighborOf(image, index, direction);
+  return other === null ? null : { image: swapObjects(image, index, other), index: other };
+}
+
 // --------------------------------------------------------------- talkgroups
 
 /** A new talkgroup, as observed: list 01, delay on 2.0 s, Talkgroup type. */
