@@ -88,9 +88,7 @@ ASCII. Seen besides:
 | `F7` | arrow pointing left |
 | `CD` | small square: in the scanning screen's two rows of scan lists 1-20, a list that is not enabled |
 
-The bottom row holds the labels of F1, F2 and F3. **A cursor is not sent:** the
-scanner shows a blinking one while a frequency is typed in Tune, and nothing in
-either reply marks it.
+The bottom row holds the labels of F1, F2 and F3.
 
 The two icon bytes (all seen except T):
 
@@ -100,6 +98,45 @@ The two icon bytes (all seen except T):
 | second | 0 F, 1 G, 2 A, 3 T, 4 up arrow, 5 down arrow, 6 backlight on |
 
 On the glass they read F, T, G, A, S, signal bars, battery, up, down.
+
+### The cursor
+
+**Neither reply marks it:** the character under it arrives as it is. The scanner
+draws a line under that character, which also blinks solid. Where it is, from
+photos of a PRO-652 and replies recorded from it (2026-12-04 and 2026-12-05):
+
+| Screen | Where the cursor is |
+|---|---|
+| Tune, while a frequency is typed | second line, last column, on the last character typed |
+| A list of settings in Program mode (`Save  Exit  Dflt` at the bottom) | second line, at the colon. The list moves under it |
+| The same, on `Contrast:1234567` | on the digit of the level chosen (photographed at 4 and 6); the text does not change |
+| The text editor (`Edit:` at the top, `Done  Undo  Qtxt` at the bottom) | third line. Photographed in the first column of each of the four lines of the welcome text |
+
+That the settings lists move under a fixed cursor rests on the photos and on 1,709
+recorded replies from them: all had a colon on the second line, a title such as
+`<Radio Settings>` appeared on the first line only at the top of its list,
+`-- menu end --` on the third only at the bottom, and each recorded scroll moved
+by one line. The up and down arrows say whether it can move that way (down only at
+the top, up only at the end), and in the welcome text editor which of its lines is
+shown.
+
+**Moving along a line changes nothing in the replies** (recorded 2026-12-05 while
+the owner used the scanner's keys): about 50 s on `Contrast` with Left and Right
+pressed, and the first two lines of the welcome text in the editor, again with
+Left and Right, gave only the alternating `Owner:` line and the usual jitter in
+the battery, signal and ZeroMatic readings. The owner saw that moving down from
+the third column of the editor lands in the third column. The cursor does not go
+round at either end, of the contrast digits or of a line in the editor: Left in
+the first place and Right in the last leave it there, and in the editor the
+scanner gives an error beep. The owner reported (2026-12-06) that the web app's
+cursor holds at both ends of the range, as the scanner's does.
+
+**Not tried:** typing in the editor, other kinds of screen, and any handheld.
+
+The web app places the cursor from these rules, and estimates its column on the
+contrast digits and in the editor by following the Left and Right it sends
+(`screenCursor.ts`). It assumes that the editor opens in its first column, as in
+the photos, and that Up keeps the column as Down does.
 
 ### Send Key
 
@@ -123,16 +160,28 @@ WX (the function printed above WX) opened Skywarn and cleared F by itself, and
 SCAN went back to scanning. DIM goes bright, dim, off; the dim flag and the
 backlight icon bit followed each step. These keys were sent first by a test script
 and again through `openpsr key` and the Python library, which also sent only WX
-for FUNC+WX when F was already lit. **Not tried:** the other keys, holding a key,
-keys less than half a second apart. The owner later reported that the web app's
-Remote tab, which uses the TypeScript library, works well on the same model.
+for FUNC+WX when F was already lit. The owner reported (2026-12-05) that in the
+web app a first press of the Skywarn label lit F and did nothing more, and a
+second press, with F already lit, started Skywarn, while the Signal Stalker label
+worked at once. The libraries sent WX as soon as the screen showed F, so they now
+wait 200 ms (the shortest gap between two keys) after F shows. The owner reported
+(2026-12-06) that the Skywarn label then started Skywarn on the first press, in
+the web app on the same scanner (the Python library has not been tried again).
+The owner later reported that the web app's
+Remote tab, which uses the TypeScript library, works well on the same model, and
+(2026-12-06) that every other key, every printed function (FUNC then the key,
+including the handheld layout's key lock) and the handheld layout work there (the
+handheld layout on a PRO-651).
+Holding a key is not sent by the app and does not work from it (the manual's
+`0xA0` for holding Light was not tried). **Not tried:** a held key sent as in the
+manual, and keys closer together than 200 ms.
 
 Keys act as the scanner's own, so some change its programming.
 
 ### Tune
 
-Not implemented and not tried: the pages read do not list the values of the rx
-mode byte.
+The Tune command is not implemented and not tried: the pages read do not list the
+values of the rx mode byte. (The TUNE key, in Send Key above, works.)
 
 ### Timing and other traffic
 

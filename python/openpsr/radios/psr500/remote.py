@@ -54,12 +54,15 @@ def send_key(s, typed: str) -> None:
     s.flush()
 
 
-def send_func_key(s, typed: str, timeout: float = 1.0) -> None:
+def send_func_key(s, typed: str, timeout: float = 1.0, settle: float = 0.2) -> None:
     """Press FUNC, then a key: the function printed above that key.
 
     The key is only pressed once the screen shows the F icon, so a missed FUNC
-    never turns into the key's ordinary action. If F is already lit, FUNC is not
-    pressed again (that would cancel it).
+    never turns into the key's ordinary action, and then after a short pause
+    (`settle` seconds), as between any two keys. (On a PRO-652, FUNC then WX
+    sent as soon as F showed left F lit and WX did nothing, while a second press
+    with F already lit worked; the pause is the attempted fix.) If F is already
+    lit, FUNC is not pressed again (that would cancel it).
     """
     name = key_name(typed)
     if name == "FUNC":
@@ -79,6 +82,7 @@ def send_func_key(s, typed: str, timeout: float = 1.0) -> None:
             if time.time() >= end:
                 raise TransportError(f"the F icon did not light; {name} was not sent")
             time.sleep(0.03)
+        time.sleep(settle)
     send_key(s, name)
 
 

@@ -64,7 +64,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
-| Conventional | Add, edit, duplicate and delete channels, or do all of that from a CSV file. |
+| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file. |
 | Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups. |
 | Search | Limit and service searches, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers. |
@@ -76,6 +76,13 @@ In the tables, type in the filter box to narrow the rows, click a column heading
 to sort, double-click a row (or press its pencil) to edit it, and click a row to
 select it for **Duplicate** or **Delete**.
 
+On the Conventional and Trunking tabs you can also check several channels or
+talkgroups. **Duplicate** and **Delete** then act on all the checked rows,
+including any the filter is hiding; with none checked they act on the selected
+row. **Delete** asks first and names what it will remove. Several copies go into
+free slots with their hit counts at zero and are left checked, while a single
+copy opens for editing. One **Undo** takes back the whole step.
+
 ### Talkgroups
 
 ![The Trunking tab with made-up data](images/trunking.png)
@@ -83,8 +90,9 @@ select it for **Duplicate** or **Delete**.
 Pick a system, then work on its talkgroups:
 
 - **Add**, **Add wildcard**, **Duplicate** and **Delete**.
-- Check talkgroups to **Copy to** or **Move to** another system, **Renumber**
-  their object IDs, or **Cut**, **Copy** and **Paste** them.
+- Check talkgroups to **Duplicate** or **Delete** them together, **Copy to** or
+  **Move to** another system, **Renumber** their object IDs, or **Cut**,
+  **Copy** and **Paste** them.
 - **Find duplicates** lists talkgroups with the same ID and type and lets you
   delete the extra copies.
 
@@ -120,8 +128,9 @@ The command line tool reads and writes the same file
 
 ### Channels from a spreadsheet (CSV)
 
-On the Conventional tab, **Export CSV** saves the channels and **Import CSV**
-takes a file or pasted rows (with the header row). A row with an object number
+On the Conventional tab, **Export CSV** saves the channels (only the checked
+ones, if any are checked; importing such a file leaves the others alone) and
+**Import CSV** takes a file or pasted rows (with the header row). A row with an object number
 changes that channel, a row with a blank object number adds one (it needs a
 frequency), and a column named `delete` holding `yes` deletes it. The app shows
 what will change before you apply it, and nothing is applied while any row is
@@ -185,7 +194,20 @@ there with **Remote control** in the toolbar or on the start page.
 
 1. Connect the cable and turn the scanner on.
 2. Choose **Remote control**, then **Connect**, and pick your adapter.
-3. Press keys on the picture with the mouse, by touch, or with Tab and Enter.
+3. Press keys on the picture with the mouse, by touch, or with Tab and Enter. The
+   computer's keyboard works too, as long as you are not typing in a box and no
+   dialog is open:
+
+   | Computer key | Scanner key |
+   |---|---|
+   | Arrow keys | Up, Down, Left, Right (held down, they repeat) |
+   | 0-9 (also on the number pad) and the point | 0-9 and the decimal point |
+   | Enter | ENT |
+   | Space bar | SEL |
+   | Esc | CLR |
+
+   So `146.520` then Enter enters that frequency in Tune. Keys with Ctrl, Alt or
+   Cmd are left alone.
 
 **Front panel** chooses the desktop or the handheld layout. **Automatic** follows
 what the scanner reports about itself.
@@ -194,29 +216,56 @@ what the scanner reports about itself.
 > L/OUT, PRI, ATT, or anything under PROG or PGM), with no backup and no undo.
 
 - The words and symbols printed beside some keys can be pressed too. The app
-  presses FUNC, waits for the **F** on the screen, and only then presses the key.
-  If F does not appear, nothing more is sent. The key symbol on the handheld
-  layout is taken to be keypad lock, from where it is printed.
+  presses FUNC, waits for the **F** on the screen plus a fifth of a second, and only
+  then presses the key.
+  If F does not appear, nothing more is sent.
 - Keys are sent one at a time, at least a fifth of a second apart. A key cannot be
-  held down.
-- The scanner does not send the blinking cursor it draws while you type, and
-  volume and squelch cannot be set remotely.
+  held down on the scanner; a held arrow on the keyboard presses again about five
+  times a second instead.
+- The scanner does not send its cursor, so the app places it from what the screen
+  shows: on the last character while you type a frequency in Tune, and at the
+  colon of the second line in a list of settings, where the list moves under it.
+  Other screens may have a cursor that the app does not show. These places were
+  worked out on a PRO-652.
+- Along the **contrast** digits and in the **text editor** the screen does not
+  show where the cursor is. A faint line marks the range, and a steady line under
+  one character is the app's estimate from the keys pressed in it:
+  - in the editor it starts in the first column when opened from a menu, follows
+    **Left** and **Right**, and keeps its column from line to line;
+  - on contrast it appears once **Left** or **Right** has been pressed six times,
+    which reaches `1` or `7` from anywhere, and follows from there.
+
+  At either end a further press leaves the cursor where it is, as on the scanner.
+  The estimate is dropped after a key whose effect the app does not know, such as
+  typing or anything with FUNC. In the editor, press **Left** or **Right** until
+  it comes back. Keys pressed on the scanner itself are not seen, so after using
+  them do not trust the steady line until you have pressed one of the two all the
+  way to its end.
+- Volume and squelch cannot be set remotely.
 - The LED shows the color the scanner reports, including flashing; a very short
   flash can be missed.
 - If the scanner stops answering, the picture dims and keys are not sent.
 - Leaving the tab, or opening **Read from radio** or **Write to radio**,
   disconnects.
 
-The owner reported (2026-12-04) that this tab works well on a PRO-652. The keys
-checked one by one there are FUNC, DIM, MAN, SCAN, WX and Skywarn; the others
-have not been, and no handheld has been tried at all.
+The owner reported (2026-12-04) that this tab works well on a PRO-652, and
+(2026-12-06) that every key, every printed function (including the key lock on the
+handheld layout) and the handheld layout work, the last on a PRO-651. Holding a
+key down on the scanner is not possible.
 
 ## Installing and offline use
 
 The **Install app** button (or the install button in the address bar) installs
 the app. Once opened, it also works without a network connection. When a newer
 version has downloaded, the app says so and keeps running the old one until you
-choose **Update now**; it never reloads by itself.
+choose **Update now**; it never reloads by itself. Closing every tab and
+installed window of the app also lets the new version take over; reloading the
+page alone does not.
+
+A new version is accepted only if every file downloads exactly as it was built.
+If the web server hands out an old copy of one, as can happen for a short while
+after a new release, the old version keeps running and the browser tries again
+later.
 
 ## Privacy
 
@@ -227,7 +276,9 @@ your own copy next to other sites.
 
 ## Reporting results and problems
 
-Reports are very welcome, especially from models other than the PRO-652. Please
+Reports are very welcome, especially from models other than the PRO-652. The
+link at the foot of every page, **Report a problem or ask a question**, opens the
+project's issues on GitHub (a GitHub account is needed to post). Please
 give your scanner model, the **version** shown at the foot of the page, your browser and operating
 system, and what the dialog's message log said. Do not attach your memory image
 unless you are happy for its contents to be public.

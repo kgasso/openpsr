@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // OpenPSR service worker: keeps one built version of the app for use offline.
-// The build fills in VERSION and FILES (pwa/plugin.ts).
+// The build fills in VERSION and FILES (pwa/plugin.ts): each file's path and the
+// fingerprint of its contents.
 //
 // A new version installs beside the running one and then waits. It takes over only
 // when a page sends "skip-waiting" (the user chose to update) or once every tab of
@@ -14,11 +15,14 @@ const SCOPE = self.registration.scope;
 // Other apps may share this origin (and its caches), so every name carries the scope.
 const PREFIX = `openpsr|${SCOPE}|`;
 const CACHE = PREFIX + VERSION;
-const URLS = new Set(FILES.map((f) => new URL(f, SCOPE).href));
+const URLS = new Map(FILES.map(([path, integrity]) => [new URL(path, SCOPE).href, integrity]));
 
 self.addEventListener("install", (event) => {
-  // All or nothing: if one file fails, this version is not installed and the old one stays.
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([...URLS].map((url) => new Request(url, { cache: "reload" })))));
+  // All or nothing: if one file fails, or is not the one this build made (a host may serve
+  // an old copy for a while after a deploy), this version is not installed and the old one
+  // stays. The browser tries again at a later update check.
+  const requests = () => [...URLS].map(([url, integrity]) => new Request(url, { cache: "reload", integrity }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests())));
 });
 
 self.addEventListener("activate", (event) => {

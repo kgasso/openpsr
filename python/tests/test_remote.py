@@ -145,6 +145,23 @@ def test_func_key_waits_for_the_f_icon():
     assert s.keys == [1, 17] and s.saw_func == [False, True]
 
 
+def test_func_key_pauses_after_f_shows_before_the_key(monkeypatch):
+    s = Scanner(func_delay=1)
+    events = []
+    write = s.write
+
+    def traced(data):
+        if data[1:2] == b"K":
+            events.append(("key", data[2]))
+        return write(data)
+
+    s.write = traced
+    monkeypatch.setattr(r.time, "sleep", lambda seconds: events.append(("sleep", seconds)))
+    r.send_func_key(s, "WX")
+    assert events[0] == ("key", 1)
+    assert events[-2:] == [("sleep", 0.2), ("key", 17)]
+
+
 def test_func_is_not_pressed_again_when_lit():
     s = Scanner(func_lit=True)
     r.send_func_key(s, "SCAN")

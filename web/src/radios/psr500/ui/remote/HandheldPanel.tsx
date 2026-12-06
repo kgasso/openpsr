@@ -126,7 +126,7 @@ export function HandheldPanel({ screen, led, onKey }: PanelProps) {
 
       {COLUMNS.map((row, r) => row.map(([name, text], c) => (name === "DIM" ? light(c ? X2 : X1, ROWS[r]!) : key(name, c ? X2 : X1, ROWS[r]!, { text }))))}
 
-      <Printed name="Key lock" keyLabel="Light" x={X2} y={above(0)} width={74} height={30} note="Read from where the symbol is printed; not tried." onPress={() => onKey("DIM", true)}>
+      <Printed name="Key lock" keyLabel="Light" x={X2} y={above(0)} width={74} height={30} onPress={() => onKey("DIM", true)}>
         <g fill="none" stroke-width="3.4" style={{ stroke: "var(--sc-blue-print)" }}>
           <circle cx={X2 - 15} cy={above(0)} r="7" />
           <path d={`M${X2 - 8} ${above(0)} H${X2 + 21} M${X2 + 13} ${above(0)} v9 M${X2 + 21} ${above(0)} v9`} />

@@ -48,14 +48,19 @@ export async function sendKey(link: SerialLink, typed: string): Promise<void> {
 export interface FuncKeyOptions {
   /** How long to wait for the F icon after pressing FUNC. */
   timeoutMs?: number;
+  /** How long to wait after F shows before pressing the key (default 200, the shortest gap between two keys). */
+  settleMs?: number;
   timing?: Partial<Timing>;
 }
 
 /**
  * Press FUNC, then a key: the function printed above that key. The key is only
  * pressed once the screen shows the F icon, so a missed FUNC never turns into the
- * key's ordinary action. If F is already lit, FUNC is not pressed again (that
- * would cancel it).
+ * key's ordinary action, and then after a short pause, as between any two keys.
+ * (On a PRO-652, FUNC then WX sent as soon as F showed left F lit and WX did
+ * nothing, while a second press with F already lit worked; the pause is the
+ * attempted fix.) If F is already lit, FUNC is not pressed again (that would
+ * cancel it).
  */
 export async function sendFuncKey(link: SerialLink, typed: string, opts: FuncKeyOptions = {}): Promise<void> {
   const name = keyName(typed);
@@ -74,6 +79,7 @@ export async function sendFuncKey(link: SerialLink, typed: string, opts: FuncKey
       if (t.now() >= end) throw new TransportError(`the F icon did not light; ${name} was not sent`);
       await t.sleep(30);
     }
+    await t.sleep(opts.settleMs ?? 200);
   }
   await sendKey(link, name);
 }

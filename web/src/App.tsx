@@ -330,7 +330,11 @@ export function App() {
       </main>
 
       <footer class="app-footer">
-        OpenPSR is GPL-3.0-or-later and unaffiliated with GRE, RadioShack or Whistler. All processing happens in your browser. Version {__APP_VERSION__}.
+        OpenPSR is GPL-3.0-or-later and unaffiliated with GRE, RadioShack or Whistler. All processing happens in your browser. Version {__APP_VERSION__}.{" "}
+        <a href="https://github.com/kgasso/openpsr/issues" target="_blank" rel="noopener noreferrer">
+          Report a problem or ask a question
+        </a>{" "}
+        (opens GitHub).
       </footer>
 
       {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} /> : null}

@@ -4,6 +4,7 @@ import { type KeyName, describeIcons, lightState } from "@openpsr/core/psr500";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { radio } from "../../../shell/lib/radio";
 import { Button, Segmented, toast } from "../../../shell/ui/kit";
+import { scannerKey } from "../lib/keyboard";
 import { textBytes } from "../lib/lcdFont";
 import { type RemoteSnapshot, RemoteSession } from "../lib/remoteSession";
 import { DesktopPanel } from "../ui/remote/DesktopPanel";
@@ -111,6 +112,27 @@ export function Remote(props: { suspended: boolean }) {
     if (props.suspended && (session.current || phase === "connecting")) void disconnect("Disconnected so that the scanner can be read or written. Connect again when that is done.");
   }, [props.suspended]);
 
+  // The computer's keyboard presses the scanner's keys while connected (lib/keyboard.ts).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const live = session.current;
+      if (!live) return;
+      const el = e.target instanceof HTMLElement ? e.target : null;
+      const found = scannerKey(e, {
+        editable: !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)),
+        clickable: !!el && !!el.closest("button, a, summary, [role='button'], [role='tab']"),
+        dialogOpen: !!document.querySelector("[aria-modal='true']"),
+      });
+      if (!found) return;
+      e.preventDefault();
+      // a held arrow goes on pressing, but never faster than the scanner is sent keys
+      if (e.repeat && (!found.repeats || live.waiting > 0)) return;
+      live.press(found.key);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   const status = snapshot?.status ?? null;
   useEffect(() => {
     if (!status) return;
@@ -129,7 +151,7 @@ export function Remote(props: { suspended: boolean }) {
   let screen = NOT_CONNECTED;
   if (snapshot?.lcd && status) {
     const icons = describeIcons(snapshot.lcd.icons);
-    screen = { bytes: snapshot.lcd.bytes, icons, light: lightState(status, icons) };
+    screen = { bytes: snapshot.lcd.bytes, icons, light: lightState(status, icons), cursor: snapshot.cursor };
   }
   const led = status && status.led.some((v) => v > 0) ? status.led : null;
   const stale = phase === "on" && snapshot !== null && !snapshot.answering;
@@ -194,12 +216,16 @@ export function Remote(props: { suspended: boolean }) {
           <strong>Keys act like the scanner's own.</strong> Some change its programming (for example L/OUT, PRI, ATT, or anything under {panel === "handheld" ? "PGM" : "PROG"}), with no backup and no
           undo.
         </li>
-        <li>The symbols and words printed beside some keys can be pressed too: FUNC is sent, and the key only once the screen shows F.</li>
-        <li>The scanner does not send the blinking cursor it draws while you type, and volume and squelch cannot be set from here.</li>
         <li>
-          On a PRO-652, FUNC, DIM, MAN, SCAN, WX and Skywarn have been checked one by one. The other keys have not
-          {panel === "handheld" ? ", and no handheld scanner has been tried at all" : ""}.
+          The keyboard presses keys too while you are connected: the arrow keys (a held arrow goes on repeating), digits and the point (also on the number pad), Enter for ENT, the space bar for SEL
+          and Esc for CLR.
         </li>
+        <li>The symbols and words printed beside some keys can be pressed too.</li>
+        <li>
+          The scanner does not send its cursor, so it is placed from what the screen shows, in Tune and in settings menus. Along the contrast digits and in the text editor there is a faint line, and a
+          steady one under the likely character, estimated from Left and Right pressed here. Keys pressed on the scanner itself are not seen. Other screens may have a cursor that is not shown.
+        </li>
+        <li>Volume and squelch cannot be set from here.</li>
       </ul>
     </>
   );

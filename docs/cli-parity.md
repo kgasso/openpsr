@@ -16,7 +16,10 @@ package.
 | Task | Web app | Command line | Library |
 |---|---|---|---|
 | Add, edit, duplicate, delete conventional channels | yes | `add`, `duplicate`, `delete`, CSV, JSON | yes |
+| Duplicate several channels or talkgroups at once | yes | no: one `duplicate` per object | one call per object |
+| Delete several objects at once | channels and talkgroups | `delete`, any kind | one call per object |
 | Channels to and from CSV | yes | `export`, `import` | `csvio` |
+| Export only chosen channels to CSV | yes, the checked ones | no: all channels | no: filter the rows |
 | General settings, scan lists, Quick Text, LED color presets | yes | `general`, JSON | yes |
 | Welcome text alignment (left, center, right) | yes | no: pad the lines in the JSON | no |
 | Weather, Advanced, SAME entries | yes | `advanced`, JSON | yes |
@@ -31,6 +34,7 @@ package.
 | Talkgroup CSV | yes, columns can be re-assigned | `tg-export`, `tg-import`, by header name | `tgcsv` |
 | Searches, sweepers, lockout list | yes | `search`, `add`, `delete`, JSON | yes |
 | Hit counts | shows and clears | shows, `clear-hits` | yes |
+| Show where the scanner's cursor is (remote control) | yes, in Tune and settings lists | no: `lcd` prints the text only | no |
 
 ## Looking through an image
 

@@ -13,6 +13,8 @@ class Fake implements SerialLink {
   closed = false;
   funcLit = false;
   ignoreKeys = false;
+  mode = 1; // scanning
+  text: Uint8Array = textBytes([]);
   private tx: Uint8Array = new Uint8Array();
 
   async write(data: Uint8Array): Promise<void> {
@@ -25,11 +27,12 @@ class Fake implements SerialLink {
     if (this.silent) return;
     if (toHex(data) === toHex(frame(0x41))) {
       const status = new Uint8Array(16);
-      status.set([1, 0x20], 0); // scanning, desktop
+      status.set([this.mode, 0x20], 0); // desktop
       status.set([0, 0, 15], 8); // blue LED
       this.tx = concat(this.tx, frame(0x41, status));
     } else if (toHex(data) === toHex(frame(0x4c))) {
-      const screen = new Uint8Array(66).fill(0x20, 0, 64);
+      const screen = new Uint8Array(66);
+      screen.set(this.text);
       screen[65] = this.funcLit ? 0x41 : 0x40;
       this.tx = concat(this.tx, frame(0x4c, screen));
     }
@@ -83,6 +86,21 @@ function start(scanner = new Fake()) {
 }
 
 describe("remote session", () => {
+  it("estimates the contrast cursor from the keys it has sent", async () => {
+    const scanner = new Fake();
+    scanner.mode = 3; // program
+    scanner.text = textBytes(["<Radio Settings>", "Contrast:1234567", "Owner:Example", "Save  Exit  Dflt"]);
+    const t = start(scanner);
+    await t.until(() => t.updates.length >= 1);
+    expect(t.updates.at(-1)!.cursor).toEqual({ kind: "range", row: 1, col: 9, width: 7 });
+    for (let i = 0; i < 6; i++) t.session.press("LEFT");
+    await t.until(() => t.scanner.keys.length === 6);
+    const seen = t.updates.length;
+    await t.until(() => t.updates.length > seen);
+    expect(t.updates.at(-1)!.cursor).toMatchObject({ likely: 9 });
+    await t.session.stop();
+  });
+
   it("keeps reporting the status and screen, and closes the link when stopped", async () => {
     const t = start();
     await t.until(() => t.updates.length >= 3);

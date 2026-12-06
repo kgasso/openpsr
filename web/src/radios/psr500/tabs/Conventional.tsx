@@ -7,15 +7,15 @@ import {
   type Conventional as Conv,
   MODES,
   SQUELCH_TYPES,
-  channelCsvRows,
   defaultConventional,
   delaySeconds,
   describeLists,
   describeSquelch,
 } from "@openpsr/core/psr500";
 import { formatCsv } from "@openpsr/core";
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { DELAY_TENTHS, formatDelay, formatMHz, hex } from "../lib/format";
+import { channelCsvFor, duplicateMany, nameList, pickRows, pruneChecked } from "../lib/selection";
 import { change, store, useImage } from "../../../shell/lib/useStore";
 import { downloadFile } from "../../../shell/lib/write";
 import { ChannelImport } from "./ChannelImport";
@@ -33,29 +33,47 @@ export function Conventional() {
   const [dlg, setDlg] = useState<{ kind: "edit" | "add"; n?: number } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
+  useEffect(() => setChecked((c) => pruneChecked(c, rows.map((x) => x.n))), [img]);
   const cur = rows.find((x) => x.n === sel);
+  /** The checked channels, or the selected row when none are checked. */
+  const picked = pickRows(rows.map((x) => x.n), checked, sel);
+  const pickedRows = rows.filter((x) => picked.includes(x.n));
+  const one = pickedRows.length === 1 ? pickedRows[0] : undefined;
   const editing = dlg?.kind === "edit" ? rows.find((x) => x.n === dlg.n) : undefined;
 
   const duplicate = () => {
-    if (!cur) return;
-    let made = -1;
-    const err = change(`Duplicate channel ${cur.n}`, (i) => void (made = i.duplicateConventional(cur.n)));
+    const n = picked.length;
+    if (!n) return;
+    let made: number[] = [];
+    const err = change(n === 1 ? `Duplicate channel ${picked[0]}` : `Duplicate ${n} channels`, (i) => void (made = duplicateMany(i, "channel", picked)));
     if (err) return toast(err, "error");
-    setSel(made);
-    setDlg({ kind: "edit", n: made });
-    toast(`Duplicated as channel ${made}`);
+    if (n > 1) {
+      setSel(null);
+      setChecked(new Set(made));
+      return toast(`Duplicated ${n} channels. The copies are checked.`);
+    }
+    setChecked(new Set());
+    setSel(made[0]!);
+    setDlg({ kind: "edit", n: made[0]! });
+    toast(`Duplicated as channel ${made[0]}`);
   };
   const exportCsv = () => {
     const name = store.label.replace(/\.bin$/i, "").replace(/[^\w.-]+/g, "_") || "scanner";
-    downloadFile(new TextEncoder().encode(formatCsv(channelCsvRows(img.toBytes()))), `${name}-channels.csv`);
-    toast(`Exported ${rows.length} channel${rows.length === 1 ? "" : "s"}`);
+    const csv = channelCsvFor(img.toBytes(), checked);
+    const n = csv.length - 1;
+    downloadFile(new TextEncoder().encode(formatCsv(csv)), `${name}-channels.csv`);
+    toast(`Exported ${n} channel${n === 1 ? "" : "s"}`);
   };
   const remove = () => {
-    if (!cur) return;
-    const err = change(`Delete channel ${cur.n}`, (i) => i.deleteConventional(cur.n));
-    if (err) toast(err, "error");
-    else toast(`Deleted channel ${cur.n}. Undo brings it back.`);
+    const n = picked.length;
+    if (!n) return;
+    const what = n === 1 ? `channel ${picked[0]}` : `${n} channels`;
+    const err = change(`Delete ${what}`, (i) => picked.forEach((x) => i.deleteConventional(x)));
     setConfirmDel(false);
+    if (err) return toast(err, "error");
+    toast(`Deleted ${what}. Undo brings ${n === 1 ? "it" : "them"} back.`);
+    setChecked(new Set());
     setSel(null);
   };
 
@@ -64,7 +82,7 @@ export function Conventional() {
       <header>
         <div class="grow">
           <h2>Conventional channels</h2>
-          <p>Frequencies you listen to directly. Select a row to duplicate or delete it, double-click or press the pencil to edit.</p>
+          <p>Frequencies you listen to directly. Select a row, or check several, to duplicate or delete them. Double-click or press the pencil to edit.</p>
         </div>
       </header>
       <DataTable
@@ -73,6 +91,8 @@ export function Conventional() {
         onEdit={(x) => (setSel(x.n), setDlg({ kind: "edit", n: x.n }))}
         onSelect={(x) => setSel(x.n)}
         selectedKey={sel}
+        checked={checked}
+        onCheck={(changed, on) => setChecked((c) => { const next = new Set(c); for (const x of changed) on ? next.add(x.n) : next.delete(x.n); return next; })}
         editLabel={(x) => `Edit channel ${x.n} ${x.r.tag}`}
         filterPlaceholder="Filter by name, frequency, mode…"
         empty="This image has no conventional channels. Add one."
@@ -81,13 +101,13 @@ export function Conventional() {
             <Button variant="primary" small onClick={() => setDlg({ kind: "add" })}>
               Add channel
             </Button>
-            <Button small disabled={!cur} onClick={duplicate}>
+            <Button small disabled={!picked.length} onClick={duplicate} title="Copy the checked channels, or the selected one, into free slots">
               Duplicate
             </Button>
-            <Button small variant="danger" disabled={!cur} onClick={() => setConfirmDel(true)}>
+            <Button small variant="danger" disabled={!picked.length} onClick={() => setConfirmDel(true)} title="Delete the checked channels, or the selected one">
               Delete
             </Button>
-            <Button small disabled={!rows.length} onClick={exportCsv} title="Save the channels as a CSV file">
+            <Button small disabled={!rows.length} onClick={exportCsv} title="Save the channels (the checked ones, if any) as a CSV file">
               Export CSV
             </Button>
             <Button small onClick={() => setImporting(true)} title="Change, add and delete channels from a CSV file">
@@ -112,7 +132,7 @@ export function Conventional() {
           onClose={() => setImporting(false)}
           onImport={(image, summary) => {
             const err = change("Import channels", (i) => i.data.set(image));
-            if (!err) (setSel(null), toast(`Channels imported: ${summary}. Undo takes it all back.`));
+            if (!err) (setSel(null), setChecked(new Set()), toast(`Channels imported: ${summary}. Undo takes it all back.`));
             return err;
           }}
         />
@@ -148,12 +168,19 @@ export function Conventional() {
           }}
         />
       ) : null}
-      {confirmDel && cur ? (
-        <ConfirmDialog title="Delete channel?" confirmLabel="Delete" danger onClose={() => setConfirmDel(false)} onConfirm={remove}>
-          <p>
-            Delete channel {cur.n}
-            {cur.r.tag ? ` “${cur.r.tag}”` : ""} ({formatMHz(cur.r.frequencyHz)} MHz)? You can undo this.
-          </p>
+      {confirmDel && picked.length ? (
+        <ConfirmDialog title={one ? "Delete channel?" : `Delete ${picked.length} channels?`} confirmLabel="Delete" danger onClose={() => setConfirmDel(false)} onConfirm={remove}>
+          {one ? (
+            <p>
+              Delete channel {one.n}
+              {one.r.tag ? ` “${one.r.tag}”` : ""} ({formatMHz(one.r.frequencyHz)} MHz)? You can undo this.
+            </p>
+          ) : (
+            <>
+              <p>Delete these {picked.length} channels? You can undo this.</p>
+              <p class="small muted">{nameList(pickedRows.map((x) => x.r.tag || `channel ${x.n}`))}</p>
+            </>
+          )}
         </ConfirmDialog>
       ) : null}
     </>

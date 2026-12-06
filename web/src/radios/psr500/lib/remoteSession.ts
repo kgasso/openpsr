@@ -5,13 +5,16 @@
  * so only one thing ever uses the link at a time. DOM-free.
  */
 import { type SerialLink, type Timing, TransportError, withTiming } from "@openpsr/core";
-import { type KeyName, type Lcd, type StatusInfo, describeStatus, getLcd, getStatus, sendFuncKey, sendKey } from "@openpsr/core/psr500";
+import { type KeyName, type Lcd, type StatusInfo, describeIcons, describeStatus, getLcd, getStatus, sendFuncKey, sendKey } from "@openpsr/core/psr500";
+import { CursorFollower, type ScreenCursor } from "./screenCursor";
 
 export interface RemoteSnapshot {
   /** false while neither request is answered; what is shown is then old */
   answering: boolean;
   status: StatusInfo | null;
   lcd: Lcd | null;
+  /** worked out here; the scanner does not send it */
+  cursor: ScreenCursor | null;
 }
 
 export interface RemoteCallbacks {
@@ -40,7 +43,8 @@ export class RemoteSession {
   readonly done: Promise<void>;
   private queue: Array<{ key: KeyName; func: boolean }> = [];
   private running = true;
-  private snapshot: RemoteSnapshot = { answering: true, status: null, lcd: null };
+  private snapshot: RemoteSnapshot = { answering: true, status: null, lcd: null, cursor: null };
+  private readonly follower = new CursorFollower();
 
   constructor(
     private readonly link: SerialLink,
@@ -63,6 +67,11 @@ export class RemoteSession {
     }
     this.queue.push({ key, func });
     return true;
+  }
+
+  /** Presses queued and not yet sent. */
+  get waiting(): number {
+    return this.queue.length;
   }
 
   /** Stop polling, forget keys not yet sent, and close the link. */
@@ -97,7 +106,9 @@ export class RemoteSession {
           this.queue = [];
           this.callbacks.onNotice("The scanner stopped answering; keys still waiting were not sent.");
         }
-        this.snapshot = { answering, status: status ? describeStatus(status) : this.snapshot.status, lcd: lcd ?? this.snapshot.lcd };
+        const info = status ? describeStatus(status) : null;
+        const cursor = info && lcd ? this.follower.see(lcd.bytes, info.mode, describeIcons(lcd.icons).f) : this.snapshot.cursor;
+        this.snapshot = { answering, status: info ?? this.snapshot.status, lcd: lcd ?? this.snapshot.lcd, cursor };
         this.callbacks.onUpdate(this.snapshot);
         await t.sleep(pollGap);
       }
@@ -121,6 +132,7 @@ export class RemoteSession {
     try {
       if (next.func) await sendFuncKey(this.link, next.key, { timing: this.options.timing });
       else await sendKey(this.link, next.key);
+      this.follower.sent(next.key, next.func);
     } catch (e) {
       if (!(e instanceof TransportError)) throw e;
       this.queue = []; // what follows was typed expecting this one to work
