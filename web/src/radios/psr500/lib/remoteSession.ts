@@ -69,6 +69,11 @@ export class RemoteSession {
     return true;
   }
 
+  /** Presses queued and not yet sent. */
+  get waiting(): number {
+    return this.queue.length;
+  }
+
   /** Stop polling, forget keys not yet sent, and close the link. */
   async stop(): Promise<void> {
     this.running = false;

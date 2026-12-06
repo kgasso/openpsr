@@ -128,7 +128,8 @@ the battery, signal and ZeroMatic readings. The owner saw that moving down from
 the third column of the editor lands in the third column. The cursor does not go
 round at either end, of the contrast digits or of a line in the editor: Left in
 the first place and Right in the last leave it there, and in the editor the
-scanner gives an error beep.
+scanner gives an error beep. The owner reported (2026-12-06) that the web app's
+cursor holds at both ends of the range, as the scanner's does.
 
 **Not tried:** typing in the editor, other kinds of screen, and any handheld.
 
@@ -166,16 +167,21 @@ worked at once. The libraries sent WX as soon as the screen showed F, so they no
 wait 200 ms (the shortest gap between two keys) after F shows. The owner reported
 (2026-12-06) that the Skywarn label then started Skywarn on the first press, in
 the web app on the same scanner (the Python library has not been tried again).
-**Not tried:** the other keys, holding a key,
-keys less than half a second apart. The owner later reported that the web app's
-Remote tab, which uses the TypeScript library, works well on the same model.
+The owner later reported that the web app's
+Remote tab, which uses the TypeScript library, works well on the same model, and
+(2026-12-06) that every other key, every printed function (FUNC then the key,
+including the handheld layout's key lock) and the handheld layout work there (the
+handheld layout on a PRO-651).
+Holding a key is not sent by the app and does not work from it (the manual's
+`0xA0` for holding Light was not tried). **Not tried:** a held key sent as in the
+manual, and keys closer together than 200 ms.
 
 Keys act as the scanner's own, so some change its programming.
 
 ### Tune
 
-Not implemented and not tried: the pages read do not list the values of the rx
-mode byte.
+The Tune command is not implemented and not tried: the pages read do not list the
+values of the rx mode byte. (The TUNE key, in Send Key above, works.)
 
 ### Timing and other traffic
 

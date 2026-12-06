@@ -194,7 +194,20 @@ there with **Remote control** in the toolbar or on the start page.
 
 1. Connect the cable and turn the scanner on.
 2. Choose **Remote control**, then **Connect**, and pick your adapter.
-3. Press keys on the picture with the mouse, by touch, or with Tab and Enter.
+3. Press keys on the picture with the mouse, by touch, or with Tab and Enter. The
+   computer's keyboard works too, as long as you are not typing in a box and no
+   dialog is open:
+
+   | Computer key | Scanner key |
+   |---|---|
+   | Arrow keys | Up, Down, Left, Right (held down, they repeat) |
+   | 0-9 (also on the number pad) and the point | 0-9 and the decimal point |
+   | Enter | ENT |
+   | Space bar | SEL |
+   | Esc | CLR |
+
+   So `146.520` then Enter enters that frequency in Tune. Keys with Ctrl, Alt or
+   Cmd are left alone.
 
 **Front panel** chooses the desktop or the handheld layout. **Automatic** follows
 what the scanner reports about itself.
@@ -205,10 +218,10 @@ what the scanner reports about itself.
 - The words and symbols printed beside some keys can be pressed too. The app
   presses FUNC, waits for the **F** on the screen plus a fifth of a second, and only
   then presses the key.
-  If F does not appear, nothing more is sent. The key symbol on the handheld
-  layout is taken to be keypad lock, from where it is printed.
+  If F does not appear, nothing more is sent.
 - Keys are sent one at a time, at least a fifth of a second apart. A key cannot be
-  held down.
+  held down on the scanner; a held arrow on the keyboard presses again about five
+  times a second instead.
 - The scanner does not send its cursor, so the app places it from what the screen
   shows: on the last character while you type a frequency in Tune, and at the
   colon of the second line in a list of settings, where the list moves under it.
@@ -235,9 +248,10 @@ what the scanner reports about itself.
 - Leaving the tab, or opening **Read from radio** or **Write to radio**,
   disconnects.
 
-The owner reported (2026-12-04) that this tab works well on a PRO-652. The keys
-checked one by one there are FUNC, DIM, MAN, SCAN, WX and Skywarn; the others
-have not been, and no handheld has been tried at all.
+The owner reported (2026-12-04) that this tab works well on a PRO-652, and
+(2026-12-06) that every key, every printed function (including the key lock on the
+handheld layout) and the handheld layout work, the last on a PRO-651. Holding a
+key down on the scanner is not possible.
 
 ## Installing and offline use
 

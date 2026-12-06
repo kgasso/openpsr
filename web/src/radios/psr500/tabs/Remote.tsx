@@ -4,6 +4,7 @@ import { type KeyName, describeIcons, lightState } from "@openpsr/core/psr500";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { radio } from "../../../shell/lib/radio";
 import { Button, Segmented, toast } from "../../../shell/ui/kit";
+import { scannerKey } from "../lib/keyboard";
 import { textBytes } from "../lib/lcdFont";
 import { type RemoteSnapshot, RemoteSession } from "../lib/remoteSession";
 import { DesktopPanel } from "../ui/remote/DesktopPanel";
@@ -111,6 +112,27 @@ export function Remote(props: { suspended: boolean }) {
     if (props.suspended && (session.current || phase === "connecting")) void disconnect("Disconnected so that the scanner can be read or written. Connect again when that is done.");
   }, [props.suspended]);
 
+  // The computer's keyboard presses the scanner's keys while connected (lib/keyboard.ts).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const live = session.current;
+      if (!live) return;
+      const el = e.target instanceof HTMLElement ? e.target : null;
+      const found = scannerKey(e, {
+        editable: !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)),
+        clickable: !!el && !!el.closest("button, a, summary, [role='button'], [role='tab']"),
+        dialogOpen: !!document.querySelector("[aria-modal='true']"),
+      });
+      if (!found) return;
+      e.preventDefault();
+      // a held arrow goes on pressing, but never faster than the scanner is sent keys
+      if (e.repeat && (!found.repeats || live.waiting > 0)) return;
+      live.press(found.key);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   const status = snapshot?.status ?? null;
   useEffect(() => {
     if (!status) return;
@@ -193,6 +215,10 @@ export function Remote(props: { suspended: boolean }) {
         <li>
           <strong>Keys act like the scanner's own.</strong> Some change its programming (for example L/OUT, PRI, ATT, or anything under {panel === "handheld" ? "PGM" : "PROG"}), with no backup and no
           undo.
+        </li>
+        <li>
+          The keyboard presses keys too while you are connected: the arrow keys (a held arrow goes on repeating), digits and the point (also on the number pad), Enter for ENT, the space bar for SEL
+          and Esc for CLR.
         </li>
         <li>The symbols and words printed beside some keys can be pressed too.</li>
         <li>
