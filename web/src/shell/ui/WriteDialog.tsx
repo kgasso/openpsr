@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { type SerialLink, type UploadResult, type WebSerialLike, type WebSerialPortLike, openWebSerial, safeUpload } from "@openpsr/core";
+import type { ComponentChildren } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { saveImage } from "../backups";
 import { radio } from "../lib/radio";
@@ -32,7 +33,11 @@ const PHASE_TEXT: Record<Phase, string> = {
  * that the scanner kept what it was sent; both steps can be turned off here, and the choice is
  * remembered.
  */
-export function WriteDialog(props: { onClose: () => void }) {
+export function WriteDialog(props: {
+  onClose: () => void;
+  /** what to show at the confirm step: the scanner's memory as read for the backup, and the image about to be written */
+  review?: (before: Uint8Array, after: Uint8Array) => ComponentChildren;
+}) {
   const serial = (navigator as unknown as { serial?: WebSerialLike }).serial;
   const bytes = store.bytes;
   const blockers = bytes ? writeBlockers(bytes) : ["There is no image to write."];
@@ -41,6 +46,8 @@ export function WriteDialog(props: { onClose: () => void }) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [result, setResult] = useState<UploadResult | null>(null);
   const [changed, setChanged] = useState<number | null>(null);
+  /** the scanner's memory and the image being written, kept for the review at the confirm step */
+  const [compare, setCompare] = useState<{ before: Uint8Array; after: Uint8Array } | null>(null);
   const [understood, setUnderstood] = useState(false);
   const [backup, setBackup] = useState(() => localStorage.getItem(BACKUP_PREF) !== "0");
   const [verify, setVerify] = useState(() => localStorage.getItem(VERIFY_PREF) !== "0");
@@ -79,7 +86,10 @@ export function WriteDialog(props: { onClose: () => void }) {
         backup
           ? {
               ...common,
-              onBackup: (b) => persistBackup(b, { save: (label, copy) => saveImage(label, copy, { radio: radio.id }), download: downloadFile, log }),
+              onBackup: async (b) => {
+                setCompare({ before: Uint8Array.from(b), after: image });
+                await persistBackup(b, { save: (label, copy) => saveImage(label, copy, { radio: radio.id }), download: downloadFile, log });
+              },
               // With a backup we know how many bytes change, so this is the moment to look.
               confirm: ({ changedBytes }) => {
                 setChanged(changedBytes);
@@ -220,6 +230,7 @@ export function WriteDialog(props: { onClose: () => void }) {
           The backup is safe. {changed?.toLocaleString()} bytes differ between the scanner and this image. Write now?
         </div>
       ) : null}
+      {phase === "confirm" && compare && props.review ? props.review(compare.before, compare.after) : null}
       {progress && (phase === "backup" || phase === "write" || phase === "verify") ? <progress max={progress.total} value={progress.done} aria-label="Progress" /> : null}
       {finished && result ? (
         <div class={`banner ${ok ? "ok" : unverified ? "warn" : "error"}`} role="alert">

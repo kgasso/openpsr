@@ -24,6 +24,7 @@ import { InstallButton } from "./shell/ui/InstallButton";
 import { RadioDialog } from "./shell/ui/RadioDialog";
 import { UpdateNotice, useUpdateState } from "./shell/ui/UpdateNotice";
 import { WriteDialog } from "./shell/ui/WriteDialog";
+import { ChangeList } from "./radios/psr500/ui/ChangeList";
 import { Button, FormContext, Icon, Toasts, toast, useInvalid, useTheme } from "./shell/ui/kit";
 
 const PRE_ALPHA_KEY = "openpsr-hide-prealpha";
@@ -337,7 +338,7 @@ export function App() {
         (opens GitHub).
       </footer>
 
-      {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} /> : null}
+      {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} review={(before, after) => <ChangeList before={before} after={after} />} /> : null}
       {radioOpen ? <RadioDialog onClose={() => setRadioOpen(false)} onLoaded={() => (setTab("general"), setRestore(null))} /> : null}
       {backupsOpen ? <BackupsDialog onClose={() => setBackupsOpen(false)} onOpened={() => (setBackupsOpen(false), setTab("general"))} /> : null}
       {updateState === "applying" || (updateState === "ready" && !updateLater) ? <UpdateNotice state={updateState} onLater={() => setUpdateLater(true)} /> : null}

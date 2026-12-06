@@ -132,6 +132,12 @@ table.mini { border-collapse: collapse; font-size: 0.85rem; }
 
 /* ---------------------------------------------------------------- progress / log / toasts */
 progress { width: 100%; height: 0.7rem; accent-color: var(--accent); }
+.changes { max-height: 18rem; overflow: auto; padding: 0.5rem 0.75rem; background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.9rem; }
+.changes p { margin: 0.3rem 0; }
+.changes summary { cursor: pointer; font-weight: 600; margin: 0.3rem 0; }
+.changes ul { margin: 0.2rem 0 0.4rem; padding-left: 1.2rem; }
+.changes li { overflow-wrap: anywhere; }
+.changes .changes-heading { font-weight: 600; margin: 0.4rem 0 0; }
 .log { margin: 0; padding: 0.6rem 0.75rem; background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-sm); font: 12.5px/1.45 var(--mono); max-height: 11rem; overflow: auto; white-space: pre-wrap; }
 .log .ok { color: var(--ok); }
 .log .err { color: var(--danger); }

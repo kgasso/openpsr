@@ -157,8 +157,14 @@ browser.
      scanner does not acknowledge a write, so this is the only proof that it kept
      the data.
 3. Check the box saying you understand, then **Choose port and write**.
-4. With a backup, the app shows how many bytes differ and waits for you to
-   confirm.
+4. With a backup, the app shows how many bytes differ and what will change, then
+   waits for you to confirm. The list says which settings change (old value to
+   new), which channels, talkgroups, trunking systems, search objects and sweepers
+   are added, removed or changed, and what changes in the lockout list and in hit
+   counts. It compares the scanner's memory, as read for the backup, with the
+   image you are writing; bytes the app does not interpret are written too, so the
+   byte count can be larger than what is listed. Without a backup there is nothing
+   to compare against, so no list is shown.
 5. Writing takes about 25 seconds. Do not touch the scanner or the cable.
 
 The app remembers your two safety choices. It will not write an image whose size
