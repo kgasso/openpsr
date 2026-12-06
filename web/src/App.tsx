@@ -24,6 +24,7 @@ import { InstallButton } from "./shell/ui/InstallButton";
 import { RadioDialog } from "./shell/ui/RadioDialog";
 import { UpdateNotice, useUpdateState } from "./shell/ui/UpdateNotice";
 import { WriteDialog } from "./shell/ui/WriteDialog";
+import { ChangeList } from "./radios/psr500/ui/ChangeList";
 import { Button, FormContext, Icon, Toasts, toast, useInvalid, useTheme } from "./shell/ui/kit";
 
 const PRE_ALPHA_KEY = "openpsr-hide-prealpha";
@@ -142,7 +143,7 @@ export function App() {
     { id: "trunking", label: "Trunking", badge: counts.trunking },
     { id: "search", label: "Search", badge: counts.search },
     { id: "sweepers", label: "Sweepers", badge: counts.sweepers },
-    { id: "listing", label: "Scanlist listing" },
+    { id: "listing", label: "Scanlist mapping" },
     {
       id: "problems",
       label: "Problems",
@@ -330,14 +331,28 @@ export function App() {
       </main>
 
       <footer class="app-footer">
-        OpenPSR is GPL-3.0-or-later and unaffiliated with GRE, RadioShack or Whistler. All processing happens in your browser. Version {__APP_VERSION__}.{" "}
-        <a href="https://github.com/kgasso/openpsr/issues" target="_blank" rel="noopener noreferrer">
-          Report a problem or ask a question
-        </a>{" "}
-        (opens GitHub).
+        <p>
+          Version {__APP_VERSION__}
+          <span class="sep" aria-hidden="true">•</span>
+          <a href="https://github.com/kgasso/openpsr/commits/main" target="_blank" rel="noopener noreferrer">
+            Changelog
+          </a>
+          <span class="sep" aria-hidden="true">•</span>
+          <a href="https://github.com/kgasso/openpsr/issues" target="_blank" rel="noopener noreferrer">
+            Report a problem or ask a question
+          </a>
+        </p>
+        <p>
+          Made with ♥️ &amp; ☕ by{" "}
+          <a href="https://kameron.gasso.org/" target="_blank" rel="noopener noreferrer">
+            W7KRG
+          </a>
+          <span class="sep" aria-hidden="true">•</span>
+          OpenPSR is GPL-3.0-or-later and unaffiliated with GRE, RadioShack or Whistler. All processing happens in your browser.
+        </p>
       </footer>
 
-      {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} /> : null}
+      {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} review={(before, after) => <ChangeList before={before} after={after} />} /> : null}
       {radioOpen ? <RadioDialog onClose={() => setRadioOpen(false)} onLoaded={() => (setTab("general"), setRestore(null))} /> : null}
       {backupsOpen ? <BackupsDialog onClose={() => setBackupsOpen(false)} onOpened={() => (setBackupsOpen(false), setTab("general"))} /> : null}
       {updateState === "applying" || (updateState === "ready" && !updateLater) ? <UpdateNotice state={updateState} onLater={() => setUpdateLater(true)} /> : null}

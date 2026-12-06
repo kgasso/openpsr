@@ -10,7 +10,7 @@ const AREAS: Record<TabId, string> = {
   conventional: "Conventional",
   search: "Search",
   sweepers: "Sweepers",
-  listing: "Scanlist listing",
+  listing: "Scanlist mapping",
   trunking: "Trunking",
   problems: "Problems",
 };

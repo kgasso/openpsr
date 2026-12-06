@@ -64,11 +64,11 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
-| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file. |
-| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups. |
+| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file, or add channels from a RadioReference file or another image file. |
+| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files or copied from another image file. |
 | Search | Limit and service searches, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers. |
-| Scanlist listing | Everything scannable in one table, by list, with search and changes to several objects at once. |
+| Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once. |
 | Problems | Checks on the current image. Errors stop a write; warnings and notes do not. |
 | Remote | The scanner's screen and keys over the cable ([remote control](#remote-control)). Needs no image. |
 
@@ -126,6 +126,35 @@ Easiest way to get the format right: export first and edit that file.
 The command line tool reads and writes the same file
 ([talkgroups in a spreadsheet](cli.md#talkgroups-in-a-spreadsheet)).
 
+A talkgroups file downloaded from RadioReference (columns such as `Decimal`,
+`Hex`, `Alpha Tag`, `Mode`, `Description`, `Tag`) is recognized by its header: the
+Decimal and Alpha Tag columns are used. When the file has a Mode column, two
+choices appear: **Leave out encrypted talkgroups** (Mode contains E, on by
+default) and **Leave out TDMA talkgroups** (Mode starts with T).
+
+### A system from RadioReference
+
+On the Trunking tab, **From RadioReference…** makes a whole new system from the
+files RadioReference.com offers for it:
+
+1. The **sites file** (columns `RFSS`, `Site Dec`, `Site Hex`, `Site NAC`,
+   `Description`, `County Name`, `Lat`, `Lon`, `Range`, `Frequencies`; a site's
+   frequencies run on past the last heading). Tick the sites to use, then name the
+   system and choose its type. The app suggests P25 Auto when the sites have a NAC
+   and Motorola 800/900 when they do not; check it.
+2. Optionally the **talkgroups file**, with the scan list the talkgroups go on and
+   the mode filters above.
+
+The frequencies of all ticked sites go into the one system, control channels (the
+ones the file marks with a `c`) first and each frequency once, up to the
+scanner's 32; the dialog says if some did not fit. EDACS and LTR systems number
+their channels by position, so for those only one site is used. The site NAC and
+location columns are not stored. One **Undo** takes the whole import back.
+
+The layouts come from sample rows supplied by the owner (sites, 2026-12-06) and
+from what others report (talkgroups). The owner reported on 2026-12-06 that a
+system imported from a real RadioReference download works on a scanner.
+
 ### Channels from a spreadsheet (CSV)
 
 On the Conventional tab, **Export CSV** saves the channels (only the checked
@@ -137,10 +166,77 @@ what will change before you apply it, and nothing is applied while any row is
 wrong. The columns are listed in the
 [command line guide](cli.md#editing-channels-in-a-spreadsheet).
 
+### Channels from RadioReference
+
+On the Conventional tab, **From RadioReference…** adds channels from a conventional
+frequency file downloaded from RadioReference.com (columns `Frequency`, `Input`,
+`Tone`, `Mode`, `Description` and `Tag`, found by name). Pick the file, or paste
+its text, and the app lists what will be added and what is left out and why.
+Nothing existing is changed, and one **Undo** takes the whole import back.
+
+- The channel's name is the Description, cut to 16 characters (the Tag is used if
+  there is no Description). The service Tag itself is not stored.
+- FM becomes FM, FMN or NFM becomes NFM, AM becomes AM, and a blank mode becomes
+  AUTO. Rows in a mode the scanner cannot receive (P25, DMR and so on) and
+  frequencies off the scanner's 625 Hz grid are left out, each with its reason.
+- A tone with a decimal point is a CTCSS tone, and three digits (optionally with D
+  before) a DCS code. A tone the scanner does not have, or an inverted DCS code,
+  leaves the channel without a tone, and the list says so.
+- **Scan list for the new channels** (the app's default is list 1).
+- **Skip frequencies the scanner already has a channel on** is on by default.
+- **Also add the repeater input frequency as a channel** is off by default; the
+  extra channel's name ends in `i`.
+
+The layout comes from sample rows supplied by the owner (2026-12-06). The owner
+reported the same day that channels imported from a real RadioReference download
+work on a scanner.
+
+### Copying from another file
+
+**Copy from file…** (Conventional and Trunking tabs) copies things from a second
+image file into the image that is open: pick the file (a saved image or a PSREdit500
+`.bin`), choose **Channels**, **Systems** or **Talkgroups**, tick what you want and
+press **Copy**. The file you pick is only read.
+
+- A **system** comes with all its talkgroups and its custom frequency tables, and
+  is allocated as a new one is.
+- **Talkgroups** go into a system that is already in the open image: choose the
+  system they come from and the one they go into.
+- Records are copied as they are, including bytes the app does not interpret, and
+  hit counts start at 0. Scan list numbers are copied as they are, so they mean the
+  list with that number in the open image, whatever it is named there.
+- New objects take free slots, and nothing is copied unless everything fits (the
+  dialog shows how many slots it needs and how many are free).
+- Search objects, sweepers, settings and the lockout list are not copied.
+
+One **Undo** takes the whole copy back. The owner reported on 2026-12-06 that
+copying from another file was tried on a scanner and works.
+
+### Order, and scan lists as a whole
+
+- **Move up** and **Move down** (Conventional tab, and the talkgroups on the Trunking
+  tab) swap the selected channel or talkgroup with the one before or after it in
+  object order, which is the order shown when the table is sorted by `#` or
+  Object. For a talkgroup, the neighbor is the previous or next talkgroup of the
+  same system. Each keeps its own settings, scan lists and hit count. The buttons
+  are off while any row is checked. The owner reported on 2026-12-06 that
+  reordering works on a scanner.
+- On the **Scanlist mapping** tab, **Copy, move or swap lists…** puts everything on
+  one scan list onto another: *copy* adds the second list to everything on the
+  first, *move* takes everything off the first and puts it on the second, *swap*
+  trades the two lists' contents. It covers channels, talkgroups, searches and
+  sweepers, and can copy or swap the two names too. Favorites, Skywarn and whether
+  a list is enabled are not changed.
+- With a numbered list shown, **Move to list…** takes the checked objects off that
+  list and puts them on another. (**Edit lists and alerts…** still adds to, removes
+  from or sets the lists of the checked objects.)
+
+One **Undo** takes back each of these.
+
 ### Hit counts
 
 The scanner counts how often each object has been active, if the option is on.
-**Clear** in an object's editor, or **Clear hit counts** in the Scanlist listing,
+**Clear** in an object's editor, or **Clear hit counts** in the Scanlist mapping,
 sets them back to zero. Like every edit, it reaches the scanner when you write.
 
 ## Writing to the scanner
@@ -157,8 +253,14 @@ browser.
      scanner does not acknowledge a write, so this is the only proof that it kept
      the data.
 3. Check the box saying you understand, then **Choose port and write**.
-4. With a backup, the app shows how many bytes differ and waits for you to
-   confirm.
+4. With a backup, the app shows how many bytes differ and what will change, then
+   waits for you to confirm. The list says which settings change (old value to
+   new), which channels, talkgroups, trunking systems, search objects and sweepers
+   are added, removed or changed, and what changes in the lockout list and in hit
+   counts. It compares the scanner's memory, as read for the backup, with the
+   image you are writing; bytes the app does not interpret are written too, so the
+   byte count can be larger than what is listed. Without a backup there is nothing
+   to compare against, so no list is shown.
 5. Writing takes about 25 seconds. Do not touch the scanner or the cable.
 
 The app remembers your two safety choices. It will not write an image whose size

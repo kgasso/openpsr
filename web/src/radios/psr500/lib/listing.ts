@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * The Scanlist Listing: every scannable object in one table, narrowed by scan list or by an object search, with
+ * The Scanlist mapping: every scannable object in one table, narrowed by scan list or by an object search, with
  * batch actions on the checked rows. The views and search options are described in
  * (docs/radios/psr500/memory-map.md, "Scanlist Listing and Object Search").
  */
@@ -248,6 +248,63 @@ export function applyBatch(img: ScannerImage, rows: ReadonlyArray<Pick<Row, "ind
       ...(c.ledFlash !== undefined ? { ledFlash: c.ledFlash } : {}),
     }));
   }
+}
+
+// ----------------------------------------------------------- whole scan lists
+
+export type ListAction = "copy" | "move" | "swap";
+export const LIST_ACTIONS: ReadonlyArray<{ value: ListAction; label: string; hint: string }> = [
+  { value: "copy", label: "Copy", hint: "Everything on the first list is also put on the second; the first is unchanged." },
+  { value: "move", label: "Move", hint: "Everything on the first list is taken off it and put on the second." },
+  { value: "swap", label: "Swap", hint: "Everything on the first list goes to the second, and everything on the second to the first." },
+];
+
+/** The scan lists (1-20) an object is on after a whole-list action between lists `a` and `b`. */
+export function listsAfter(lists: readonly number[], action: ListAction, a: number, b: number): number[] {
+  const has = (n: number) => lists.includes(n);
+  const set = new Set(lists);
+  if (action === "copy") {
+    if (has(a)) set.add(b);
+  } else if (action === "move") {
+    if (has(a)) (set.delete(a), set.add(b));
+  } else {
+    set.delete(a);
+    set.delete(b);
+    if (has(b)) set.add(a);
+    if (has(a)) set.add(b);
+  }
+  return [...set].sort((x, y) => x - y);
+}
+
+/**
+ * Copies, moves or swaps whole scan lists across every scannable object (channels, talkgroups, searches
+ * and sweepers). With `names`, a copy also copies the list's name and a swap swaps the two names. Returns the
+ * number of objects whose lists changed. Favorites, Skywarn and whether a list is enabled are not touched.
+ */
+export function applyListAction(img: ScannerImage, action: ListAction, a: number, b: number, names = false): number {
+  if (a === b) throw new Error("Choose two different lists.");
+  let changed = 0;
+  for (const r of listObjects(img)) {
+    const next = listsAfter(r.scanLists, action, a, b);
+    if (next.join() === r.scanLists.join()) continue;
+    update(img, r, (o) => ({ ...o, scanLists: next }));
+    changed++;
+  }
+  if (names && action !== "move") {
+    const g = img.getGeneral();
+    const scanListNames = [...g.scanListNames];
+    const [na, nb] = [scanListNames[a - 1]!, scanListNames[b - 1]!];
+    if (action === "copy") scanListNames[b - 1] = na;
+    else (scanListNames[a - 1] = nb, (scanListNames[b - 1] = na));
+    if (scanListNames.join("\u0000") !== g.scanListNames.join("\u0000")) img.setGeneral({ ...g, scanListNames });
+  }
+  return changed;
+}
+
+/** Takes the objects off scan list `from` and puts them on list `to`. */
+export function moveRowsToList(img: ScannerImage, rows: ReadonlyArray<Pick<Row, "index" | "kind">>, from: number, to: number): void {
+  applyBatch(img, rows, { lists: { how: "remove", scanLists: [from], favorites: false, skywarn: false } });
+  applyBatch(img, rows, { lists: { how: "add", scanLists: [to], favorites: false, skywarn: false } });
 }
 
 /** "Remove from this scan list": the change for the list, Favorites or Skywarn being viewed. */

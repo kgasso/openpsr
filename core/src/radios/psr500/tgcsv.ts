@@ -296,16 +296,18 @@ export function buildTalkgroupRows(rows: readonly (readonly string[])[], mapping
   });
 }
 
-export type RowPlan = "add" | "repeat" | "bad" | "empty";
+export type RowPlan = "add" | "repeat" | "bad" | "empty" | "filtered";
 
 /**
  * What to do with each row: rows with problems and rows that set nothing are left out, and so, if
- * `skipRepeats`, are rows whose ID (or wildcard) the system already has or an earlier row used.
+ * `skipRepeats`, are rows whose ID (or wildcard) the system already has or an earlier row used. Rows
+ * flagged in `exclude` (by index, for example by a mode filter) are left out first and use up no ID.
  */
-export function planTalkgroupImport(built: readonly ImportRow[], existing: readonly Talkgroup[], skipRepeats: boolean): RowPlan[] {
+export function planTalkgroupImport(built: readonly ImportRow[], existing: readonly Talkgroup[], skipRepeats: boolean, exclude: readonly boolean[] = []): RowPlan[] {
   const seen = new Set(existing.filter((t) => !t.wildcard).map((t) => t.talkgroupId));
   let wildcard = existing.some((t) => t.wildcard);
-  return built.map((r) => {
+  return built.map((r, i) => {
+    if (exclude[i]) return "filtered";
     if (r.errors.length) return "bad";
     if (Object.keys(r.patch).length === 0) return "empty";
     if (skipRepeats) {

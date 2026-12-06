@@ -133,6 +133,51 @@ export function deleteConventional(image: Uint8Array, n: number): Uint8Array {
   return out;
 }
 
+// ----------------------------------------------------------------- order
+
+/**
+ * Changing the order of channels or of talkgroups. This is not something the other editor was seen
+ * doing: it is the plain reading of "object index order" (the order the Scanlist mapping tab shows), by
+ * exchanging two records. Each keeps its own settings, hit count and scan lists; nothing else refers to
+ * a channel's or talkgroup's own index.
+ */
+
+/** Swaps two channels or two talkgroups (both of the same kind). */
+export function swapObjects(image: Uint8Array, a: number, b: number): Uint8Array {
+  need(image);
+  if (a === b) throw new ObjectError("Choose two different objects.");
+  const kind = tableEntry(image, a);
+  if (kind !== ENTRY_CONVENTIONAL && kind !== ENTRY_TALKGROUP) throw new ObjectError(`object ${a} is not a channel or a talkgroup`);
+  entryIs(image, b, kind, kind === ENTRY_CONVENTIONAL ? "conventional channel" : "trunking talkgroup");
+  const out = Uint8Array.from(image);
+  out.set(image.subarray(offset(a), offset(a) + OBJECT_SIZE), offset(b));
+  out.set(image.subarray(offset(b), offset(b) + OBJECT_SIZE), offset(a));
+  return out;
+}
+
+/**
+ * The object next to `index` in object order, before (-1) or after (1): among the channels, or among
+ * the talkgroups of the same system. Null at the first or last one.
+ */
+export function neighborOf(image: Uint8Array, index: number, direction: -1 | 1): number | null {
+  need(image);
+  const kind = tableEntry(image, index);
+  if (kind !== ENTRY_CONVENTIONAL && kind !== ENTRY_TALKGROUP) throw new ObjectError(`object ${index} is not a channel or a talkgroup`);
+  const system = kind === ENTRY_TALKGROUP ? decodeTalkgroup(image, index).systemIndex : -1;
+  for (let i = index + direction; i >= 0 && i < OBJECT_COUNT; i += direction) {
+    if (tableEntry(image, i) !== kind) continue;
+    if (kind === ENTRY_TALKGROUP && decodeTalkgroup(image, i).systemIndex !== system) continue;
+    return i;
+  }
+  return null;
+}
+
+/** Moves a channel or talkgroup one place earlier (-1) or later (1) by swapping with its neighbor; null when it is already at that end. */
+export function moveObject(image: Uint8Array, index: number, direction: -1 | 1): { image: Uint8Array; index: number } | null {
+  const other = neighborOf(image, index, direction);
+  return other === null ? null : { image: swapObjects(image, index, other), index: other };
+}
+
 // --------------------------------------------------------------- talkgroups
 
 /** A new talkgroup, as observed: list 01, delay on 2.0 s, Talkgroup type. */
@@ -345,6 +390,94 @@ export function duplicateTrunkSystem(image: Uint8Array, head: number): { image: 
   const out = Uint8Array.from(image);
   writeSystem(out, chain, stream);
   return { image: out, head: chain[0]! };
+}
+
+// ----------------------------------------------------------- between images
+
+export interface TransferSpec {
+  /** object indexes of channels in the source image */
+  channels: readonly number[];
+  /** head indexes of trunking systems in the source image: each is copied with all its talkgroups */
+  systems: readonly number[];
+  /** talkgroups of the source image to put into a system that already exists in the destination */
+  talkgroups: ReadonlyArray<{ indices: readonly number[]; into: number }>;
+}
+
+export interface Transferred {
+  image: Uint8Array;
+  /** new object indexes of the channels, in the order given */
+  channels: number[];
+  /** the new systems, with the new indexes of their talkgroups */
+  systems: Array<{ source: number; head: number; talkgroups: number[] }>;
+  /** new indexes of the loose talkgroups, in the order given */
+  talkgroups: number[];
+}
+
+/** How many free object slots `transferObjects` needs for `spec`. */
+export function transferSlots(source: Uint8Array, spec: TransferSpec): number {
+  need(source);
+  const owned = (head: number) => listTalkgroups(source).filter((t) => decodeTalkgroup(source, t).systemIndex === head).length;
+  return spec.channels.length + spec.systems.reduce((n, h) => n + systemChain(source, h).length + owned(h), 0) + spec.talkgroups.reduce((n, g) => n + g.indices.length, 0);
+}
+
+const withoutHits = (record: Uint8Array): Uint8Array => {
+  const r = Uint8Array.from(record);
+  r.fill(0, HIT_COUNT, HIT_COUNT + 2);
+  return r;
+};
+
+/**
+ * Copies objects from another image into `dest`. Records are copied byte for byte (what the app does not
+ * understand comes along), with hit counts reset as for a duplicate; a copied system is allocated at the top of the
+ * pool like a new one and keeps its own bytes, and its talkgroups follow it. Nothing is changed unless
+ * everything fits. Neither input is modified.
+ */
+export function transferObjects(dest: Uint8Array, source: Uint8Array, spec: TransferSpec): Transferred {
+  need(dest);
+  need(source);
+  for (const n of spec.channels) entryIs(source, n, ENTRY_CONVENTIONAL, "conventional channel");
+  const sourceTalkgroups = (indices: readonly number[]) => {
+    for (const i of indices) entryIs(source, i, ENTRY_TALKGROUP, "trunking talkgroup");
+    return indices.map((i) => withoutHits(source.subarray(offset(i), offset(i) + OBJECT_SIZE)));
+  };
+  const loose = spec.talkgroups.map((g) => ({ records: sourceTalkgroups(g.indices), into: g.into }));
+  for (const g of loose) requireSystem(dest, g.into);
+  const needed = transferSlots(source, spec);
+  const free = freeIndices(dest).length;
+  if (free < needed) throw new ObjectError(`This needs ${needed} free object slots and the destination has ${free}.`);
+
+  let out: Uint8Array = Uint8Array.from(dest);
+  const channels = spec.channels.map((n) => {
+    const index = lowestFree(out);
+    setTableEntry(out, index, ENTRY_CONVENTIONAL);
+    out.set(withoutHits(source.subarray(offset(n), offset(n) + OBJECT_SIZE)), offset(index));
+    return index;
+  });
+
+  const systems: Transferred["systems"] = [];
+  for (const from of spec.systems) {
+    const src = systemChain(source, from);
+    const chain = topFree(out, src.length);
+    const stream = new Uint8Array(src.length * OBJECT_SIZE);
+    src.forEach((idx, k) => stream.set(source.subarray(offset(idx), offset(idx) + OBJECT_SIZE), k * OBJECT_SIZE));
+    writeSystem(out, chain, stream);
+    const own = listTalkgroups(source).filter((t) => decodeTalkgroup(source, t).systemIndex === from);
+    let talkgroups: number[] = [];
+    if (own.length) {
+      const pasted = pasteTalkgroups(out, sourceTalkgroups(own), chain[0]!);
+      out = pasted.image;
+      talkgroups = pasted.indices;
+    }
+    systems.push({ source: from, head: chain[0]!, talkgroups });
+  }
+
+  const talkgroups: number[] = [];
+  for (const g of loose) {
+    const pasted = pasteTalkgroups(out, g.records, g.into);
+    out = pasted.image;
+    talkgroups.push(...pasted.indices);
+  }
+  return { image: out, channels, systems, talkgroups };
 }
 
 /** Deletes the system and every talkgroup that belongs to it. */

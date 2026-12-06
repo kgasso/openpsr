@@ -29,10 +29,14 @@ package.
 | Custom table presets | yes | `preset` | `rules` |
 | Talkgroups, including wildcards | yes | `add`, `duplicate`, `delete`, JSON | yes |
 | Copy, move, renumber talkgroups | yes | `tg-copy`, `tg-move`, `tg-renumber` | yes |
+| Copy channels, systems with their talkgroups, or talkgroups from a second image file | yes, Copy from file | no (talkgroups through CSV, which loses unmapped bytes) | `objects.paste_talkgroups` for talkgroups only |
+| Move a channel or talkgroup up or down in object order | yes | no (`tg-renumber` for talkgroups) | no |
+| Copy, move or swap whole scan lists | yes, Scanlist mapping | no: edit the CSV or JSON | no |
 | Cut and paste talkgroups between images | yes | through talkgroup CSV (loses unmapped bytes) | `objects.paste_talkgroups` |
 | Find duplicate talkgroups | yes | `duplicates` | `rules` |
 | Talkgroup CSV | yes, columns can be re-assigned | `tg-export`, `tg-import`, by header name | `tgcsv` |
 | Searches, sweepers, lockout list | yes | `search`, `add`, `delete`, JSON | yes |
+| Add channels, or a system with its talkgroups, from RadioReference files | yes, channels, and systems with sites and talkgroups | no: the command line does not read them | no |
 | Hit counts | shows and clears | shows, `clear-hits` | yes |
 | Show where the scanner's cursor is (remote control) | yes, in Tune and settings lists | no: `lcd` prints the text only | no |
 
@@ -40,7 +44,7 @@ package.
 
 | Task | Web app | Command line |
 |---|---|---|
-| All scannable objects in one list, by scan list | Scanlist listing tab | no: `list`, `trunking` and `search` by kind |
+| All scannable objects in one list, by scan list | Scanlist mapping tab | no: `list`, `trunking` and `search` by kind |
 | Search by name, frequency range, ID range, lockout | yes | no |
 | Change lists and alerts on many objects at once | yes | edit the CSV or JSON |
 
@@ -51,6 +55,7 @@ package.
 | Backup before writing | on by default, can be turned off | always | `safe_upload`: required unless skipped explicitly |
 | Read back and compare | on by default, can be turned off | on unless `--no-verify` | `safe_upload`: on unless `verify=False` |
 | Asks before writing, showing how many bytes differ | when a backup is taken | yes, unless `-y` | through its `confirm` callback |
+| Lists what will change (settings, added, removed and changed objects) before the confirmation | yes, when a backup is taken | no: the byte count only | no |
 | Refuses an unrecognized or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
 | Warnings and notes about doubtful settings | Problems tab | no | no |
 

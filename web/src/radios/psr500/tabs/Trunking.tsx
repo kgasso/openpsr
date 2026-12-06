@@ -31,6 +31,8 @@ import { DuplicatesDialog } from "./Duplicates";
 import { formatCsv } from "@openpsr/core";
 import { downloadFile } from "../../../shell/lib/write";
 import { TalkgroupImport } from "./TalkgroupImport";
+import { CopyFromFile } from "./CopyFromFile";
+import { RrSystemImport } from "./RrSystemImport";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
@@ -54,6 +56,8 @@ export function Trunking() {
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   const [cmd, setCmd] = useState<"copy" | "move" | "renumber" | null>(null);
   const [csvOpen, setCsvOpen] = useState(false);
+  const [rrOpen, setRrOpen] = useState(false);
+  const [copyOpen, setCopyOpen] = useState(false);
   const [dupOpen, setDupOpen] = useState(false);
   const [, setClipSerial] = useState(0);
   useEffect(() => {
@@ -70,6 +74,17 @@ export function Trunking() {
   /** The checked talkgroups of this system, or the clicked row when none are checked; in list (index) order. */
   const picked = pickRows(mine.map((t) => t.index), checked, tgSel);
   const otherSystems = systems.filter((s) => s.head !== sel);
+  /** Move up and down act on the selected talkgroup, swapping it with the one before or after it in this system's object order. */
+  const MOVE_HINT = "Swap the selected talkgroup with the previous or next one in this system, in object order (the order shown when sorted by Object). Uncheck all rows first.";
+  const tgAt = mine.findIndex((t) => t.index === tgSel);
+  const canMoveTg = (dir: -1 | 1) => checked.size === 0 && tgAt >= 0 && tgAt + dir >= 0 && tgAt + dir < mine.length;
+  const moveTg = (dir: -1 | 1) => {
+    if (tgSel === null || !canMoveTg(dir)) return;
+    let to: number | null = null;
+    const err = change(`Move talkgroup ${dir < 0 ? "up" : "down"}`, (i) => void (to = i.moveObject(tgSel, dir)));
+    if (err) return toast(err, "error");
+    if (to !== null) setTgSel(to);
+  };
   const pickedTgs = () => picked.map((i) => ({ index: i, tg: img.getTalkgroup(i) }));
   const onlyPicked = picked.length === 1 ? mine.find((t) => t.index === picked[0]) : undefined;
   /** Keeps the picked talkgroups for Paste, and offers them as text to other programs. */
@@ -169,6 +184,12 @@ export function Trunking() {
         <Button variant="primary" small onClick={() => setSysDlg("add")}>
           Add system
         </Button>
+        <Button small onClick={() => setRrOpen(true)} title="Make a system from the files RadioReference offers for it: its sites and, if you like, its talkgroups">
+          From RadioReference…
+        </Button>
+        <Button small onClick={() => setCopyOpen(true)} title="Copy systems with their talkgroups, or talkgroups, from another image file into this one">
+          Copy from file…
+        </Button>
         <Button small disabled={!cur} onClick={dupSystem}>
           Duplicate system
         </Button>
@@ -237,6 +258,12 @@ export function Trunking() {
                     </Button>
                     <Button small disabled={!picked.length} onClick={() => setCmd("renumber")} title="Give the checked talkgroups consecutive object IDs">
                       Renumber…
+                    </Button>
+                    <Button small disabled={!canMoveTg(-1)} onClick={() => moveTg(-1)} title={MOVE_HINT}>
+                      Move up
+                    </Button>
+                    <Button small disabled={!canMoveTg(1)} onClick={() => moveTg(1)} title={MOVE_HINT}>
+                      Move down
                     </Button>
                     <Button small disabled={!picked.length} onClick={cutTg} title="Take the checked talkgroups out, to paste somewhere else">
                       Cut
@@ -313,6 +340,30 @@ export function Trunking() {
             let made = -1;
             const err = change("Add system", (i) => void (made = i.addTrunkSystem(d)));
             if (!err) (setSel(made), toast(`Added system "${d.tag}"`));
+            return err;
+          }}
+        />
+      ) : null}
+      {copyOpen ? (
+        <CopyFromFile
+          bytes={img.toBytes()}
+          initial="systems"
+          onClose={() => setCopyOpen(false)}
+          onImport={(image, summary) => {
+            const err = change("Copy from another file", (i) => i.data.set(image));
+            if (!err) (setChecked(new Set()), toast(`Copied ${summary} from the other file. Undo takes it all back.`));
+            return err;
+          }}
+        />
+      ) : null}
+      {rrOpen ? (
+        <RrSystemImport
+          bytes={img.toBytes()}
+          listNames={img.getGeneral().scanListNames}
+          onClose={() => setRrOpen(false)}
+          onImport={(image, head, summary) => {
+            const err = change("Import system from RadioReference", (i) => i.data.set(image));
+            if (!err) (setSel(head), toast(`Added ${summary} from RadioReference. Undo takes it all back.`));
             return err;
           }}
         />

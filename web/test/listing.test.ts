@@ -14,7 +14,7 @@ import {
 } from "@openpsr/core/psr500";
 import { formatDelimited, parseCsv } from "@openpsr/core";
 import { clipText, getClip, setClip } from "../src/radios/psr500/lib/clipboard";
-import { applyBatch, countKinds, deleteRows, everything, inScope, listObjects, listingTable, matches, newMembership, removalFor } from "../src/radios/psr500/lib/listing";
+import { applyBatch, applyListAction, countKinds, deleteRows, everything, inScope, listObjects, listingTable, listsAfter, matches, moveRowsToList, newMembership, removalFor } from "../src/radios/psr500/lib/listing";
 
 function blank(): Uint8Array {
   const b = new Uint8Array(65408);
@@ -48,6 +48,63 @@ function scene() {
 
 const inSystem = (x: ReturnType<typeof scene>, head: number) =>
   x.img.talkgroups().map((index) => ({ index, tg: x.img.getTalkgroup(index) })).filter((t) => t.tg.systemIndex === head);
+
+describe("whole scan list actions", () => {
+  it("works out the lists an object ends up on", () => {
+    expect(listsAfter([1, 3], "copy", 1, 5)).toEqual([1, 3, 5]);
+    expect(listsAfter([3], "copy", 1, 5)).toEqual([3]);
+    expect(listsAfter([1, 3], "move", 1, 5)).toEqual([3, 5]);
+    expect(listsAfter([1, 5], "move", 1, 5)).toEqual([5]);
+    expect(listsAfter([1, 3], "swap", 1, 5)).toEqual([3, 5]);
+    expect(listsAfter([5, 3], "swap", 1, 5)).toEqual([1, 3]);
+    expect(listsAfter([1, 5], "swap", 1, 5)).toEqual([1, 5]);
+    expect(listsAfter([3], "swap", 1, 5)).toEqual([3]);
+  });
+
+  it("applies to channels, talkgroups, searches and sweepers, and counts what changed", () => {
+    const x = scene();
+    x.img.setConventional(x.c1, { ...x.img.getConventional(x.c1), scanLists: [1] });
+    x.img.setTalkgroup(x.t1, { ...x.img.getTalkgroup(x.t1), scanLists: [1, 2] });
+    x.img.setSweeper(x.w, { ...x.img.getSweeper(x.w), scanLists: [1] });
+    const lists = (n: number) => listObjects(x.img).filter((r) => r.scanLists.includes(n)).map((r) => r.index);
+    const had = lists(1);
+    expect(had.length).toBeGreaterThanOrEqual(3);
+    const changed = applyListAction(x.img, "move", 1, 7);
+    expect(changed).toBe(had.length);
+    expect(lists(1)).toEqual([]);
+    expect(lists(7)).toEqual(had);
+    expect(x.img.getTalkgroup(x.t1).scanLists).toEqual([2, 7]);
+    expect(applyListAction(x.img, "move", 1, 7)).toBe(0);
+  });
+
+  it("swaps two lists and, if asked, their names", () => {
+    const x = scene();
+    x.img.setGeneral({ ...x.img.getGeneral(), scanListNames: x.img.getGeneral().scanListNames.map((n, i) => (i === 0 ? "FIRST" : i === 1 ? "SECOND" : n)) });
+    x.img.setConventional(x.c1, { ...x.img.getConventional(x.c1), scanLists: [1] });
+    x.img.setConventional(x.c2, { ...x.img.getConventional(x.c2), scanLists: [2] });
+    applyListAction(x.img, "swap", 1, 2, true);
+    expect(x.img.getConventional(x.c1).scanLists).toEqual([2]);
+    expect(x.img.getConventional(x.c2).scanLists).toEqual([1]);
+    expect(x.img.getGeneral().scanListNames.slice(0, 2).map((n) => n.trimEnd())).toEqual(["SECOND", "FIRST"]);
+    applyListAction(x.img, "copy", 1, 3, true);
+    expect(x.img.getGeneral().scanListNames[2]!.trimEnd()).toBe("SECOND"); // list 1 is now named SECOND
+  });
+
+  it("leaves the names alone unless asked, and refuses the same list twice", () => {
+    const x = scene();
+    const names = x.img.getGeneral().scanListNames.join();
+    applyListAction(x.img, "swap", 1, 2);
+    expect(x.img.getGeneral().scanListNames.join()).toBe(names);
+    expect(() => applyListAction(x.img, "copy", 4, 4)).toThrow(/different/);
+  });
+
+  it("moves checked objects from the list being viewed to another", () => {
+    const x = scene();
+    x.img.setConventional(x.c1, { ...x.img.getConventional(x.c1), scanLists: [1, 4], favorites: true });
+    moveRowsToList(x.img, [{ index: x.c1, kind: "CONV" }], 1, 9);
+    expect(x.img.getConventional(x.c1)).toMatchObject({ scanLists: [4, 9], favorites: true });
+  });
+});
 
 describe("check for duplicates", () => {
   it("groups by ID and type within a system, as observed", () => {

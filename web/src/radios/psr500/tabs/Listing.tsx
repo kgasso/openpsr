@@ -8,19 +8,24 @@ import {
   type Criteria,
   KINDS,
   KIND_NAMES,
+  LIST_ACTIONS,
   type Kind,
+  type ListAction,
   type Row,
   type Scope,
   TEXT_MATCHES,
   type TextMatch,
   applyBatch,
+  applyListAction,
   countKinds,
   deleteRows,
   everything,
   inScope,
   listObjects,
   listingTable,
+  listsAfter,
   matches,
+  moveRowsToList,
   removalFor,
 } from "../lib/listing";
 import { change, useImage } from "../../../shell/lib/useStore";
@@ -37,7 +42,7 @@ export function Listing() {
   const [scope, setScope] = useState<Scope>("all");
   const [criteria, setCriteria] = useState<Criteria | null>(null);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
-  const [dlg, setDlg] = useState<"search" | "batch" | "delete" | null>(null);
+  const [dlg, setDlg] = useState<"search" | "batch" | "delete" | "lists" | "moveto" | null>(null);
   useEffect(() => setChecked(new Set()), [scope, criteria]);
 
   const view = all.filter((r) => (scope === SEARCH ? !!criteria && matches(r, criteria) : inScope(r, scope)));
@@ -87,7 +92,7 @@ export function Listing() {
     <>
       <header>
         <div class="grow">
-          <h2>Scanlist listing</h2>
+          <h2>Scanlist mapping</h2>
           <p>Every scannable object in one place, by scan list or by search. Check rows to change their lists and alerts, clear their hit counts, remove them from a list, or delete them.</p>
         </div>
       </header>
@@ -102,6 +107,9 @@ export function Listing() {
           />
         ) : null}
         <span class="grow" />
+        <Button small onClick={() => setDlg("lists")} title="Copy, move or swap everything on one scan list with another">
+          Copy, move or swap lists…
+        </Button>
         <Button small onClick={() => setDlg("search")}>
           Search objects…
         </Button>
@@ -132,6 +140,9 @@ export function Listing() {
           <>
             <Button small variant="primary" disabled={!picked.length} onClick={() => setDlg("batch")}>
               Edit lists and alerts…
+            </Button>
+            <Button small disabled={!picked.length || !listNumber} onClick={() => setDlg("moveto")} title={listNumber ? "Take the checked objects off the list being shown and put them on another" : "Choose a numbered scan list first"}>
+              Move to list…
             </Button>
             <Button small disabled={!picked.length || !removal} onClick={removeFromList} title={removal ? "Take the checked objects off the list being shown" : "Choose a scan list, Favorites or Skywarn first"}>
               Remove from this list
@@ -174,6 +185,30 @@ export function Listing() {
           names={g.scanListNames}
           onClose={() => setDlg(null)}
           onApply={(c) => act(`Edit lists and alerts of ${plural(picked.length, "object")}`, (i) => applyBatch(i, picked, c), `Changed ${plural(picked.length, "object")}`)}
+        />
+      ) : null}
+      {dlg === "lists" ? (
+        <ListActionsDialog
+          rows={all}
+          names={g.scanListNames}
+          start={listNumber}
+          onClose={() => setDlg(null)}
+          onApply={(action, a, b, names) => {
+            let n = 0;
+            const verb = { copy: "Copied", move: "Moved", swap: "Swapped" }[action];
+            const err = act(`${verb} scan lists ${a} and ${b}`, (i) => void (n = applyListAction(i, action, a, b, names)), `${verb} scan lists ${a} and ${b}. Undo takes it back.`);
+            if (!err && n === 0) toast("No object was on the first list, so nothing changed apart from any names.");
+            return err;
+          }}
+        />
+      ) : null}
+      {dlg === "moveto" && picked.length && listNumber ? (
+        <MoveToListDialog
+          count={picked.length}
+          from={listNumber}
+          names={g.scanListNames}
+          onClose={() => setDlg(null)}
+          onApply={(to) => act(`Move ${plural(picked.length, "object")} to scan list ${to}`, (i) => moveRowsToList(i, picked, listNumber, to), `Moved ${plural(picked.length, "object")} from list ${listNumber} to list ${to}`)}
         />
       ) : null}
       {dlg === "delete" && picked.length ? (
@@ -302,6 +337,89 @@ function SearchDialog(props: { initial: Criteria; onClose: () => void; onSearch:
           <Check label="Case sensitive" checked={caseSensitive} disabled={!useText} onChange={(v) => (setCaseSensitive(v), null)} />
         </section>
       </div>
+    </Modal>
+  );
+}
+
+// -------------------------------------------------------------- whole lists
+
+const listOptions = (names: readonly string[]) => Array.from({ length: 20 }, (_, i) => ({ value: i + 1, label: `${pad2(i + 1)} – ${(names[i] ?? "").trimEnd() || `List ${i + 1}`}` }));
+
+function ListActionsDialog(props: {
+  rows: readonly Row[];
+  names: string[];
+  /** the list being shown, to start from */
+  start: number | null;
+  onClose: () => void;
+  onApply: (action: ListAction, a: number, b: number, names: boolean) => string | null;
+}) {
+  const [action, setAction] = useState<ListAction>("copy");
+  const [a, setA] = useState(props.start ?? 1);
+  const [b, setB] = useState(props.start === 2 ? 3 : props.start ? 2 : 2);
+  const [names, setNames] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const info = LIST_ACTIONS.find((x) => x.value === action)!;
+  const onA = props.rows.filter((r) => r.scanLists.includes(a)).length;
+  const onB = props.rows.filter((r) => r.scanLists.includes(b)).length;
+  const touched = a === b ? 0 : props.rows.filter((r) => listsAfter(r.scanLists, action, a, b).join() !== r.scanLists.join()).length;
+  const run = () => {
+    const err = props.onApply(action, a, b, names && action !== "move");
+    if (err) return setError(err);
+    props.onClose();
+  };
+  return (
+    <Modal
+      title="Copy, move or swap scan lists"
+      onClose={props.onClose}
+      footer={
+        <>
+          <Button onClick={props.onClose}>Cancel</Button>
+          <Button variant="primary" disabled={a === b} onClick={run}>
+            {info.label}
+          </Button>
+        </>
+      }
+    >
+      {error ? <div class="banner error" role="alert">{error}</div> : null}
+      <Select label="Action" value={action} options={LIST_ACTIONS.map((x) => ({ value: x.value, label: x.label }))} onChange={(v) => (setAction(v as ListAction), null)} hint={info.hint} />
+      <Select label={action === "swap" ? "First list" : "From list"} value={a} options={listOptions(props.names)} onChange={(v) => (setA(Number(v)), null)} />
+      <Select label={action === "swap" ? "Second list" : "To list"} value={b} options={listOptions(props.names)} onChange={(v) => (setB(Number(v)), null)} />
+      {a === b ? <div class="banner warn" role="note">Choose two different lists.</div> : null}
+      {action !== "move" ? <Check label={action === "swap" ? "Swap the two names too" : "Copy the name too"} checked={names} onChange={(v) => (setNames(v), null)} /> : null}
+      <p class="muted small">
+        List {a} has {plural(onA, "object")} and list {b} has {plural(onB, "object")}; this changes {plural(touched, "object")}. It covers channels, talkgroups, searches and sweepers. Favorites,
+        Skywarn and whether a list is enabled are not changed. Undo takes it back.
+      </p>
+    </Modal>
+  );
+}
+
+function MoveToListDialog(props: { count: number; from: number; names: string[]; onClose: () => void; onApply: (to: number) => string | null }) {
+  const [to, setTo] = useState(props.from === 1 ? 2 : 1);
+  const [error, setError] = useState<string | null>(null);
+  const run = () => {
+    const err = props.onApply(to);
+    if (err) return setError(err);
+    props.onClose();
+  };
+  return (
+    <Modal
+      title={`Move ${plural(props.count, "object")} to another list`}
+      size="narrow"
+      onClose={props.onClose}
+      footer={
+        <>
+          <Button onClick={props.onClose}>Cancel</Button>
+          <Button variant="primary" disabled={to === props.from} onClick={run}>
+            Move
+          </Button>
+        </>
+      }
+    >
+      {error ? <div class="banner error" role="alert">{error}</div> : null}
+      <p class="muted small">The checked objects are taken off list {props.from} and put on the list below. Their other lists, Favorites and Skywarn stay as they are.</p>
+      <Select label="To list" value={to} options={listOptions(props.names)} onChange={(v) => (setTo(Number(v)), null)} />
+      {to === props.from ? <div class="banner warn" role="note">Choose a different list.</div> : null}
     </Modal>
   );
 }

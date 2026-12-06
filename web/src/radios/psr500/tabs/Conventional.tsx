@@ -19,6 +19,8 @@ import { channelCsvFor, duplicateMany, nameList, pickRows, pruneChecked } from "
 import { change, store, useImage } from "../../../shell/lib/useStore";
 import { downloadFile } from "../../../shell/lib/write";
 import { ChannelImport } from "./ChannelImport";
+import { CopyFromFile } from "./CopyFromFile";
+import { RrChannelImport } from "./RrChannelImport";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
 import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, Modal, Pill, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
@@ -33,6 +35,8 @@ export function Conventional() {
   const [dlg, setDlg] = useState<{ kind: "edit" | "add"; n?: number } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [importingRr, setImportingRr] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   useEffect(() => setChecked((c) => pruneChecked(c, rows.map((x) => x.n))), [img]);
   const cur = rows.find((x) => x.n === sel);
@@ -57,6 +61,17 @@ export function Conventional() {
     setSel(made[0]!);
     setDlg({ kind: "edit", n: made[0]! });
     toast(`Duplicated as channel ${made[0]}`);
+  };
+  /** Move up and down act on the selected channel, swapping it with the one before or after it in object order. */
+  const MOVE_HINT = "Swap the selected channel with the previous or next one in object order (the order shown when sorted by #). Uncheck all rows first.";
+  const at = rows.findIndex((x) => x.n === sel);
+  const canMove = (dir: -1 | 1) => checked.size === 0 && at >= 0 && at + dir >= 0 && at + dir < rows.length;
+  const move = (dir: -1 | 1) => {
+    if (sel === null || !canMove(dir)) return;
+    let to: number | null = null;
+    const err = change(`Move channel ${dir < 0 ? "up" : "down"}`, (i) => void (to = i.moveObject(sel, dir)));
+    if (err) return toast(err, "error");
+    if (to !== null) setSel(to);
   };
   const exportCsv = () => {
     const name = store.label.replace(/\.bin$/i, "").replace(/[^\w.-]+/g, "_") || "scanner";
@@ -107,11 +122,23 @@ export function Conventional() {
             <Button small variant="danger" disabled={!picked.length} onClick={() => setConfirmDel(true)} title="Delete the checked channels, or the selected one">
               Delete
             </Button>
+            <Button small disabled={!canMove(-1)} onClick={() => move(-1)} title={MOVE_HINT}>
+              Move up
+            </Button>
+            <Button small disabled={!canMove(1)} onClick={() => move(1)} title={MOVE_HINT}>
+              Move down
+            </Button>
             <Button small disabled={!rows.length} onClick={exportCsv} title="Save the channels (the checked ones, if any) as a CSV file">
               Export CSV
             </Button>
             <Button small onClick={() => setImporting(true)} title="Change, add and delete channels from a CSV file">
               Import CSV…
+            </Button>
+            <Button small onClick={() => setImportingRr(true)} title="Add channels from a frequency file downloaded from RadioReference">
+              From RadioReference…
+            </Button>
+            <Button small onClick={() => setCopying(true)} title="Copy channels from another image file into this one">
+              Copy from file…
             </Button>
           </>
         }
@@ -133,6 +160,30 @@ export function Conventional() {
           onImport={(image, summary) => {
             const err = change("Import channels", (i) => i.data.set(image));
             if (!err) (setSel(null), setChecked(new Set()), toast(`Channels imported: ${summary}. Undo takes it all back.`));
+            return err;
+          }}
+        />
+      ) : null}
+      {copying ? (
+        <CopyFromFile
+          bytes={store.bytes!}
+          initial="channels"
+          onClose={() => setCopying(false)}
+          onImport={(image, summary) => {
+            const err = change("Copy from another file", (i) => i.data.set(image));
+            if (!err) (setSel(null), setChecked(new Set()), toast(`Copied ${summary} from the other file. Undo takes it all back.`));
+            return err;
+          }}
+        />
+      ) : null}
+      {importingRr ? (
+        <RrChannelImport
+          bytes={store.bytes!}
+          listNames={lists}
+          onClose={() => setImportingRr(false)}
+          onImport={(image, summary) => {
+            const err = change("Import channels from RadioReference", (i) => i.data.set(image));
+            if (!err) (setSel(null), setChecked(new Set()), toast(`Channels imported from RadioReference: ${summary}. Undo takes it all back.`));
             return err;
           }}
         />
