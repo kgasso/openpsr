@@ -68,7 +68,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files or copied from another image file. |
 | Search | Limit and service searches, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers. |
-| Scanlist listing | Everything scannable in one table, by list, with search and changes to several objects at once. |
+| Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once. |
 | Problems | Checks on the current image. Errors stop a write; warnings and notes do not. |
 | Remote | The scanner's screen and keys over the cable ([remote control](#remote-control)). Needs no image. |
 
@@ -152,9 +152,8 @@ their channels by position, so for those only one site is used. The site NAC and
 location columns are not stored. One **Undo** takes the whole import back.
 
 The layouts come from sample rows supplied by the owner (sites, 2026-12-06) and
-from what others report (talkgroups). They were tried only with made-up files, not
-with a real download or on a scanner, and what a system with several sites should
-look like on the scanner has not been checked.
+from what others report (talkgroups). The owner reported on 2026-12-06 that a
+system imported from a real RadioReference download works on a scanner.
 
 ### Channels from a spreadsheet (CSV)
 
@@ -188,8 +187,9 @@ Nothing existing is changed, and one **Undo** takes the whole import back.
 - **Also add the repeater input frequency as a channel** is off by default; the
   extra channel's name ends in `i`.
 
-The layout comes from sample rows supplied by the owner (2026-12-06). It was tried
-only with made-up files in that layout, not with a real download or on a scanner.
+The layout comes from sample rows supplied by the owner (2026-12-06). The owner
+reported the same day that channels imported from a real RadioReference download
+work on a scanner.
 
 ### Copying from another file
 
@@ -209,8 +209,8 @@ press **Copy**. The file you pick is only read.
   dialog shows how many slots it needs and how many are free).
 - Search objects, sweepers, settings and the lockout list are not copied.
 
-One **Undo** takes the whole copy back. It was tried only with made-up images, not
-with a real image or on a scanner.
+One **Undo** takes the whole copy back. The owner reported on 2026-12-06 that
+copying from another file was tried on a scanner and works.
 
 ### Order, and scan lists as a whole
 
@@ -219,9 +219,9 @@ with a real image or on a scanner.
   object order, which is the order shown when the table is sorted by `#` or
   Object. For a talkgroup, the neighbor is the previous or next talkgroup of the
   same system. Each keeps its own settings, scan lists and hit count. The buttons
-  are off while any row is checked. Whether the scanner scans in this order has
-  not been checked on a scanner.
-- On the **Scanlist listing** tab, **Copy, move or swap lists…** puts everything on
+  are off while any row is checked. The owner reported on 2026-12-06 that
+  reordering works on a scanner.
+- On the **Scanlist mapping** tab, **Copy, move or swap lists…** puts everything on
   one scan list onto another: *copy* adds the second list to everything on the
   first, *move* takes everything off the first and puts it on the second, *swap*
   trades the two lists' contents. It covers channels, talkgroups, searches and
@@ -236,7 +236,7 @@ One **Undo** takes back each of these.
 ### Hit counts
 
 The scanner counts how often each object has been active, if the option is on.
-**Clear** in an object's editor, or **Clear hit counts** in the Scanlist listing,
+**Clear** in an object's editor, or **Clear hit counts** in the Scanlist mapping,
 sets them back to zero. Like every edit, it reaches the scanner when you write.
 
 ## Writing to the scanner

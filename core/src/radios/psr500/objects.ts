@@ -137,7 +137,7 @@ export function deleteConventional(image: Uint8Array, n: number): Uint8Array {
 
 /**
  * Changing the order of channels or of talkgroups. This is not something the other editor was seen
- * doing: it is the plain reading of "object index order" (the order the Scanlist Listing shows), by
+ * doing: it is the plain reading of "object index order" (the order the Scanlist mapping tab shows), by
  * exchanging two records. Each keeps its own settings, hit count and scan lists; nothing else refers to
  * a channel's or talkgroup's own index.
  */

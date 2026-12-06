@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * The Scanlist Listing: every scannable object in one table, narrowed by scan list or by an object search, with
+ * The Scanlist mapping: every scannable object in one table, narrowed by scan list or by an object search, with
  * batch actions on the checked rows. The views and search options are described in
  * (docs/radios/psr500/memory-map.md, "Scanlist Listing and Object Search").
  */

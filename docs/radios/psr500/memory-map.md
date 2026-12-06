@@ -255,7 +255,7 @@ Fully mapped; +0x18 is the scanner-maintained hit count.
 | +0x15 | 1 | **Flags A**: 0x01 Priority, 0x02 Digital AGC, 0x04 Attenuator, bits3-4 Backlight (0 Off, 1 On, 2 Flash), 0x20 Lockout, 0x40 Delay enabled, 0x80 Audio Boost |
 | +0x16 | 1 | **Alert**: bits0-2 Alarm type, 0x08 LED Latch, bits4-6 LED color 0-7, 0x80 LED Flash |
 | +0x17 | 1 | Delay in 0.1 s units (0x0A = 1.0 s, 0xFA = 25.0 s). UI allows 0.5-25 s in 0.5 s steps |
-| +0x18 | 2 | **Hit count**, little-endian, incremented by the scanner each time the object becomes active (when Enable Hit Counts is on). Zero in all older images; a later download showed 224, 400, 64 and 32 on objects 0-3 (`E0 00`, `90 01`, `40 00`, `20 00`). Strong evidence from one download; not yet checked against a known number of hits. PSREdit500 shows the count in its channel and talkgroup editors with a Clear button; an edit keeps it, **Duplicate starts the copy at 0**, and Copy to another system keeps it (known counts in `research/loose/30`, saved back as `33`). Clear zeroes these two bytes and nothing else (`35`); the limit search editor has the same button. OpenPSR has it in every object editor and for the checked rows of the Scanlist listing |
+| +0x18 | 2 | **Hit count**, little-endian, incremented by the scanner each time the object becomes active (when Enable Hit Counts is on). Zero in all older images; a later download showed 224, 400, 64 and 32 on objects 0-3 (`E0 00`, `90 01`, `40 00`, `20 00`). Strong evidence from one download; not yet checked against a known number of hits. PSREdit500 shows the count in its channel and talkgroup editors with a Clear button; an edit keeps it, **Duplicate starts the copy at 0**, and Copy to another system keeps it (known counts in `research/loose/30`, saved back as `33`). Clear zeroes these two bytes and nothing else (`35`); the limit search editor has the same button. OpenPSR has it in every object editor and for the checked rows of the Scanlist mapping tab |
 | +0x1A | 3 | Frequency, little-endian, **units of 625 Hz** |
 | +0x1D | 1 | **Mode/squelch**: bits0-1 Mode (0 AM, 1 FM, 2 NFM, 3 AUTO), bits4-6 Squelch type (0 None, 1 CTCSS, 2 DCS, 3 P25 NAC, 4 Search), 0x80 Super Track |
 | +0x1E | 2 | Squelch value, little-endian: CTCSS = tone-list index (0 = Srch, 13 = 100.0, 24 = 146.2); DCS = code-list index (0 = Srch, 6 = 023); NAC = 12-bit NAC (0x293) |
@@ -460,7 +460,7 @@ only, active only, all); a frequency range, conventional only, with High 0 for a
 range, trunked only, across all systems (ID 200 with High 0 returned just the two talkgroups numbered 200); Alpha
 Tag Contains / Does not contain / Matches / Does not match / Begins With / Ends With, case sensitive or not; and
 the object types to include. The results appear as Filtered List. Both ranges at once were not tried; the web
-editor keeps an object that satisfies either (`web/src/radios/psr500/lib/listing.ts`, the "Scanlist listing" tab).
+editor keeps an object that satisfies either (`web/src/radios/psr500/lib/listing.ts`, our "Scanlist mapping" tab).
 
 **Deleting a system** frees its table entries (`FFFF`), zeroes the head and the
 continuation objects, and deletes its talkgroups the same way (confirmed by a

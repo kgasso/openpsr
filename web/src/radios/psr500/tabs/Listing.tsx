@@ -92,7 +92,7 @@ export function Listing() {
     <>
       <header>
         <div class="grow">
-          <h2>Scanlist listing</h2>
+          <h2>Scanlist mapping</h2>
           <p>Every scannable object in one place, by scan list or by search. Check rows to change their lists and alerts, clear their hit counts, remove them from a list, or delete them.</p>
         </div>
       </header>
