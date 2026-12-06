@@ -10,6 +10,7 @@ export * from "./lockouts";
 export * from "./objects";
 export * from "./radio";
 export * from "./remote";
+export * from "./rrimport";
 export * from "./rules";
 export * from "./search";
 export * from "./tgcsv";

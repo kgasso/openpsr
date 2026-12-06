@@ -33,6 +33,7 @@ package.
 | Find duplicate talkgroups | yes | `duplicates` | `rules` |
 | Talkgroup CSV | yes, columns can be re-assigned | `tg-export`, `tg-import`, by header name | `tgcsv` |
 | Searches, sweepers, lockout list | yes | `search`, `add`, `delete`, JSON | yes |
+| Add channels, or a system with its talkgroups, from RadioReference files | yes, channels, and systems with sites and talkgroups | no: the command line does not read them | no |
 | Hit counts | shows and clears | shows, `clear-hits` | yes |
 | Show where the scanner's cursor is (remote control) | yes, in Tune and settings lists | no: `lcd` prints the text only | no |
 

@@ -64,8 +64,8 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
-| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file. |
-| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups. |
+| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file, or add channels from a RadioReference file. |
+| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files. |
 | Search | Limit and service searches, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers. |
 | Scanlist listing | Everything scannable in one table, by list, with search and changes to several objects at once. |
@@ -126,6 +126,36 @@ Easiest way to get the format right: export first and edit that file.
 The command line tool reads and writes the same file
 ([talkgroups in a spreadsheet](cli.md#talkgroups-in-a-spreadsheet)).
 
+A talkgroups file downloaded from RadioReference (columns such as `Decimal`,
+`Hex`, `Alpha Tag`, `Mode`, `Description`, `Tag`) is recognized by its header: the
+Decimal and Alpha Tag columns are used. When the file has a Mode column, two
+choices appear: **Leave out encrypted talkgroups** (Mode contains E, on by
+default) and **Leave out TDMA talkgroups** (Mode starts with T).
+
+### A system from RadioReference
+
+On the Trunking tab, **From RadioReference…** makes a whole new system from the
+files RadioReference.com offers for it:
+
+1. The **sites file** (columns `RFSS`, `Site Dec`, `Site Hex`, `Site NAC`,
+   `Description`, `County Name`, `Lat`, `Lon`, `Range`, `Frequencies`; a site's
+   frequencies run on past the last heading). Tick the sites to use, then name the
+   system and choose its type. The app suggests P25 Auto when the sites have a NAC
+   and Motorola 800/900 when they do not; check it.
+2. Optionally the **talkgroups file**, with the scan list the talkgroups go on and
+   the mode filters above.
+
+The frequencies of all ticked sites go into the one system, control channels (the
+ones the file marks with a `c`) first and each frequency once, up to the
+scanner's 32; the dialog says if some did not fit. EDACS and LTR systems number
+their channels by position, so for those only one site is used. The site NAC and
+location columns are not stored. One **Undo** takes the whole import back.
+
+The layouts come from sample rows supplied by the owner (sites, 2026-12-06) and
+from what others report (talkgroups). They were tried only with made-up files, not
+with a real download or on a scanner, and what a system with several sites should
+look like on the scanner has not been checked.
+
 ### Channels from a spreadsheet (CSV)
 
 On the Conventional tab, **Export CSV** saves the channels (only the checked
@@ -136,6 +166,30 @@ frequency), and a column named `delete` holding `yes` deletes it. The app shows
 what will change before you apply it, and nothing is applied while any row is
 wrong. The columns are listed in the
 [command line guide](cli.md#editing-channels-in-a-spreadsheet).
+
+### Channels from RadioReference
+
+On the Conventional tab, **From RadioReference…** adds channels from a conventional
+frequency file downloaded from RadioReference.com (columns `Frequency`, `Input`,
+`Tone`, `Mode`, `Description` and `Tag`, found by name). Pick the file, or paste
+its text, and the app lists what will be added and what is left out and why.
+Nothing existing is changed, and one **Undo** takes the whole import back.
+
+- The channel's name is the Description, cut to 16 characters (the Tag is used if
+  there is no Description). The service Tag itself is not stored.
+- FM becomes FM, FMN or NFM becomes NFM, AM becomes AM, and a blank mode becomes
+  AUTO. Rows in a mode the scanner cannot receive (P25, DMR and so on) and
+  frequencies off the scanner's 625 Hz grid are left out, each with its reason.
+- A tone with a decimal point is a CTCSS tone, and three digits (optionally with D
+  before) a DCS code. A tone the scanner does not have, or an inverted DCS code,
+  leaves the channel without a tone, and the list says so.
+- **Scan list for the new channels** (the app's default is list 1).
+- **Skip frequencies the scanner already has a channel on** is on by default.
+- **Also add the repeater input frequency as a channel** is off by default; the
+  extra channel's name ends in `i`.
+
+The layout comes from sample rows supplied by the owner (2026-12-06). It was tried
+only with made-up files in that layout, not with a real download or on a scanner.
 
 ### Hit counts
 

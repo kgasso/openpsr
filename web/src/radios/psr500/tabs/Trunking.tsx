@@ -31,6 +31,7 @@ import { DuplicatesDialog } from "./Duplicates";
 import { formatCsv } from "@openpsr/core";
 import { downloadFile } from "../../../shell/lib/write";
 import { TalkgroupImport } from "./TalkgroupImport";
+import { RrSystemImport } from "./RrSystemImport";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
@@ -54,6 +55,7 @@ export function Trunking() {
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   const [cmd, setCmd] = useState<"copy" | "move" | "renumber" | null>(null);
   const [csvOpen, setCsvOpen] = useState(false);
+  const [rrOpen, setRrOpen] = useState(false);
   const [dupOpen, setDupOpen] = useState(false);
   const [, setClipSerial] = useState(0);
   useEffect(() => {
@@ -168,6 +170,9 @@ export function Trunking() {
       <div class="toolbar">
         <Button variant="primary" small onClick={() => setSysDlg("add")}>
           Add system
+        </Button>
+        <Button small onClick={() => setRrOpen(true)} title="Make a system from the files RadioReference offers for it: its sites and, if you like, its talkgroups">
+          From RadioReference…
         </Button>
         <Button small disabled={!cur} onClick={dupSystem}>
           Duplicate system
@@ -313,6 +318,18 @@ export function Trunking() {
             let made = -1;
             const err = change("Add system", (i) => void (made = i.addTrunkSystem(d)));
             if (!err) (setSel(made), toast(`Added system "${d.tag}"`));
+            return err;
+          }}
+        />
+      ) : null}
+      {rrOpen ? (
+        <RrSystemImport
+          bytes={img.toBytes()}
+          listNames={img.getGeneral().scanListNames}
+          onClose={() => setRrOpen(false)}
+          onImport={(image, head, summary) => {
+            const err = change("Import system from RadioReference", (i) => i.data.set(image));
+            if (!err) (setSel(head), toast(`Added ${summary} from RadioReference. Undo takes it all back.`));
             return err;
           }}
         />

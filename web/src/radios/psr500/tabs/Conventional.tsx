@@ -19,6 +19,7 @@ import { channelCsvFor, duplicateMany, nameList, pickRows, pruneChecked } from "
 import { change, store, useImage } from "../../../shell/lib/useStore";
 import { downloadFile } from "../../../shell/lib/write";
 import { ChannelImport } from "./ChannelImport";
+import { RrChannelImport } from "./RrChannelImport";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
 import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, Modal, Pill, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
@@ -33,6 +34,7 @@ export function Conventional() {
   const [dlg, setDlg] = useState<{ kind: "edit" | "add"; n?: number } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [importingRr, setImportingRr] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   useEffect(() => setChecked((c) => pruneChecked(c, rows.map((x) => x.n))), [img]);
   const cur = rows.find((x) => x.n === sel);
@@ -113,6 +115,9 @@ export function Conventional() {
             <Button small onClick={() => setImporting(true)} title="Change, add and delete channels from a CSV file">
               Import CSV…
             </Button>
+            <Button small onClick={() => setImportingRr(true)} title="Add channels from a frequency file downloaded from RadioReference">
+              From RadioReference…
+            </Button>
           </>
         }
         columns={[
@@ -133,6 +138,18 @@ export function Conventional() {
           onImport={(image, summary) => {
             const err = change("Import channels", (i) => i.data.set(image));
             if (!err) (setSel(null), setChecked(new Set()), toast(`Channels imported: ${summary}. Undo takes it all back.`));
+            return err;
+          }}
+        />
+      ) : null}
+      {importingRr ? (
+        <RrChannelImport
+          bytes={store.bytes!}
+          listNames={lists}
+          onClose={() => setImportingRr(false)}
+          onImport={(image, summary) => {
+            const err = change("Import channels from RadioReference", (i) => i.data.set(image));
+            if (!err) (setSel(null), setChecked(new Set()), toast(`Channels imported from RadioReference: ${summary}. Undo takes it all back.`));
             return err;
           }}
         />

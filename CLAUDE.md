@@ -48,7 +48,7 @@ commands import psr500 directly (listed in docs/radios/README.md).
   `src/radios/index.ts` lists the types. `src/radios/psr500/`
   (`@openpsr/core/psr500`): `radio.ts` (the definition),
   `transport.ts` (frames, blocks, status and screen requests), `remote.ts` (key presses and what the replies mean; vectors remote.json), `conventional.ts` (32-byte record codec),
-  `general.ts` (General Configuration codec + checksum), `checks.ts` (image faults that block a write; vectors checks.json), `csvio.ts` (channel CSV: change, add, delete) and `tgcsv.ts` (talkgroup CSV), `rules.ts` (what an editor does beyond the bytes: table choice per system type, fleet map blocks, table presets, duplicates; the codecs do not apply these themselves; all three with vectors), `advanced.ts`
+  `general.ts` (General Configuration codec + checksum), `checks.ts` (image faults that block a write; vectors checks.json), `csvio.ts` (channel CSV: change, add, delete), `tgcsv.ts` (talkgroup CSV) and `rrimport.ts` (RadioReference conventional, sites and talkgroup files; TypeScript only), `rules.ts` (what an editor does beyond the bytes: table choice per system type, fleet map blocks, table presets, duplicates; the codecs do not apply these themselves; all three with vectors), `advanced.ts`
   (Weather/Advanced tab: WX, timers, ZeroMatic, SAME entries; same edit-in-place
   contract), `trunking.ts` (trunking systems and talkgroups; works on the whole
   image and follows the object-table chains; a type change across Motorola/P25 <->

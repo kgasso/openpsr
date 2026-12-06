@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { TALKGROUP_CSV_FIELDS, type FieldKey, buildTalkgroupRows, guessMapping, initialMapping, importedTalkgroups, planTalkgroupImport } from "@openpsr/core/psr500";
+import { TALKGROUP_CSV_FIELDS, type FieldKey, buildTalkgroupRows, guessMapping, hasModeColumn, initialMapping, importedTalkgroups, keepsRrTalkgroup, planTalkgroupImport } from "@openpsr/core/psr500";
 import type { Talkgroup } from "@openpsr/core/psr500";
 import { useMemo, useState } from "preact/hooks";
 import { parseCsv } from "@openpsr/core";
@@ -24,6 +24,8 @@ export function TalkgroupImport(props: {
   const [hasHeader, setHasHeader] = useState(true);
   const [mapping, setMapping] = useState<(FieldKey | null)[]>([]);
   const [skipRepeats, setSkipRepeats] = useState(true);
+  const [skipEncrypted, setSkipEncrypted] = useState(true);
+  const [skipTdma, setSkipTdma] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [pasted, setPasted] = useState("");
@@ -52,7 +54,10 @@ export function TalkgroupImport(props: {
   const built = useMemo(() => buildTalkgroupRows(data, mapping, ctx, hasHeader ? 2 : 1), [rows, hasHeader, mapping, props.systemType]);
   const idMapped = mapping.includes("id");
 
-  const plan = planTalkgroupImport(built, props.existing, skipRepeats);
+  // RadioReference talkgroup files have a Mode column: D digital, A analog, T TDMA, and E for encrypted
+  const modeFilter = hasHeader && !!rows?.[0] && hasModeColumn(rows[0]);
+  const exclude = modeFilter ? data.map((r) => !keepsRrTalkgroup(rows![0]!, r, { skipEncrypted, skipTdma })) : [];
+  const plan = planTalkgroupImport(built, props.existing, skipRepeats, exclude);
   const count = (k: string) => plan.filter((p) => p === k).length;
   const problems = built.filter((r) => r.errors.length);
 
@@ -104,6 +109,12 @@ export function TalkgroupImport(props: {
             <Check label="First row is a header" checked={hasHeader} onChange={(v) => (setHasHeader(v), setMapping(v ? guessMapping(rows[0]!) : mapping), null)} />
             <Check label="Skip talkgroups whose ID is already in this system" checked={skipRepeats} onChange={(v) => (setSkipRepeats(v), null)} />
           </div>
+          {modeFilter ? (
+            <div class="toolbar">
+              <Check label="Leave out encrypted talkgroups" hint="Rows whose Mode contains E." checked={skipEncrypted} onChange={(v) => (setSkipEncrypted(v), null)} />
+              <Check label="Leave out TDMA talkgroups" hint="Rows whose Mode starts with T." checked={skipTdma} onChange={(v) => (setSkipTdma(v), null)} />
+            </div>
+          ) : null}
           {!idMapped ? <div class="banner warn">No column is set to Talkgroup/Radio ID. Choose one to continue.</div> : null}
           <div class="table-wrap">
             <table class="data">
@@ -132,6 +143,7 @@ export function TalkgroupImport(props: {
           <p>
             {fileName}: {data.length} row{data.length === 1 ? "" : "s"}. {count("add")} will be added
             {count("repeat") ? `, ${count("repeat")} skipped (ID already there or repeated)` : ""}
+            {count("filtered") ? `, ${count("filtered")} left out by the mode filters` : ""}
             {count("bad") ? `, ${count("bad")} ${count("bad") === 1 ? "has a problem and is" : "have problems and are"} left out` : ""}
             {count("empty") ? `, ${count("empty")} are empty` : ""}.
           </p>
