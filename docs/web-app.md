@@ -203,7 +203,8 @@ what the scanner reports about itself.
 > L/OUT, PRI, ATT, or anything under PROG or PGM), with no backup and no undo.
 
 - The words and symbols printed beside some keys can be pressed too. The app
-  presses FUNC, waits for the **F** on the screen, and only then presses the key.
+  presses FUNC, waits for the **F** on the screen plus a fifth of a second, and only
+  then presses the key.
   If F does not appear, nothing more is sent. The key symbol on the handheld
   layout is taken to be keypad lock, from where it is printed.
 - Keys are sent one at a time, at least a fifth of a second apart. A key cannot be
@@ -261,7 +262,9 @@ your own copy next to other sites.
 
 ## Reporting results and problems
 
-Reports are very welcome, especially from models other than the PRO-652. Please
+Reports are very welcome, especially from models other than the PRO-652. The
+link at the foot of every page, **Report a problem or ask a question**, opens the
+project's issues on GitHub (a GitHub account is needed to post). Please
 give your scanner model, the **version** shown at the foot of the page, your browser and operating
 system, and what the dialog's message log said. Do not attach your memory image
 unless you are happy for its contents to be public.

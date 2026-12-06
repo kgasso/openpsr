@@ -194,16 +194,12 @@ export function Remote(props: { suspended: boolean }) {
           <strong>Keys act like the scanner's own.</strong> Some change its programming (for example L/OUT, PRI, ATT, or anything under {panel === "handheld" ? "PGM" : "PROG"}), with no backup and no
           undo.
         </li>
-        <li>The symbols and words printed beside some keys can be pressed too: FUNC is sent, and the key only once the screen shows F.</li>
+        <li>The symbols and words printed beside some keys can be pressed too.</li>
         <li>
           The scanner does not send its cursor, so it is placed from what the screen shows, in Tune and in settings menus. Along the contrast digits and in the text editor there is a faint line, and a
           steady one under the likely character, estimated from Left and Right pressed here. Keys pressed on the scanner itself are not seen. Other screens may have a cursor that is not shown.
         </li>
         <li>Volume and squelch cannot be set from here.</li>
-        <li>
-          On a PRO-652, FUNC, DIM, MAN, SCAN, WX and Skywarn have been checked one by one. The other keys have not
-          {panel === "handheld" ? ", and no handheld scanner has been tried at all" : ""}.
-        </li>
       </ul>
     </>
   );

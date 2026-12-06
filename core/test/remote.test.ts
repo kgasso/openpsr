@@ -96,6 +96,26 @@ describe("pressing keys on a fake scanner", () => {
     expect(describeIcons((await getLcd(s, fastTiming()))!.icons).f).toBe(false);
   });
 
+  it("pauses after F shows, before the key", async () => {
+    const s = scanner();
+    s.funcDelay = 1;
+    const events: string[] = [];
+    const write = s.write.bind(s);
+    s.write = async (data: Uint8Array) => {
+      if (data.length === 5 && data[1] === 0x4b) events.push(`key ${data[2]}`);
+      await write(data);
+    };
+    const timing = fastTiming();
+    const sleep = timing.sleep;
+    timing.sleep = async (ms: number) => {
+      events.push(`sleep ${ms}`);
+      await sleep(ms);
+    };
+    await sendFuncKey(s, "WX", { timing });
+    expect(events[0]).toBe(`key ${KEY_CODES.FUNC}`);
+    expect(events.slice(-2)).toEqual(["sleep 200", `key ${KEY_CODES.WX}`]);
+  });
+
   it("does not press FUNC again when F is already lit", async () => {
     const s = scanner();
     s.funcLit = true;

@@ -159,7 +159,14 @@ WX (the function printed above WX) opened Skywarn and cleared F by itself, and
 SCAN went back to scanning. DIM goes bright, dim, off; the dim flag and the
 backlight icon bit followed each step. These keys were sent first by a test script
 and again through `openpsr key` and the Python library, which also sent only WX
-for FUNC+WX when F was already lit. **Not tried:** the other keys, holding a key,
+for FUNC+WX when F was already lit. The owner reported (2026-12-05) that in the
+web app a first press of the Skywarn label lit F and did nothing more, and a
+second press, with F already lit, started Skywarn, while the Signal Stalker label
+worked at once. The libraries sent WX as soon as the screen showed F, so they now
+wait 200 ms (the shortest gap between two keys) after F shows. The owner reported
+(2026-12-06) that the Skywarn label then started Skywarn on the first press, in
+the web app on the same scanner (the Python library has not been tried again).
+**Not tried:** the other keys, holding a key,
 keys less than half a second apart. The owner later reported that the web app's
 Remote tab, which uses the TypeScript library, works well on the same model.
 
