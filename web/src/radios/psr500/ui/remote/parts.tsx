@@ -4,6 +4,7 @@ import type { Icons, KeyName, Light } from "@openpsr/core/psr500";
 import type { ComponentChildren } from "preact";
 import { useMemo } from "preact/hooks";
 import { LCD_COLUMNS, LCD_ROWS, lcdDots } from "../../lib/lcdFont";
+import type { ScreenCursor } from "../../lib/screenCursor";
 
 export interface PanelProps {
   screen: ScreenView;
@@ -17,6 +18,7 @@ export interface ScreenView {
   bytes: ArrayLike<number>;
   icons: Icons;
   light: Light;
+  cursor?: ScreenCursor | null;
 }
 
 /** Colors are tokens (styles/tokens.css); SVG needs them through `style`. */
@@ -130,16 +132,43 @@ const DOT_W = 4.4;
 const DOT_H = 4.1;
 const ROW_Y = [52, 90.5, 129, 167.5];
 
+/** One dot of the character at `row` and `col`: x 0-4 across, y 0-7 down (7 is under the letters). */
+const dot = (row: number, col: number, x: number, y: number) =>
+  `M${(13 + col * PITCH + x * DOT_W).toFixed(1)} ${(ROW_Y[row]! + y * DOT_H).toFixed(1)}h${DOT_W - 0.5}v${DOT_H - 0.45}h-${DOT_W - 0.5}z`;
+const across = [0, 1, 2, 3, 4];
+const underline = (row: number, col: number) => across.map((x) => dot(row, col, x, 7)).join("");
+const block = (row: number, col: number) => across.flatMap((x) => [0, 1, 2, 3, 4, 5, 6, 7].map((y) => dot(row, col, x, y))).join("");
+
+/**
+ * As the display draws it: a line under the character, which also blinks solid. A range
+ * gets only a faint line, with a steady one under the character it is estimated to be on.
+ */
+function Cursor({ at }: { at: ScreenCursor }) {
+  if (at.kind === "range")
+    return (
+      <g>
+        <path class="sc-cursor-range" d={Array.from({ length: at.width }, (_, i) => underline(at.row, at.col + i)).join("")} />
+        {at.likely === undefined ? null : <path class="sc-cursor-likely sc-lit" d={underline(at.row, at.likely)} data-row={at.row} data-col={at.likely} />}
+      </g>
+    );
+  return (
+    <g class="sc-cursor" data-row={at.row} data-col={at.col}>
+      <path d={underline(at.row, at.col)} class="sc-lit" />
+      <path d={block(at.row, at.col)} class="sc-lit sc-cursor-block" />
+    </g>
+  );
+}
+
 const CELLS = ROW_Y.slice(0, LCD_ROWS)
   .flatMap((y) => Array.from({ length: LCD_COLUMNS }, (_, c) => `M${12.5 + c * PITCH} ${y - 0.5}h${DOT_W * 5 + 0.6}v${DOT_H * 8}h-${DOT_W * 5 + 0.6}z`))
   .join("");
 
 export function Screen(props: { view: ScreenView; x: number; y: number; scale?: number; glow: string; paper: string }) {
-  const { bytes, icons, light } = props.view;
+  const { bytes, icons, light, cursor } = props.view;
   const dots = useMemo(
     () =>
       lcdDots(bytes)
-        .map((d) => `M${(13 + d.col * PITCH + d.x * DOT_W).toFixed(1)} ${(ROW_Y[d.row]! + d.y * DOT_H).toFixed(1)}h${DOT_W - 0.5}v${DOT_H - 0.45}h-${DOT_W - 0.5}z`)
+        .map((d) => dot(d.row, d.col, d.x, d.y))
         .join(""),
     [Array.prototype.join.call(bytes)],
   );
@@ -173,6 +202,7 @@ export function Screen(props: { view: ScreenView; x: number; y: number; scale?: 
         <path d="M386 17 L398 43 L410 17 Z" {...tone(icons.down)} />
         <path d={CELLS} class="sc-cells" />
         <path d={dots} class="sc-lit" />
+        {cursor ? <Cursor at={cursor} /> : null}
       </g>
     </g>
   );

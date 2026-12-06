@@ -129,7 +129,7 @@ export function Remote(props: { suspended: boolean }) {
   let screen = NOT_CONNECTED;
   if (snapshot?.lcd && status) {
     const icons = describeIcons(snapshot.lcd.icons);
-    screen = { bytes: snapshot.lcd.bytes, icons, light: lightState(status, icons) };
+    screen = { bytes: snapshot.lcd.bytes, icons, light: lightState(status, icons), cursor: snapshot.cursor };
   }
   const led = status && status.led.some((v) => v > 0) ? status.led : null;
   const stale = phase === "on" && snapshot !== null && !snapshot.answering;
@@ -195,7 +195,11 @@ export function Remote(props: { suspended: boolean }) {
           undo.
         </li>
         <li>The symbols and words printed beside some keys can be pressed too: FUNC is sent, and the key only once the screen shows F.</li>
-        <li>The scanner does not send the blinking cursor it draws while you type, and volume and squelch cannot be set from here.</li>
+        <li>
+          The scanner does not send its cursor, so it is placed from what the screen shows, in Tune and in settings menus. Along the contrast digits and in the text editor there is a faint line, and a
+          steady one under the likely character, estimated from Left and Right pressed here. Keys pressed on the scanner itself are not seen. Other screens may have a cursor that is not shown.
+        </li>
+        <li>Volume and squelch cannot be set from here.</li>
         <li>
           On a PRO-652, FUNC, DIM, MAN, SCAN, WX and Skywarn have been checked one by one. The other keys have not
           {panel === "handheld" ? ", and no handheld scanner has been tried at all" : ""}.

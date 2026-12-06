@@ -208,8 +208,26 @@ what the scanner reports about itself.
   layout is taken to be keypad lock, from where it is printed.
 - Keys are sent one at a time, at least a fifth of a second apart. A key cannot be
   held down.
-- The scanner does not send the blinking cursor it draws while you type, and
-  volume and squelch cannot be set remotely.
+- The scanner does not send its cursor, so the app places it from what the screen
+  shows: on the last character while you type a frequency in Tune, and at the
+  colon of the second line in a list of settings, where the list moves under it.
+  Other screens may have a cursor that the app does not show. These places were
+  worked out on a PRO-652.
+- Along the **contrast** digits and in the **text editor** the screen does not
+  show where the cursor is. A faint line marks the range, and a steady line under
+  one character is the app's estimate from the keys pressed in it:
+  - in the editor it starts in the first column when opened from a menu, follows
+    **Left** and **Right**, and keeps its column from line to line;
+  - on contrast it appears once **Left** or **Right** has been pressed six times,
+    which reaches `1` or `7` from anywhere, and follows from there.
+
+  At either end a further press leaves the cursor where it is, as on the scanner.
+  The estimate is dropped after a key whose effect the app does not know, such as
+  typing or anything with FUNC. In the editor, press **Left** or **Right** until
+  it comes back. Keys pressed on the scanner itself are not seen, so after using
+  them do not trust the steady line until you have pressed one of the two all the
+  way to its end.
+- Volume and squelch cannot be set remotely.
 - The LED shows the color the scanner reports, including flashing; a very short
   flash can be missed.
 - If the scanner stops answering, the picture dims and keys are not sent.

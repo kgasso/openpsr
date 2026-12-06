@@ -30,3 +30,5 @@
 .sc-outline.sc-unlit, .sc-outline.sc-lit { fill: none; }
 .sc-blink { animation: sc-blink 1s steps(2, start) infinite; }
 @keyframes sc-blink { to { visibility: hidden; } }
+.sc-cursor-block { animation: sc-blink 0.8s steps(2, start) infinite; }
+.sc-cursor-range { fill: var(--sc-lcd-ink); opacity: 0.28; }
