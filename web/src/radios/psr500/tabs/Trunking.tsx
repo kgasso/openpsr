@@ -31,6 +31,7 @@ import { DuplicatesDialog } from "./Duplicates";
 import { formatCsv } from "@openpsr/core";
 import { downloadFile } from "../../../shell/lib/write";
 import { TalkgroupImport } from "./TalkgroupImport";
+import { CopyFromFile } from "./CopyFromFile";
 import { RrSystemImport } from "./RrSystemImport";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { HitCount } from "../ui/HitCount";
@@ -56,6 +57,7 @@ export function Trunking() {
   const [cmd, setCmd] = useState<"copy" | "move" | "renumber" | null>(null);
   const [csvOpen, setCsvOpen] = useState(false);
   const [rrOpen, setRrOpen] = useState(false);
+  const [copyOpen, setCopyOpen] = useState(false);
   const [dupOpen, setDupOpen] = useState(false);
   const [, setClipSerial] = useState(0);
   useEffect(() => {
@@ -184,6 +186,9 @@ export function Trunking() {
         </Button>
         <Button small onClick={() => setRrOpen(true)} title="Make a system from the files RadioReference offers for it: its sites and, if you like, its talkgroups">
           From RadioReference…
+        </Button>
+        <Button small onClick={() => setCopyOpen(true)} title="Copy systems with their talkgroups, or talkgroups, from another image file into this one">
+          Copy from file…
         </Button>
         <Button small disabled={!cur} onClick={dupSystem}>
           Duplicate system
@@ -335,6 +340,18 @@ export function Trunking() {
             let made = -1;
             const err = change("Add system", (i) => void (made = i.addTrunkSystem(d)));
             if (!err) (setSel(made), toast(`Added system "${d.tag}"`));
+            return err;
+          }}
+        />
+      ) : null}
+      {copyOpen ? (
+        <CopyFromFile
+          bytes={img.toBytes()}
+          initial="systems"
+          onClose={() => setCopyOpen(false)}
+          onImport={(image, summary) => {
+            const err = change("Copy from another file", (i) => i.data.set(image));
+            if (!err) (setChecked(new Set()), toast(`Copied ${summary} from the other file. Undo takes it all back.`));
             return err;
           }}
         />

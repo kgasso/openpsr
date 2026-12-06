@@ -29,6 +29,7 @@ package.
 | Custom table presets | yes | `preset` | `rules` |
 | Talkgroups, including wildcards | yes | `add`, `duplicate`, `delete`, JSON | yes |
 | Copy, move, renumber talkgroups | yes | `tg-copy`, `tg-move`, `tg-renumber` | yes |
+| Copy channels, systems with their talkgroups, or talkgroups from a second image file | yes, Copy from file | no (talkgroups through CSV, which loses unmapped bytes) | `objects.paste_talkgroups` for talkgroups only |
 | Move a channel or talkgroup up or down in object order | yes | no (`tg-renumber` for talkgroups) | no |
 | Copy, move or swap whole scan lists | yes, Scanlist listing | no: edit the CSV or JSON | no |
 | Cut and paste talkgroups between images | yes | through talkgroup CSV (loses unmapped bytes) | `objects.paste_talkgroups` |

@@ -64,8 +64,8 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
-| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file, or add channels from a RadioReference file. |
-| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files. |
+| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file, or add channels from a RadioReference file or another image file. |
+| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files or copied from another image file. |
 | Search | Limit and service searches, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers. |
 | Scanlist listing | Everything scannable in one table, by list, with search and changes to several objects at once. |
@@ -190,6 +190,27 @@ Nothing existing is changed, and one **Undo** takes the whole import back.
 
 The layout comes from sample rows supplied by the owner (2026-12-06). It was tried
 only with made-up files in that layout, not with a real download or on a scanner.
+
+### Copying from another file
+
+**Copy from file…** (Conventional and Trunking tabs) copies things from a second
+image file into the image that is open: pick the file (a saved image or a PSREdit500
+`.bin`), choose **Channels**, **Systems** or **Talkgroups**, tick what you want and
+press **Copy**. The file you pick is only read.
+
+- A **system** comes with all its talkgroups and its custom frequency tables, and
+  is allocated as a new one is.
+- **Talkgroups** go into a system that is already in the open image: choose the
+  system they come from and the one they go into.
+- Records are copied as they are, including bytes the app does not interpret, and
+  hit counts start at 0. Scan list numbers are copied as they are, so they mean the
+  list with that number in the open image, whatever it is named there.
+- New objects take free slots, and nothing is copied unless everything fits (the
+  dialog shows how many slots it needs and how many are free).
+- Search objects, sweepers, settings and the lockout list are not copied.
+
+One **Undo** takes the whole copy back. It was tried only with made-up images, not
+with a real image or on a scanner.
 
 ### Order, and scan lists as a whole
 

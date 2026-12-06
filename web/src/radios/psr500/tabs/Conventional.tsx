@@ -19,6 +19,7 @@ import { channelCsvFor, duplicateMany, nameList, pickRows, pruneChecked } from "
 import { change, store, useImage } from "../../../shell/lib/useStore";
 import { downloadFile } from "../../../shell/lib/write";
 import { ChannelImport } from "./ChannelImport";
+import { CopyFromFile } from "./CopyFromFile";
 import { RrChannelImport } from "./RrChannelImport";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
@@ -35,6 +36,7 @@ export function Conventional() {
   const [confirmDel, setConfirmDel] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importingRr, setImportingRr] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   useEffect(() => setChecked((c) => pruneChecked(c, rows.map((x) => x.n))), [img]);
   const cur = rows.find((x) => x.n === sel);
@@ -135,6 +137,9 @@ export function Conventional() {
             <Button small onClick={() => setImportingRr(true)} title="Add channels from a frequency file downloaded from RadioReference">
               From RadioReference…
             </Button>
+            <Button small onClick={() => setCopying(true)} title="Copy channels from another image file into this one">
+              Copy from file…
+            </Button>
           </>
         }
         columns={[
@@ -155,6 +160,18 @@ export function Conventional() {
           onImport={(image, summary) => {
             const err = change("Import channels", (i) => i.data.set(image));
             if (!err) (setSel(null), setChecked(new Set()), toast(`Channels imported: ${summary}. Undo takes it all back.`));
+            return err;
+          }}
+        />
+      ) : null}
+      {copying ? (
+        <CopyFromFile
+          bytes={store.bytes!}
+          initial="channels"
+          onClose={() => setCopying(false)}
+          onImport={(image, summary) => {
+            const err = change("Copy from another file", (i) => i.data.set(image));
+            if (!err) (setSel(null), setChecked(new Set()), toast(`Copied ${summary} from the other file. Undo takes it all back.`));
             return err;
           }}
         />
