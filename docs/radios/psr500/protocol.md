@@ -233,8 +233,9 @@ count, not a truncated transfer.
 
 The scanner keeps 21 folders (00-20), each a saved copy of main memory; the
 scanner loads one with FUNC+PROG (the owner's report: the load replaces main
-memory and the scanner restarts). Everything here comes from three USB captures
-(2026-12-06, PRO-651/652, firmware not recorded) of PSREdit500's V-Scanner screen. The first: a
+memory and the scanner restarts). Everything here comes from USB captures
+(2026-12-06, PRO-651/652, firmware not recorded): three of PSREdit500's V-Scanner screen and
+one of a second program (below). The first: a
 listing, an upload of one image to folder 01, a download of folder 01 and the
 exit. The second: a listing, a download of folder 20 (saved from the scanner's
 front panel by the owner), an Erase of folder 01 and a listing. The third: a
@@ -266,6 +267,21 @@ The sums are the usual (STX excluded). A reader sends `06` before each next requ
   in 5.6 s with no pauses, ACK after 0.1 s. No per-block framing and no 128-byte blocks, unlike the main
   memory transfer.
 - The data in the upload and the data in the download of the same folder were byte-identical.
+
+**A second program's reads** (ARC500, one capture, 2026-12-06). It entered with `Z 01`
+alone (no `C 00`, no ENQ), left with `Z 00`, and asked for a whole folder with
+**length `0000`** (`02 52 <letter> 00 00 00 00 03 sum`). The scanner answered each time
+with 65,540 bytes in about 5.7 s (`06 02`, 65,536 data bytes, `03 sum`), starting
+with the same folder header; folders 01 and 20 were read. The program sent no `06`
+afterwards, and a further read sent without leaving the mode got no reply; after
+`Z 00` and `Z 01` it was answered again. The program itself reported a receive error
+every time although the replies had the full size, so the cause is on its side or in
+its expectation of the reply; it is not known. The frames and their check bytes were
+correct, the first 64,781 bytes of folder 20 were identical to what PSREdit500 had read,
+and the 755 bytes after them held only `00` and `FF`, so a folder slot is 64 KiB with
+unused space at the end. Folder 01 at that time had been written by PSREdit500 from the
+current programming (the owner), and its header agreed with the rules below: first byte
+`11`, last word 0x0897.
 
 **Folder content** (64,781 bytes), in order:
 
