@@ -31,7 +31,7 @@ import { WriteDialog } from "./shell/ui/WriteDialog";
 import { ChangeList } from "./radios/psr500/ui/ChangeList";
 import { Button, FormContext, Icon, Toasts, toast, useInvalid, useTheme } from "./shell/ui/kit";
 
-const PRE_ALPHA_KEY = "openpsr-hide-prealpha";
+const NOTICE_KEY = "openpsr-hide-prealpha"; // named when the app was pre-alpha; kept so a dismissal lasts
 
 /** The tabs that show the image, and the V-Scanner and Remote tabs, which need only the cable. */
 type AppTab = TabId | "vscanner" | "remote";
@@ -46,7 +46,7 @@ export function App() {
   const [backupsOpen, setBackupsOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const [restore, setRestore] = useState<StoredSession | null>(null);
-  const [hidePre, setHidePre] = useState(() => localStorage.getItem(PRE_ALPHA_KEY) === "1");
+  const [hidePre, setHidePre] = useState(() => localStorage.getItem(NOTICE_KEY) === "1");
   const [dragging, setDragging] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const updateState = useUpdateState();
@@ -186,7 +186,7 @@ export function App() {
           ) : null}
           <InstallButton />
           <span class="pill warn" title={`Only the ${validatedNotice(radio.validatedOn)}`}>
-            Pre-alpha
+            Alpha
           </span>
           <Button variant="ghost" icon={theme === "dark" ? Icon.sun() : Icon.moon()} onClick={toggleTheme} aria-label="Switch light and dark" title="Switch light and dark" />
         </div>
@@ -196,9 +196,9 @@ export function App() {
         {!hidePre ? (
           <div class="banner warn" role="note">
             <div class="body">
-              <strong>Pre-alpha.</strong> Only the {validatedNotice(radio.validatedOn)}. You can read from a scanner, edit a copy here and write it back. Testing has been limited, all on {describeModels(radio.validatedOn)} scanners, so keep your own backup too.
+              <strong>Alpha.</strong> Only the {validatedNotice(radio.validatedOn)}. You can read from a scanner, edit a copy here and write it back. Testing has been limited, all on {describeModels(radio.validatedOn)} scanners, so keep your own backup too.
             </div>
-            <button class="close" aria-label="Dismiss" onClick={() => (localStorage.setItem(PRE_ALPHA_KEY, "1"), setHidePre(true))}>
+            <button class="close" aria-label="Dismiss" onClick={() => (localStorage.setItem(NOTICE_KEY, "1"), setHidePre(true))}>
               ×
             </button>
           </div>

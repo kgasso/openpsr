@@ -6,7 +6,7 @@ a JSON copy of everything. The [web app](web-app.md) is the easier way to edit b
 hand ([what differs](cli-parity.md)); use the command line for scripting,
 spreadsheets, or where a Web Serial browser is not available.
 
-> **Pre-alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware. Keep a
+> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware. Keep a
 > copy of what was on your scanner before you write to it.
 
 ## Install

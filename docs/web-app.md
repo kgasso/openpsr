@@ -5,7 +5,7 @@ browser, and writes it back. It can also show the scanner's screen and press its
 keys ([remote control](#remote-control)). Nothing is uploaded anywhere: your
 programming stays on your computer.
 
-> **Pre-alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware, and
+> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware, and
 > writing has had limited testing. Save your own copy of what was on the scanner
 > before you write to it.
 
