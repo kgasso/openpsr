@@ -299,7 +299,8 @@ file to a folder, saving a folder to a file and erasing one have been tried on a
 scanner, and a folder written from here loaded there and worked.
 
 Press **Read folder list** and choose the port. The scanner should be on its normal
-scan or hold screen. Each folder then has:
+scan or hold screen. Just after one folder action the scanner takes about 6 seconds
+to answer the next, and the app waits for it. Each folder then has:
 
 | Button | What it does |
 |---|---|

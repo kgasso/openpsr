@@ -19,6 +19,8 @@ const BACKUP_PREF = "openpsr-folder-backup";
 const VERIFY_PREF = "openpsr-folder-verify";
 
 type Headers = Array<FolderHeader | null>;
+
+const readingText = (folder: number) => `Reading folder ${pad2(folder)} (about 6 seconds, longer just after another folder action)…`;
 /** Runs `work` with the serial port open, and closes it again. */
 type WithLink = <T>(work: (link: SerialLink, transfer: Transfer) => Promise<T>) => Promise<T>;
 
@@ -111,7 +113,7 @@ export function VScanner(props: { onOpened: () => void }) {
   };
 
   const open = (folder: number) => {
-    const text = `Reading folder ${pad2(folder)} (about 6 seconds)…`;
+    const text = readingText(folder);
     return run(text, async () => {
       const content = await fetchFolder(folder, text, () => mayReplaceImage(store, loadSession, confirm));
       if (content === undefined) return;
@@ -127,7 +129,7 @@ export function VScanner(props: { onOpened: () => void }) {
   };
 
   const save = (folder: number) => {
-    const text = `Reading folder ${pad2(folder)} (about 6 seconds)…`;
+    const text = readingText(folder);
     return run(text, async () => {
       const content = await fetchFolder(folder, text);
       if (!content) return setHeader(folder, null);

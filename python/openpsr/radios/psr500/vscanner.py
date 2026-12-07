@@ -37,7 +37,9 @@ WRITER_BYTE = 0x11
 
 ENQ, ACK = 0x05, 0x06
 
-ENTER_TRIES = 3
+# After leaving folder mode the scanner stays silent for 5 to 6 seconds (measured), so keep
+# asking for longer than that: each try takes about 1.2 seconds.
+ENTER_TRIES = 12
 ENTER_WAIT_S = 1.0
 ACK_WAIT_S = 3.0
 REPLY_WAIT_S = 3.0    # for the first byte of a read reply
@@ -198,7 +200,7 @@ def _acknowledged(s, sent: bytes, wait: float) -> bool:
 
 
 def enter(s) -> None:
-    """Put the scanner in folder mode. It can miss the first request just after leaving, so retry."""
+    """Put the scanner in folder mode, retrying while it is not yet answering."""
     s.reset_input_buffer()
     _send(s, frame(b"C", b"\x00"))
     time.sleep(FRAME_GAP_S)

@@ -197,7 +197,7 @@ def test_listing_and_reading():
 
 def test_entering_is_retried():
     s = FakeVScanner()
-    s.miss_enters = 1
+    s.miss_enters = 6  # about what a real one needs just after leaving folder mode
     v.enter(s)
     assert s.in_mode
     s = FakeVScanner()

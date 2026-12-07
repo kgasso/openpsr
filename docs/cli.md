@@ -103,8 +103,8 @@ back. Wait about 10 seconds before starting another transfer.
 
 The scanner keeps 21 saved copies of its memory, folders 0 to 20. These commands
 never change the memory the scanner is using; load a folder on the scanner itself
-(FUNC, then the VS key). **They are new and have had little testing:** of these four, only `vs-list` has
-been tried on a scanner.
+(FUNC, then the VS key). Just after one folder command the scanner takes about 6
+seconds to answer the next; the command waits for it. **They are new and have had little testing**; all four have been run on a scanner.
 
 ```powershell
 openpsr vs-list COM3

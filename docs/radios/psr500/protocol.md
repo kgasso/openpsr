@@ -250,8 +250,12 @@ write; a download or an erase that followed a listing was sent without one. The 
 (`vscanner.ts`, `vscanner.py`) follow these sequences. On 2026-12-07 the owner ran the
 CLI listing on a scanner (21 folders, the two expected names) and reported the web tab
 working: read, write, save to a file and erase. A folder written this way (first header
-byte `11`) was then loaded from the front panel and worked. The other CLI folder
-commands have not been run against a scanner.
+byte `11`) was then loaded from the front panel and worked. All four CLI folder
+commands were then run on it: a folder copied through a file read back identical.
+
+**Re-entering.** After `Z 00` the scanner ignored `Z 01` for 5.1 to 6.2 s (five
+measurements, after a whole-folder read and after a header read); from idle it answered
+at once. The libraries repeat `Z 01` and ENQ about every 1.2 s, twelve times.
 
 **Folder letter.** `'0' + n`: folder 00 is `30`, folder 01 is `31`, folder 20 is `44`.
 

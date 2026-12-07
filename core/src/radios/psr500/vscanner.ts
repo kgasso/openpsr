@@ -39,7 +39,11 @@ export const FOLDER_WRITER_BYTE = 0x11;
 const ENQ = 0x05;
 const ACK = 0x06;
 
-const ENTER_TRIES = 3;
+/**
+ * After leaving folder mode the scanner stays silent for 5 to 6 seconds (measured), so keep
+ * asking for longer than that: each try takes about 1.2 seconds.
+ */
+export const FOLDER_ENTER_TRIES = 12;
 const ENTER_WAIT_MS = 1000;
 const ACK_WAIT_MS = 3000;
 const REPLY_WAIT_MS = 3000; // for the first byte of a read reply
@@ -202,13 +206,13 @@ async function acknowledged(link: SerialLink, sent: Uint8Array, waitMs: number, 
   return reply[0] === ACK;
 }
 
-/** Put the scanner in folder mode. It can miss the first request just after leaving, so retry. */
+/** Put the scanner in folder mode, retrying while it is not yet answering. */
 export async function enterFolderMode(link: SerialLink, io: FolderIo = {}): Promise<void> {
   const t = withTiming(io.timing);
   await link.discardInput();
   await link.write(frame(CODE_CLONE, Uint8Array.of(0x00)));
   await t.sleep(t.frameGapMs);
-  for (let i = 0; i < ENTER_TRIES; i++) {
+  for (let i = 0; i < FOLDER_ENTER_TRIES; i++) {
     await link.write(folderEnterFrame());
     await t.sleep(t.frameGapMs);
     if (await acknowledged(link, Uint8Array.of(ENQ), ENTER_WAIT_MS, t)) return;

@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { ImageError, type SerialLink, TransportError, concat, fromHex, toHex } from "../src";
 import {
-  FOLDER_SEGMENTS, FOLDER_SIZE, IMAGE_SIZE,
+  FOLDER_ENTER_TRIES, FOLDER_SEGMENTS, FOLDER_SIZE, IMAGE_SIZE,
   enterFolderMode, folderDataFrame, folderEnterFrame, folderEraseFrame, folderFromImage, folderHeaderCheck,
   folderLeaveFrame, folderLetter, folderReadFrame, folderWriteFrame, imageFromFolder, inFolderMode,
   listFolders, parseFolderHeader, readFolder, safeEraseFolder, safeWriteFolder,
@@ -177,13 +177,13 @@ describe("V-Scanner over the serial link", () => {
     expect(s.log.some((d) => d[1] === 0x50)).toBe(false);
   });
 
-  it("retries entering", async () => {
+  it("keeps trying while the scanner is not yet answering", async () => {
     const s = new FakeVScanner();
-    s.missEnters = 1;
+    s.missEnters = 6; // about what a real one needs just after leaving folder mode
     await enterFolderMode(s, io());
     expect(s.inMode).toBe(true);
     const deaf = new FakeVScanner();
-    deaf.missEnters = 3;
+    deaf.missEnters = FOLDER_ENTER_TRIES;
     await expect(enterFolderMode(deaf, io())).rejects.toThrow(TransportError);
   });
 
