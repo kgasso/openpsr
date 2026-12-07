@@ -59,6 +59,17 @@ package.
 | Refuses an unrecognized or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
 | Warnings and notes about doubtful settings | Problems tab | no | no |
 
+## V-Scanner folders
+
+| Behavior | Web app | Command line |
+|---|---|---|
+| List folder names, save one as an image file, write an image to one, erase one | V-Scanner tab | `vs-list`, `vs-download`, `vs-upload`, `vs-erase` |
+| Open a folder straight into the editor | yes | download it, then use the file |
+| Backup before replacing or erasing | on by default, can be turned off | always |
+| Read back after writing | on by default, can be turned off | on unless `--no-verify` |
+| Default name of a new folder | line 4 of the welcome text; a replaced folder keeps its name | line 4 of the welcome text, or `--name` |
+| Load a folder into the scanner's memory | no: on the scanner | no: on the scanner |
+
 ## Files
 
 Both tools open plain images and PSREdit500 `.bin` files and can write either.

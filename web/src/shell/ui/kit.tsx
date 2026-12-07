@@ -27,6 +27,7 @@ export const Icon = {
   redo: () => svg("M15 14l5-5-5-5 M20 9H10a6 6 0 0 0 0 12h3"),
   sun: () => svg("M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5.6 5.6l1.4 1.4 M17 17l1.4 1.4 M18.4 5.6L17 7 M7 17l-1.4 1.4", <circle cx="12" cy="12" r="4" />),
   moon: () => svg("M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"),
+  folders: () => svg("M3 9a1 1 0 0 1 1-1h4l2 2h6a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M7 8V5a1 1 0 0 1 1-1h3l2 2h7a1 1 0 0 1 1 1v8h-4"),
   edit: () => svg("M4 20h4L19 9l-4-4L4 16z M14 6l4 4"),
   lock: () => svg("M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3"),
   logo: () => (

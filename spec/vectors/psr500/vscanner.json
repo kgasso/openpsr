@@ -1,0 +1,171 @@
+{
+ "frames": {
+  "enter": "025a01035e",
+  "leave": "025a00035d",
+  "read": [
+   {
+    "folder": 0,
+    "address": 0,
+    "length": 26,
+    "hex": "0252300000001a039f"
+   },
+   {
+    "folder": 1,
+    "address": 0,
+    "length": 26,
+    "hex": "0252310000001a03a0"
+   },
+   {
+    "folder": 20,
+    "address": 0,
+    "length": 26,
+    "hex": "0252440000001a03b3"
+   },
+   {
+    "folder": 1,
+    "address": 0,
+    "length": 64781,
+    "hex": "0252310000fd0d0390"
+   },
+   {
+    "folder": 20,
+    "address": 0,
+    "length": 64781,
+    "hex": "0252440000fd0d03a3"
+   }
+  ],
+  "write": [
+   {
+    "folder": 1,
+    "length": 64781,
+    "hex": "025731fd0d0395"
+   }
+  ],
+  "erase": [
+   {
+    "folder": 1,
+    "hex": "0245310379"
+   },
+   {
+    "folder": 5,
+    "hex": "024535037d"
+   }
+  ],
+  "data": [
+   {
+    "dataHex": "010203",
+    "hex": "020102030309"
+   }
+  ],
+  "badFolders": [
+   -1,
+   21,
+   99
+  ]
+ },
+ "headers": [
+  {
+   "case": "from a computer",
+   "hex": "11ff41414120202020202020202020202020fb06780e80e76106",
+   "name": "AAA",
+   "writer": 17,
+   "ok": true
+  },
+  {
+   "case": "saved by the scanner",
+   "hex": "28ff4d414445205550204e414d4520202020fb06780e80e7b207",
+   "name": "MADE UP NAME",
+   "writer": 40,
+   "ok": true
+  },
+  {
+   "case": "wrong check",
+   "hex": "11ff41414120202020202020202020202020fb06780e80e76206",
+   "name": "AAA",
+   "writer": 17,
+   "ok": false
+  },
+  {
+   "case": "other part lengths",
+   "hex": "11ff41414120202020202020202020202020fb06780e80e66006",
+   "name": "AAA",
+   "writer": 17,
+   "ok": false
+  },
+  {
+   "case": "second byte not FF",
+   "hex": "110041414120202020202020202020202020fb06780e80e76205",
+   "name": "AAA",
+   "writer": 17,
+   "ok": false
+  }
+ ],
+ "emptyHeader": "ffffffffffffffffffffffffffffffffffffffffffffffffffff",
+ "mapping": {
+  "size": 64781,
+  "stored": [
+   [
+    2,
+    26
+   ],
+   [
+    1788,
+    1812
+   ],
+   [
+    2432,
+    1813
+   ],
+   [
+    6135,
+    5516
+   ],
+   [
+    6144,
+    5517
+   ],
+   [
+    65407,
+    64780
+   ]
+  ],
+  "notStored": [
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    1789,
+    255
+   ],
+   [
+    2431,
+    255
+   ],
+   [
+    6136,
+    255
+   ],
+   [
+    6143,
+    255
+   ]
+  ]
+ },
+ "names": {
+  "accept": [
+   "A",
+   "Sixteen chars ok"
+  ],
+  "reject": [
+   "",
+   "   ",
+   "Seventeen chars!!",
+   "caf\u00e9"
+  ]
+ }
+}

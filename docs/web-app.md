@@ -5,7 +5,7 @@ browser, and writes it back. It can also show the scanner's screen and press its
 keys ([remote control](#remote-control)). Nothing is uploaded anywhere: your
 programming stays on your computer.
 
-> **Pre-alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware, and
+> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware, and
 > writing has had limited testing. Save your own copy of what was on the scanner
 > before you write to it.
 
@@ -70,6 +70,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Sweepers | Add, edit, duplicate and delete sweepers. |
 | Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once. |
 | Problems | Checks on the current image. Errors stop a write; warnings and notes do not. |
+| V-Scanner | The scanner's saved copies of memory ([V-Scanner folders](#v-scanner-folders)). Needs an image only to write one. |
 | Remote | The scanner's screen and keys over the cable ([remote control](#remote-control)). Needs no image. |
 
 In the tables, type in the filter box to narrow the rows, click a column heading
@@ -285,6 +286,37 @@ command line refuses the same ones).
 **Recent downloads** keeps the 20 newest reads and backups. It lives in the
 browser's storage, which can be cleared, so files you save yourself are the only
 copy you can count on.
+
+## V-Scanner folders
+
+The scanner keeps 21 saved copies of its memory, folders 00 to 20. The
+**V-Scanner** tab (or the **V-Scanner** button at the top) works with them over the
+cable. Nothing on this tab changes the memory the scanner is using. To put a folder
+into use, load it on the scanner: FUNC, then the VS key (PROG).
+
+**This is new.** Opening a folder, editing it and writing it back, writing an opened
+file to a folder, saving a folder to a file and erasing one have been tried on a
+scanner, and a folder written from here loaded there and worked.
+
+Press **Read folder list** and choose the port. The scanner should be on its normal
+scan or hold screen. Just after one folder action the scanner takes about 6 seconds
+to answer the next, and the app waits for it. Each folder then has:
+
+| Button | What it does |
+|---|---|
+| Open | Reads the folder into the editor, like a file. A copy is kept in **Recent downloads**. |
+| Save file | Reads the folder and downloads it as an image file. |
+| Write here | Saves the open image in this folder, under a name of up to 16 characters. |
+| Erase | Empties the folder. |
+
+Before a folder is replaced or erased it is backed up (in **Recent downloads** and as
+a downloaded file), and a written folder is read back and compared. Both can be
+turned off in the dialog, and the choice is remembered. If a folder no longer holds
+what the list showed (for example, you saved to it on the scanner since), nothing
+is changed and the tab asks you to read the list again.
+
+A folder does not hold the unused space of a memory image, so an image read from
+a folder has `FF` there.
 
 ## Remote control
 

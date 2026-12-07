@@ -8,7 +8,7 @@ scanner's screen and press its keys over the cable ([remote control](docs/web-ap
 
 **[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, or Opera on a computer.
 
-> **Status: pre-alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware.
+> **Status: alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware.
 > The serial protocol and the General, Weather, Advanced, conventional channel,
 > trunking, search and sweeper data are mapped, and the web app edits all of the
 > mapped settings. **Testing is limited, and all of it is on PRO-651 and PRO-652 scanners:**

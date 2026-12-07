@@ -16,3 +16,4 @@ export * from "./search";
 export * from "./tgcsv";
 export * from "./transport";
 export * from "./trunking";
+export * from "./vscanner";
