@@ -11,6 +11,7 @@ from typing import List, Optional
 
 from . import __version__, commands, show
 from .link import TransportError, open_port
+from .radios.base import describe_models, validated_notice
 from .radios.psr500.conventional import MODES, describe_lists, describe_squelch
 from .radios.psr500.csvio import CsvError, export_csv, import_csv
 from .radios.psr500 import advanced as adv
@@ -197,7 +198,7 @@ def cmd_upload(a) -> int:
 
     def ask(changed):
         print(f"    {changed} bytes will change")
-        print(f"Note: only the {RADIO.validated_on} has been validated. Other scanners in the "
+        print(f"Note: only the {validated_notice(RADIO.validated_on)}. Other scanners in the "
               f"{RADIO.name} are expected to work but have not been tried.")
         return a.yes or _confirm("Write to the scanner now? [y/N] ")
 
@@ -444,7 +445,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="openpsr",
         description="Open-source programming tool for GRE PSR-500-family scanners "
-                    "(validated: RadioShack PRO-652).")
+                    f"(validated: {describe_models(RADIO.validated_on)}).")
     ap.add_argument("--version", action="version", version=f"openpsr {__version__}")
     sub = ap.add_subparsers(dest="command", required=True, metavar="COMMAND")
 

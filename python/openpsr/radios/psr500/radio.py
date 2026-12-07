@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The GRE PSR-500 family as a radio type: one 65,408-byte memory layout and one
 transfer protocol for ten models, as far as factory-default images show
-(docs/radios/psr500/memory-map.md, "Models"). Only the PRO-652 is validated.
+(docs/radios/psr500/memory-map.md, "Models"). Only the PRO-651 and PRO-652 are validated.
 """
 from ...link import SerialSettings
 from ..base import RadioDefinition
@@ -17,7 +17,7 @@ PSR500 = RadioDefinition(
     image_size=IMAGE_SIZE,
     serial=SerialSettings(DEFAULT_BAUD),  # 8N1, no flow control, DTR and RTS asserted
     upload_gap_s=DEFAULT_UPLOAD_GAP_S,
-    validated_on="RadioShack PRO-652",
+    validated_on=("RadioShack PRO-651", "RadioShack PRO-652"),
     validate=validate,
     write_blockers=write_blockers,
     get_status=get_status,

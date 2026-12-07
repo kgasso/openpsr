@@ -1,7 +1,7 @@
 # OpenPSR
 
 Open-source (GPL-3.0-or-later) programming tool for GRE PSR-500-family
-scanners; only the RadioShack PRO-652 is validated. The product is a **web app
+scanners; only the RadioShack PRO-651 and PRO-652 are validated. The product is a **web app
 using the Web Serial API (Chromium-only for v1)**. Read
 docs/radios/psr500/protocol.md and memory-map.md before touching codec or
 transport code; docs/radios/README.md says how radio types are organized.
@@ -21,8 +21,9 @@ transport code; docs/radios/README.md says how radio types are organized.
   (signature = bytes 0-1 only; byte 2 and others are settings). There is no model
   selection (the owner's decision, 2026-12-04: the ten models share one layout in
   the editor's files, and the choice changed nothing in a transfer). Before a
-  write the web dialog and `openpsr upload` say which model has been validated
-  (the radio definition's `validatedOn` / `validated_on`); keep that notice, and
+  write the web dialog and `openpsr upload` say which models have been validated
+  (the radio definition's `validatedOn` / `validated_on`, a list; the owner
+  reported a full test of the PRO-651 on 2026-12-06, so it joined the PRO-652); keep that notice, and
   do not describe other models as validated.
 - **General Configuration checksum.** Bytes 0x6FB-0x6FC are a 16-bit LE checksum
   over 0x0000-0x06FA (`(5 - sum) mod 65536`). Any code that changes those bytes

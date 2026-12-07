@@ -23,13 +23,40 @@ export interface TransferOptions {
   timing?: Partial<Timing>;
 }
 
+function joinWords(parts: readonly string[]): string {
+  if (parts.length < 3) return parts.join(" and ");
+  return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+}
+
+/**
+ * Names the models for a sentence, one brand at a time: ["RadioShack PRO-651", "RadioShack PRO-652"]
+ * becomes "RadioShack PRO-651 and PRO-652".
+ */
+export function describeModels(models: readonly string[]): string {
+  const brands: Array<{ brand: string; names: string[] }> = [];
+  for (const model of models) {
+    const space = model.indexOf(" ");
+    const brand = space < 0 ? "" : model.slice(0, space);
+    const name = space < 0 ? model : model.slice(space + 1);
+    const group = brands.find((g) => g.brand === brand);
+    if (group) group.names.push(name);
+    else brands.push({ brand, names: [name] });
+  }
+  return joinWords(brands.map((g) => `${g.brand ? `${g.brand} ` : ""}${joinWords(g.names)}`));
+}
+
+/** "RadioShack PRO-651 and PRO-652 have been validated" ("has" for one model): the notice shown before a write. */
+export function validatedNotice(models: readonly string[]): string {
+  return `${describeModels(models)} ${models.length === 1 ? "has" : "have"} been validated`;
+}
+
 export interface RadioDefinition {
   id: string;
   name: string;
   imageSize: number;
   serial: SerialSettings;
-  /** The one model reading and writing have been checked on; shown to the user before a write. */
-  validatedOn: string;
+  /** The models (brand and model, such as "RadioShack PRO-652") reading and writing have been checked on; shown to the user before a write. */
+  validatedOn: readonly string[];
   /** Reasons `data` is not an image of this radio type (empty array = OK). */
   validateImage(data: Uint8Array): string[];
   /** Reasons `data` must not be written: it is not an image of this type, or what it holds is broken. */

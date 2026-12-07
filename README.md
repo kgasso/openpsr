@@ -8,10 +8,10 @@ scanner's screen and press its keys over the cable ([remote control](docs/web-ap
 
 **[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, or Opera on a computer.
 
-> **Status: pre-alpha.** Only the RadioShack PRO-652 has been tried on hardware.
+> **Status: pre-alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware.
 > The serial protocol and the General, Weather, Advanced, conventional channel,
 > trunking, search and sweeper data are mapped, and the web app edits all of the
-> mapped settings. **Testing is limited, and all of it is on PRO-652 scanners:**
+> mapped settings. **Testing is limited, and all of it is on PRO-651 and PRO-652 scanners:**
 > the web app and the command line tool have been used to create, modify and
 > delete objects and write them to the scanner. Writes read back identically and
 > the scanners behaved correctly. Keep your own backup.
@@ -51,14 +51,15 @@ the two programs without loss.
 | Model | Status |
 |---|---|
 | GRE PSR-500, PSR-500C, PSR-600, PSR-600C | Unvalidated |
-| RadioShack PRO-106, PRO-197, PRO-651 | Unvalidated |
+| RadioShack PRO-106, PRO-197 | Unvalidated |
+| RadioShack PRO-651 | **Validated** (a full test, reported by the owner on 2026-12-06) |
 | RadioShack PRO-652 | **Validated** (all protocol and memory-map work so far) |
 | Whistler WS1040, WS1065 | Unvalidated |
 
 "Unvalidated" means expected to work but never tried: the vendor editor uses one
 memory layout for all ten models, with different factory defaults
-([details](docs/radios/psr500/memory-map.md#models)), but only the PRO-652 has
-been tried on hardware. You do not choose a model: both tools treat all ten the
+([details](docs/radios/psr500/memory-map.md#models)), but only the PRO-651 and
+PRO-652 have been tried on hardware. You do not choose a model: both tools treat all ten the
 same, and remind you of this before writing.
 
 If you have one of these, please

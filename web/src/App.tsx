@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { describeModels, validatedNotice } from "@openpsr/core";
 import { imageFromFileBytes, toStreamFile } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type StoredSession, clearSession, loadSession, saveSession } from "./shell/backups";
 import { type TabId, findProblems } from "./radios/psr500/lib/problems";
+import { radio } from "./shell/lib/radio";
 import { mayReplaceImage } from "./shell/lib/session";
 import { FIX_FIRST, Validity } from "./shell/lib/validity";
 import { downloadFile } from "./shell/lib/write";
@@ -178,7 +180,7 @@ export function App() {
             </Button>
           ) : null}
           <InstallButton />
-          <span class="pill warn" title="Only the RadioShack PRO-652 has been validated">
+          <span class="pill warn" title={`Only the ${validatedNotice(radio.validatedOn)}`}>
             Pre-alpha
           </span>
           <Button variant="ghost" icon={theme === "dark" ? Icon.sun() : Icon.moon()} onClick={toggleTheme} aria-label="Switch light and dark" title="Switch light and dark" />
@@ -189,7 +191,7 @@ export function App() {
         {!hidePre ? (
           <div class="banner warn" role="note">
             <div class="body">
-              <strong>Pre-alpha.</strong> Only the RadioShack PRO-652 is validated. You can read from a scanner, edit a copy here and write it back. Testing has been limited, all on PRO-652 scanners, so keep your own backup too.
+              <strong>Pre-alpha.</strong> Only the {validatedNotice(radio.validatedOn)}. You can read from a scanner, edit a copy here and write it back. Testing has been limited, all on {describeModels(radio.validatedOn)} scanners, so keep your own backup too.
             </div>
             <button class="close" aria-label="Dismiss" onClick={() => (localStorage.setItem(PRE_ALPHA_KEY, "1"), setHidePre(true))}>
               ×
@@ -279,6 +281,10 @@ export function App() {
         {!loaded && tab !== "remote" ? (
           <section class={`card welcome ${dragging ? "drag" : ""}`}>
             {Icon.logo()}
+            <h1>Free programming software for the PSR-500 scanner family</h1>
+            <p class="intro">
+              OpenPSR is a free, open-source programming tool for GRE PSR-500-family scanners, including the PSR-500, PSR-500C, PSR-600, PSR-600C, RadioShack PRO-106, PRO-197, PRO-651 and PRO-652, and Whistler WS1040 and WS1065. Read your scanner over a serial cable, edit channels and trunking systems in Chrome or Edge, and write it back with a backup and a read-back check. Nothing leaves your computer.
+            </p>
             <h2>Open a scanner image to begin</h2>
             <p>
               Read the memory from your scanner with an appropriate serial cable, or open a saved image from this tool (or a PSREdit500 <span class="mono">.bin</span>). You can also drag a supported file onto this page. Everything stays local in your browser.
