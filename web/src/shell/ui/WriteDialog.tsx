@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { type SerialLink, type UploadResult, type WebSerialLike, type WebSerialPortLike, openWebSerial, safeUpload } from "@openpsr/core";
+import { type SerialLink, type UploadResult, type WebSerialLike, type WebSerialPortLike, openWebSerial, safeUpload, validatedNotice } from "@openpsr/core";
 import type { ComponentChildren } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { saveImage } from "../backups";
@@ -216,7 +216,7 @@ export function WriteDialog(props: {
           ) : null}
           {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge or Opera on a computer.</div> : null}
           <div class="banner warn" role="note">
-            Writing has had limited testing, and only the {radio.validatedOn} has been validated. Other scanners in the {radio.name} are expected to work but have not been tried.
+            Writing has had limited testing, and only the {validatedNotice(radio.validatedOn)}. Other scanners in the {radio.name} are expected to work but have not been tried.
           </div>
           <label class="check">
             <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.currentTarget.checked)} />

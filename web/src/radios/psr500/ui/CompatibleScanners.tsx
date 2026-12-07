@@ -21,7 +21,7 @@ export function CompatibleScanners() {
                 <span key={model}>
                   <span class="model">
                     {model}
-                    {`${brand} ${model}` === PSR500.validatedOn ? (
+                    {PSR500.validatedOn.includes(`${brand} ${model}`) ? (
                       <>
                         <span class="mark" aria-hidden="true"> ✓</span>
                         <span class="sr-only"> (validated)</span>

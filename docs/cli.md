@@ -6,7 +6,7 @@ a JSON copy of everything. The [web app](web-app.md) is the easier way to edit b
 hand ([what differs](cli-parity.md)); use the command line for scripting,
 spreadsheets, or where a Web Serial browser is not available.
 
-> **Pre-alpha.** Only the RadioShack PRO-652 has been tried on hardware. Keep a
+> **Pre-alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware. Keep a
 > copy of what was on your scanner before you write to it.
 
 ## Install
@@ -77,8 +77,8 @@ both are accepted everywhere a file is read. Anything else is refused.
 `download` also takes `--force` to overwrite an existing file. Without `-o` the
 file is named after the time.
 
-You do not say which model you have. Only the RadioShack PRO-652 has been
-validated; the others in the family are expected to work but have not been tried.
+You do not say which model you have. Only the RadioShack PRO-651 and
+PRO-652 have been validated; the others in the family are expected to work but have not been tried.
 
 ## Reading the scanner
 

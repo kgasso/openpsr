@@ -80,4 +80,4 @@ body:
     id: notes
     attributes:
       label: Anything else
-      description: Error messages, your cable, whether the scanner behaves as programmed after a write, and anything that differs from the PRO-652.
+      description: Error messages, your cable, whether the scanner behaves as programmed after a write, and anything that differs from the PRO-651 or PRO-652.

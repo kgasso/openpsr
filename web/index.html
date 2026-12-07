@@ -5,13 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0f766e" />
+    <meta
+      name="description"
+      content="Free, open-source programming software for GRE PSR-500-family scanners: PSR-500, PSR-600, RadioShack PRO-106, 197, 651, 652, Whistler WS1040, WS1065."
+    />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>OpenPSR</title>
+    <title>OpenPSR: free programming software for the PSR-500 scanner family</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "OpenPSR",
+        "url": "https://kgasso.github.io/openpsr/",
+        "description": "A free, open-source programming tool for GRE PSR-500-family scanners, including the PSR-500, PSR-500C, PSR-600, PSR-600C, RadioShack PRO-106, PRO-197, PRO-651 and PRO-652, and Whistler WS1040 and WS1065. Read your scanner over a serial cable, edit channels and trunking systems in the browser, and write it back with a backup and a read-back check.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any computer with Chrome, Edge or Opera (Web Serial)",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "sameAs": "https://github.com/kgasso/openpsr",
+        "author": { "@type": "Person", "name": "W7KRG", "url": "https://kameron.gasso.org/" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>OpenPSR: free programming software for the PSR-500 scanner family</h1>
+      <p>
+        OpenPSR is a free, open-source programming tool for GRE PSR-500-family scanners, including the PSR-500, PSR-500C, PSR-600, PSR-600C, RadioShack PRO-106, PRO-197, PRO-651 and PRO-652, and Whistler WS1040 and WS1065. Read your scanner over a serial cable, edit channels and trunking systems in Chrome or Edge, and write it back with a backup and a read-back check. Nothing leaves your computer.
+      </p>
+      <p>This app needs JavaScript. <a href="https://github.com/kgasso/openpsr">The source code and guides are on GitHub.</a></p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

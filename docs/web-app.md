@@ -5,7 +5,7 @@ browser, and writes it back. It can also show the scanner's screen and press its
 keys ([remote control](#remote-control)). Nothing is uploaded anywhere: your
 programming stays on your computer.
 
-> **Pre-alpha.** Only the RadioShack PRO-652 has been tried on hardware, and
+> **Pre-alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware, and
 > writing has had limited testing. Save your own copy of what was on the scanner
 > before you write to it.
 
@@ -244,8 +244,8 @@ sets them back to zero. Like every edit, it reaches the scanner when you write.
 Writing replaces **everything** programmed in the scanner with the image in the
 browser.
 
-1. Choose **Write to radio**. Only the PRO-652 has been validated, and the
-   window says so.
+1. Choose **Write to radio**. Only the PRO-651 and PRO-652 have been validated,
+   and the window says so.
 2. Leave both safety options on unless you have a reason not to:
    - **Back up the scanner's current memory first** (about 8 seconds). The backup
      is kept in the browser and also downloaded as a file.
