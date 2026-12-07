@@ -6,6 +6,7 @@ import { type StoredSession, clearSession, loadSession, saveSession } from "./sh
 import { type TabId, findProblems } from "./radios/psr500/lib/problems";
 import { radio } from "./shell/lib/radio";
 import { mayReplaceImage } from "./shell/lib/session";
+import { transferRunning } from "./shell/lib/transfer";
 import { FIX_FIRST, Validity } from "./shell/lib/validity";
 import { downloadFile } from "./shell/lib/write";
 import { store, useStoreVersion } from "./shell/lib/useStore";
@@ -19,6 +20,7 @@ import { ScanLists } from "./radios/psr500/tabs/ScanLists";
 import { Search } from "./radios/psr500/tabs/Search";
 import { Sweepers } from "./radios/psr500/tabs/Sweepers";
 import { Trunking } from "./radios/psr500/tabs/Trunking";
+import { VScanner } from "./radios/psr500/tabs/VScanner";
 import { Weather } from "./radios/psr500/tabs/Weather";
 import { CompatibleScanners } from "./radios/psr500/ui/CompatibleScanners";
 import { BackupsDialog } from "./shell/ui/BackupsDialog";
@@ -31,8 +33,8 @@ import { Button, FormContext, Icon, Toasts, toast, useInvalid, useTheme } from "
 
 const PRE_ALPHA_KEY = "openpsr-hide-prealpha";
 
-/** The tabs that show the image, and the Remote tab, which needs only the cable. */
-type AppTab = TabId | "remote";
+/** The tabs that show the image, and the V-Scanner and Remote tabs, which need only the cable. */
+type AppTab = TabId | "vscanner" | "remote";
 
 const safeName = (s: string) => s.replace(/\.bin$/i, "").replace(/[^\w.-]+/g, "_") || "scanner";
 
@@ -119,6 +121,7 @@ export function App() {
   function goTab(next: AppTab) {
     if (next === tab) return;
     if (!tabForm.ok) return toast(FIX_FIRST, "error");
+    if (tab === "vscanner" && transferRunning()) return toast("Wait for the folder transfer to finish.", "error");
     setTab(next);
   }
 
@@ -134,6 +137,7 @@ export function App() {
   const tabs: Array<{ id: AppTab; label: string; badge?: number; kind?: "warn" | "error" }> = !loaded
     ? [
         { id: "general", label: "Start" },
+        { id: "vscanner", label: "V-Scanner" },
         { id: "remote", label: "Remote" },
       ]
     : [
@@ -152,6 +156,7 @@ export function App() {
       badge: problems.length,
       kind: problems.some((p) => p.severity === "error") ? "error" : problems.some((p) => p.severity === "warning") ? "warn" : undefined,
     },
+    { id: "vscanner", label: "V-Scanner" },
     { id: "remote", label: "Remote" },
   ];
 
@@ -232,6 +237,9 @@ export function App() {
             <Button icon={Icon.remote()} aria-pressed={tab === "remote"} onClick={() => goTab("remote")} title="See the scanner's screen and press its keys over the cable">
               Remote control
             </Button>
+            <Button icon={Icon.folders()} aria-pressed={tab === "vscanner"} onClick={() => goTab("vscanner")} title="The scanner's saved copies of memory">
+              V-Scanner
+            </Button>
             <span class="divider" />
             <Button icon={Icon.undo()} disabled={!store.canUndo} onClick={() => store.undo()} title={store.undoLabel ? `Undo: ${store.undoLabel}` : "Nothing to undo"}>
               Undo
@@ -278,7 +286,7 @@ export function App() {
           </div>
         ) : null}
 
-        {!loaded && tab !== "remote" ? (
+        {!loaded && tab !== "remote" && tab !== "vscanner" ? (
           <section class={`card welcome ${dragging ? "drag" : ""}`}>
             {Icon.logo()}
             <h1>Free programming software for the PSR-500 scanner family</h1>
@@ -317,6 +325,8 @@ export function App() {
             <section class="card panel" role="tabpanel" aria-label={tabs.find((t) => t.id === tab)?.label}>
               {tab === "remote" ? (
                 <Remote suspended={radioOpen || writeOpen} />
+              ) : tab === "vscanner" ? (
+                <VScanner onOpened={() => (setTab("general"), setRestore(null))} />
               ) : (
                 <FormContext.Provider value={tabForm} key={store.loads}>
                   {tab === "general" && <General />}

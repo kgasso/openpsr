@@ -17,7 +17,7 @@ from .radios.psr500.csvio import CsvError, export_csv, import_csv
 from .radios.psr500 import advanced as adv
 from .radios.psr500 import trunking as trunk
 from .radios.psr500 import general as gen
-from .radios.psr500 import remote
+from .radios.psr500 import remote, vscanner
 from .radios.psr500.image import Image, ImageError
 from .radios.psr500.radio import PSR500
 from .radios.psr500.transport import STATUS_FIELDS
@@ -233,6 +233,162 @@ def cmd_upload(a) -> int:
         return 0
     print(f"    {result.message}")
     return 1
+
+
+# ---------------------------------------------------------- V-Scanner commands
+
+_FOLDER_NOTE = "Note: V-Scanner support is new and has had little testing."
+
+
+def _folder_number(text: str) -> int:
+    n = int(text) if text.isdigit() else -1
+    if not 0 <= n < vscanner.FOLDER_COUNT:
+        raise argparse.ArgumentTypeError(f"a folder is 0..{vscanner.FOLDER_COUNT - 1}, got {text!r}")
+    return n
+
+
+def _keep_folder(directory: str, folder: int, content: bytes) -> Path:
+    """Save what a folder holds as an ordinary image file, and check the file."""
+    try:
+        _, image = vscanner.image_from_folder(content)
+    except ImageError as e:
+        raise OSError(f"folder {folder:02d} cannot be turned into an image file ({e})") from None
+    target = Path(directory)
+    target.mkdir(parents=True, exist_ok=True)
+    path = target / f"openpsr_folder{folder:02d}_backup_{_stamp()}.bin"
+    path.write_bytes(image)
+    if path.read_bytes() != image:
+        raise OSError("the backup file did not read back correctly")
+    print(f"    saved {path}")
+    return path
+
+
+def cmd_vs_list(a) -> int:
+    s = _open(a)
+    try:
+        with vscanner.session(s):
+            headers = vscanner.list_folders(s)
+    except TransportError as e:
+        print(f"Listing failed: {e}")
+        return 1
+    finally:
+        s.close()
+    for n, header in enumerate(headers):
+        if header is None:
+            print(f"{n:02d}  (empty)")
+        else:
+            odd = f"  ({'; '.join(header.problems)})" if header.problems else ""
+            print(f"{n:02d}  {header.name}{odd}")
+    return 0
+
+
+def cmd_vs_download(a) -> int:
+    out = Path(a.out or f"openpsr_folder{a.folder:02d}_{_stamp()}.bin")
+    if out.exists() and not a.force:
+        print(f"{out} already exists; choose another --out or pass --force.")
+        return 1
+    s = _open(a)
+    try:
+        with vscanner.session(s):
+            content = vscanner.read_folder(s, a.folder, _progress("bytes"))
+    except TransportError as e:
+        print(f"\nDownload failed: {e}")
+        return 1
+    finally:
+        s.close()
+    if content is None:
+        print(f"Folder {a.folder:02d} is empty.")
+        return 1
+    print()
+    try:
+        name, image = vscanner.image_from_folder(content)
+    except ImageError as e:
+        print(f"Folder {a.folder:02d} was read but is not understood: {e}")
+        return 1
+    if a.stream:
+        Image(image).save_stream(out)
+    else:
+        out.write_bytes(image)
+    print(f"saved folder {a.folder:02d} ({name}) -> {out}")
+    return 0
+
+
+def cmd_vs_upload(a) -> int:
+    try:
+        image = Image.load(a.file)
+    except (ImageError, OSError) as e:
+        print(f"Refusing: {e}")
+        return 1
+    target = image.tobytes()
+    blockers = RADIO.write_blockers(target)
+    if blockers:
+        print("Refusing to write this image:")
+        for b in blockers:
+            print(f"  {b}")
+        return 1
+    name = a.name if a.name is not None else image.get_general().welcome[3].strip()
+    try:
+        vscanner.encode_name(name)
+    except ValueError as e:
+        print(f"error: {e}; give one with --name. Nothing was sent.")
+        return 2
+
+    phase = "connect"
+
+    def started(label):
+        nonlocal phase
+        phase = label
+        print({"backup": "backing up what the folder holds...", "write": "writing...",
+               "verify": "reading the folder back..."}[label])
+
+    def ask(replaced):
+        what = "is empty" if replaced is None else f"holds {replaced!r}, which will be replaced"
+        print(f"Folder {a.folder:02d} {what}. The new name is {name!r}.")
+        print(_FOLDER_NOTE)
+        return a.yes or _confirm("Write the folder now? [y/N] ")
+
+    s = _open(a)
+    try:
+        result = vscanner.safe_write_folder(
+            s, a.folder, target, name, on_backup=lambda b: _keep_folder(a.backup_dir, a.folder, b),
+            confirm=ask, verify=not a.no_verify, on_phase=started)
+    except (TransportError, OSError) as e:
+        print(f"{e}" if phase in ("write", "verify") else f"{e}; nothing was written.")
+        return 1
+    finally:
+        s.close()
+    print(result.message)
+    if result.status in ("verified", "unchanged"):
+        return 0
+    return 0 if result.status == "unverified" and a.no_verify else 1
+
+
+def cmd_vs_erase(a) -> int:
+    phase = "connect"
+
+    def started(label):
+        nonlocal phase
+        phase = label
+        if label == "backup":
+            print("backing up what the folder holds...")
+
+    def ask(name):
+        print(f"Folder {a.folder:02d} holds {name!r}.")
+        print(_FOLDER_NOTE)
+        return a.yes or _confirm("Erase it now? [y/N] ")
+
+    s = _open(a)
+    try:
+        result = vscanner.safe_erase_folder(
+            s, a.folder, on_backup=lambda b: _keep_folder(a.backup_dir, a.folder, b),
+            confirm=ask, on_phase=started)
+    except (TransportError, OSError) as e:
+        print(f"{e}" if phase in ("erase", "verify") else f"{e}; nothing was erased.")
+        return 1
+    finally:
+        s.close()
+    print(result.message)
+    return 0 if result.status in ("verified", "unchanged") else 1
 
 
 # ------------------------------------------------------------- offline commands
@@ -477,6 +633,26 @@ def build_parser() -> argparse.ArgumentParser:
                    help=f"seconds per block (default {RADIO.upload_gap_s})")
     p.add_argument("--no-verify", action="store_true", help="skip the read-back check")
     p.add_argument("-y", "--yes", action="store_true", help="don't ask before writing")
+
+    folder_help = f"V-Scanner folder, 0..{vscanner.FOLDER_COUNT - 1}"
+    hw("vs-list", cmd_vs_list, "show the names of the V-Scanner folders")
+    p = hw("vs-download", cmd_vs_download, "save a V-Scanner folder as an image file")
+    p.add_argument("folder", type=_folder_number, help=folder_help)
+    p.add_argument("-o", "--out", help="output file (default openpsr_folder<NN>_<timestamp>.bin)")
+    p.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+    p.add_argument("--psredit", dest="stream", action="store_true",
+                   help="write a PSREdit500-compatible .bin instead of a plain image")
+    p = hw("vs-upload", cmd_vs_upload, "back up, write an image to a V-Scanner folder, then read back")
+    p.add_argument("folder", type=_folder_number, help=folder_help)
+    p.add_argument("file", help="image file to write")
+    p.add_argument("--name", help="folder name, up to 16 characters (default: line 4 of the welcome text)")
+    p.add_argument("--backup-dir", default="backups", help="where the folder's backup goes (default ./backups)")
+    p.add_argument("--no-verify", action="store_true", help="skip the read-back check")
+    p.add_argument("-y", "--yes", action="store_true", help="don't ask before writing")
+    p = hw("vs-erase", cmd_vs_erase, "back up, then erase a V-Scanner folder")
+    p.add_argument("folder", type=_folder_number, help=folder_help)
+    p.add_argument("--backup-dir", default="backups", help="where the folder's backup goes (default ./backups)")
+    p.add_argument("-y", "--yes", action="store_true", help="don't ask before erasing")
 
     p = sub.add_parser("list", help="show the conventional channels in an image file")
     p.add_argument("file")

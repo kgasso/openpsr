@@ -38,7 +38,7 @@ full path as above. Replace `COM3` with [your port](cable.md#which-port-is-it).
 
 ## Commands
 
-Only the first five talk to the scanner. All the others work on image files, and
+Only the first nine talk to the scanner. All the others work on image files, and
 those that change anything write a **new** file: the input is never modified.
 
 | Command | What it does |
@@ -48,6 +48,10 @@ those that change anything write a **new** file: the input is never modified.
 | `openpsr key COM3 SCAN` | [Presses keys](#remote-control) and shows the display |
 | `openpsr download COM3 -o mine.bin` | Saves the scanner's memory to a file. Writes nothing to the scanner |
 | `openpsr upload COM3 new.bin` | Backs up, writes a file to the scanner, reads back and compares |
+| `openpsr vs-list COM3` | Names of the [V-Scanner folders](#v-scanner-folders) |
+| `openpsr vs-download COM3 5 -o five.bin` | Saves folder 05 as an image file |
+| `openpsr vs-upload COM3 5 new.bin` | Backs up folder 05, writes a file to it, reads back |
+| `openpsr vs-erase COM3 5` | Backs up folder 05, then empties it |
 | `openpsr list mine.bin` | Lists the conventional channels |
 | `openpsr trunking mine.bin` | Shows trunking systems and talkgroups |
 | `openpsr search mine.bin` | Shows searches, sweepers and the lockout list |
@@ -74,7 +78,7 @@ both are accepted everywhere a file is read. Anything else is refused.
 |---|---|
 | `--baud N` | Serial speed, if you ever need other than 115200 |
 
-`download` also takes `--force` to overwrite an existing file. Without `-o` the
+`download` and `vs-download` also take `--force` to overwrite an existing file. Without `-o` the
 file is named after the time.
 
 You do not say which model you have. Only the RadioShack PRO-651 and
@@ -94,6 +98,36 @@ openpsr download COM3 -o mine.bin
 
 Reading takes about 8 seconds. Keep `mine.bin` somewhere safe: it is your way
 back. Wait about 10 seconds before starting another transfer.
+
+## V-Scanner folders
+
+The scanner keeps 21 saved copies of its memory, folders 0 to 20. These commands
+never change the memory the scanner is using; load a folder on the scanner itself
+(FUNC, then the VS key). **They are new and have had little testing:** of these four, only `vs-list` has
+been tried on a scanner.
+
+```powershell
+openpsr vs-list COM3
+```
+
+```powershell
+openpsr vs-download COM3 5 -o five.bin
+```
+
+```powershell
+openpsr vs-upload COM3 5 new.bin --name "Road trip"
+```
+
+```powershell
+openpsr vs-erase COM3 5
+```
+
+A downloaded folder is an ordinary image file (`--psredit` for the other format).
+`vs-upload` names the folder after line 4 of the welcome text unless you give
+`--name`. Before replacing or erasing a folder that holds something, both
+commands save it as an image file in `./backups` (`--backup-dir`) and then ask
+(`-y` skips the question). `vs-upload` reads the folder back afterwards unless
+you pass `--no-verify`.
 
 ## Remote control
 

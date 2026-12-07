@@ -107,6 +107,13 @@ table.data { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
 .data .actions { width: 1%; }
 .data .empty { text-align: center; color: var(--muted); padding: 1.5rem; }
 .data td.wrap { white-space: normal; min-width: 10rem; }
+.folder-actions { display: flex; gap: 0.5rem; }
+/* On a narrow screen the four folder buttons go two by two, so that none is off the side. */
+@media (max-width: 34rem) {
+  .data.folders th, .data.folders td { padding-left: 0.4rem; padding-right: 0.4rem; }
+  .data.folders td.name { white-space: normal; overflow-wrap: anywhere; }
+  .folder-actions { display: grid; grid-template-columns: repeat(2, max-content); gap: 0.35rem; }
+}
 table.mini { border-collapse: collapse; font-size: 0.85rem; }
 .mini th, .mini td { padding: 0.2rem 0.6rem; text-align: right; border-bottom: 1px solid var(--border); }
 .mini th:first-child { text-align: left; }

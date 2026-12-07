@@ -245,7 +245,13 @@ our own code, and a Load (which happens on the scanner's keys) was not captured.
 
 **Mode.** `C 00` as for any session, then `Z 01` (`02 5A 01 03 5E`), then ENQ
 (`05`, answered `06`). Leaving: `Z 00` (`02 5A 00 03 5D`, no reply). Entering again 3.8 s after leaving got no answer; the same `Z 01` and ENQ sent 1.4 s later did, so a client should retry. The `C` data byte stayed
-`00` for every folder; it does not choose one. Every transaction opens with ENQ/ACK.
+`00` for every folder; it does not choose one. ENQ/ACK opened each listing and each
+write; a download or an erase that followed a listing was sent without one. The libraries
+(`vscanner.ts`, `vscanner.py`) follow these sequences. On 2026-12-07 the owner ran the
+CLI listing on a scanner (21 folders, the two expected names) and reported the web tab
+working: read, write, save to a file and erase. A folder written this way (first header
+byte `11`) was then loaded from the front panel and worked. The other CLI folder
+commands have not been run against a scanner.
 
 **Folder letter.** `'0' + n`: folder 00 is `30`, folder 01 is `31`, folder 20 is `44`.
 

@@ -32,6 +32,7 @@ from rules_vectors import rules_vectors  # noqa: E402
 from search_vectors import search  # noqa: E402
 from tgcsv_vectors import tgcsv_vectors  # noqa: E402
 from trunking_vectors import trunking  # noqa: E402
+from vscanner_vectors import vscanner  # noqa: E402
 
 OUT = ROOT / "spec" / "vectors" / "psr500"
 
@@ -179,7 +180,8 @@ def main():
     for name, data in (("transport", frames()), ("conventional", conventional()),
                        ("general", general()), ("advanced", advanced()),
                        ("trunking", trunking()), ("objects", objects()),
-                       ("search", search()), ("checks", checks()), ("csvio", csvio()), ("rules", rules_vectors()), ("tgcsv", tgcsv_vectors()), ("remote", remote())):
+                       ("search", search()), ("checks", checks()), ("csvio", csvio()), ("rules", rules_vectors()), ("tgcsv", tgcsv_vectors()), ("remote", remote()),
+                       ("vscanner", vscanner())):
         (OUT / f"{name}.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         print("wrote", OUT / f"{name}.json")
 
