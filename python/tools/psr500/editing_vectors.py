@@ -12,7 +12,8 @@ import dataclasses
 
 from openpsr.radios.psr500.changes import describe_changes, summary_line
 from openpsr.radios.psr500.image import Image
-from openpsr.radios.psr500.objects import ObjectError, default_conventional, default_trunk_system, transfer_objects
+from openpsr.radios.psr500.objects import (ObjectError, default_conventional, default_trunk_system,
+                                         renumber_talkgroups, transfer_objects)
 from openpsr.radios.psr500.problems import find_problems
 from openpsr.radios.psr500.scanlists import apply_list_action, lists_after
 from openpsr.radios.psr500.search import default_limit_search, default_service_search, default_sweeper
@@ -239,7 +240,7 @@ def channel_edit(image):
 
 
 def trunking_edit(image):
-    p25, edacs = sorted(image.trunk_systems(), reverse=True)
+    p25 = max(image.trunk_systems())
     image.set_trunk_system(p25, dataclasses.replace(image.get_trunk_system(p25), cc_dwell=7))
     echo = number_of(image, "ECHO")
     image.set_talkgroup(echo, dataclasses.replace(image.get_talkgroup(echo), lockout=True))
@@ -257,8 +258,42 @@ def other_edit(image):
     image.data[0x1800 + 0x18] = 7   # channel 0 heard
 
 
-def group(title, added=(), removed=(), changed=()):
-    return dict(title=title, added=list(added), removed=list(removed), changed=list(changed))
+def places_edit(image):
+    """Single places in lists: a scan list name and switch, a Quick Text, a SAME entry, LCNs, a fleet block."""
+    g = image.get_general()
+    names, enabled, quick = list(g.scan_list_names), list(g.scan_list_enabled), list(g.quick_text)
+    names[3], enabled[3], quick[9] = "Fire", True, "Zero"
+    image.set_general(dataclasses.replace(g, scan_list_names=names, scan_list_enabled=enabled, quick_text=quick))
+    a = image.get_advanced()
+    entries = [dict(e) for e in a.same_entries]
+    entries[0]["name"] = "HOME"
+    image.set_advanced(dataclasses.replace(a, same_entries=entries))
+    motorola = min(image.trunk_systems())   # "SYS M", added by `with_motorola`
+    s = image.get_trunk_system(motorola)
+    frequencies, blocks = list(s.frequencies_hz), list(s.fleet_custom)
+    frequencies[0], frequencies[2], blocks[2] = 0, 851_037_500, 3
+    image.set_trunk_system(motorola, dataclasses.replace(s, frequencies_hz=frequencies, fleet_custom=blocks))
+
+
+def with_motorola(before: bytes) -> bytes:
+    image = Image(before)
+    image.add_trunk_system(dataclasses.replace(default_trunk_system(), tag="SYS M", system_type=0,
+                                               frequencies_hz=[851_012_500] + [0] * 31))
+    return image.tobytes()
+
+
+def move_edit(image):
+    """Channel 1 moves up past channel 0, and talkgroup BRAVO is renumbered. Hit counts travel with them,
+    so only the two that really differ are counted: channel CH ONE and talkgroup ALPHA."""
+    image.move_object(1, -1)
+    bravo = number_of(image, "BRAVO")
+    image.data[:], _ = renumber_talkgroups(image.tobytes(), [bravo], 40)
+    for n in (1, number_of(image, "ALPHA")):
+        image.data[0x1800 + 32 * n + 0x18] = 9
+
+
+def group(title, added=(), removed=(), changed=(), moved=()):
+    return dict(title=title, added=list(added), removed=list(removed), moved=list(moved), changed=list(changed))
 
 
 CHANGES = [
@@ -266,8 +301,7 @@ CHANGES = [
      "No settings or objects differ (only bytes the app does not interpret)"),
     ("settings", settings_edit,
      [group("Settings", changed=[
-         "General: Welcome:  - Welcome To -, Object Oriented, Digital Trunking,    RADIOSHACK \u2192 "
-         "HELLO, Object Oriented, Digital Trunking,    RADIOSHACK",
+         'General: Welcome line 1: " - Welcome To -" \u2192 "HELLO"',
          "General: Key Beeps: Yes \u2192 No",
          "Weather/Advanced: Alarm Length: 0 \u2192 9"])], 0,
      "3 settings changed"),
@@ -286,11 +320,24 @@ CHANGES = [
      [group("Search objects", changed=["LIMIT A: High: 155.000 \u2192 156.000"]),
       group("Sweepers", removed=["SWEEP A"]), group("Lockout list", added=["155.000"])], 1,
      "1 search object changed, 1 sweeper removed, 1 lockout added, 1 hit count changed"),
+    ("single places in lists", places_edit,
+     [group("Settings", changed=[
+         "General: Scan list 4 enabled: No \u2192 Yes",
+         'General: Scan list 4 name: "Scan List 04" \u2192 "Fire"',
+         'General: Quick Text 0: "Qtxt 0 $" \u2192 "Zero"',
+         'Weather/Advanced: Same Entries #1 Name: "SAME 01" \u2192 "HOME"']),
+      group("Trunking systems", changed=["SYS M: LCN 1: 851.0125 \u2192 none; LCN 3: none \u2192 851.0375; "
+                                         "Fleet block B2: 0 \u2192 3"])], 0,
+     "4 settings changed, 1 trunking system changed"),
+    ("moved objects, and their hit counts", move_edit,
+     [group("Channels", moved=["152.000 CH TWO: object 1 \u2192 0", "151.000 CH ONE: object 0 \u2192 1"]),
+      group("Talkgroups", moved=["200 BRAVO (SYS A): object 3 \u2192 40"])], 2,
+     "2 channels moved, 1 talkgroup moved, 2 hit counts changed"),
 ]
 
 
 def change_cases():
-    before = programmed(advanced_header())
+    before = with_motorola(programmed(advanced_header()))
     cases = []
     for name, edit, groups, hits, summary in CHANGES:
         image = Image(before)

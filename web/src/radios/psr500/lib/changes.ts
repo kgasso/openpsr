@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * What differs between two images, in the user's terms: settings that changed, objects that were added,
- * removed or changed, hit counts, lockouts. Used by the Write dialog to show what a write will change
+ * removed, moved or changed, hit counts, lockouts. Used by the Write dialog to show what a write will change
  * before it is confirmed. DOM-free. Anything the app does not interpret is not described here, so the
  * byte count of the write can be larger than what is listed.
  */
@@ -13,6 +13,8 @@ export interface ChangeGroup {
   title: string;
   added: string[];
   removed: string[];
+  /** the same object under another number */
+  moved: string[];
   /** one line per object or setting, naming what changed and from what to what */
   changed: string[];
 }
@@ -52,7 +54,19 @@ const plainShow: Show = (key, value) => {
   return JSON.stringify(value);
 };
 
-const label = (path: string[]) => path.map((p) => (/^\d+$/.test(p) ? `#${p}` : words(p.replace(/Hz$/, "")))).join(" ");
+// SAME entries are numbered from 1 on screen; the other numbered things here from 0
+const label = (path: string[]) => path.map((p, i) => (/^\d+$/.test(p) ? `#${path[i - 1] === "sameEntries" ? Number(p) + 1 : p}` : words(p.replace(/Hz$/, "")))).join(" ");
+
+/** Lists that say what something belongs to, shown whole. Other lists have fixed places, and only those that differ are shown. */
+const MEMBERSHIP = new Set(["scanLists", "enabled", "allBands", "publicSafety"]);
+const PLACES: Record<string, (i: number) => string> = {
+  welcome: (i) => `Welcome line ${i + 1}`,
+  scanListNames: (i) => `Scan list ${i + 1} name`,
+  scanListEnabled: (i) => `Scan list ${i + 1} enabled`,
+  quickText: (i) => `Quick Text ${(i + 1) % 10}`,
+  frequenciesHz: (i) => `LCN ${i + 1}`,
+  fleetCustom: (i) => `Fleet block B${i}`,
+};
 
 /** "Mode: FM → NFM; Lock-out: No → Yes", at most `limit` fields. */
 export function fieldChanges(before: Json, after: Json, show: Show = plainShow, limit = 6): string[] {
@@ -67,15 +81,29 @@ export function fieldChanges(before: Json, after: Json, show: Show = plainShow, 
     if (JSON.stringify(x?.value) === JSON.stringify(y?.value)) continue;
     const path = (y ?? x)!.path;
     const name = path[path.length - 1] ?? "";
-    out.push(`${label(path)}: ${show(name, x?.value)} → ${show(name, y?.value)}`);
+    const was = x?.value;
+    const now = y?.value;
+    if (path.length === 1 && !MEMBERSHIP.has(name) && Array.isArray(was) && Array.isArray(now) && was.length === now.length) {
+      const place = PLACES[name] ?? ((i: number) => `${label(path)} #${i + 1}`);
+      const text = (v: Json) => (name === "frequenciesHz" && v === 0 ? "none" : show(name, v));
+      now.forEach((v, i) => {
+        if (v !== was[i]) out.push(`${place(i)}: ${text(was[i])} → ${text(v)}`);
+      });
+      continue;
+    }
+    out.push(`${label(path)}: ${show(name, was)} → ${show(name, now)}`);
   }
   return out.length > limit ? [...out.slice(0, limit), `and ${out.length - limit} more`] : out;
 }
 
+/** The same object before and after, by its numbers. */
+type Pair = [was: number, now: number];
+
 /**
- * Compares two keyed sets of things the app can decode. A freed object index is reused by the next
- * add, so when `same` says the thing at an index is no longer the one that was there, it is reported
- * as removed and added instead of changed.
+ * Compares two keyed sets of things the app can decode. An object found unaltered under another number
+ * has moved. A freed object index is reused by the next add, so when `same` says the thing at an index is
+ * no longer the one that was there, it is reported as removed and added instead of changed. `pairs` are
+ * the objects that are in both, for comparing what is not part of the decoded object.
  */
 function compareObjects<T>(
   title: string,
@@ -84,24 +112,45 @@ function compareObjects<T>(
   name: (o: T) => string,
   show: Show = plainShow,
   same: (was: T, now: T) => boolean = () => true,
-): ChangeGroup {
-  const g: ChangeGroup = { title, added: [], removed: [], changed: [] };
-  for (const [i, o] of after) {
-    const was = before.get(i);
+): { group: ChangeGroup; pairs: Pair[] } {
+  const g: ChangeGroup = { title, added: [], removed: [], moved: [], changed: [] };
+  const pairs: Pair[] = [];
+  const old = new Map(before);
+  const fresh = new Map(after);
+  for (const [i, o] of before) {
+    if (after.has(i) && JSON.stringify(after.get(i)) === JSON.stringify(o)) {
+      pairs.push([i, i]);
+      old.delete(i);
+      fresh.delete(i);
+    }
+  }
+  const byContent = new Map<string, number[]>();
+  for (const [i, o] of old) byContent.set(JSON.stringify(o), [...(byContent.get(JSON.stringify(o)) ?? []), i]);
+  for (const [i, o] of [...fresh]) {
+    const from = byContent.get(JSON.stringify(o))?.shift();
+    if (from === undefined) continue;
+    g.moved.push(`${name(o)}: object ${from} → ${i}`);
+    pairs.push([from, i]);
+    old.delete(from);
+    fresh.delete(i);
+  }
+  for (const [i, o] of fresh) {
+    const was = old.get(i);
     if (!was) g.added.push(name(o));
     else if (!same(was, o)) {
       g.removed.push(name(was));
       g.added.push(name(o));
     } else {
+      pairs.push([i, i]);
       const f = fieldChanges(was, o, show);
       if (f.length) g.changed.push(`${name(o)}: ${f.join("; ")}`);
     }
   }
-  for (const [i, o] of before) if (!after.has(i)) g.removed.push(name(o));
-  return g;
+  for (const [i, o] of old) if (!fresh.has(i)) g.removed.push(name(o));
+  return { group: g, pairs };
 }
 
-const empty = (g: ChangeGroup) => !g.added.length && !g.removed.length && !g.changed.length;
+const empty = (g: ChangeGroup) => !g.added.length && !g.removed.length && !g.moved.length && !g.changed.length;
 
 function guarded<T>(notes: string[], what: string, f: () => T, fallback: T): T {
   try {
@@ -133,24 +182,29 @@ export function describeChanges(before: Uint8Array, after: Uint8Array): Changes 
   const sweeperShow: Show = (key, v) => (key === "sweeperType" && typeof v === "number" ? (SWEEPER_TYPES[v] ?? String(v)) : plainShow(key, v));
 
   // settings: General, then Weather/Advanced
-  const settings: ChangeGroup = { title: "Settings", added: [], removed: [], changed: [] };
+  const settings: ChangeGroup = { title: "Settings", added: [], removed: [], moved: [], changed: [] };
   guarded(notes, "The General settings", () => settings.changed.push(...fieldChanges(x.getGeneral(), y.getGeneral(), plainShow, 60).map((s) => `General: ${s}`)), undefined);
   guarded(notes, "The Weather/Advanced settings", () => settings.changed.push(...fieldChanges(x.getAdvanced(), y.getAdvanced(), plainShow, 60).map((s) => `Weather/Advanced: ${s}`)), undefined);
   if (!empty(settings)) groups.push(settings);
+
+  const heard: Pair[] = []; // objects in both images, whose hit counts are compared
+  const keep = (found: { group: ChangeGroup; pairs: Pair[] } | null, counted = true) => {
+    if (!found) return;
+    if (counted) heard.push(...found.pairs);
+    if (!empty(found.group)) groups.push(found.group);
+  };
 
   const conventional = (img: ScannerImage) => new Map(img.conventionalObjects());
   const channelName = (c: { frequencyHz: number; tag: string }) => `${formatMHz(c.frequencyHz)} ${c.tag.trimEnd()}`.trimEnd();
   // a channel that kept its frequency or its name is the same channel edited
   const sameChannel = (a: { frequencyHz: number; tag: string }, b: { frequencyHz: number; tag: string }) => a.frequencyHz === b.frequencyHz || a.tag === b.tag;
-  const channels = guarded(notes, "The channels", () => compareObjects("Channels", conventional(x), conventional(y), channelName, modeShow, sameChannel), null);
-  if (channels && !empty(channels)) groups.push(channels);
+  keep(guarded(notes, "The channels", () => compareObjects("Channels", conventional(x), conventional(y), channelName, modeShow, sameChannel), null));
 
   const systemsOf = (img: ScannerImage) => new Map(img.trunkSystems().map((h) => [h, img.getTrunkSystem(h)] as const));
   const sysBefore = guarded(notes, "The trunking systems", () => systemsOf(x), new Map());
   const sysAfter = guarded(notes, "The trunking systems", () => systemsOf(y), new Map());
   const systemName = (map: ReadonlyMap<number, { tag: string }>, head: number) => map.get(head)?.tag.trimEnd() || `system ${head}`;
-  const systems = compareObjects("Trunking systems", sysBefore, sysAfter, (s) => s.tag.trimEnd() || "(no name)");
-  if (!empty(systems)) groups.push(systems);
+  keep(compareObjects("Trunking systems", sysBefore, sysAfter, (s) => s.tag.trimEnd() || "(no name)"), false); // a system has no hit count
 
   const talkgroupsOf = (img: ScannerImage) => new Map(img.talkgroups().map((n) => [n, img.getTalkgroup(n)] as const));
   const tgBefore = guarded(notes, "The talkgroups", () => talkgroupsOf(x), new Map());
@@ -162,16 +216,13 @@ export function describeChanges(before: Uint8Array, after: Uint8Array): Changes 
   // the same talkgroup keeps its ID in its system, or its name
   type Tg = { tag: string; talkgroupId: number; wildcard: boolean; systemIndex: number };
   const sameTalkgroup = (a: Tg, b: Tg) => (a.talkgroupId === b.talkgroupId && a.wildcard === b.wildcard && a.systemIndex === b.systemIndex) || a.tag === b.tag;
-  const talkgroups = compareObjects("Talkgroups", tgBefore, tgAfter, tgName, plainShow, sameTalkgroup);
-  if (!empty(talkgroups)) groups.push(talkgroups);
+  keep(compareObjects("Talkgroups", tgBefore, tgAfter, tgName, plainShow, sameTalkgroup));
 
   const searchOf = (img: ScannerImage) => new Map(img.searchObjects().map((n) => [n, img.getSearchObject(n)] as const));
-  const searches = guarded(notes, "The search objects", () => compareObjects("Search objects", searchOf(x), searchOf(y), (s) => s.tag.trimEnd() || "(no name)", searchShow), null);
-  if (searches && !empty(searches)) groups.push(searches);
+  keep(guarded(notes, "The search objects", () => compareObjects("Search objects", searchOf(x), searchOf(y), (s) => s.tag.trimEnd() || "(no name)", searchShow), null));
 
   const sweepersOf = (img: ScannerImage) => new Map(img.sweepers().map((n) => [n, img.getSweeper(n)] as const));
-  const sweepers = guarded(notes, "The sweepers", () => compareObjects("Sweepers", sweepersOf(x), sweepersOf(y), (s) => s.tag.trimEnd() || "(no name)", sweeperShow), null);
-  if (sweepers && !empty(sweepers)) groups.push(sweepers);
+  keep(guarded(notes, "The sweepers", () => compareObjects("Sweepers", sweepersOf(x), sweepersOf(y), (s) => s.tag.trimEnd() || "(no name)", sweeperShow), null));
 
   guarded(
     notes,
@@ -183,6 +234,7 @@ export function describeChanges(before: Uint8Array, after: Uint8Array): Changes 
         title: "Lockout list",
         added: [...b].filter((hz) => !a.has(hz)).map(formatMHz),
         removed: [...a].filter((hz) => !b.has(hz)).map(formatMHz),
+        moved: [],
         changed: [],
       };
       if (!empty(g)) groups.push(g);
@@ -190,15 +242,7 @@ export function describeChanges(before: Uint8Array, after: Uint8Array): Changes 
     undefined,
   );
 
-  const hitCounts = guarded(
-    notes,
-    "The hit counts",
-    () => {
-      const inBoth = x.usedIndices().filter((n) => y.inUse(n));
-      return inBoth.filter((n) => x.hitCount(n) !== y.hitCount(n)).length;
-    },
-    0,
-  );
+  const hitCounts = guarded(notes, "The hit counts", () => heard.filter(([was, now]) => x.hitCount(was) !== y.hitCount(now)).length, 0);
   return { groups, hitCounts, notes };
 }
 
@@ -214,6 +258,7 @@ export function summaryLine(c: Changes): string {
     const noun = { Channels: "channel", "Trunking systems": "trunking system", Talkgroups: "talkgroup", "Search objects": "search object", Sweepers: "sweeper", "Lockout list": "lockout" }[g.title] ?? g.title;
     count(g.added.length, noun, "added");
     count(g.removed.length, noun, "removed");
+    count(g.moved.length, noun, "moved");
     count(g.changed.length, noun, "changed");
   }
   count(c.hitCounts, "hit count", "changed");

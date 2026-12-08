@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What differs between two images, in the user's terms: settings that changed,
-objects added, removed or changed, hit counts and lockouts. `openpsr upload` lists
+objects added, removed, moved or changed, hit counts and lockouts. `openpsr upload` lists
 it before asking to write, and the web app's Write dialog shows the same
 (vectors: changes.json). Anything not interpreted is not described, so the byte
 count of a write can be larger than what is listed.
@@ -23,11 +23,12 @@ class ChangeGroup:
     title: str
     added: List[str] = dataclasses.field(default_factory=list)
     removed: List[str] = dataclasses.field(default_factory=list)
+    moved: List[str] = dataclasses.field(default_factory=list)  # the same object under another number
     # one line per object or setting, naming what changed and from what to what
     changed: List[str] = dataclasses.field(default_factory=list)
 
     def empty(self) -> bool:
-        return not (self.added or self.removed or self.changed)
+        return not (self.added or self.removed or self.moved or self.changed)
 
 
 @dataclasses.dataclass
@@ -99,7 +100,22 @@ def _words(key: str) -> str:
 
 
 def _label(path: tuple) -> str:
-    return " ".join(f"#{p}" if p.isdigit() else _words(re.sub(r"Hz$", "", p)) for p in path)
+    # SAME entries are numbered from 1 on screen; the other numbered things here from 0
+    return " ".join(f"#{int(p) + 1 if i and path[i - 1] == 'sameEntries' else p}" if p.isdigit()
+                    else _words(re.sub(r"Hz$", "", p)) for i, p in enumerate(path))
+
+
+# lists that say what something belongs to, shown whole; other lists have fixed places,
+# and only those that differ are shown
+_MEMBERSHIP = ("scanLists", "enabled", "allBands", "publicSafety")
+_PLACES = {
+    "welcome": lambda i: f"Welcome line {i + 1}",
+    "scanListNames": lambda i: f"Scan list {i + 1} name",
+    "scanListEnabled": lambda i: f"Scan list {i + 1} enabled",
+    "quickText": lambda i: f"Quick Text {(i + 1) % 10}",
+    "frequenciesHz": lambda i: f"LCN {i + 1}",
+    "fleetCustom": lambda i: f"Fleet block B{i}",
+}
 
 
 def field_changes(before, after, show: Callable = plain_show, limit: int = 6) -> List[str]:
@@ -115,28 +131,59 @@ def field_changes(before, after, show: Callable = plain_show, limit: int = 6) ->
         if x == y:
             continue
         name = path[-1] if path else ""
-        out.append(f"{_label(path)}: {show(name, None if x is missing else x)} → "
-                   f"{show(name, None if y is missing else y)}")
+        x, y = None if x is missing else x, None if y is missing else y
+        if (len(path) == 1 and name not in _MEMBERSHIP and isinstance(x, list) and isinstance(y, list)
+                and len(x) == len(y)):
+            place = _PLACES.get(name, lambda i: f"{_label(path)} #{i + 1}")
+
+            def text(v):
+                return "none" if name == "frequenciesHz" and v == 0 else show(name, v)
+
+            out += [f"{place(i)}: {text(a_)} → {text(b_)}" for i, (a_, b_) in enumerate(zip(x, y)) if a_ != b_]
+            continue
+        out.append(f"{_label(path)}: {show(name, x)} → {show(name, y)}")
     return out[:limit] + [f"and {len(out) - limit} more"] if len(out) > limit else out
 
 
 def _compare(title: str, before: Dict[int, object], after: Dict[int, object], name: Callable,
-             show: Callable = plain_show, same: Callable = lambda was, now: True) -> ChangeGroup:
-    """A freed object index is reused by the next add, so when `same` says the thing at an index is no
-    longer the one that was there, it is reported as removed and added instead of changed."""
+             show: Callable = plain_show, same: Callable = lambda was, now: True) -> tuple:
+    """(group, pairs). An object found unaltered under another number has moved. A freed object index is
+    reused by the next add, so when `same` says the thing at an index is no longer the one that was
+    there, it is reported as removed and added instead of changed. `pairs` are the (number before,
+    number after) of the objects in both, for comparing what is not part of the decoded object."""
     group = ChangeGroup(title)
-    for i, obj in after.items():
-        if i not in before:
+
+    def content(obj) -> str:
+        return json.dumps(_plain(obj))
+
+    pairs = [(i, i) for i, obj in before.items() if i in after and content(after[i]) == content(obj)]
+    unaltered = {i for i, _ in pairs}
+    old = {i: obj for i, obj in before.items() if i not in unaltered}
+    fresh = {i: obj for i, obj in after.items() if i not in unaltered}
+    by_content: Dict[str, List[int]] = {}
+    for i, obj in old.items():
+        by_content.setdefault(content(obj), []).append(i)
+    for i, obj in list(fresh.items()):
+        waiting = by_content.get(content(obj))
+        if not waiting:
+            continue
+        source = waiting.pop(0)
+        group.moved.append(f"{name(obj)}: object {source} → {i}")
+        pairs.append((source, i))
+        del old[source], fresh[i]
+    for i, obj in fresh.items():
+        if i not in old:
             group.added.append(name(obj))
-        elif not same(before[i], obj):
-            group.removed.append(name(before[i]))
+        elif not same(old[i], obj):
+            group.removed.append(name(old[i]))
             group.added.append(name(obj))
         else:
-            fields = field_changes(before[i], obj, show)
+            pairs.append((i, i))
+            fields = field_changes(old[i], obj, show)
             if fields:
                 group.changed.append(f"{name(obj)}: {'; '.join(fields)}")
-    group.removed.extend(name(obj) for i, obj in before.items() if i not in after)
-    return group
+    group.removed.extend(name(obj) for i, obj in old.items() if i not in fresh)
+    return group, pairs
 
 
 def _named(names: dict):
@@ -163,16 +210,25 @@ def describe_changes(before, after) -> Changes:
             out.notes.append(f"{what} could not be compared ({e}).")
             return fallback
 
-    def keep(group) -> None:
-        if group is not None and not group.empty():
+    heard: list = []  # objects in both images, whose hit counts are compared
+
+    def add_group(group: ChangeGroup) -> None:
+        if not group.empty():
             out.groups.append(group)
+
+    def keep(found, counted: bool = True) -> None:
+        if found is not None:
+            group, pairs = found
+            if counted:
+                heard.extend(pairs)
+            add_group(group)
 
     settings = ChangeGroup("Settings")
     guarded("The General settings", lambda: settings.changed.extend(
         f"General: {s}" for s in field_changes(x.get_general(), y.get_general(), limit=60)))
     guarded("The Weather/Advanced settings", lambda: settings.changed.extend(
         f"Weather/Advanced: {s}" for s in field_changes(x.get_advanced(), y.get_advanced(), limit=60)))
-    keep(settings)
+    add_group(settings)
 
     # a channel that kept its frequency or its name is the same channel edited
     keep(guarded("The channels", lambda: _compare(
@@ -186,7 +242,8 @@ def describe_changes(before, after) -> Changes:
 
     sys_before = guarded("The trunking systems", lambda: systems_of(x), {})
     sys_after = guarded("The trunking systems", lambda: systems_of(y), {})
-    keep(_compare("Trunking systems", sys_before, sys_after, lambda s: s.tag.rstrip() or "(no name)"))
+    keep(_compare("Trunking systems", sys_before, sys_after, lambda s: s.tag.rstrip() or "(no name)"),
+         counted=False)  # a system has no hit count
 
     def talkgroups_of(image):
         return {n: image.get_talkgroup(n) for n in image.talkgroups()}
@@ -213,12 +270,12 @@ def describe_changes(before, after) -> Changes:
 
     def lockouts():
         a, b = x.get_lockouts(), y.get_lockouts()
-        keep(ChangeGroup("Lockout list", added=[format_mhz(hz) for hz in b if hz not in a],
+        add_group(ChangeGroup("Lockout list", added=[format_mhz(hz) for hz in b if hz not in a],
                          removed=[format_mhz(hz) for hz in a if hz not in b]))
 
     guarded("The lockout list", lockouts)
     out.hit_counts = guarded("The hit counts", lambda: sum(
-        x.hit_count(n) != y.hit_count(n) for n in x.used_indices() if y.in_use(n)), 0)
+        x.hit_count(was) != y.hit_count(now) for was, now in heard), 0)
     return out
 
 
@@ -241,6 +298,7 @@ def summary_line(changes: Changes) -> str:
         noun = _NOUNS.get(g.title, g.title)
         count(len(g.added), noun, "added")
         count(len(g.removed), noun, "removed")
+        count(len(g.moved), noun, "moved")
         count(len(g.changed), noun, "changed")
     count(changes.hit_counts, "hit count", "changed")
     return ", ".join(parts) if parts else "No settings or objects differ (only bytes the app does not interpret)"

@@ -257,8 +257,9 @@ browser.
 4. With a backup, the app shows how many bytes differ and what will change, then
    waits for you to confirm. The list says which settings change (old value to
    new), which channels, talkgroups, trunking systems, search objects and sweepers
-   are added, removed or changed, and what changes in the lockout list and in hit
-   counts. It compares the scanner's memory, as read for the backup, with the
+   are added, removed, moved or changed, and what changes in the lockout list and
+   in hit counts. An object that is the same but has another object number is
+   listed as moved. It compares the scanner's memory, as read for the backup, with the
    image you are writing; bytes the app does not interpret are written too, so the
    byte count can be larger than what is listed. Without a backup there is nothing
    to compare against, so no list is shown.

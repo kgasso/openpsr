@@ -362,10 +362,11 @@ and non-zero if it was canceled or anything failed.
 
 Before the question, `upload` compares the file with the memory it just read from
 the scanner: a summary line, then the settings that differ and the objects that
-would be added, removed or changed, each with the old and new values. It is the
+would be added, removed, moved or changed, with old and new values for what
+changed. It is the
 same comparison as the web app's Write dialog. At most 40 lines of each kind are
-shown. Objects are compared by number, so a channel you moved can show as removed
-from one place and added in another. Bytes the tool does not interpret are
+shown. An object that is the same but has another object number is listed as
+moved; one that was both moved and edited shows as removed and added. Bytes the tool does not interpret are
 written too, so the byte count can be larger than the list suggests. With `-y` the
 list is still printed.
 

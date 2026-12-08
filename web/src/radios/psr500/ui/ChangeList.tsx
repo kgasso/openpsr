@@ -24,7 +24,7 @@ function Items(props: { heading: string; items: string[] }) {
 
 function Group(props: { group: ChangeGroup; open: boolean }) {
   const g = props.group;
-  const total = g.added.length + g.removed.length + g.changed.length;
+  const total = g.added.length + g.removed.length + g.moved.length + g.changed.length;
   return (
     <details open={props.open}>
       <summary>
@@ -32,6 +32,7 @@ function Group(props: { group: ChangeGroup; open: boolean }) {
       </summary>
       <Items heading="Added" items={g.added} />
       <Items heading="Removed" items={g.removed} />
+      <Items heading="Moved" items={g.moved} />
       <Items heading="Changed" items={g.changed} />
     </details>
   );

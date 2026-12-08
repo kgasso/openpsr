@@ -178,7 +178,8 @@ def _print_changes(before: bytes, after: bytes) -> None:
     print(_printable(f"    What will change: {summary_line(changes)}."))
     for group in changes.groups:
         print(f"    {group.title}")
-        for heading, items in (("added", group.added), ("removed", group.removed), ("changed", group.changed)):
+        for heading, items in (("added", group.added), ("removed", group.removed), ("moved", group.moved),
+                               ("changed", group.changed)):
             for item in items[:_SHOWN]:
                 print(_printable(f"      {heading:<7s}  {item}"))
             if len(items) > _SHOWN:
