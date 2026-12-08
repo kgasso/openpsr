@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from advanced_vectors import advanced  # noqa: E402
 from checks_vectors import checks  # noqa: E402
 from csvio_vectors import csvio  # noqa: E402
+from editing_vectors import change_cases, problem_cases, scan_list_cases, transfer_cases, welcome_cases  # noqa: E402
 from general_vectors import general  # noqa: E402
 from objects_vectors import objects  # noqa: E402
 from remote_vectors import remote  # noqa: E402
@@ -180,7 +181,7 @@ def main():
     for name, data in (("transport", frames()), ("conventional", conventional()),
                        ("general", general()), ("advanced", advanced()),
                        ("trunking", trunking()), ("objects", objects()),
-                       ("search", search()), ("checks", checks()), ("csvio", csvio()), ("rules", rules_vectors()), ("tgcsv", tgcsv_vectors()), ("remote", remote()),
+                       ("search", search()), ("checks", checks()), ("problems", problem_cases()), ("scanlists", scan_list_cases()), ("welcome", welcome_cases()), ("changes", change_cases()), ("transfer", transfer_cases()), ("csvio", csvio()), ("rules", rules_vectors()), ("tgcsv", tgcsv_vectors()), ("remote", remote()),
                        ("vscanner", vscanner())):
         (OUT / f"{name}.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         print("wrote", OUT / f"{name}.json")

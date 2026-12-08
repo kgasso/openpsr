@@ -17,7 +17,7 @@ the two lowest free slots.
 from __future__ import annotations
 
 import dataclasses
-from typing import Tuple
+from typing import Optional, Tuple
 
 from .conventional import RECORD_SIZE, Conventional
 from .search import (KIND_SEARCH, KIND_SWEEPER, SEARCH_CHAIN, LimitSearch, ServiceSearch, Sweeper,
@@ -139,6 +139,53 @@ def delete_conventional(image, n: int) -> bytes:
     out = bytearray(image)
     clear_object(out, n)
     return bytes(out)
+
+
+# -------------------------------------------------------------------- order
+
+def swap_objects(image, a: int, b: int) -> bytes:
+    """Exchange two channels, or two talkgroups: the records trade places, every byte of each kept,
+    so each takes the other's object number."""
+    _need(image)
+    if a == b:
+        raise ObjectError("Choose two different objects.")
+    kind = _movable(image, a)
+    _entry_is(image, b, kind, "conventional channel" if kind == ENTRY_CONVENTIONAL else "trunking talkgroup")
+    out = bytearray(image)
+    out[_offset(a):_offset(a) + OBJECT_SIZE] = image[_offset(b):_offset(b) + OBJECT_SIZE]
+    out[_offset(b):_offset(b) + OBJECT_SIZE] = image[_offset(a):_offset(a) + OBJECT_SIZE]
+    return bytes(out)
+
+
+def _movable(image, index: int) -> int:
+    """The table entry of a channel or talkgroup; other objects cannot be moved."""
+    if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < OBJECT_COUNT:
+        raise ObjectError(f"object {index!r} is out of range")
+    entry = table_entry(image, index)
+    if entry not in (ENTRY_CONVENTIONAL, ENTRY_TALKGROUP):
+        raise ObjectError(f"object {index} is not a channel or a talkgroup")
+    return entry
+
+
+def neighbor_of(image, index: int, direction: int) -> Optional[int]:
+    """The object next to `index` in object order, before (-1) or after (1): among the channels, or
+    among the talkgroups of the same system. None at the first or last one."""
+    _need(image)
+    kind = _movable(image, index)
+    system = decode_talkgroup(image, index).system_index if kind == ENTRY_TALKGROUP else None
+    i = index + direction
+    while 0 <= i < OBJECT_COUNT:
+        if table_entry(image, i) == kind and (system is None or decode_talkgroup(image, i).system_index == system):
+            return i
+        i += direction
+    return None
+
+
+def move_object(image, index: int, direction: int) -> Optional[Tuple[bytes, int]]:
+    """Move a channel or talkgroup one place earlier (-1) or later (1) by swapping with its
+    neighbor. Returns the new bytes and number, or None when it is already at that end."""
+    other = neighbor_of(image, index, direction)
+    return None if other is None else (swap_objects(image, index, other), other)
 
 
 # --------------------------------------------------------------- talkgroups
@@ -346,6 +393,86 @@ def duplicate_trunk_system(image, head: int) -> Tuple[bytes, int]:
     out = bytearray(image)
     write_system(out, chain, stream)
     return bytes(out), chain[0]
+
+
+# ----------------------------------------------------------- between images
+
+@dataclasses.dataclass(frozen=True)
+class Transferred:
+    image: bytes
+    channels: list      # new object numbers of the channels, in the order given
+    systems: list       # (source head, new head, new numbers of its talkgroups) per system
+    talkgroups: list    # new numbers of the talkgroups put into an existing system, in the order given
+
+
+def _owned(source, head: int) -> list:
+    return [t for t in list_talkgroups(source) if decode_talkgroup(source, t).system_index == head]
+
+
+def transfer_slots(source, channels=(), systems=(), talkgroups=()) -> int:
+    """How many free object slots `transfer_objects` needs."""
+    _need(source)
+    return (len(channels) + sum(len(system_chain(source, h)) + len(_owned(source, h)) for h in systems)
+            + sum(len(indices) for indices, _ in talkgroups))
+
+
+def transfer_objects(dest, source, channels=(), systems=(), talkgroups=()) -> Transferred:
+    """Copy objects from another image into `dest`: `channels` by number, `systems` by head number (each
+    with all its talkgroups), and `talkgroups` as (numbers, system of `dest` to put them in) pairs.
+
+    Records are copied byte for byte (what is not understood comes along), with hit counts reset as for a
+    duplicate; a copied system is allocated at the top of the pool like a new one and keeps its own bytes,
+    and its talkgroups follow it. Nothing is made unless everything fits. Neither input is modified."""
+    _need(dest)
+    _need(source)
+    for n in channels:
+        _entry_is(source, n, ENTRY_CONVENTIONAL, "conventional channel")
+
+    def records(indices) -> list:
+        for i in indices:
+            _entry_is(source, i, ENTRY_TALKGROUP, "trunking talkgroup")
+        out = []
+        for i in indices:
+            record = bytearray(source[_offset(i):_offset(i) + OBJECT_SIZE])
+            record[_HIT_COUNT:_HIT_COUNT + 2] = bytes(2)
+            out.append(bytes(record))
+        return out
+
+    loose = [(records(indices), into) for indices, into in talkgroups]
+    for _, into in loose:
+        system_chain(dest, into)    # raises unless it is a real system head
+    needed = transfer_slots(source, channels, systems, talkgroups)
+    free = len(free_indices(dest))
+    if free < needed:
+        raise ObjectError(f"This needs {needed} free object slots and the destination has {free}.")
+
+    out = bytearray(dest)
+    made_channels = []
+    for n in channels:
+        index = _lowest_free(out)
+        set_table_entry(out, index, ENTRY_CONVENTIONAL)
+        out[_offset(index):_offset(index) + OBJECT_SIZE] = source[_offset(n):_offset(n) + OBJECT_SIZE]
+        _clear_hits(out, index)
+        made_channels.append(index)
+
+    made_systems = []
+    for head in systems:
+        chain_from = system_chain(source, head)
+        chain = _top_free(out, len(chain_from))
+        write_system(out, chain, b"".join(bytes(source[_offset(i):_offset(i) + OBJECT_SIZE]) for i in chain_from))
+        own = _owned(source, head)
+        made = []
+        if own:
+            image, made = paste_talkgroups(bytes(out), records(own), chain[0])
+            out = bytearray(image)
+        made_systems.append((head, chain[0], made))
+
+    made_talkgroups = []
+    for recs, into in loose:
+        image, made = paste_talkgroups(bytes(out), recs, into)
+        out = bytearray(image)
+        made_talkgroups += made
+    return Transferred(bytes(out), made_channels, made_systems, made_talkgroups)
 
 
 def delete_trunk_system(image, head: int) -> bytes:

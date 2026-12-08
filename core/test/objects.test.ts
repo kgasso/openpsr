@@ -29,6 +29,8 @@ import {
   duplicateTrunkSystem,
   encodeTrunkSystem,
   imageFromFileBytes,
+  moveObject,
+  swapObjects,
   listTalkgroups,
   listTrunkSystems,
   systemChain,
@@ -71,6 +73,10 @@ function run(img: Uint8Array, op: string, a: any): Out {
       return pasteTalkgroups(img, (a.records as string[]).map((h) => fromHex(h)), a.systemIndex);
     case "renumberTalkgroups":
       return renumberTalkgroups(img, a.indices, a.first);
+    case "swapObjects":
+      return swapObjects(img, a.a, a.b);
+    case "moveObject":
+      return moveObject(img, a.index, a.direction)!;
     case "addTrunkSystem":
       return addTrunkSystem(img, { ...defaultTrunkSystem(), ...a.changes });
     case "duplicateTrunkSystem":
@@ -108,10 +114,12 @@ describe("objects vectors", () => {
   });
 
   it("never changes its input", () => {
-    const base = scenes.clean!;
-    const copy = Uint8Array.from(base);
-    for (const v of V.ops) run(base, v.op, v.args);
-    expect(base).toEqual(copy);
+    for (const v of V.ops) {
+      const base = scenes[v.scene]!;
+      const copy = Uint8Array.from(base);
+      run(base, v.op, v.args);
+      expect(base).toEqual(copy);
+    }
   });
 
   it("a new system reads back through the codec", () => {

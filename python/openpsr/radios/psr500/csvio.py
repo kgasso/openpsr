@@ -13,7 +13,7 @@ from __future__ import annotations
 import csv
 import dataclasses
 from decimal import Decimal, InvalidOperation
-from typing import Dict, Iterable, List, TextIO, Tuple
+from typing import Dict, Iterable, List, Optional, TextIO, Tuple
 
 from ...csvtext import parse_csv
 from .conventional import (ALARMS, BACKLIGHT, CTCSS_TONES, DCS_CODES, FREQ_STEP_HZ, LED_COLORS,
@@ -96,11 +96,15 @@ def record_to_row(n: int, rec: Conventional) -> Dict[str, str]:
     }
 
 
-def export_csv(image: Image, out: TextIO) -> int:
+def export_csv(image: Image, out: TextIO, only: Optional[Iterable[int]] = None) -> int:
+    """Write the channels, or just those numbered in `only`, in object order."""
+    wanted = None if only is None else set(only)
     w = csv.DictWriter(out, fieldnames=COLUMNS, lineterminator="\n")
     w.writeheader()
     count = 0
     for n, rec in image.conventional_objects():
+        if wanted is not None and n not in wanted:
+            continue
         w.writerow(record_to_row(n, rec))
         count += 1
     return count

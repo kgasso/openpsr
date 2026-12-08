@@ -8,6 +8,7 @@ import pytest
 from openpsr.radios.psr500.image import Image
 from openpsr.radios.psr500.objects import (ObjectError, add_conventional, clear_hit_counts, add_talkgroup, add_trunk_system,
                              copy_talkgroups, move_talkgroups, paste_talkgroups, renumber_talkgroups,
+                             move_object, swap_objects,
                              default_conventional, default_talkgroup, default_trunk_system,
                              delete_conventional, delete_talkgroup, delete_trunk_system,
                              duplicate_conventional, duplicate_talkgroup, duplicate_trunk_system)
@@ -46,6 +47,10 @@ def run(img, op, a):
         return duplicate_conventional(img, a["index"])
     if op == "deleteConventional":
         return delete_conventional(img, a["index"]), None
+    if op == "swapObjects":
+        return swap_objects(img, a["a"], a["b"]), None
+    if op == "moveObject":
+        return move_object(img, a["index"], a["direction"])
     if op == "addTalkgroup":
         return add_talkgroup(img, dataclasses.replace(default_talkgroup(img, a["systemIndex"]), **ch))
     if op == "duplicateTalkgroup":

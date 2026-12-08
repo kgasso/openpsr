@@ -11,12 +11,13 @@ import dataclasses
 from openpsr.radios.psr500.conventional import Conventional
 from openpsr.radios.psr500.objects import (ObjectError, add_conventional, clear_hit_counts, add_talkgroup, add_trunk_system,
                              copy_talkgroups, move_talkgroups, paste_talkgroups, renumber_talkgroups,
+                             move_object, swap_objects,
                              default_conventional, default_talkgroup, default_trunk_system,
                              delete_conventional, delete_talkgroup, delete_trunk_system,
                              duplicate_conventional, duplicate_talkgroup, duplicate_trunk_system)
 from openpsr.radios.psr500.trunking import (IMAGE_SIZE, TABLE_OFFSET, decode_trunk_system, encode_trunk_system,
                               system_chain, table_entry)
-from synthetic import build_trunk_scene, scene_image
+from synthetic import build_trunk_scene, raw_record, scene_image
 
 from trunking_vectors import sparse, snake
 
@@ -45,7 +46,8 @@ def build_scenes():
     def sp(img):
         table = {i: table_entry(img, i) for i in range(1852) if table_entry(img, i) != 0xFFFF}
         # filler entries added to the tight/full scenes have all-zero objects, so skip them
-        objects = {i: bytes(img[obj(i):obj(i) + 32]) for i in table if table_entry(clean, i) != 0xFFFF}
+        objects = {i: bytes(img[obj(i):obj(i) + 32]) for i in table
+                   if table_entry(clean, i) != 0xFFFF or any(img[obj(i):obj(i) + 32])}
         return sparse(table, objects)
 
     # known hit counts (+0x18) on talkgroup 6 and channel 7
@@ -53,7 +55,13 @@ def build_scenes():
     hits[obj(6, 0x18):obj(6, 0x18) + 2] = bytes([0x56, 0x04])
     hits[obj(7, 0x18):obj(7, 0x18) + 2] = bytes([0x23, 0x01])
 
-    images = dict(clean=bytes(clean), full=bytes(full), tight=bytes(tight), hits=bytes(hits))
+    # two channels with something in them, for moving one past the other
+    pair = bytearray(clean)
+    pair[tbl(12):tbl(12) + 2] = (0x0FFF).to_bytes(2, "little")
+    pair[obj(7):obj(7) + 32] = raw_record("FIRST", 146_520_000)
+    pair[obj(12):obj(12) + 32] = raw_record("SECOND", 147_000_000)
+
+    images = dict(clean=bytes(clean), full=bytes(full), tight=bytes(tight), hits=bytes(hits), pair=bytes(pair))
     return images, {k: sp(v) for k, v in images.items()}
 
 
@@ -82,6 +90,10 @@ def run(img, op, args):
         return paste_talkgroups(img, [bytes.fromhex(h) for h in args["records"]], args["systemIndex"])
     if op == "renumberTalkgroups":
         return renumber_talkgroups(img, args["indices"], args["first"])
+    if op == "swapObjects":
+        return swap_objects(img, args["a"], args["b"]), None
+    if op == "moveObject":
+        return move_object(img, args["index"], args["direction"])
     if op == "addTrunkSystem":
         sys = dataclasses.replace(default_trunk_system(), **{snake(k): v for k, v in args.get("changes", {}).items()})
         return add_trunk_system(img, sys)
@@ -186,6 +198,14 @@ OPS = [
      {**free(5), **free(6), **zero(5), **zero(6), tbl(1000): "ff", tbl(1000) + 1: "1f",
       tbl(1001): "ff", tbl(1001) + 1: "1f", obj(1000, 0): "01", obj(1000, 0x1C): "d2", obj(1000, 0x1D): "04",
       obj(1001, 0): "01", obj(1001, 0x1C): "ff", obj(1001, 0x1D): "ff"}),
+    # moving up or down is our own reading of object order: two records trade places, every byte kept
+    ("move a talkgroup up past one of another system", "clean", "moveObject", dict(index=900, direction=-1),
+     dict(index=5), {obj(5, 0x1C): "ff", obj(5, 0x1D): "ff", obj(900, 0x1C): "d2", obj(900, 0x1D): "04"}),
+    ("move a talkgroup down", "clean", "moveObject", dict(index=5, direction=1), dict(index=900),
+     {obj(5, 0x1C): "ff", obj(900, 0x1C): "d2", obj(900, 0x1D): "04"}),
+    ("move a channel down", "pair", "moveObject", dict(index=7, direction=1), dict(index=12),
+     {obj(7, 4): "53", obj(12, 4): "46", tbl(7) + 1: "0f", tbl(12) + 1: "0f"}),
+    ("swap two channels", "pair", "swapObjects", dict(a=12, b=7), dict(), {obj(7, 4): "53", obj(12, 4): "46"}),
     ("add system takes the ten highest free indices", "clean", "addTrunkSystem",
      dict(changes=dict(tag="NEWSYS")), dict(head=1840),
      {**entries(TOP), **SYS_HEAD, obj(1840, 2): "4e", obj(1840, 3): "45", obj(1840, 4): "57",
@@ -248,6 +268,10 @@ INVALID = [
     ("clear the hit count of a free object", "clean", "clearHitCounts", dict(indices=[100])),
     ("clear no hit counts", "clean", "clearHitCounts", dict(indices=[])),
     ("delete a system at a continuation object", "clean", "deleteTrunkSystem", dict(head=1850)),
+    ("swap a channel with a talkgroup", "clean", "swapObjects", dict(a=7, b=5)),
+    ("swap an object with itself", "clean", "swapObjects", dict(a=7, b=7)),
+    ("move a trunking system", "clean", "moveObject", dict(index=1851, direction=1)),
+    ("move a free object", "clean", "moveObject", dict(index=100, direction=1)),
     ("object index out of range", "clean", "deleteConventional", dict(index=5000)),
     ("system type change with too few free slots", "full", "setSystemType", dict(head=1841, systemType=0)),
 ]
@@ -261,7 +285,7 @@ def objects():
         out, key = run(base, op, args)
         if op in ("copyTalkgroups", "pasteTalkgroups", "renumberTalkgroups"):
             assert key == result["indices"], (name, key, result)
-        if op.startswith("add") or op.startswith("duplicate"):
+        if op.startswith("add") or op.startswith("duplicate") or op == "moveObject":
             idx = key
             want = result.get("head", result.get("index"))
             assert idx == want, (name, idx, want)

@@ -12,6 +12,7 @@ from typing import List, Optional
 from . import __version__, commands, show
 from .link import TransportError, open_port
 from .radios.base import describe_models, validated_notice
+from .radios.psr500.changes import describe_changes, summary_line
 from .radios.psr500.conventional import MODES, describe_lists, describe_squelch
 from .radios.psr500.csvio import CsvError, export_csv, import_csv
 from .radios.psr500 import advanced as adv
@@ -19,6 +20,7 @@ from .radios.psr500 import trunking as trunk
 from .radios.psr500 import general as gen
 from .radios.psr500 import remote, vscanner
 from .radios.psr500.image import Image, ImageError
+from .radios.psr500.problems import find_problems
 from .radios.psr500.radio import PSR500
 from .radios.psr500.transport import STATUS_FIELDS
 from .upload import safe_upload
@@ -162,6 +164,29 @@ def cmd_download(a) -> int:
     return 0
 
 
+_SHOWN = 40  # lines of one kind listed before "and N more"
+
+
+def _printable(text: str) -> str:
+    """`text` with anything this console cannot show replaced, so a listing never stops an upload."""
+    encoding = sys.stdout.encoding or "utf-8"
+    return text.replace("→", "->").encode(encoding, "replace").decode(encoding)
+
+
+def _print_changes(before: bytes, after: bytes) -> None:
+    changes = describe_changes(before, after)
+    print(_printable(f"    What will change: {summary_line(changes)}."))
+    for group in changes.groups:
+        print(f"    {group.title}")
+        for heading, items in (("added", group.added), ("removed", group.removed), ("changed", group.changed)):
+            for item in items[:_SHOWN]:
+                print(_printable(f"      {heading:<7s}  {item}"))
+            if len(items) > _SHOWN:
+                print(f"      {heading:<7s}  and {len(items) - _SHOWN} more")
+    for note in changes.notes:
+        print(_printable(f"    {note}"))
+
+
 def cmd_upload(a) -> int:
     try:
         image = Image.load(a.file)
@@ -177,6 +202,7 @@ def cmd_upload(a) -> int:
         return 1
 
     backup = None
+    current = None  # what the scanner holds now, from the backup
     phase = "backup"
 
     def started(name):
@@ -187,7 +213,8 @@ def cmd_upload(a) -> int:
                "verify": "3/3 verifying (waiting for scanner to come back)..."}[name])
 
     def keep(before):
-        nonlocal backup
+        nonlocal backup, current
+        current = bytes(before)
         folder = Path(a.backup_dir)
         folder.mkdir(parents=True, exist_ok=True)
         backup = folder / f"openpsr_backup_{_stamp()}.bin"
@@ -197,6 +224,7 @@ def cmd_upload(a) -> int:
         print(f"    saved {backup}")
 
     def ask(changed):
+        _print_changes(current, target)
         print(f"    {changed} bytes will change")
         print(f"Note: only the {validated_notice(RADIO.validated_on)}. Other scanners in the "
               f"{RADIO.name} are expected to work but have not been tried.")
@@ -557,16 +585,56 @@ def cmd_advanced(a) -> int:
     return 0
 
 
+def cmd_check(a) -> int:
+    image = _load(a.file)
+    if image is None:
+        return 1
+    problems = find_problems(image.data)
+    for p in problems:
+        print(f"{p.severity:<7s}  {p.area:<12s}  {p.message}")
+    if not problems:
+        print("No problems found.")
+        return 0
+    counts = [(sum(p.severity == s for p in problems), s) for s in ("error", "warning", "info")]
+    print(", ".join(f"{n} {s}{'s' if n != 1 and s != 'info' else ''}" for n, s in counts if n))
+    return 1 if counts[0][0] else 0
+
+
+def _chosen_channels(image: Image, a) -> Optional[List[int]]:
+    """The channels `export` was asked for, or None for all. Raises ValueError."""
+    if a.objects:
+        used = set(image.used_indices())
+        missing = [n for n in a.objects if n not in used]
+        if missing:
+            raise ValueError(f"object {missing[0]} is not a conventional channel")
+        return a.objects
+    if a.list is None:
+        return None
+    wanted = a.list.strip().lower()
+    if wanted in ("fav", "favorites"):
+        return [n for n, r in image.conventional_objects() if r.favorites]
+    if wanted in ("sky", "skywarn"):
+        return [n for n, r in image.conventional_objects() if r.skywarn]
+    if wanted.isdigit() and 1 <= int(wanted) <= 20:
+        return [n for n, r in image.conventional_objects() if int(wanted) in r.scan_lists]
+    raise ValueError(f"bad scan list {a.list!r} (1-20, fav, sky)")
+
+
 def cmd_export(a) -> int:
     image = _load(a.file)
     if image is None:
         return 1
+    try:
+        only = _chosen_channels(image, a)  # before the output file is opened
+    except ValueError as e:
+        print(f"nothing written: {e}")
+        return 1
     if a.out:
         with open(a.out, "w", newline="", encoding="utf-8") as f:
-            n = export_csv(image, f)
+            n = export_csv(image, f, only)
         print(f"exported {n} object(s) -> {a.out}")
     else:
-        export_csv(image, sys.stdout)
+        export_csv(image, sys.stdout, only)
     return 0
 
 
@@ -669,9 +737,15 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("general", help="show the General Configuration settings in an image file")
     p.add_argument("file")
     p.set_defaults(func=cmd_general)
+    p = sub.add_parser("check", help="list faults and doubtful settings in an image file")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_check)
     p = sub.add_parser("export", help="write conventional objects to CSV")
     p.add_argument("file")
     p.add_argument("-o", "--out", help="CSV file (default: stdout)")
+    which = p.add_mutually_exclusive_group()
+    which.add_argument("--objects", type=int, nargs="+", metavar="N", help="only these channels")
+    which.add_argument("--list", help="only the channels on this scan list: 1-20, fav or sky")
     p.set_defaults(func=cmd_export)
     p = sub.add_parser("import", help="change, add and delete channels from a CSV, writing a new image")
     p.add_argument("file", help="source image (never modified)")

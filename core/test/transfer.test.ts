@@ -1,6 +1,38 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from "vitest";
-import { ScannerImage, defaultConventional, defaultTrunkSystem, transferObjects, transferSlots } from "../src/radios/psr500";
+import { fromHex } from "../src";
+import { IMAGE_SIZE, POOL_OFFSET, TABLE_OFFSET, ScannerImage, defaultConventional, defaultTrunkSystem, transferObjects, transferSlots } from "../src/radios/psr500";
+import { loadVectors } from "./helpers";
+
+// spec/vectors/psr500/transfer.json is the contract between implementations.
+describe("copying between images: vectors", () => {
+  const V = loadVectors("transfer");
+  const image = (s: { table: Record<string, string>; objects: Record<string, string> }): Uint8Array => {
+    const img = new Uint8Array(IMAGE_SIZE);
+    img.set([0x01, 0x05], 0);
+    img.fill(0xff, TABLE_OFFSET, POOL_OFFSET);
+    for (const [i, hex] of Object.entries(s.table)) img.set(fromHex(hex), TABLE_OFFSET + 2 * Number(i));
+    for (const [i, hex] of Object.entries(s.objects)) img.set(fromHex(hex), POOL_OFFSET + 32 * Number(i));
+    return img;
+  };
+
+  it.each<any>(V.cases)("$name", (c) => {
+    const dest = image(V.dest);
+    const made = transferObjects(dest, image(V.source), c.spec);
+    expect(made.channels).toEqual(c.channels);
+    expect(made.systems).toEqual(c.systems);
+    expect(made.talkgroups).toEqual(c.talkgroups);
+    const diff: Record<string, string> = {};
+    made.image.forEach((b, i) => {
+      if (b !== dest[i]) diff[String(i)] = b.toString(16).padStart(2, "0");
+    });
+    expect(diff).toEqual(c.expectedDiff);
+  });
+
+  it.each<any>(V.invalid)("refuses: $name", (c) => {
+    expect(() => transferObjects(image(V[c.dest]), image(V.source), c.spec)).toThrow();
+  });
+});
 
 function blank(): Uint8Array {
   const b = new Uint8Array(65408);
