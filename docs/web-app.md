@@ -33,11 +33,16 @@ programming stays on your computer.
 
 **Open file** (or drag a file onto the page) accepts:
 
-- a plain memory image, 65,408 bytes;
+- a plain memory image, 65,408 bytes (`.bin` or `.img`);
 - a PSREdit500 `.bin`, 67,452 bytes.
 
 Anything else is refused. **Save ▾** writes either format, so you can move files
-between the two programs.
+between OpenPSR and PSREdit500.
+
+An ARC500 `.gr5` file is not opened this way. Open or read your scanner's memory,
+then bring its channels, systems and searches in with
+[Copy from file](#copying-from-another-file)
+([what such a file carries](#arc500-gr5-files)).
 
 An image holds the scanner's whole memory. Treat your saved files as private if
 your programming is.
@@ -64,10 +69,10 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
-| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file, or add channels from a RadioReference file or another image file. |
-| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files or copied from another image file. |
-| Search | Limit and service searches, and the lockout list shared by searches and sweepers. |
-| Sweepers | Add, edit, duplicate and delete sweepers. |
+| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file, or add channels from a RadioReference file, or copy them from [another file](#copying-from-another-file). |
+| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files or copied from another file. |
+| Search | Limit and service searches, which can also be copied from another file, and the lockout list shared by searches and sweepers. |
+| Sweepers | Add, edit, duplicate and delete sweepers, or copy them from another file. |
 | Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once. |
 | Problems | Checks on the current image. Errors stop a write; warnings and notes do not. |
 | V-Scanner | The scanner's saved copies of memory ([V-Scanner folders](#v-scanner-folders)). Needs an image only to write one. |

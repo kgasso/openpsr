@@ -199,7 +199,7 @@ export function CopyFromFile(props: {
       </p>
       <label class="field">
         <span class="label">File to copy from</span>
-        <input class="input" type="file" accept=".bin,.img,.gr5,application/octet-stream" onChange={(e) => load(e.currentTarget.files?.[0])} />
+        <input class="input" type="file" accept=".bin,.img,.gr5" onChange={(e) => load(e.currentTarget.files?.[0])} />
       </label>
       {source?.gr5 ? (
         <div class="banner warn" role="note">

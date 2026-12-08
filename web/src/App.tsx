@@ -210,7 +210,7 @@ export function App() {
 
         <section class="card command-bar" aria-label="File and radio commands">
           <div class="command-row">
-            <input ref={fileInput} type="file" accept=".bin,application/octet-stream" hidden onChange={(e) => (void openFile(e.currentTarget.files?.[0]), (e.currentTarget.value = ""))} />
+            <input ref={fileInput} type="file" accept=".bin,.img" hidden onChange={(e) => (void openFile(e.currentTarget.files?.[0]), (e.currentTarget.value = ""))} />
             <Button icon={Icon.open()} onClick={() => fileInput.current?.click()}>
               Open file
             </Button>
