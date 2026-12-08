@@ -33,11 +33,16 @@ programming stays on your computer.
 
 **Open file** (or drag a file onto the page) accepts:
 
-- a plain memory image, 65,408 bytes;
+- a plain memory image, 65,408 bytes (`.bin` or `.img`);
 - a PSREdit500 `.bin`, 67,452 bytes.
 
 Anything else is refused. **Save ▾** writes either format, so you can move files
-between the two programs.
+between OpenPSR and PSREdit500.
+
+An ARC500 `.gr5` file is not opened this way. Open or read your scanner's memory,
+then bring its channels, systems and searches in with
+[Copy from file](#copying-from-another-file)
+([what such a file carries](#arc500-gr5-files)).
 
 An image holds the scanner's whole memory. Treat your saved files as private if
 your programming is.
@@ -64,10 +69,10 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
-| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file, or add channels from a RadioReference file or another image file. |
-| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files or copied from another image file. |
-| Search | Limit and service searches, and the lockout list shared by searches and sweepers. |
-| Sweepers | Add, edit, duplicate and delete sweepers. |
+| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file, or add channels from a RadioReference file, or copy them from [another file](#copying-from-another-file). |
+| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files or copied from another file. |
+| Search | Limit and service searches, which can also be copied from another file, and the lockout list shared by searches and sweepers. |
+| Sweepers | Add, edit, duplicate and delete sweepers, or copy them from another file. |
 | Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once. |
 | Problems | Checks on the current image. Errors stop a write; warnings and notes do not. |
 | V-Scanner | The scanner's saved copies of memory ([V-Scanner folders](#v-scanner-folders)). Needs an image only to write one. |
@@ -194,10 +199,11 @@ work on a scanner.
 
 ### Copying from another file
 
-**Copy from file…** (Conventional and Trunking tabs) copies things from a second
-image file into the image that is open: pick the file (a saved image or a PSREdit500
-`.bin`), choose **Channels**, **Systems** or **Talkgroups**, tick what you want and
-press **Copy**. The file you pick is only read.
+**Copy from file…** (Conventional, Trunking, Search and Sweepers tabs) copies things
+from a second file into the image that is open: pick the file (a saved image, a
+PSREdit500 `.bin` or an [ARC500 `.gr5`](#arc500-gr5-files)), choose **Channels**,
+**Systems**, **Talkgroups** or **Searches** (which includes sweepers), tick what you
+want and press **Copy**. The file you pick is only read.
 
 - A **system** comes with all its talkgroups and its custom frequency tables, and
   is allocated as a new one is.
@@ -208,10 +214,32 @@ press **Copy**. The file you pick is only read.
   list with that number in the open image, whatever it is named there.
 - New objects take free slots, and nothing is copied unless everything fits (the
   dialog shows how many slots it needs and how many are free).
-- Search objects, sweepers, settings and the lockout list are not copied.
+- Settings and the lockout list are not copied.
 
 One **Undo** takes the whole copy back. The owner reported on 2026-12-06 that
-copying from another file was tried on a scanner and works.
+copying from another file was tried on a scanner and works; copying searches and
+sweepers was added later and has not been tried on one.
+
+#### ARC500 `.gr5` files
+
+A `.gr5` file is copied from, not opened: open or read your scanner's memory first,
+then use **Copy from file**. Only the file's channels, trunking systems, talkgroups,
+searches and sweepers are read, never its settings.
+
+ARC500 does not save everything a scanner holds, and the app says so when you pick
+one of its files. Check what you copy:
+
+- some frequencies are rounded down (851.00625 MHz can become 851.00000);
+- delay off on a talkgroup or search can be saved as on;
+- some search and sweeper band choices are lost, and searches have no priority or
+  Skywarn setting in the file.
+
+A line the app cannot read is left out, and the dialog lists it. The details are in
+[the format notes](radios/psr500/gr5.md). This was made from files saved by
+ARC500 2.07 (Basic); other versions have not been seen. Objects copied from a
+made-up `.gr5` with the command line tool were written to a scanner and read back
+identical, and the owner reported that the scanner showed what was expected
+(2026-12-07).
 
 ### Order, and scan lists as a whole
 
@@ -257,8 +285,9 @@ browser.
 4. With a backup, the app shows how many bytes differ and what will change, then
    waits for you to confirm. The list says which settings change (old value to
    new), which channels, talkgroups, trunking systems, search objects and sweepers
-   are added, removed or changed, and what changes in the lockout list and in hit
-   counts. It compares the scanner's memory, as read for the backup, with the
+   are added, removed, moved or changed, and what changes in the lockout list and
+   in hit counts. An object that is the same but has another object number is
+   listed as moved. It compares the scanner's memory, as read for the backup, with the
    image you are writing; bytes the app does not interpret are written too, so the
    byte count can be larger than what is listed. Without a backup there is nothing
    to compare against, so no list is shown.

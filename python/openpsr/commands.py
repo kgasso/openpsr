@@ -9,12 +9,14 @@ import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from .radios.psr500 import config, rules, tgcsv
+from .radios.psr500 import config, rules, scanlists, tgcsv, welcome
 from .radios.psr500 import trunking as trunk
 from .radios.psr500.conventional import FREQ_STEP_HZ
-from .radios.psr500.image import Image, ImageError
+from .radios.psr500.gr5 import Gr5Error, is_gr5, read_gr5
+from .radios.psr500.image import Image, ImageError, validate
 from .radios.psr500.objects import (copy_talkgroups, default_conventional, default_trunk_system, move_talkgroups,
-                                   renumber_talkgroups)
+                                   renumber_talkgroups,
+                                   transfer_objects)
 from .radios.psr500.search import default_limit_search, default_service_search, default_sweeper
 
 KINDS = ("channel", "talkgroup", "system", "limit-search", "service-search", "sweeper")
@@ -168,13 +170,112 @@ def _delete(a, image: Image) -> None:
 
 
 def _duplicate(a, image: Image) -> None:
+    # all are looked up first, and copies are made in object order, as in the web app
+    kinds = {n: _kind_of(image, n) for n in sorted(set(a.objects))}
+    for n, kind in kinds.items():
+        made = {"channel": image.duplicate_conventional, "talkgroup": image.duplicate_talkgroup,
+                "system": image.duplicate_trunk_system, "search": image.duplicate_search_object,
+                "sweeper": image.duplicate_sweeper}[kind](n)
+        print(f"duplicated {kind} {n} as {made}")
+    if "system" in kinds.values():
+        print("a duplicated system's talkgroups are not copied (see tg-copy)")
+
+
+def _move(a, image: Image) -> None:
     kind = _kind_of(image, a.object)
-    made = {"channel": image.duplicate_conventional, "talkgroup": image.duplicate_talkgroup,
-            "system": image.duplicate_trunk_system, "search": image.duplicate_search_object,
-            "sweeper": image.duplicate_sweeper}[kind](a.object)
-    print(f"duplicated {kind} {a.object} as {made}")
-    if kind == "system":
-        print("its talkgroups were not copied (see tg-copy)")
+    if a.by < 1:
+        raise Refused("--by must be 1 or more")
+    n = a.object
+    for done in range(a.by):
+        other = image.move_object(n, -1 if a.direction == "up" else 1)
+        if other is None:
+            end = "first" if a.direction == "up" else "last"
+            raise Refused(f"{kind} {a.object} is already the {end}" if done == 0 else
+                          f"{kind} {a.object} can only move {done} place(s) {a.direction}")
+        n = other
+    print(f"{kind} {a.object} is now object {n}")
+
+
+def _scanlist(a, image: Image) -> None:
+    if a.names and a.action == "move":
+        raise Refused("--names applies to copy and swap")
+    changed = scanlists.apply_list_action(image, a.action, a.first, a.second, a.names)
+    print(f"{changed} object(s) changed scan lists")
+
+
+def _welcome(a, image: Image) -> None:
+    g = image.get_general()
+    lines = welcome.align_all(g.welcome, a.align)
+    if lines != list(g.welcome):
+        image.set_general(dataclasses.replace(g, welcome=lines))
+    for line in lines:
+        print(f"  |{line:<16s}|")
+
+
+_GR5_NOTE = ("Note: this is an ARC500 file. Only its channels, trunking systems, talkgroups, searches and\n"
+             "sweepers are read, not its settings. ARC500 does not save everything, so check what you copy:\n"
+             "some frequencies are rounded down, delay off can be saved as on, and some search band choices\n"
+             "are lost.")
+
+
+def _source(path: str) -> Image:
+    """The file `copy-from` copies from: an image, or an ARC500 .gr5 file."""
+    try:
+        data = Path(path).read_bytes()
+    except OSError as e:
+        raise Refused(f"{path}: {e}") from None
+    if is_gr5(data):
+        try:
+            read = read_gr5(data)
+        except Gr5Error as e:
+            raise Refused(f"{path}: {e}") from None
+        print(_GR5_NOTE)
+        for line in read.skipped:
+            print(f"left out, {line}")
+        return Image(read.image)
+    source = _load(path)
+    problems = validate(source.data)
+    if problems:
+        raise Refused(f"{path}: {'; '.join(problems)}")
+    return source
+
+
+def _chosen(wanted, every) -> list:
+    """The object numbers of one option: sorted, with "all" meaning every one the source has."""
+    if not wanted:
+        return []
+    if any(str(n).lower() == "all" for n in wanted):
+        return list(every)
+    try:
+        return sorted({int(n) for n in wanted})
+    except ValueError:
+        raise Refused(f"object numbers or all, not {' '.join(wanted)!r}") from None
+
+
+def _copy_from(a, image: Image) -> None:
+    source = _source(a.source)
+    if not (a.channels or a.systems or a.talkgroups or a.searches or a.sweepers):
+        raise Refused("give --channels, --systems, --talkgroups, --searches or --sweepers")
+    if bool(a.talkgroups) != (a.into is not None):
+        raise Refused("--talkgroups and --into go together")
+    channels = _chosen(a.channels, source.used_indices())
+    systems = _chosen(a.systems, source.trunk_systems())
+    talkgroups = _chosen(a.talkgroups, source.talkgroups())
+    searches = _chosen(a.searches, source.search_objects())
+    sweepers = _chosen(a.sweepers, source.sweepers())
+    made = transfer_objects(image.tobytes(), source.tobytes(), channels, systems,
+                            [(talkgroups, a.into)] if talkgroups else [], searches, sweepers)
+    image.data[:] = made.image
+    for old, new in zip(channels, made.channels):
+        print(f"copied channel {old} as {new}")
+    for old, new, own in made.systems:
+        print(f"copied system {old} as {new}, with {len(own)} talkgroup(s)")
+    for old, new in zip(talkgroups, made.talkgroups):
+        print(f"copied talkgroup {old} into system {a.into} as {new}")
+    for old, new in zip(searches, made.searches):
+        print(f"copied search {old} as {new}")
+    for old, new in zip(sweepers, made.sweepers):
+        print(f"copied sweeper {old} as {new}")
 
 
 def _clear_hits(a, image: Image) -> None:
@@ -321,8 +422,27 @@ def register(sub) -> None:
     p.add_argument("--high", help="limit search: high frequency in MHz")
     p = editing("delete", "delete objects (a system takes its talkgroups)", _delete)
     p.add_argument("objects", type=int, nargs="+")
-    p = editing("duplicate", "duplicate one object", _duplicate)
+    p = editing("duplicate", "duplicate objects", _duplicate)
+    p.add_argument("objects", type=int, nargs="+")
+    p = editing("move", "move a channel or talkgroup up or down in object order", _move)
     p.add_argument("object", type=int)
+    p.add_argument("direction", choices=("up", "down"))
+    p.add_argument("--by", type=int, default=1, help="how many places (default 1)")
+    p = editing("scanlist", "copy, move or swap whole scan lists", _scanlist)
+    p.add_argument("action", choices=scanlists.ACTIONS)
+    p.add_argument("first", type=int, help="the list to act on, 1-20")
+    p.add_argument("second", type=int, help="the other list, 1-20")
+    p.add_argument("--names", action="store_true", help="copy or swap the list names too")
+    p = editing("welcome", "align the welcome text", _welcome)
+    p.add_argument("align", choices=welcome.ALIGNS)
+    p = editing("copy-from", "copy objects from a second image file or an ARC500 .gr5 file", _copy_from)
+    p.add_argument("source", help="the file to copy from (never modified)")
+    p.add_argument("--channels", nargs="+", metavar="N", help="channels of SOURCE, or all")
+    p.add_argument("--systems", nargs="+", metavar="N", help="trunking systems of SOURCE with their talkgroups, or all")
+    p.add_argument("--talkgroups", nargs="+", metavar="N", help="talkgroups of SOURCE (needs --into), or all")
+    p.add_argument("--searches", nargs="+", metavar="N", help="limit and service searches of SOURCE, or all")
+    p.add_argument("--sweepers", nargs="+", metavar="N", help="sweepers of SOURCE, or all")
+    p.add_argument("--into", type=int, metavar="SYSTEM", help="the system of FILE that gets the --talkgroups")
     p = editing("clear-hits", "reset hit counts to 0", _clear_hits)
     p.add_argument("objects", type=int, nargs="*")
     p.add_argument("--all", action="store_true", help="every object that has a count")

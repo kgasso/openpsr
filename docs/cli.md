@@ -57,11 +57,16 @@ those that change anything write a **new** file: the input is never modified.
 | `openpsr search mine.bin` | Shows searches, sweepers and the lockout list |
 | `openpsr general mine.bin` | Shows the general settings, scan list names and Quick Text |
 | `openpsr advanced mine.bin` | Shows the weather and advanced settings |
+| `openpsr check mine.bin` | Lists [faults and doubtful settings](#checking-a-file) |
 | `openpsr export` / `import` | Conventional channels [to and from CSV](#editing-channels-in-a-spreadsheet) |
 | `openpsr tg-export` / `tg-import` | One system's talkgroups [to and from CSV](#talkgroups-in-a-spreadsheet) |
 | `openpsr add` / `delete` / `duplicate` | [Objects](#adding-deleting-and-copying) of any kind |
 | `openpsr tg-copy` / `tg-move` / `tg-renumber` | Talkgroups between systems and object numbers |
+| `openpsr copy-from` | Copies objects [from a second image or an ARC500 file](#copying-from-another-file) |
 | `openpsr duplicates mine.bin` | Finds duplicate talkgroups, and can delete the extra copies |
+| `openpsr move` | Moves a channel or talkgroup up or down |
+| `openpsr scanlist` | Copies, moves or swaps whole scan lists |
+| `openpsr welcome` | Aligns the welcome text |
 | `openpsr clear-hits` | Resets hit counts |
 | `openpsr preset` | Gives a system a preset custom trunking table |
 | `openpsr dump` / `apply` | Every setting and object [as JSON](#editing-everything-else-as-json) |
@@ -159,11 +164,27 @@ SCAN, MAN, WX, DIM and FUNC have been tried on a PRO-652. The other key codes
 come from GRE's published table. On the display, `>` and `<` stand for the
 scanner's arrows, and `.` in the scan list rows is a list that is not enabled.
 
+## Checking a file
+
+```powershell
+openpsr check new.bin
+```
+
+This is the same list as the web app's Problems tab. Each line is an `error`,
+`warning` or `info`. Errors are what stop `upload` from writing the file;
+warnings and notes are advice, such as a channel with no frequency or a talkgroup
+on no scan list. The command's exit status is 1 when there is an error (or the
+file cannot be read) and 0 otherwise.
+
 ## Editing channels in a spreadsheet
 
 ```powershell
 openpsr export mine.bin -o channels.csv
 ```
+
+`export` writes every channel. To write only some, give `--objects 4 5 9`, or
+`--list 3` for the channels on one scan list (`fav` and `sky` for Favorites and
+Skywarn).
 
 Edit `channels.csv`, then:
 
@@ -235,13 +256,43 @@ set the rest with CSV or [JSON](#editing-everything-else-as-json).
 | Command | Notes |
 |---|---|
 | `openpsr delete IMAGE N... -o OUT` | Deleting a system deletes its talkgroups |
-| `openpsr duplicate IMAGE N -o OUT` | Duplicating a system does not copy its talkgroups |
+| `openpsr duplicate IMAGE N... -o OUT` | Copies are made in object order. Duplicating a system does not copy its talkgroups |
+| `openpsr move IMAGE N up -o OUT` | Or `down`; `--by 3` moves three places. A channel or talkgroup trades places, and object numbers, with its neighbor |
+| `openpsr scanlist IMAGE swap 1 2 -o OUT` | Or `copy` or `move`, on every channel, talkgroup, search and sweeper. `--names` copies or swaps the list names too |
+| `openpsr welcome IMAGE center -o OUT` | Or `left` or `right`; re-pads all four lines |
 | `openpsr tg-copy IMAGE N... --to SYSTEM -o OUT` | Also `tg-move` |
+| `openpsr copy-from IMAGE OTHER --channels N... -o OUT` | [From a second file](#copying-from-another-file) |
 | `openpsr tg-renumber IMAGE N... --first M -o OUT` | The new object numbers must be free |
 | `openpsr duplicates IMAGE [--system S]` | Same ID and type within one system. `--delete -o OUT` keeps the first of each |
 | `openpsr clear-hits IMAGE N... -o OUT` | Or `--all` |
 | `openpsr preset IMAGE SYSTEM p25-offsets -o OUT` | Or `800-rebanded`; for systems that can use a custom table |
 | `openpsr convert IMAGE -o OUT --psredit` | Without `--psredit`, writes a plain image |
+
+### Copying from another file
+
+```powershell
+openpsr copy-from mine.bin other.bin --channels 4 5 --systems 1851 -o new.bin
+```
+
+This adds objects from `other.bin` to a copy of `mine.bin`. The numbers are those
+of `other.bin` (see them with `list` and `trunking`). A system comes with its
+talkgroups. To add only some talkgroups to a system `mine.bin` already has, give
+`--talkgroups 12 13 --into 1851`, where `--into` is the system's number in
+`mine.bin`. `--searches` (limit and service) and `--sweepers` work the same way,
+and any of these options takes `all` instead of numbers. Records are copied as they
+are, hit counts start at 0, and nothing is written unless everything fits.
+
+The second file may also be an **ARC500 `.gr5`**:
+
+```powershell
+openpsr copy-from mine.bin other.gr5 --channels all --systems all -o new.bin
+```
+
+Only its channels, trunking systems, talkgroups, searches and sweepers are read,
+never its settings. ARC500 does not save everything, so check what you copy
+([what can be lost](web-app.md#arc500-gr5-files)); the command says so each time
+and lists any line it had to leave out. `list` and `trunking` do not open a `.gr5`, so
+use `all`, then `delete` what you do not want.
 
 ## Talkgroups in a spreadsheet
 
@@ -304,9 +355,9 @@ What happens:
    system, search or sweeper that cannot be decoded. The scanner is not contacted.
 2. The scanner's current memory is saved to `backups/` (change the folder with
    `--backup-dir`). If that fails, nothing is written.
-3. It shows how many bytes will change, reminds you which model has been
-   validated, and asks before writing. If no bytes would change, it stops after
-   the backup.
+3. It [lists what will change](#what-will-change), shows how many bytes differ,
+   reminds you which model has been validated, and asks before writing. If no
+   bytes would change, it stops after the backup.
 4. It writes (about 25 seconds; do not touch the scanner or cable).
 5. It reads the scanner back and compares. Look for `verify OK`.
 
@@ -319,6 +370,18 @@ What happens:
 
 The command exits with status 0 on success (or when there was nothing to do),
 and non-zero if it was canceled or anything failed.
+
+### What will change
+
+Before the question, `upload` compares the file with the memory it just read from
+the scanner: a summary line, then the settings that differ and the objects that
+would be added, removed, moved or changed, with old and new values for what
+changed. It is the
+same comparison as the web app's Write dialog. At most 40 lines of each kind are
+shown. An object that is the same but has another object number is listed as
+moved; one that was both moved and edited shows as removed and added. Bytes the tool does not interpret are
+written too, so the byte count can be larger than the list suggests. With `-y` the
+list is still printed.
 
 ## Restoring a backup
 

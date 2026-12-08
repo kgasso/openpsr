@@ -3,8 +3,11 @@
 An open-source programming tool for GRE PSR-500-family radio scanners. Plug in
 your scanner, open a web page, download the memory, edit it and write
 it back, with a backup and read-back verification on every write unless you turn either off. It runs
-entirely in your browser using the Web Serial API; nothing is uploaded. It can also show the
-scanner's screen and press its keys over the cable ([remote control](docs/web-app.md#remote-control)).
+entirely in your browser using the Web Serial API; nothing is uploaded. It can also manage the
+scanner's [V-Scanner folders](docs/web-app.md#v-scanner-folders): 21 saved copies of its memory
+that you can open, write and erase from your computer, then load on the scanner itself. You can
+also see the scanner's screen and press its keys over the cable
+([remote control](docs/web-app.md#remote-control)).
 
 **[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, or Opera on a computer.
 
@@ -44,7 +47,9 @@ never reloads on its own to update ([details](docs/web-app.md#installing-and-off
 
 OpenPSR opens both a plain 65,408-byte memory image and a **PSREdit500 `.bin`**
 (the raw wire stream, 67,452 bytes), and can save either, so files move between
-the two programs without loss.
+the two programs without loss. It can also copy channels, systems and searches
+from an **ARC500 `.gr5`** file into an open image
+([what that carries](docs/web-app.md#arc500-gr5-files)).
 
 ## Compatibility
 

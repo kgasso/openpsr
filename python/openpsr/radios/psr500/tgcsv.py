@@ -125,7 +125,7 @@ def _bool(text: str) -> bool:
     raise ValueError(f'"{text}" is not yes or no')
 
 
-def _id(text: str, system_type: int):
+def parse_id(text: str, system_type: int):
     """(wildcard, id)."""
     s = text.strip()
     if s == "*" or s.lower() == "wildcard":
@@ -223,7 +223,7 @@ def build_rows(rows, mapping, system_type: int, first_line: int = 1) -> List[Imp
                 continue
             try:
                 if key == "id":
-                    wildcard, value = _id(text, system_type)
+                    wildcard, value = parse_id(text, system_type)
                     patch["wildcard"] = wildcard
                     if not wildcard:
                         patch["talkgroup_id"] = value

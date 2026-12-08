@@ -15,6 +15,7 @@ import { useMemo, useState } from "preact/hooks";
 import { formatMHz, parseMHz } from "../lib/format";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { HitCount } from "../ui/HitCount";
+import { CopyFromFileButton } from "./CopyFromFile";
 import { Button, ConfirmDialog, DataTable, Field, MHzInput, Modal, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
 import { CommonSections, Flags, GroupChecks, delayText, flagText, opts } from "./searchCommon";
 
@@ -96,6 +97,7 @@ export function Search() {
             <Button variant="primary" small onClick={() => setDlg({ kind: "add", type: "service" })}>
               Add service search
             </Button>
+            <CopyFromFileButton initial="searches" />
             <Button small disabled={!cur} onClick={duplicate}>
               Duplicate
             </Button>

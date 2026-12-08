@@ -197,4 +197,5 @@ def test_upload_writes_and_reports(image_file, tmp_path, monkeypatch, capsys, ex
     assert cli.main(["upload", "COM1", str(image_file), "-y", "--backup-dir", str(folder), *extra]) == code
     out = capsys.readouterr().out
     assert said in out and "1 bytes will change" in out
+    assert out.index("What will change: 1 channel changed.") < out.index("1 bytes will change")
     assert [p.read_bytes() for p in folder.iterdir()] == [bytes(current)]

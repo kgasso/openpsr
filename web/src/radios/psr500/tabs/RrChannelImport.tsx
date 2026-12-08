@@ -96,7 +96,7 @@ export function RrChannelImport(props: {
         <Check label="Skip frequencies the scanner already has a channel on" checked={skipExisting} onChange={(v) => (setSkipExisting(v), null)} />
         <Check
           label="Also add the repeater input frequency as a channel"
-          hint="Its name ends in i, as PSREdit500 does."
+          hint="Imported input channel names end in 'i'."
           checked={includeInputs}
           onChange={(v) => (setIncludeInputs(v), null)}
         />

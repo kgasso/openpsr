@@ -1,7 +1,7 @@
 # Command line and web app: what differs
 
 How the `openpsr` command line tool and the [web app](web-app.md) differ. Checked
-against the code on 2026-12-04. Update this file when either tool gains a
+against the code on 2026-12-07. Update this file when either tool gains a
 feature.
 
 The command line can now show everything the web app edits, and change all of it:
@@ -16,12 +16,12 @@ package.
 | Task | Web app | Command line | Library |
 |---|---|---|---|
 | Add, edit, duplicate, delete conventional channels | yes | `add`, `duplicate`, `delete`, CSV, JSON | yes |
-| Duplicate several channels or talkgroups at once | yes | no: one `duplicate` per object | one call per object |
+| Duplicate several channels or talkgroups at once | yes | `duplicate`, any kind | one call per object |
 | Delete several objects at once | channels and talkgroups | `delete`, any kind | one call per object |
 | Channels to and from CSV | yes | `export`, `import` | `csvio` |
-| Export only chosen channels to CSV | yes, the checked ones | no: all channels | no: filter the rows |
+| Export only chosen channels to CSV | yes, the checked ones | `export --objects` or `--list` | `csvio.export_csv(only=...)` |
 | General settings, scan lists, Quick Text, LED color presets | yes | `general`, JSON | yes |
-| Welcome text alignment (left, center, right) | yes | no: pad the lines in the JSON | no |
+| Welcome text alignment (left, center, right) | yes | `welcome` | `welcome` |
 | Weather, Advanced, SAME entries | yes | `advanced`, JSON | yes |
 | Trunking systems | yes | `add`, `duplicate`, `delete`, JSON | yes |
 | Trunking table choice when the system type changes | automatic | automatic in `add` and `apply` | `rules.with_system_type` |
@@ -29,10 +29,11 @@ package.
 | Custom table presets | yes | `preset` | `rules` |
 | Talkgroups, including wildcards | yes | `add`, `duplicate`, `delete`, JSON | yes |
 | Copy, move, renumber talkgroups | yes | `tg-copy`, `tg-move`, `tg-renumber` | yes |
-| Copy channels, systems with their talkgroups, or talkgroups from a second image file | yes, Copy from file | no (talkgroups through CSV, which loses unmapped bytes) | `objects.paste_talkgroups` for talkgroups only |
-| Move a channel or talkgroup up or down in object order | yes | no (`tg-renumber` for talkgroups) | no |
-| Copy, move or swap whole scan lists | yes, Scanlist mapping | no: edit the CSV or JSON | no |
-| Cut and paste talkgroups between images | yes | through talkgroup CSV (loses unmapped bytes) | `objects.paste_talkgroups` |
+| Copy channels, systems with their talkgroups, talkgroups, searches or sweepers from a second image file | yes, Copy from file | `copy-from` | `objects.transfer_objects` |
+| Copy from an ARC500 `.gr5` file | yes, Copy from file | `copy-from` | `gr5.read_gr5` |
+| Move a channel or talkgroup up or down in object order | yes | `move` | `Image.move_object` |
+| Copy, move or swap whole scan lists | yes, Scanlist mapping | `scanlist` | `scanlists` |
+| Cut and paste talkgroups between images | yes | `copy-from --talkgroups`, then `delete` to cut | `objects.paste_talkgroups` |
 | Find duplicate talkgroups | yes | `duplicates` | `rules` |
 | Talkgroup CSV | yes, columns can be re-assigned | `tg-export`, `tg-import`, by header name | `tgcsv` |
 | Searches, sweepers, lockout list | yes | `search`, `add`, `delete`, JSON | yes |
@@ -55,9 +56,9 @@ package.
 | Backup before writing | on by default, can be turned off | always | `safe_upload`: required unless skipped explicitly |
 | Read back and compare | on by default, can be turned off | on unless `--no-verify` | `safe_upload`: on unless `verify=False` |
 | Asks before writing, showing how many bytes differ | when a backup is taken | yes, unless `-y` | through its `confirm` callback |
-| Lists what will change (settings, added, removed and changed objects) before the confirmation | yes, when a backup is taken | no: the byte count only | no |
+| Lists what will change (settings, added, removed and changed objects) before the confirmation | yes, when a backup is taken | `upload`, always | `changes.describe_changes` |
 | Refuses an unrecognized or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
-| Warnings and notes about doubtful settings | Problems tab | no | no |
+| Warnings and notes about doubtful settings | Problems tab | `check` | `problems.find_problems` |
 
 ## V-Scanner folders
 

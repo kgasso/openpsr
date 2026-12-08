@@ -1,0 +1,52 @@
+{
+ "cases": [
+  {
+   "name": "left strips the padding",
+   "lines": [
+    "   Hi",
+    " - Welcome To -",
+    "",
+    "A B  "
+   ],
+   "align": "left",
+   "expected": [
+    "Hi",
+    "- Welcome To -",
+    "",
+    "A B"
+   ]
+  },
+  {
+   "name": "center puts an odd space on the right",
+   "lines": [
+    "- Welcome To -",
+    "Object Oriented",
+    "Digital Trunking",
+    "RadioShack"
+   ],
+   "align": "center",
+   "expected": [
+    " - Welcome To -",
+    "Object Oriented",
+    "Digital Trunking",
+    "   RadioShack"
+   ]
+  },
+  {
+   "name": "right",
+   "lines": [
+    "Hi",
+    "Digital Trunking",
+    "   ",
+    ""
+   ],
+   "align": "right",
+   "expected": [
+    "              Hi",
+    "Digital Trunking",
+    "",
+    ""
+   ]
+  }
+ ]
+}

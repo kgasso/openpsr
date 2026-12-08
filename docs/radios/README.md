@@ -8,7 +8,7 @@ and both tools show that before a write.
 
 | Type | Image | Models | Validated on hardware | Documents |
 |---|---|---|---|---|
-| `psr500` (GRE PSR-500 family) | 65,408 bytes | GRE PSR-500, PSR-500C, PSR-600, PSR-600C; RadioShack PRO-106, PRO-197, PRO-651, PRO-652; Whistler WS1040, WS1065 | PRO-651 and PRO-652 | [protocol](psr500/protocol.md), [memory map](psr500/memory-map.md) |
+| `psr500` (GRE PSR-500 family) | 65,408 bytes | GRE PSR-500, PSR-500C, PSR-600, PSR-600C; RadioShack PRO-106, PRO-197, PRO-651, PRO-652; Whistler WS1040, WS1065 | PRO-651 and PRO-652 | [protocol](psr500/protocol.md), [memory map](psr500/memory-map.md), [ARC500 files](psr500/gr5.md) |
 
 That the ten models share one layout is what the vendor editor shows
 ([memory map, "Models"](psr500/memory-map.md#models)); it has not been checked

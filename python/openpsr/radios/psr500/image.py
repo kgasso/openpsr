@@ -7,7 +7,7 @@ to; everything else is written back exactly as downloaded.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Iterator, List, Union
+from typing import Iterator, List, Optional, Union
 
 from .conventional import RECORD_SIZE, Conventional
 from .advanced import AdvancedConfig, decode_advanced, encode_advanced
@@ -15,7 +15,7 @@ from .lockouts import decode_lockouts, encode_lockouts
 from .objects import (add_conventional, add_search_object, add_sweeper, add_talkgroup, add_trunk_system, clear_hit_counts,
                       default_talkgroup, delete_conventional, delete_search_object, delete_sweeper,
                       delete_talkgroup, delete_trunk_system, duplicate_conventional, duplicate_search_object,
-                      duplicate_sweeper, duplicate_talkgroup, duplicate_trunk_system)
+                      duplicate_sweeper, duplicate_talkgroup, duplicate_trunk_system, move_object)
 from .search import (decode_search_object, decode_sweeper, encode_search_object, encode_sweeper,
                      list_search_objects, list_sweepers)
 from .general import GeneralConfig, decode_general, encode_general
@@ -163,6 +163,15 @@ class Image:
 
     def delete_conventional(self, n: int) -> None:
         self.data[:] = delete_conventional(bytes(self.data), n)
+
+    def move_object(self, index: int, direction: int) -> Optional[int]:
+        """Move a channel or talkgroup one place earlier (-1) or later (1); returns its new number,
+        or None (and changes nothing) when it is already at that end."""
+        moved = move_object(bytes(self.data), index, direction)
+        if moved is None:
+            return None
+        self.data[:], other = moved
+        return other
 
     def default_talkgroup(self, system_index: int) -> Talkgroup:
         """A talkgroup with the default settings for the system whose head object is `system_index`."""
