@@ -22,6 +22,8 @@ describe("copying between images: vectors", () => {
     expect(made.channels).toEqual(c.channels);
     expect(made.systems).toEqual(c.systems);
     expect(made.talkgroups).toEqual(c.talkgroups);
+    expect(made.searches).toEqual(c.searches);
+    expect(made.sweepers).toEqual(c.sweepers);
     const diff: Record<string, string> = {};
     made.image.forEach((b, i) => {
       if (b !== dest[i]) diff[String(i)] = b.toString(16).padStart(2, "0");

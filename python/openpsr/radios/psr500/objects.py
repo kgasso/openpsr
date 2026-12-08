@@ -403,22 +403,25 @@ class Transferred:
     channels: list      # new object numbers of the channels, in the order given
     systems: list       # (source head, new head, new numbers of its talkgroups) per system
     talkgroups: list    # new numbers of the talkgroups put into an existing system, in the order given
+    searches: list      # new head numbers of the searches and sweepers, in the order given
+    sweepers: list
 
 
 def _owned(source, head: int) -> list:
     return [t for t in list_talkgroups(source) if decode_talkgroup(source, t).system_index == head]
 
 
-def transfer_slots(source, channels=(), systems=(), talkgroups=()) -> int:
+def transfer_slots(source, channels=(), systems=(), talkgroups=(), searches=(), sweepers=()) -> int:
     """How many free object slots `transfer_objects` needs."""
     _need(source)
     return (len(channels) + sum(len(system_chain(source, h)) + len(_owned(source, h)) for h in systems)
-            + sum(len(indices) for indices, _ in talkgroups))
+            + sum(len(indices) for indices, _ in talkgroups) + SEARCH_CHAIN * (len(searches) + len(sweepers)))
 
 
-def transfer_objects(dest, source, channels=(), systems=(), talkgroups=()) -> Transferred:
+def transfer_objects(dest, source, channels=(), systems=(), talkgroups=(), searches=(), sweepers=()) -> Transferred:
     """Copy objects from another image into `dest`: `channels` by number, `systems` by head number (each
-    with all its talkgroups), and `talkgroups` as (numbers, system of `dest` to put them in) pairs.
+    with all its talkgroups), `talkgroups` as (numbers, system of `dest` to put them in) pairs, and
+    `searches` and `sweepers` by head number.
 
     Records are copied byte for byte (what is not understood comes along), with hit counts reset as for a
     duplicate; a copied system is allocated at the top of the pool like a new one and keeps its own bytes,
@@ -441,7 +444,11 @@ def transfer_objects(dest, source, channels=(), systems=(), talkgroups=()) -> Tr
     loose = [(records(indices), into) for indices, into in talkgroups]
     for _, into in loose:
         system_chain(dest, into)    # raises unless it is a real system head
-    needed = transfer_slots(source, channels, systems, talkgroups)
+    for head in searches:
+        search_chain(source, head, KIND_SEARCH)     # raises unless it is a head
+    for head in sweepers:
+        search_chain(source, head, KIND_SWEEPER)
+    needed = transfer_slots(source, channels, systems, talkgroups, searches, sweepers)
     free = len(free_indices(dest))
     if free < needed:
         raise ObjectError(f"This needs {needed} free object slots and the destination has {free}.")
@@ -472,7 +479,18 @@ def transfer_objects(dest, source, channels=(), systems=(), talkgroups=()) -> Tr
         image, made = paste_talkgroups(bytes(out), recs, into)
         out = bytearray(image)
         made_talkgroups += made
-    return Transferred(bytes(out), made_channels, made_systems, made_talkgroups)
+    def chains(heads, kind: int) -> list:
+        made = []
+        for head in heads:
+            chain = _lowest_pair(out)
+            write_search_chain(out, kind, chain, read_search_stream(source, search_chain(source, head, kind)))
+            _clear_hits(out, chain[0])
+            made.append(chain[0])
+        return made
+
+    made_searches = chains(searches, KIND_SEARCH)
+    made_sweepers = chains(sweepers, KIND_SWEEPER)
+    return Transferred(bytes(out), made_channels, made_systems, made_talkgroups, made_searches, made_sweepers)
 
 
 def delete_trunk_system(image, head: int) -> bytes:

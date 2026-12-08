@@ -194,10 +194,11 @@ work on a scanner.
 
 ### Copying from another file
 
-**Copy from file…** (Conventional and Trunking tabs) copies things from a second
-image file into the image that is open: pick the file (a saved image or a PSREdit500
-`.bin`), choose **Channels**, **Systems** or **Talkgroups**, tick what you want and
-press **Copy**. The file you pick is only read.
+**Copy from file…** (Conventional, Trunking, Search and Sweepers tabs) copies things
+from a second file into the image that is open: pick the file (a saved image, a
+PSREdit500 `.bin` or an [ARC500 `.gr5`](#arc500-gr5-files)), choose **Channels**,
+**Systems**, **Talkgroups** or **Searches** (which includes sweepers), tick what you
+want and press **Copy**. The file you pick is only read.
 
 - A **system** comes with all its talkgroups and its custom frequency tables, and
   is allocated as a new one is.
@@ -208,10 +209,31 @@ press **Copy**. The file you pick is only read.
   list with that number in the open image, whatever it is named there.
 - New objects take free slots, and nothing is copied unless everything fits (the
   dialog shows how many slots it needs and how many are free).
-- Search objects, sweepers, settings and the lockout list are not copied.
+- Settings and the lockout list are not copied.
 
 One **Undo** takes the whole copy back. The owner reported on 2026-12-06 that
-copying from another file was tried on a scanner and works.
+copying from another file was tried on a scanner and works; copying searches and
+sweepers was added later and has not been tried on one.
+
+#### ARC500 `.gr5` files
+
+A `.gr5` file is copied from, not opened: open or read your scanner's memory first,
+then use **Copy from file**. Only the file's channels, trunking systems, talkgroups,
+searches and sweepers are read, never its settings.
+
+ARC500 does not save everything a scanner holds, and the app says so when you pick
+one of its files. Check what you copy:
+
+- some frequencies are rounded down (851.00625 MHz can become 851.00000);
+- delay off on a talkgroup or search can be saved as on;
+- some search and sweeper band choices are lost, and searches have no priority or
+  Skywarn setting in the file.
+
+A line the app cannot read is left out, and the dialog lists it. The details are in
+[the format notes](radios/psr500/gr5.md). This was made from files saved by
+ARC500 2.07 (Basic); other versions have not been seen. Objects copied from a
+made-up `.gr5` with the command line tool were written to a scanner and read back
+identical (2026-12-07).
 
 ### Order, and scan lists as a whole
 

@@ -354,8 +354,8 @@ def change_cases():
 # ------------------------------------------------------------------ transfer
 
 def transfer_source() -> bytes:
-    """Channels 0 and 1, a P25 system with talkgroups 2 and 3, an EDACS system with talkgroup 4.
-    Channel 0 and talkgroup 2 have hit counts."""
+    """Channels 0 and 1, a P25 system with talkgroups 2 and 3, an EDACS system with talkgroup 4, a limit
+    search at 5 and a sweeper at 7. Channel 0, talkgroup 2 and the search have hit counts."""
     image = Image(with_header(scene_image({}, {}), b"\x01\x05"))
     for tag, hz, lists in (("SRC ONE", 151_000_000, [3]), ("SRC TWO", 152_000_000, [1])):
         image.add_conventional(dataclasses.replace(default_conventional(), tag=tag, frequency_hz=hz,
@@ -364,7 +364,9 @@ def transfer_source() -> bytes:
     edacs = image.add_trunk_system(dataclasses.replace(default_trunk_system(), tag="EDACS SYS", system_type=4))
     for system, tag, ident in ((p25, "P ONE", 100), (p25, "P TWO", 200), (edacs, "E ONE", 300)):
         image.add_talkgroup(dataclasses.replace(image.default_talkgroup(system), tag=tag, talkgroup_id=ident))
-    for n in (0, 2):
+    image.add_search_object(dataclasses.replace(default_limit_search(), tag="SRC SEARCH"))
+    image.add_sweeper(dataclasses.replace(default_sweeper(), tag="SRC SWEEP"))
+    for n in (0, 2, 5):
         image.data[0x1800 + 32 * n + 0x18] = 5
     return image.tobytes()
 
@@ -387,13 +389,14 @@ def transfer_cases():
     mine = Image(dest).trunk_systems()[0]
     p25, edacs = sorted(Image(source).trunk_systems(), reverse=True)
 
-    def spec(channels=(), systems=(), talkgroups=()):
+    def spec(channels=(), systems=(), talkgroups=(), searches=(), sweepers=()):
         return dict(channels=list(channels), systems=list(systems),
-                    talkgroups=[dict(indices=list(i), into=into) for i, into in talkgroups])
+                    talkgroups=[dict(indices=list(i), into=into) for i, into in talkgroups],
+                    searches=list(searches), sweepers=list(sweepers))
 
     def run(base, s):
         return transfer_objects(base, source, s["channels"], s["systems"],
-                                [(g["indices"], g["into"]) for g in s["talkgroups"]])
+                                [(g["indices"], g["into"]) for g in s["talkgroups"]], s["searches"], s["sweepers"])
 
     # (name, spec, new channels, [(source head, new head, new talkgroups)], new loose talkgroups)
     good = [
@@ -403,17 +406,21 @@ def transfer_cases():
         ("talkgroups into a system already there", spec(talkgroups=[([4, 2], mine)]), [], [], [2, 3]),
         ("everything at once", spec(channels=[0], systems=[edacs], talkgroups=[([3], mine)]),
          [2], [(edacs, mine - 10, [3])], [4]),
+        ("a search and a sweeper", spec(searches=[5], sweepers=[7]), [], [], []),
     ]
     cases = []
     for name, s, channels_made, systems_made, talkgroups_made in good:
         got = run(dest, s)
         assert (got.channels, got.systems, got.talkgroups) == (channels_made, systems_made, talkgroups_made), (name, got)
         out = Image(got.image)
-        assert all(out.hit_count(n) == 0 for n in got.channels + got.talkgroups), name
+        assert all(out.hit_count(n) == 0 for n in got.channels + got.talkgroups + got.searches), name
+        # the destination's free slots start at 2: a search takes two, then a sweeper two
+        assert (got.searches, got.sweepers) == (([2], [4]) if s["searches"] else ([], [])), (name, got)
         diff = {str(i): f"{got.image[i]:02x}" for i in range(IMAGE_SIZE) if got.image[i] != dest[i]}
         cases.append(dict(name=name, spec=s, channels=channels_made,
                           systems=[dict(source=a, head=b, talkgroups=t) for a, b, t in systems_made],
-                          talkgroups=talkgroups_made, expectedDiff=diff))
+                          talkgroups=talkgroups_made, searches=got.searches, sweepers=got.sweepers,
+                          expectedDiff=diff))
 
     invalid = []
     for name, base, s in (
@@ -422,6 +429,8 @@ def transfer_cases():
         ("a system number that is not a system", "dest", spec(systems=[0])),
         ("talkgroups into a missing system", "dest", spec(talkgroups=[([2], 500)])),
         ("not enough room", "full", spec(systems=[p25])),
+        ("a sweeper asked for as a search", "dest", spec(searches=[7])),
+        ("no room for two searches", "full", spec(searches=[5], sweepers=[7])),
     ):
         try:
             run(dest if base == "dest" else bytes(full), s)

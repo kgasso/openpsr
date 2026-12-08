@@ -401,6 +401,10 @@ export interface TransferSpec {
   systems: readonly number[];
   /** talkgroups of the source image to put into a system that already exists in the destination */
   talkgroups: ReadonlyArray<{ indices: readonly number[]; into: number }>;
+  /** head indexes of limit and service searches in the source image */
+  searches?: readonly number[];
+  /** head indexes of sweepers in the source image */
+  sweepers?: readonly number[];
 }
 
 export interface Transferred {
@@ -411,13 +415,17 @@ export interface Transferred {
   systems: Array<{ source: number; head: number; talkgroups: number[] }>;
   /** new indexes of the loose talkgroups, in the order given */
   talkgroups: number[];
+  /** new head indexes of the searches and sweepers, in the order given */
+  searches: number[];
+  sweepers: number[];
 }
 
 /** How many free object slots `transferObjects` needs for `spec`. */
 export function transferSlots(source: Uint8Array, spec: TransferSpec): number {
   need(source);
   const owned = (head: number) => listTalkgroups(source).filter((t) => decodeTalkgroup(source, t).systemIndex === head).length;
-  return spec.channels.length + spec.systems.reduce((n, h) => n + systemChain(source, h).length + owned(h), 0) + spec.talkgroups.reduce((n, g) => n + g.indices.length, 0);
+  const pairs = SEARCH_CHAIN * ((spec.searches?.length ?? 0) + (spec.sweepers?.length ?? 0));
+  return pairs + spec.channels.length + spec.systems.reduce((n, h) => n + systemChain(source, h).length + owned(h), 0) + spec.talkgroups.reduce((n, g) => n + g.indices.length, 0);
 }
 
 const withoutHits = (record: Uint8Array): Uint8Array => {
@@ -442,6 +450,8 @@ export function transferObjects(dest: Uint8Array, source: Uint8Array, spec: Tran
   };
   const loose = spec.talkgroups.map((g) => ({ records: sourceTalkgroups(g.indices), into: g.into }));
   for (const g of loose) requireSystem(dest, g.into);
+  for (const h of spec.searches ?? []) searchChain(source, h, KIND_SEARCH); // throws unless it is a head
+  for (const h of spec.sweepers ?? []) searchChain(source, h, KIND_SWEEPER);
   const needed = transferSlots(source, spec);
   const free = freeIndices(dest).length;
   if (free < needed) throw new ObjectError(`This needs ${needed} free object slots and the destination has ${free}.`);
@@ -477,7 +487,16 @@ export function transferObjects(dest: Uint8Array, source: Uint8Array, spec: Tran
     out = pasted.image;
     talkgroups.push(...pasted.indices);
   }
-  return { image: out, channels, systems, talkgroups };
+  const chains = (heads: readonly number[], kind: number) =>
+    heads.map((head) => {
+      const chain = lowestPair(out);
+      writeSearchChain(out, kind, chain, readSearchStream(source, searchChain(source, head, kind)));
+      clearHits(out, chain[0]!);
+      return chain[0]!;
+    });
+  const searches = chains(spec.searches ?? [], KIND_SEARCH);
+  const sweepers = chains(spec.sweepers ?? [], KIND_SWEEPER);
+  return { image: out, channels, systems, talkgroups, searches, sweepers };
 }
 
 /** Deletes the system and every talkgroup that belongs to it. */

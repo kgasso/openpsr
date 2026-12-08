@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { MODES, ScannerImage, SYSTEM_TYPES, imageFromFileBytes, transferObjects, transferSlots, validateImage } from "@openpsr/core/psr500";
+import { MODES, ScannerImage, SERVICE_TYPES, SWEEPER_TYPES, SYSTEM_TYPES, imageFromFileBytes, isGr5, readGr5, transferObjects, transferSlots, validateImage } from "@openpsr/core/psr500";
 import { useMemo, useState } from "preact/hooks";
-import { Button, DataTable, Modal, Segmented, Select } from "../../../shell/ui/kit";
+import { change, useImage } from "../../../shell/lib/useStore";
+import { Button, DataTable, Modal, Segmented, Select, toast } from "../../../shell/ui/kit";
 import { formatMHz, talkgroupIdText } from "../lib/format";
 
-export type CopySection = "channels" | "systems" | "talkgroups";
+export type CopySection = "channels" | "systems" | "talkgroups" | "searches";
 
 /** What was chosen in a source file and how it shows in a table. */
 interface Source {
@@ -12,10 +13,15 @@ interface Source {
   bytes: Uint8Array;
   channels: Array<{ n: number; tag: string; hz: number; mode: string }>;
   systems: Array<{ head: number; tag: string; type: number; talkgroups: number }>;
+  /** limit searches, service searches and sweepers, by their first object */
+  searches: Array<{ head: number; tag: string; sweeper: boolean; what: string }>;
+  /** set for an ARC500 .gr5 file: the lines that could not be read */
+  gr5: { skipped: string[] } | null;
 }
 
 function readSource(name: string, raw: Uint8Array): Source {
-  const bytes = imageFromFileBytes(raw);
+  const gr5 = isGr5(raw) ? readGr5(raw) : null;
+  const bytes = gr5 ? gr5.image : imageFromFileBytes(raw);
   const problems = validateImage(bytes);
   if (problems.length) throw new Error(problems.join("; "));
   const img = new ScannerImage(bytes);
@@ -27,6 +33,18 @@ function readSource(name: string, raw: Uint8Array): Source {
     bytes,
     channels: img.conventionalObjects().map(([n, c]) => ({ n, tag: c.tag.trimEnd(), hz: c.frequencyHz, mode: MODES[c.mode] ?? `#${c.mode}` })),
     systems: systems.map(({ head, sys }) => ({ head, tag: sys.tag.trimEnd(), type: sys.systemType, talkgroups: owned.get(head) ?? 0 })),
+    searches: [
+      ...img.searchObjects().map((head) => {
+        const o = img.getSearchObject(head);
+        const what = o.type === "limit" ? `Limit, ${formatMHz(o.lowHz)} to ${formatMHz(o.highHz)} MHz` : `Service, ${SERVICE_TYPES[o.serviceType] ?? `#${o.serviceType}`}`;
+        return { head, tag: o.tag.trimEnd(), sweeper: false, what };
+      }),
+      ...img.sweepers().map((head) => {
+        const o = img.getSweeper(head);
+        return { head, tag: o.tag.trimEnd(), sweeper: true, what: `Sweeper, ${SWEEPER_TYPES[o.sweeperType] ?? `#${o.sweeperType}`}` };
+      }),
+    ],
+    gr5: gr5 ? { skipped: gr5.skipped } : null,
   };
 }
 
@@ -36,9 +54,39 @@ const toggle = (set: ReadonlySet<number>, keys: readonly number[], on: boolean):
   return next;
 };
 
+/** What a .gr5 file does not give, said as soon as one is chosen (docs/radios/psr500/gr5.md). */
+export const GR5_NOTICE =
+  "This is an ARC500 file. Only its channels, trunking systems, talkgroups, searches and sweepers are read; your settings stay as they are. ARC500 does not save everything, so check what you copy: some frequencies are rounded down, delay off can be saved as on, and some search band choices are lost.";
+
+/** A "Copy from file" button for a tab that has nothing else to do with the copy. */
+export function CopyFromFileButton(props: { initial: CopySection }) {
+  const img = useImage();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button small onClick={() => setOpen(true)} title="Copy searches and sweepers from another file into this image">
+        Copy from file…
+      </Button>
+      {open ? (
+        <CopyFromFile
+          bytes={img.toBytes()}
+          initial={props.initial}
+          onClose={() => setOpen(false)}
+          onImport={(image, summary) => {
+            const err = change("Copy from another file", (i) => i.data.set(image));
+            if (!err) toast(`Copied ${summary} from the other file. Undo takes it all back.`);
+            return err;
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
 /**
- * Copies channels, trunking systems (with their talkgroups) and talkgroups from another image file into the
- * current image. Records are copied as they are, hit counts start at 0, and nothing is added unless it all fits.
+ * Copies channels, trunking systems (with their talkgroups), talkgroups, searches and sweepers from another image
+ * file or an ARC500 .gr5 file into the current image. Records are copied as they are, hit counts start at 0, and
+ * nothing is added unless it all fits.
  */
 export function CopyFromFile(props: {
   /** the current image bytes */
@@ -54,6 +102,7 @@ export function CopyFromFile(props: {
   const [systems, setSystems] = useState<ReadonlySet<number>>(new Set());
   const [fromSystem, setFromSystem] = useState<number | null>(null);
   const [talkgroups, setTalkgroups] = useState<ReadonlySet<number>>(new Set());
+  const [finds, setFinds] = useState<ReadonlySet<number>>(new Set());
   const [into, setInto] = useState<number | null>(null);
 
   const dest = useMemo(() => {
@@ -82,6 +131,7 @@ export function CopyFromFile(props: {
       setChannels(new Set());
       setSystems(new Set());
       setTalkgroups(new Set());
+      setFinds(new Set());
       setFromSystem(s.systems[0]?.head ?? null);
     } catch (e) {
       setSource(null);
@@ -94,11 +144,13 @@ export function CopyFromFile(props: {
       channels: [...channels].sort((a, b) => a - b),
       systems: [...systems].sort((a, b) => a - b),
       talkgroups: talkgroups.size && target !== null ? [{ indices: [...talkgroups].sort((a, b) => a - b), into: target }] : [],
+      searches: (source?.searches ?? []).filter((x) => !x.sweeper && finds.has(x.head)).map((x) => x.head),
+      sweepers: (source?.searches ?? []).filter((x) => x.sweeper && finds.has(x.head)).map((x) => x.head),
     }),
-    [channels, systems, talkgroups, target],
+    [channels, systems, talkgroups, target, source, finds],
   );
   const made = useMemo(() => {
-    if (!source || (!spec.channels.length && !spec.systems.length && !spec.talkgroups.length)) return null;
+    if (!source || (!spec.channels.length && !spec.systems.length && !spec.talkgroups.length && !spec.searches.length && !spec.sweepers.length)) return null;
     try {
       return { ...transferObjects(props.bytes, source.bytes, spec), slots: transferSlots(source.bytes, spec), error: null as string | null };
     } catch (e) {
@@ -112,6 +164,8 @@ export function CopyFromFile(props: {
         spec.channels.length ? `${spec.channels.length} channel${spec.channels.length === 1 ? "" : "s"}` : "",
         spec.systems.length ? `${spec.systems.length} system${spec.systems.length === 1 ? "" : "s"}` : "",
         copiedTalkgroups ? `${copiedTalkgroups} talkgroup${copiedTalkgroups === 1 ? "" : "s"}` : "",
+        spec.searches.length ? `${spec.searches.length} search${spec.searches.length === 1 ? "" : "es"}` : "",
+        spec.sweepers.length ? `${spec.sweepers.length} sweeper${spec.sweepers.length === 1 ? "" : "s"}` : "",
       ]
         .filter(Boolean)
         .join(", ")
@@ -140,13 +194,30 @@ export function CopyFromFile(props: {
     >
       {error ? <div class="banner error" role="alert">{error}</div> : null}
       <p class="muted small">
-        Choose another image file (a saved image or a PSREdit500 .bin), tick what to copy, and it is added to the image that is open. Records are copied as they are, hit counts start at 0, and nothing in the file you
+        Choose another file (a saved image, a PSREdit500 .bin or an ARC500 .gr5), tick what to copy, and it is added to the image that is open. Records are copied as they are, hit counts start at 0, and nothing in the file you
         choose is changed. A system comes with its talkgroups, and the new objects take free slots.
       </p>
       <label class="field">
-        <span class="label">Image file to copy from</span>
-        <input class="input" type="file" accept=".bin,.img,application/octet-stream" onChange={(e) => load(e.currentTarget.files?.[0])} />
+        <span class="label">File to copy from</span>
+        <input class="input" type="file" accept=".bin,.img,.gr5,application/octet-stream" onChange={(e) => load(e.currentTarget.files?.[0])} />
       </label>
+      {source?.gr5 ? (
+        <div class="banner warn" role="note">
+          <p>{GR5_NOTICE}</p>
+          {source.gr5.skipped.length ? (
+            <details>
+              <summary>
+                {source.gr5.skipped.length} line{source.gr5.skipped.length === 1 ? "" : "s"} of the file could not be read and {source.gr5.skipped.length === 1 ? "is" : "are"} left out
+              </summary>
+              <ul>
+                {source.gr5.skipped.slice(0, 40).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </div>
+      ) : null}
       {source ? (
         <>
           <Segmented<CopySection>
@@ -156,6 +227,7 @@ export function CopyFromFile(props: {
               { value: "channels", label: `Channels (${channels.size}/${source.channels.length})` },
               { value: "systems", label: `Systems (${systems.size}/${source.systems.length})` },
               { value: "talkgroups", label: `Talkgroups (${talkgroups.size})` },
+              { value: "searches", label: `Searches (${finds.size}/${source.searches.length})` },
             ]}
             onChange={setSection}
           />
@@ -187,6 +259,20 @@ export function CopyFromFile(props: {
                 { id: "tag", header: "Name", cell: (r) => r.tag || <span class="muted">(no name)</span>, text: (r) => r.tag },
                 { id: "type", header: "Type", cell: (r) => SYSTEM_TYPES[r.type] ?? `#${r.type}` },
                 { id: "tg", header: "Talkgroups", num: true, cell: (r) => r.talkgroups, sort: (r) => r.talkgroups },
+              ]}
+            />
+          ) : null}
+          {section === "searches" ? (
+            <DataTable
+              rows={source.searches}
+              rowKey={(r) => r.head}
+              empty="That file has no searches or sweepers."
+              filterPlaceholder="Filter searches…"
+              checked={finds}
+              onCheck={(rows, on) => setFinds((c) => toggle(c, rows.map((r) => r.head), on))}
+              columns={[
+                { id: "tag", header: "Name", cell: (r) => r.tag || <span class="muted">(no name)</span>, text: (r) => r.tag },
+                { id: "what", header: "Kind", cell: (r) => r.what, text: (r) => r.what },
               ]}
             />
           ) : null}

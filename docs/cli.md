@@ -62,7 +62,7 @@ those that change anything write a **new** file: the input is never modified.
 | `openpsr tg-export` / `tg-import` | One system's talkgroups [to and from CSV](#talkgroups-in-a-spreadsheet) |
 | `openpsr add` / `delete` / `duplicate` | [Objects](#adding-deleting-and-copying) of any kind |
 | `openpsr tg-copy` / `tg-move` / `tg-renumber` | Talkgroups between systems and object numbers |
-| `openpsr copy-from` | Copies channels, systems or talkgroups [from a second file](#copying-from-another-file) |
+| `openpsr copy-from` | Copies objects [from a second image or an ARC500 file](#copying-from-another-file) |
 | `openpsr duplicates mine.bin` | Finds duplicate talkgroups, and can delete the extra copies |
 | `openpsr move` | Moves a channel or talkgroup up or down |
 | `openpsr scanlist` | Copies, moves or swaps whole scan lists |
@@ -278,8 +278,21 @@ This adds objects from `other.bin` to a copy of `mine.bin`. The numbers are thos
 of `other.bin` (see them with `list` and `trunking`). A system comes with its
 talkgroups. To add only some talkgroups to a system `mine.bin` already has, give
 `--talkgroups 12 13 --into 1851`, where `--into` is the system's number in
-`mine.bin`. Records are copied as they are, hit counts start at 0, and nothing is
-written unless everything fits.
+`mine.bin`. `--searches` (limit and service) and `--sweepers` work the same way,
+and any of these options takes `all` instead of numbers. Records are copied as they
+are, hit counts start at 0, and nothing is written unless everything fits.
+
+The second file may also be an **ARC500 `.gr5`**:
+
+```powershell
+openpsr copy-from mine.bin other.gr5 --channels all --systems all -o new.bin
+```
+
+Only its channels, trunking systems, talkgroups, searches and sweepers are read,
+never its settings. ARC500 does not save everything, so check what you copy
+([what can be lost](web-app.md#arc500-gr5-files)); the command says so each time
+and lists any line it had to leave out. `list` and `trunking` do not open a `.gr5`, so
+use `all`, then `delete` what you do not want.
 
 ## Talkgroups in a spreadsheet
 

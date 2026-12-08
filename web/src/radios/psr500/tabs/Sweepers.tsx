@@ -10,6 +10,7 @@ import {
 import { useMemo, useState } from "preact/hooks";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { HitCount } from "../ui/HitCount";
+import { CopyFromFileButton } from "./CopyFromFile";
 import { Button, Check, ConfirmDialog, DataTable, Modal, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
 import { CommonSections, Flags, GroupChecks, delayText, flagText, opts } from "./searchCommon";
 
@@ -81,6 +82,7 @@ export function Sweepers() {
             <Button variant="primary" small onClick={() => setDlg({ kind: "add" })}>
               Add sweeper
             </Button>
+            <CopyFromFileButton initial="searches" />
             <Button small disabled={!cur} onClick={duplicate}>
               Duplicate
             </Button>

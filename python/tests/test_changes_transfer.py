@@ -40,7 +40,7 @@ def test_change_vectors(case):
 
 def run(dest, spec):
     return transfer_objects(dest, stored_image(TRANSFER["source"]), spec["channels"], spec["systems"],
-                            [(g["indices"], g["into"]) for g in spec["talkgroups"]])
+                            [(g["indices"], g["into"]) for g in spec["talkgroups"]], spec["searches"], spec["sweepers"])
 
 
 @pytest.mark.parametrize("case", TRANSFER["cases"], ids=lambda c: c["name"])
@@ -48,6 +48,7 @@ def test_transfer_vectors(case):
     dest = stored_image(TRANSFER["dest"])
     made = run(dest, case["spec"])
     assert made.channels == case["channels"] and made.talkgroups == case["talkgroups"]
+    assert made.searches == case["searches"] and made.sweepers == case["sweepers"]
     assert [dict(source=a, head=b, talkgroups=t) for a, b, t in made.systems] == case["systems"]
     assert {str(i): f"{b:02x}" for i, (a, b) in enumerate(zip(dest, made.image)) if a != b} == case["expectedDiff"]
 
@@ -114,7 +115,8 @@ def test_copy_from(two_files, tmp_path, capsys):
 
 
 @pytest.mark.parametrize("args, said", [
-    ([], "give --channels, --systems or --talkgroups"),
+    ([], "give --channels, --systems, --talkgroups, --searches or --sweepers"),
+    (["--channels", "some"], "object numbers or all"),
     (["--talkgroups", "4"], "--talkgroups and --into go together"),
     (["--channels", "0", "--into", "5"], "--talkgroups and --into go together"),
     (["--channels", "900"], "is not a conventional channel"),

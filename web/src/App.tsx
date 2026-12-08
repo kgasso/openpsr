@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describeModels, validatedNotice } from "@openpsr/core";
-import { imageFromFileBytes, toStreamFile } from "@openpsr/core/psr500";
+import { imageFromFileBytes, isGr5, toStreamFile } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type StoredSession, clearSession, loadSession, saveSession } from "./shell/backups";
 import { type TabId, findProblems } from "./radios/psr500/lib/problems";
@@ -106,6 +106,10 @@ export function App() {
 
   async function openFile(f: File | undefined) {
     if (!f) return;
+    // an ARC500 file holds no complete image, so it is copied from rather than opened
+    if (isGr5(new Uint8Array(await f.slice(0, 8).arrayBuffer()))) {
+      return toast(`${f.name} is an ARC500 file. Open or read your scanner's memory, then use "Copy from file" on the Conventional, Trunking, Search or Sweepers tab.`, "error");
+    }
     if (!(await mayReplaceImage(store, loadSession, confirm))) return;
     try {
       const bytes = imageFromFileBytes(new Uint8Array(await f.arrayBuffer()));

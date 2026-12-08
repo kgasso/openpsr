@@ -12,6 +12,7 @@ from pathlib import Path
 from .radios.psr500 import config, rules, scanlists, tgcsv, welcome
 from .radios.psr500 import trunking as trunk
 from .radios.psr500.conventional import FREQ_STEP_HZ
+from .radios.psr500.gr5 import Gr5Error, is_gr5, read_gr5
 from .radios.psr500.image import Image, ImageError, validate
 from .radios.psr500.objects import (copy_talkgroups, default_conventional, default_trunk_system, move_talkgroups,
                                    renumber_talkgroups,
@@ -211,18 +212,59 @@ def _welcome(a, image: Image) -> None:
         print(f"  |{line:<16s}|")
 
 
-def _copy_from(a, image: Image) -> None:
-    source = _load(a.source)
+_GR5_NOTE = ("Note: this is an ARC500 file. Only its channels, trunking systems, talkgroups, searches and\n"
+             "sweepers are read, not its settings. ARC500 does not save everything, so check what you copy:\n"
+             "some frequencies are rounded down, delay off can be saved as on, and some search band choices\n"
+             "are lost.")
+
+
+def _source(path: str) -> Image:
+    """The file `copy-from` copies from: an image, or an ARC500 .gr5 file."""
+    try:
+        data = Path(path).read_bytes()
+    except OSError as e:
+        raise Refused(f"{path}: {e}") from None
+    if is_gr5(data):
+        try:
+            read = read_gr5(data)
+        except Gr5Error as e:
+            raise Refused(f"{path}: {e}") from None
+        print(_GR5_NOTE)
+        for line in read.skipped:
+            print(f"left out, {line}")
+        return Image(read.image)
+    source = _load(path)
     problems = validate(source.data)
     if problems:
-        raise Refused(f"{a.source}: {'; '.join(problems)}")
-    if not (a.channels or a.systems or a.talkgroups):
-        raise Refused("give --channels, --systems or --talkgroups")
+        raise Refused(f"{path}: {'; '.join(problems)}")
+    return source
+
+
+def _chosen(wanted, every) -> list:
+    """The object numbers of one option: sorted, with "all" meaning every one the source has."""
+    if not wanted:
+        return []
+    if any(str(n).lower() == "all" for n in wanted):
+        return list(every)
+    try:
+        return sorted({int(n) for n in wanted})
+    except ValueError:
+        raise Refused(f"object numbers or all, not {' '.join(wanted)!r}") from None
+
+
+def _copy_from(a, image: Image) -> None:
+    source = _source(a.source)
+    if not (a.channels or a.systems or a.talkgroups or a.searches or a.sweepers):
+        raise Refused("give --channels, --systems, --talkgroups, --searches or --sweepers")
     if bool(a.talkgroups) != (a.into is not None):
         raise Refused("--talkgroups and --into go together")
-    channels, systems, talkgroups = (sorted(set(n or ())) for n in (a.channels, a.systems, a.talkgroups))
+    channels = _chosen(a.channels, source.used_indices())
+    systems = _chosen(a.systems, source.trunk_systems())
+    talkgroups = _chosen(a.talkgroups, source.talkgroups())
+    searches = _chosen(a.searches, source.search_objects())
+    sweepers = _chosen(a.sweepers, source.sweepers())
     made = transfer_objects(image.tobytes(), source.tobytes(), channels, systems,
-                            [(talkgroups, a.into)] if talkgroups else [])
+                            [(talkgroups, a.into)] if talkgroups else [], searches, sweepers)
     image.data[:] = made.image
     for old, new in zip(channels, made.channels):
         print(f"copied channel {old} as {new}")
@@ -230,6 +272,10 @@ def _copy_from(a, image: Image) -> None:
         print(f"copied system {old} as {new}, with {len(own)} talkgroup(s)")
     for old, new in zip(talkgroups, made.talkgroups):
         print(f"copied talkgroup {old} into system {a.into} as {new}")
+    for old, new in zip(searches, made.searches):
+        print(f"copied search {old} as {new}")
+    for old, new in zip(sweepers, made.sweepers):
+        print(f"copied sweeper {old} as {new}")
 
 
 def _clear_hits(a, image: Image) -> None:
@@ -389,11 +435,13 @@ def register(sub) -> None:
     p.add_argument("--names", action="store_true", help="copy or swap the list names too")
     p = editing("welcome", "align the welcome text", _welcome)
     p.add_argument("align", choices=welcome.ALIGNS)
-    p = editing("copy-from", "copy channels, systems or talkgroups from a second image file", _copy_from)
-    p.add_argument("source", help="the image file to copy from (never modified)")
-    p.add_argument("--channels", type=int, nargs="+", metavar="N", help="channels of SOURCE")
-    p.add_argument("--systems", type=int, nargs="+", metavar="N", help="trunking systems of SOURCE, with their talkgroups")
-    p.add_argument("--talkgroups", type=int, nargs="+", metavar="N", help="talkgroups of SOURCE (needs --into)")
+    p = editing("copy-from", "copy objects from a second image file or an ARC500 .gr5 file", _copy_from)
+    p.add_argument("source", help="the file to copy from (never modified)")
+    p.add_argument("--channels", nargs="+", metavar="N", help="channels of SOURCE, or all")
+    p.add_argument("--systems", nargs="+", metavar="N", help="trunking systems of SOURCE with their talkgroups, or all")
+    p.add_argument("--talkgroups", nargs="+", metavar="N", help="talkgroups of SOURCE (needs --into), or all")
+    p.add_argument("--searches", nargs="+", metavar="N", help="limit and service searches of SOURCE, or all")
+    p.add_argument("--sweepers", nargs="+", metavar="N", help="sweepers of SOURCE, or all")
     p.add_argument("--into", type=int, metavar="SYSTEM", help="the system of FILE that gets the --talkgroups")
     p = editing("clear-hits", "reset hit counts to 0", _clear_hits)
     p.add_argument("objects", type=int, nargs="*")

@@ -44,7 +44,9 @@ never reloads on its own to update ([details](docs/web-app.md#installing-and-off
 
 OpenPSR opens both a plain 65,408-byte memory image and a **PSREdit500 `.bin`**
 (the raw wire stream, 67,452 bytes), and can save either, so files move between
-the two programs without loss.
+the two programs without loss. It can also copy channels, systems and searches
+from an **ARC500 `.gr5`** file into an open image
+([what that carries](docs/web-app.md#arc500-gr5-files)).
 
 ## Compatibility
 
