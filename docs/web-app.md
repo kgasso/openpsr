@@ -233,7 +233,8 @@ A line the app cannot read is left out, and the dialog lists it. The details are
 [the format notes](radios/psr500/gr5.md). This was made from files saved by
 ARC500 2.07 (Basic); other versions have not been seen. Objects copied from a
 made-up `.gr5` with the command line tool were written to a scanner and read back
-identical (2026-12-07).
+identical, and the owner reported that the scanner showed what was expected
+(2026-12-07).
 
 ### Order, and scan lists as a whole
 
