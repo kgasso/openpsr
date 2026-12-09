@@ -136,8 +136,9 @@ A downloaded folder is an ordinary image file (`--psredit` for the other format)
 `--all DIRECTORY` does it for every folder that holds something, in one session,
 naming each file `vscanner_NN_name.bin`; it creates the directory if needed, never
 replaces a file unless you pass `--force` (it says which it skipped and exits with
-1), and only reads from the scanner. It has been tried with a simulated scanner
-only, not yet on a real one.
+1), and only reads from the scanner. On 2026-12-09 it was run on a scanner
+(model not stated): the four folders that held something were saved in about 24
+seconds, and a single `vs-download` of one of them was byte-identical.
 `vs-upload` names the folder after line 4 of the welcome text unless you give
 `--name`. Before replacing or erasing a folder that holds something, both
 commands save it as an image file in `./backups` (`--backup-dir`) and then ask

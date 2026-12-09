@@ -354,7 +354,9 @@ function SaveAllDialog(props: { withLink: WithLink; onClose: () => void }) {
               Choose…
             </Button>
           </div>
-          <span class="hint">A new directory named openpsr-folders-… is made inside it, so nothing already there is replaced.</span>
+          <span class="hint">
+            The browser does not let a page use Downloads, Documents, Desktop or your user folder themselves: choose or create a directory inside one (the picker has a New folder button). A new directory named openpsr-folders-… is made inside it, so nothing already there is replaced.
+          </span>
         </div>
       ) : (
         <div class="banner warn" role="note">

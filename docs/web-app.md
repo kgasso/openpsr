@@ -280,8 +280,7 @@ list come after the numbered lists. Choose the kinds of object to include and
 check the page in the preview, then press **Print…**: your browser's print
 dialog opens, where you can also save a PDF. Hit counts are not on the sheet.
 It reads the image as it is open now, including edits not yet written. This is
-new in 0.4.0 (the page is checked; printing from the browser's dialog has not
-been tried on paper yet).
+new in 0.4.0; the owner reported on 2026-12-09 that it works.
 
 ## Writing to the scanner
 
@@ -361,14 +360,16 @@ is changed and the tab asks you to read the list again.
 
 **Save all folders…** (beside **Read folder list**) saves every folder that holds
 something as its own image file, in one go. Choose a directory (Chrome and
-Edge let you); a new directory named `openpsr-folders-` and the time is made inside
+Edge let you, but not Downloads, Documents, Desktop or your user folder
+themselves: choose or create a directory inside one, with the picker's New folder
+button); a new directory named `openpsr-folders-` and the time is made inside
 it, so nothing already there is replaced, and each folder is saved as
 `vscanner_NN_name.bin`. A browser that cannot save into a directory keeps the copies
 in **Recent downloads** instead. It reads only: the scanner and its folders are not
 changed. Reading takes about 6 seconds per folder that holds something, and
 **Stop after this folder** ends it early, keeping what was already saved. This is
-new in 0.4.0 and has been tried with a simulated scanner only, not yet on a
-real one.
+new in 0.4.0; the owner reported on 2026-12-09 that it works on a scanner (model
+not stated).
 
 A folder does not hold the unused space of a memory image, so an image read from
 a folder has `FF` there.
