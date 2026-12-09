@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import textwrap
 import time
@@ -311,7 +312,65 @@ def cmd_vs_list(a) -> int:
     return 0
 
 
+def _folder_file_name(folder: int, name: str) -> str:
+    """Same as the web app's file name for a saved folder."""
+    return f"vscanner_{folder:02d}_{re.sub(r'[^A-Za-z0-9_.-]+', '_', name) or 'folder'}.bin"
+
+
+def _download_all_folders(a) -> int:
+    """Save every folder that holds something as its own file in one directory. Reads only."""
+    if a.folder is not None or a.out:
+        print("--all takes a directory and no folder number or --out.")
+        return 1
+    target = Path(a.all_dir)
+    s = _open(a)
+    saved: List[str] = []
+    problems: List[str] = []
+
+    def keep(n: int, content: Optional[bytes]) -> None:
+        print()
+        if content is None:
+            print(f"  folder {n:02d}: empty")
+            return
+        try:
+            name, image = vscanner.image_from_folder(content)
+        except ImageError as e:
+            problems.append(f"folder {n:02d} was read but is not understood: {e}")
+            print(f"  folder {n:02d}: {problems[-1]}")
+            return
+        path = target / _folder_file_name(n, name)
+        if path.exists() and not a.force:
+            problems.append(f"{path} already exists; folder {n:02d} was not saved (pass --force to overwrite)")
+            print(f"  {problems[-1]}")
+            return
+        target.mkdir(parents=True, exist_ok=True)
+        if a.stream:
+            Image(image).save_stream(path)
+        else:
+            path.write_bytes(image)
+        saved.append(str(path))
+        print(f"  folder {n:02d} ({name}) -> {path}")
+
+    try:
+        with vscanner.session(s):
+            vscanner.read_all_folders(s, on_folder=keep, progress=_progress("bytes"),
+                                      on_start=lambda n: print(f"\rreading folder {n:02d}…", end="", flush=True))
+    except (TransportError, OSError) as e:
+        print(f"\nDownload failed: {e}")
+        print(f"{len(saved)} folder(s) were saved before that.")
+        return 1
+    finally:
+        s.close()
+    print(f"\nSaved {len(saved)} folder(s) to {target}.")
+    return 1 if problems else 0
+
+
 def cmd_vs_download(a) -> int:
+    if a.all_dir:
+        return _download_all_folders(a)
+    if a.folder is None:
+        print("Give a folder number, or --all DIRECTORY to save every folder.")
+        return 1
     out = Path(a.out or f"openpsr_folder{a.folder:02d}_{_stamp()}.bin")
     if out.exists() and not a.force:
         print(f"{out} already exists; choose another --out or pass --force.")
@@ -705,10 +764,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     folder_help = f"V-Scanner folder, 0..{vscanner.FOLDER_COUNT - 1}"
     hw("vs-list", cmd_vs_list, "show the names of the V-Scanner folders")
-    p = hw("vs-download", cmd_vs_download, "save a V-Scanner folder as an image file")
-    p.add_argument("folder", type=_folder_number, help=folder_help)
+    p = hw("vs-download", cmd_vs_download, "save a V-Scanner folder (or all of them) as image files")
+    p.add_argument("folder", type=_folder_number, nargs="?", help=folder_help)
     p.add_argument("-o", "--out", help="output file (default openpsr_folder<NN>_<timestamp>.bin)")
-    p.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+    p.add_argument("--all", dest="all_dir", metavar="DIR",
+                   help="instead of one folder, save every folder that holds something as "
+                        "vscanner_<NN>_<name>.bin in DIR (reads only)")
+    p.add_argument("--force", action="store_true", help="overwrite an existing --out file or, with --all, existing files")
     p.add_argument("--psredit", dest="stream", action="store_true",
                    help="write a PSREdit500-compatible .bin instead of a plain image")
     p = hw("vs-upload", cmd_vs_upload, "back up, write an image to a V-Scanner folder, then read back")

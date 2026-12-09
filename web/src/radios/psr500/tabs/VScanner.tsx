@@ -2,9 +2,9 @@
 import { type SerialLink, type WebSerialLike, type WebSerialPortLike, openWebSerial } from "@openpsr/core";
 import {
   FOLDER_COUNT, FOLDER_NAME_LENGTH, FOLDER_WRITER_BYTE, type FolderHeader, type FolderResult,
-  imageFromFolder, inFolderMode, listFolders, readFolder, safeEraseFolder, safeWriteFolder,
+  imageFromFolder, inFolderMode, listFolders, readAllFolders, readFolder, safeEraseFolder, safeWriteFolder,
 } from "@openpsr/core/psr500";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { loadSession, saveImage } from "../../../shell/backups";
 import { radio } from "../../../shell/lib/radio";
 import { mayReplaceImage } from "../../../shell/lib/session";
@@ -12,7 +12,10 @@ import { type Transfer, beginTransfer } from "../../../shell/lib/transfer";
 import { store, useStoreVersion } from "../../../shell/lib/useStore";
 import { downloadFile, writeBlockers } from "../../../shell/lib/write";
 import { Button, Modal, toast } from "../../../shell/ui/kit";
-import { defaultFolderName, folderFileName, folderLabel, folderNameError, keepFolderBackup, stillAsListed } from "../lib/folders";
+import {
+  type DirectoryHandleLike, type FolderSink, defaultFolderName, directorySink, folderFileName, folderLabel, folderNameError,
+  keepFolderBackup, saveFolderTo, stillAsListed,
+} from "../lib/folders";
 import { pad2 } from "../lib/format";
 
 const BACKUP_PREF = "openpsr-folder-backup";
@@ -51,6 +54,7 @@ export function VScanner(props: { onOpened: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
   // `listed` is kept with the dialog, so that it stays open to explain itself if the list is dropped
   const [dialog, setDialog] = useState<{ action: "write" | "erase"; folder: number; listed: FolderHeader | null } | null>(null);
+  const [saveAll, setSaveAll] = useState(false);
 
   const withLink: WithLink = async (work) => {
     // The port picker has to follow the click directly, so nothing is awaited before it.
@@ -154,6 +158,9 @@ export function VScanner(props: { onOpened: () => void }) {
         <Button variant="primary" onClick={readList} disabled={!serial || !idle}>
           {headers ? "Read the list again" : "Read folder list"}
         </Button>
+        <Button onClick={() => setSaveAll(true)} disabled={!serial || !idle}>
+          Save all folders…
+        </Button>
         {!store.loaded ? <span class="muted small">Open or read an image to write one to a folder.</span> : null}
       </div>
       {busy ? (
@@ -209,6 +216,7 @@ export function VScanner(props: { onOpened: () => void }) {
           </table>
         </div>
       ) : null}
+      {saveAll ? <SaveAllDialog withLink={withLink} onClose={() => setSaveAll(false)} /> : null}
       {dialog ? (
         <FolderDialog
           action={dialog.action}
@@ -224,6 +232,153 @@ export function VScanner(props: { onOpened: () => void }) {
 }
 
 type Line = { text: string; kind: "" | "ok" | "err" };
+
+type DirectoryPicker = (options: { mode: "readwrite" }) => Promise<DirectoryHandleLike>;
+
+/**
+ * Read every folder that holds something and keep each as its own file. Reads only. The files go
+ * into a new directory inside one the user chooses (Chrome and Edge allow that); a browser that
+ * cannot keeps the copies in the browser instead (Recent downloads).
+ */
+function SaveAllDialog(props: { withLink: WithLink; onClose: () => void }) {
+  const picker = (window as unknown as { showDirectoryPicker?: DirectoryPicker }).showDirectoryPicker;
+  const [parent, setParent] = useState<DirectoryHandleLike | null>(null);
+  const [folder, setFolder] = useState<number | null>(null);
+  const [reached, setReached] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [lines, setLines] = useState<Line[]>([]);
+  const stop = useRef(false);
+
+  const log = (text: string, kind: Line["kind"] = "") => setLines((l) => [...l, { text: `${new Date().toLocaleTimeString()}  ${text}`, kind }]);
+
+  async function choose() {
+    try {
+      setParent(await picker!({ mode: "readwrite" }));
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") log(message(e), "err");
+    }
+  }
+
+  async function start() {
+    setRunning(true);
+    setFinished(false);
+    setStopping(false);
+    setReached(0);
+    setLines([]);
+    stop.current = false;
+    let saved = 0;
+    let empty = 0;
+    let where = "";
+    try {
+      // the port picker has to follow the click directly, so the directory is made inside the work
+      const done = await props.withLink(async (link, t) => {
+        let sink: FolderSink;
+        if (parent) {
+          const made = await directorySink(parent);
+          sink = made.sink;
+          where = `${parent.name} / ${made.name}`;
+        } else {
+          sink = { save: (_file, image, label) => saveImage(label, image, { radio: radio.id }) };
+          where = "this browser (Recent downloads)";
+        }
+        const io = { timing: t.timing };
+        return inFolderMode(link, io, () =>
+          readAllFolders(link, {
+            ...io,
+            stop: () => stop.current,
+            onStart: setFolder,
+            onFolder: async (n, content) => {
+              const result = await saveFolderTo(sink, n, content);
+              setReached(n + 1);
+              if (result.status === "saved") {
+                saved++;
+                log(`Folder ${pad2(n)} ${result.name} saved as ${result.fileName}`, "ok");
+              } else if (result.status === "empty") {
+                empty++;
+              } else {
+                log(`Folder ${pad2(n)} was read but is not understood (${result.message}), so it was not saved.`, "err");
+              }
+            },
+          }),
+        );
+      });
+      const stoppedEarly = done.length < FOLDER_COUNT;
+      log(
+        `${stoppedEarly ? (done.length ? `Stopped after folder ${pad2(done.length - 1)}. ` : "Stopped before any folder was read. ") : ""}Saved ${saved} folder${saved === 1 ? "" : "s"} to ${where}. ${empty} empty folder${empty === 1 ? " was" : "s were"} skipped.`,
+        saved || !stoppedEarly ? "ok" : "",
+      );
+    } catch (e) {
+      log(`${message(e)} ${saved} folder${saved === 1 ? " was" : "s were"} saved before that.`, "err");
+    } finally {
+      setRunning(false);
+      setFolder(null);
+      setFinished(true);
+    }
+  }
+
+  return (
+    <Modal
+      title="Save all folders"
+      size="narrow"
+      onClose={() => !running && props.onClose()}
+      footer={
+        <>
+          {running ? (
+            <Button onClick={() => ((stop.current = true), setStopping(true))} disabled={stopping}>
+              {stopping ? "Stopping after this folder…" : "Stop after this folder"}
+            </Button>
+          ) : (
+            <>
+              <Button onClick={props.onClose}>{finished ? "Close" : "Cancel"}</Button>
+              <Button variant="primary" onClick={start} disabled={picker !== undefined && !parent}>
+                {finished ? "Save again" : "Save all folders"}
+              </Button>
+            </>
+          )}
+        </>
+      }
+    >
+      <p>
+        This reads every folder that holds something and saves each as its own image file. Reading takes about 6 seconds per folder in use. The scanner&apos;s memory and its folders are not changed.
+      </p>
+      {picker ? (
+        <div class="field">
+          <label for="save-all-where">Save in</label>
+          <div style="display:flex;gap:0.5rem;align-items:center">
+            <span id="save-all-where" class={parent ? "" : "muted"}>
+              {parent ? parent.name : "No directory chosen"}
+            </span>
+            <Button small onClick={choose} disabled={running}>
+              Choose…
+            </Button>
+          </div>
+          <span class="hint">A new directory named openpsr-folders-… is made inside it, so nothing already there is replaced.</span>
+        </div>
+      ) : (
+        <div class="banner warn" role="note">
+          This browser cannot save into a directory, so the copies are kept in the browser instead. Open them later from Recent downloads.
+        </div>
+      )}
+      {running ? (
+        <div aria-live="polite">
+          <p>{folder === null ? "Connecting to the scanner…" : `Reading folder ${pad2(folder)} (${reached} of ${FOLDER_COUNT} checked)…`}</p>
+          <progress max={FOLDER_COUNT} value={reached} aria-label="Progress" />
+        </div>
+      ) : null}
+      {lines.length ? (
+        <pre class="log" aria-live="polite">
+          {lines.map((l, i) => (
+            <span key={i} class={l.kind}>
+              {l.text + "\n"}
+            </span>
+          ))}
+        </pre>
+      ) : null}
+    </Modal>
+  );
+}
 
 const PHASE_TEXT = {
   connecting: "Connecting to the scanner…",

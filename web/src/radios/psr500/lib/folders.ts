@@ -27,6 +27,67 @@ export const folderLabel = (folder: number, name: string, when = new Date()) =>
 export const folderFileName = (folder: number, name: string) =>
   `vscanner_${pad2(folder)}_${name.replace(/[^\w.-]+/g, "_") || "folder"}.bin`;
 
+/** Where "Save all folders" puts files: a directory the user chose, or the browser's own copies. */
+export interface FolderSink {
+  save(fileName: string, image: Uint8Array, label: string): Promise<void>;
+}
+
+export type SavedFolder =
+  | { status: "empty" }
+  | { status: "saved"; name: string; fileName: string }
+  | { status: "unreadable"; message: string };
+
+/**
+ * Keep one folder's content from "Save all folders". An empty folder is skipped; a folder that
+ * was read but cannot be turned into an image is reported, not saved. A sink that throws (disk
+ * full, permission taken away) is not caught here: that ends the whole run.
+ */
+export async function saveFolderTo(sink: FolderSink, folder: number, content: Uint8Array | null, when = new Date()): Promise<SavedFolder> {
+  if (!content) return { status: "empty" };
+  let parsed: { name: string; image: Uint8Array };
+  try {
+    parsed = imageFromFolder(content);
+  } catch (e) {
+    return { status: "unreadable", message: (e as Error).message };
+  }
+  const fileName = folderFileName(folder, parsed.name);
+  await sink.save(fileName, parsed.image, folderLabel(folder, parsed.name, when));
+  return { status: "saved", name: parsed.name, fileName };
+}
+
+/** The new folder inside the chosen one that holds a run's files, so that nothing is overwritten. */
+export const saveAllDirectoryName = (when = new Date()) => `openpsr-folders-${stamp(when)}`;
+
+/** The smallest part of the browser's directory handle that is used (not in TypeScript's DOM types). */
+export interface DirectoryHandleLike {
+  readonly name: string;
+  getDirectoryHandle(name: string, options: { create: boolean }): Promise<DirectoryHandleLike>;
+  getFileHandle(
+    name: string,
+    options: { create: boolean },
+  ): Promise<{ createWritable(): Promise<{ write(data: Uint8Array): Promise<void>; close(): Promise<void> }> }>;
+}
+
+/** A sink that writes files into a new directory inside `parent`; returns the new directory's name too. */
+export async function directorySink(parent: DirectoryHandleLike, when = new Date()): Promise<{ sink: FolderSink; name: string }> {
+  const name = saveAllDirectoryName(when);
+  const dir = await parent.getDirectoryHandle(name, { create: true });
+  return {
+    name,
+    sink: {
+      async save(fileName, image) {
+        const file = await dir.getFileHandle(fileName, { create: true });
+        const out = await file.createWritable();
+        try {
+          await out.write(image);
+        } finally {
+          await out.close();
+        }
+      },
+    },
+  };
+}
+
 /** True when the folder still holds what the list on screen says it does. */
 export const stillAsListed = (listed: FolderHeader | null, now: string | null) => (listed?.name ?? null) === now;
 

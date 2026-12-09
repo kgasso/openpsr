@@ -282,6 +282,35 @@ export async function readFolder(link: SerialLink, folder: number, io: FolderIo 
   return readFolderRange(link, folder, 0, FOLDER_SIZE, io);
 }
 
+export interface ReadAllIo extends FolderIo {
+  /** called as each folder is reached, before it is read */
+  onStart?: (folder: number) => void;
+  /**
+   * Called with each folder's content (null if empty) as soon as it is read, so the caller can keep
+   * it at once. If this throws, the reading stops and the error goes to the caller.
+   */
+  onFolder?: (folder: number, content: Uint8Array | null) => void | Promise<void>;
+  /** asked before each folder; true ends the run there (the folders read so far stay with the caller) */
+  stop?: () => boolean;
+}
+
+/**
+ * Read every folder in turn in one folder-mode session (in folder mode). Reads only. Returns the
+ * content of each folder reached, null where empty; the list is shorter than FOLDER_COUNT if `stop`
+ * ended the run.
+ */
+export async function readAllFolders(link: SerialLink, io: ReadAllIo = {}): Promise<Array<Uint8Array | null>> {
+  const out: Array<Uint8Array | null> = [];
+  for (let n = 0; n < FOLDER_COUNT; n++) {
+    if (io.stop?.()) break;
+    io.onStart?.(n);
+    const content = await readFolder(link, n, { timing: io.timing, onProgress: io.onProgress });
+    out.push(content);
+    await io.onFolder?.(n, content);
+  }
+  return out;
+}
+
 /** Send a folder (in folder mode). Does NOT back up or verify: use `safeWriteFolder`. */
 export async function writeFolder(
   link: SerialLink,

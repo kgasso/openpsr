@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { FOLDER_SIZE, IMAGE_SIZE, folderFromImage, imageFromFolder } from "@openpsr/core/psr500";
 import { describe, expect, it } from "vitest";
-import { defaultFolderName, folderFileName, folderLabel, folderNameError, keepFolderBackup, stillAsListed } from "../src/radios/psr500/lib/folders";
+import {
+  type DirectoryHandleLike, type FolderSink, defaultFolderName, directorySink, folderFileName, folderLabel, folderNameError,
+  keepFolderBackup, saveFolderTo, stillAsListed,
+} from "../src/radios/psr500/lib/folders";
 
 /** A blank made-up image with the given fourth welcome line (0x0A + 3 x 16). */
 function image(line4: string): Uint8Array {
@@ -71,6 +74,51 @@ describe("V-Scanner tab helpers", () => {
     await expect(keepFolderBackup(content, 5, full.sinks, WHEN)).rejects.toThrow(/nothing was changed/);
     const damaged = new Uint8Array(FOLDER_SIZE);
     await expect(keepFolderBackup(damaged, 5, sinks().sinks, WHEN)).rejects.toThrow(/nothing was changed/);
+  });
+
+  it("saves each folder as its own file, skips empty ones and reports one it cannot read", async () => {
+    const files: Array<[string, Uint8Array, string]> = [];
+    const sink: FolderSink = { save: async (name, bytes, label) => void files.push([name, bytes, label]) };
+    const content = folderFromImage(image("SET"), "Home base/2");
+    expect(await saveFolderTo(sink, 4, content, WHEN)).toEqual({ status: "saved", name: "Home base/2", fileName: "vscanner_04_Home_base_2.bin" });
+    expect(files[0]![1]).toEqual(imageFromFolder(content).image);
+    expect(files[0]![2]).toBe("folder 04 Home base/2 2026-01-02-03-04-05");
+    expect(await saveFolderTo(sink, 5, null)).toEqual({ status: "empty" });
+    const bad = await saveFolderTo(sink, 6, new Uint8Array(FOLDER_SIZE));
+    expect(bad.status).toBe("unreadable");
+    expect(files).toHaveLength(1);
+  });
+
+  it("lets a failing sink end the run instead of hiding it", async () => {
+    const sink: FolderSink = { save: async () => Promise.reject(new Error("disk full")) };
+    await expect(saveFolderTo(sink, 1, folderFromImage(image("SET"), "A"))).rejects.toThrow("disk full");
+  });
+
+  it("writes into a new directory named for the time, never over an old one", async () => {
+    const created: string[] = [];
+    const written: Array<[string, Uint8Array]> = [];
+    let closed = 0;
+    const parent: DirectoryHandleLike = {
+      name: "Backups",
+      getDirectoryHandle: async (name, options) => {
+        expect(options).toEqual({ create: true });
+        created.push(name);
+        return {
+          name,
+          getDirectoryHandle: async () => Promise.reject(new Error("unused")),
+          getFileHandle: async (file) => ({
+            createWritable: async () => ({ write: async (data: Uint8Array) => void written.push([file, data]), close: async () => void closed++ }),
+          }),
+        };
+      },
+      getFileHandle: async () => Promise.reject(new Error("unused")),
+    };
+    const { sink, name } = await directorySink(parent, WHEN);
+    expect(name).toBe("openpsr-folders-2026-01-02-03-04-05");
+    expect(created).toEqual([name]);
+    await sink.save("vscanner_00_A.bin", Uint8Array.of(1, 2, 3), "label");
+    expect(written).toEqual([["vscanner_00_A.bin", Uint8Array.of(1, 2, 3)]]);
+    expect(closed).toBe(1);
   });
 
   it("still keeps the browser copy when the file download is blocked", async () => {
