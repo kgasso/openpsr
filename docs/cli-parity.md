@@ -1,7 +1,7 @@
 # Command line and web app: what differs
 
 How the `openpsr` command line tool and the [web app](web-app.md) differ. Checked
-against the code on 2026-12-07. Update this file when either tool gains a
+against the code on 2026-12-09. Update this file when either tool gains a
 feature.
 
 The command line can now show everything the web app edits, and change all of it:
@@ -47,6 +47,7 @@ package.
 |---|---|---|
 | All scannable objects in one list, by scan list | Scanlist mapping tab | no: `list`, `trunking` and `search` by kind |
 | Search by name, frequency range, ID range, lockout | yes | no |
+| A printable page of what is on each scan list | Print sheet… (print or save a PDF from the browser) | no: the browser does the printing |
 | Change lists and alerts on many objects at once | yes | edit the CSV or JSON |
 
 ## Writing and safety
@@ -65,6 +66,7 @@ package.
 | Behavior | Web app | Command line |
 |---|---|---|
 | List folder names, save one as an image file, write an image to one, erase one | V-Scanner tab | `vs-list`, `vs-download`, `vs-upload`, `vs-erase` |
+| Save every folder that holds something as its own file | Save all folders… (into a new directory, or Recent downloads) | `vs-download --all DIR` |
 | Open a folder straight into the editor | yes | download it, then use the file |
 | Backup before replacing or erasing | on by default, can be turned off | always |
 | Read back after writing | on by default, can be turned off | on unless `--no-verify` |

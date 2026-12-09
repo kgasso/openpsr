@@ -50,6 +50,7 @@ those that change anything write a **new** file: the input is never modified.
 | `openpsr upload COM3 new.bin` | Backs up, writes a file to the scanner, reads back and compares |
 | `openpsr vs-list COM3` | Names of the [V-Scanner folders](#v-scanner-folders) |
 | `openpsr vs-download COM3 5 -o five.bin` | Saves folder 05 as an image file |
+| `openpsr vs-download COM3 --all folders` | Saves every folder that holds something as a file in the `folders` directory |
 | `openpsr vs-upload COM3 5 new.bin` | Backs up folder 05, writes a file to it, reads back |
 | `openpsr vs-erase COM3 5` | Backs up folder 05, then empties it |
 | `openpsr list mine.bin` | Lists the conventional channels |
@@ -120,6 +121,10 @@ openpsr vs-download COM3 5 -o five.bin
 ```
 
 ```powershell
+openpsr vs-download COM3 --all folders
+```
+
+```powershell
 openpsr vs-upload COM3 5 new.bin --name "Road trip"
 ```
 
@@ -128,6 +133,11 @@ openpsr vs-erase COM3 5
 ```
 
 A downloaded folder is an ordinary image file (`--psredit` for the other format).
+`--all DIRECTORY` does it for every folder that holds something, in one session,
+naming each file `vscanner_NN_name.bin`; it creates the directory if needed, never
+replaces a file unless you pass `--force` (it says which it skipped and exits with
+1), and only reads from the scanner. It has been tried with a simulated scanner
+only, not yet on a real one.
 `vs-upload` names the folder after line 4 of the welcome text unless you give
 `--name`. Before replacing or erasing a folder that holds something, both
 commands save it as an image file in `./backups` (`--backup-dir`) and then ask
