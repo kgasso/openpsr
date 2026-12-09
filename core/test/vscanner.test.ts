@@ -2,10 +2,10 @@
 import { describe, expect, it } from "vitest";
 import { ImageError, type SerialLink, TransportError, concat, fromHex, toHex } from "../src";
 import {
-  FOLDER_ENTER_TRIES, FOLDER_SEGMENTS, FOLDER_SIZE, IMAGE_SIZE,
+  FOLDER_COUNT, FOLDER_ENTER_TRIES, FOLDER_SEGMENTS, FOLDER_SIZE, IMAGE_SIZE,
   enterFolderMode, folderDataFrame, folderEnterFrame, folderEraseFrame, folderFromImage, folderHeaderCheck,
   folderLeaveFrame, folderLetter, folderReadFrame, folderWriteFrame, imageFromFolder, inFolderMode,
-  listFolders, parseFolderHeader, readFolder, safeEraseFolder, safeWriteFolder,
+  listFolders, parseFolderHeader, readAllFolders, readFolder, safeEraseFolder, safeWriteFolder,
 } from "../src/radios/psr500";
 import { buildImage, fastTiming, loadVectors, rawRecord } from "./helpers";
 
@@ -175,6 +175,40 @@ describe("V-Scanner over the serial link", () => {
     expect(s.inMode).toBe(false);
     expect(toHex(s.log.at(-1)!)).toBe(toHex(folderLeaveFrame()));
     expect(s.log.some((d) => d[1] === 0x50)).toBe(false);
+  });
+
+  it("reads every folder in one session, handing each over as it is read", async () => {
+    const s = new FakeVScanner({ 3: folder("THIRD"), 20: folder("LAST") });
+    const opts = io();
+    const seen: Array<[number, boolean]> = [];
+    const started: number[] = [];
+    const out = await inFolderMode(s, opts, () =>
+      readAllFolders(s, { ...opts, onStart: (n) => started.push(n), onFolder: (n, c) => void seen.push([n, c !== null]) }),
+    );
+    expect(out).toHaveLength(FOLDER_COUNT);
+    expect(started).toEqual(Array.from({ length: FOLDER_COUNT }, (_, n) => n));
+    expect(seen.filter(([, full]) => full).map(([n]) => n)).toEqual([3, 20]);
+    expect(toHex(out[3]!)).toBe(toHex(s.folders.get(3)!));
+    expect(out[0]).toBeNull();
+    expect(s.log.filter((d) => toHex(d) === toHex(folderEnterFrame()))).toHaveLength(1);
+    expect(s.log.some((d) => d[1] === 0x50 || d[1] === 0x57 || d[1] === 0x45)).toBe(false); // reads only
+  });
+
+  it("stops between folders when asked and keeps what was read; a failing keeper ends the run", async () => {
+    const s = new FakeVScanner({ 1: folder("ONE"), 5: folder("FIVE") });
+    const opts = io();
+    const kept = new Map<number, Uint8Array | null>();
+    const out = await inFolderMode(s, opts, () =>
+      readAllFolders(s, { ...opts, onFolder: (n, c) => void kept.set(n, c), stop: () => kept.size >= 3 }),
+    );
+    expect(out).toHaveLength(3);
+    expect(toHex(kept.get(1)!)).toBe(toHex(s.folders.get(1)!));
+    expect(kept.has(5)).toBe(false);
+    const t = new FakeVScanner({ 0: folder("ZERO") });
+    await expect(
+      inFolderMode(t, opts, () => readAllFolders(t, { ...opts, onFolder: () => Promise.reject(new Error("disk full")) })),
+    ).rejects.toThrow("disk full");
+    expect(t.inMode).toBe(false);
   });
 
   it("keeps trying while the scanner is not yet answering", async () => {

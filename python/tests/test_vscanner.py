@@ -195,6 +195,39 @@ def test_listing_and_reading():
     assert not any(d[1:2] == b"P" for d in s.log)    # main memory is never asked for
 
 
+def test_reading_all_folders_in_one_session():
+    s = FakeVScanner({3: folder("THIRD"), 20: folder("LAST")})
+    seen, started = [], []
+    with v.session(s):
+        out = v.read_all_folders(s, on_folder=lambda n, c: seen.append((n, c)), on_start=started.append)
+    assert len(out) == v.FOLDER_COUNT and started == list(range(v.FOLDER_COUNT))
+    assert [n for n, c in seen if c is not None] == [3, 20]
+    assert out[3] == s.folders[3] and out[20] == s.folders[20] and out[0] is None
+    assert sum(1 for d in s.log if d == v.enter_frame()) == 1  # one session, not one per folder
+    assert not any(d[1:2] == b"P" for d in s.log)  # reads only, main memory untouched
+    assert not any(d[1:2] == b"W" or d[1:2] == b"E" for d in s.log)
+
+
+def test_reading_all_folders_can_be_stopped_and_keeps_what_was_read():
+    s = FakeVScanner({1: folder("ONE"), 5: folder("FIVE")})
+    kept = {}
+    with v.session(s):
+        out = v.read_all_folders(s, on_folder=lambda n, c: kept.__setitem__(n, c),
+                                 stop=lambda: len(kept) >= 3)
+    assert len(out) == 3 and kept[1] == s.folders[1] and 5 not in kept
+
+
+def test_a_failing_keeper_ends_the_run():
+    s = FakeVScanner({0: folder("ZERO"), 1: folder("ONE")})
+
+    def keep(n, content):
+        raise OSError("disk full")
+    with pytest.raises(OSError):
+        with v.session(s):
+            v.read_all_folders(s, on_folder=keep)
+    assert not s.in_mode  # still left folder mode
+
+
 def test_entering_is_retried():
     s = FakeVScanner()
     s.miss_enters = 6  # about what a real one needs just after leaving folder mode
@@ -318,6 +351,27 @@ def test_cli_downloads_a_folder_as_an_image(plugged, tmp_path, capsys):
     assert cli.main(["vs-download", "COM9", "20", "-o", str(out)]) == 1  # will not overwrite
     assert cli.main(["vs-download", "COM9", "3", "-o", str(tmp_path / "none.bin")]) == 1
     assert "empty" in capsys.readouterr().out and not (tmp_path / "none.bin").exists()
+
+
+def test_cli_downloads_all_folders_into_a_directory(plugged, tmp_path, capsys):
+    plugged.folders[2] = folder("HOME BASE/1")
+    target = tmp_path / "all"
+    assert cli.main(["vs-download", "COM9", "--all", str(target)]) == 0
+    assert sorted(p.name for p in target.iterdir()) == ["vscanner_02_HOME_BASE_1.bin", "vscanner_20_PANEL_SAVE.bin"]
+    assert (target / "vscanner_20_PANEL_SAVE.bin").read_bytes() == v.image_from_folder(plugged.folders[20])[1]
+    assert "Saved 2 folder(s)" in capsys.readouterr().out
+    assert sum(1 for d in plugged.log if d == v.enter_frame()) == 1
+    # a second run does not overwrite, says so and fails; --force replaces
+    assert cli.main(["vs-download", "COM9", "--all", str(target)]) == 1
+    assert "already exists" in capsys.readouterr().out
+    assert cli.main(["vs-download", "COM9", "--all", str(target), "--force"]) == 0
+
+
+def test_cli_download_all_needs_a_directory_alone_and_a_folder_otherwise(plugged, tmp_path, capsys):
+    assert cli.main(["vs-download", "COM9", "5", "--all", str(tmp_path)]) == 1
+    assert cli.main(["vs-download", "COM9"]) == 1
+    assert "--all" in capsys.readouterr().out
+    assert not any(d == v.enter_frame() for d in plugged.log)  # refused before touching the scanner
 
 
 def test_cli_upload_asks_backs_up_and_verifies(plugged, image_path, tmp_path, monkeypatch, capsys):

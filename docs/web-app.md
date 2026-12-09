@@ -73,7 +73,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files or copied from another file. |
 | Search | Limit and service searches, which can also be copied from another file, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers, or copy them from another file. |
-| Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once. |
+| Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once, and a printable sheet of the lists. |
 | Problems | Checks on the current image. Errors stop a write; warnings and notes do not. |
 | V-Scanner | The scanner's saved copies of memory ([V-Scanner folders](#v-scanner-folders)). Needs an image only to write one. |
 | Remote | The scanner's screen and keys over the cable ([remote control](#remote-control)). Needs no image. |
@@ -268,6 +268,20 @@ The scanner counts how often each object has been active, if the option is on.
 **Clear** in an object's editor, or **Clear hit counts** in the Scanlist mapping,
 sets them back to zero. Like every edit, it reaches the scanner when you write.
 
+### Printing the scan lists
+
+**Print sheet…** on the Scanlist mapping tab makes a page of what is on each scan
+list, to keep with the scanner: a heading for each list (its number, name, and
+"off" if the scanner has it switched off), then its channels, talkgroups,
+searches and sweepers in scanning order, with frequency or ID, name and
+a few details. Locked-out objects are struck through. Lists with nothing on them
+are left out unless you ask for them, and Favorites, Skywarn and objects on no
+list come after the numbered lists. Choose the kinds of object to include and
+check the page in the preview, then press **Print…**: your browser's print
+dialog opens, where you can also save a PDF. Hit counts are not on the sheet.
+It reads the image as it is open now, including edits not yet written. This is
+new in 0.4.0; the owner reported on 2026-12-09 that it works.
+
 ## Writing to the scanner
 
 Writing replaces **everything** programmed in the scanner with the image in the
@@ -343,6 +357,19 @@ a downloaded file), and a written folder is read back and compared. Both can be
 turned off in the dialog, and the choice is remembered. If a folder no longer holds
 what the list showed (for example, you saved to it on the scanner since), nothing
 is changed and the tab asks you to read the list again.
+
+**Save all folders…** (beside **Read folder list**) saves every folder that holds
+something as its own image file, in one go. Choose a directory (Chrome and
+Edge let you, but not Downloads, Documents, Desktop or your user folder
+themselves: choose or create a directory inside one, with the picker's New folder
+button); a new directory named `openpsr-folders-` and the time is made inside
+it, so nothing already there is replaced, and each folder is saved as
+`vscanner_NN_name.bin`. A browser that cannot save into a directory keeps the copies
+in **Recent downloads** instead. It reads only: the scanner and its folders are not
+changed. Reading takes about 6 seconds per folder that holds something, and
+**Stop after this folder** ends it early, keeping what was already saved. This is
+new in 0.4.0; the owner reported on 2026-12-09 that it works on a scanner (model
+not stated).
 
 A folder does not hold the unused space of a memory image, so an image read from
 a folder has `FF` there.

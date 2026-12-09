@@ -30,6 +30,7 @@ import {
 } from "../lib/listing";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { LedSelect } from "../ui/LedSelect";
+import { PrintSheetDialog } from "../ui/PrintSheetDialog";
 import { Button, Check, ConfirmDialog, DataTable, ListsPicker, Modal, Pill, Select, TextInput, toast } from "../../../shell/ui/kit";
 
 const SEARCH = "search";
@@ -42,7 +43,7 @@ export function Listing() {
   const [scope, setScope] = useState<Scope>("all");
   const [criteria, setCriteria] = useState<Criteria | null>(null);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
-  const [dlg, setDlg] = useState<"search" | "batch" | "delete" | "lists" | "moveto" | null>(null);
+  const [dlg, setDlg] = useState<"search" | "batch" | "delete" | "lists" | "moveto" | "print" | null>(null);
   useEffect(() => setChecked(new Set()), [scope, criteria]);
 
   const view = all.filter((r) => (scope === SEARCH ? !!criteria && matches(r, criteria) : inScope(r, scope)));
@@ -113,6 +114,9 @@ export function Listing() {
         <Button small onClick={() => setDlg("search")}>
           Search objects…
         </Button>
+        <Button small onClick={() => setDlg("print")} title="A page of what is on each scan list, to print or save as a PDF">
+          Print sheet…
+        </Button>
       </div>
       <div class="toolbar" aria-label="Object counts">
         {KINDS.map((k) => (
@@ -172,6 +176,7 @@ export function Listing() {
         ]}
       />
 
+      {dlg === "print" ? <PrintSheetDialog onClose={() => setDlg(null)} /> : null}
       {dlg === "search" ? (
         <SearchDialog
           initial={criteria ?? everything()}

@@ -255,6 +255,33 @@ def read_folder(s, folder: int, progress: Optional[Progress] = None) -> Optional
     return read_range(s, folder, 0, FOLDER_SIZE, progress)
 
 
+def read_all_folders(
+    s,
+    on_folder: Optional[Callable[[int, Optional[bytes]], None]] = None,
+    progress: Optional[Progress] = None,
+    on_start: Optional[Callable[[int], None]] = None,
+    stop: Optional[Callable[[], bool]] = None,
+) -> List[Optional[bytes]]:
+    """Read every folder in turn (inside a session). Reads only.
+
+    `on_folder(n, content)` is called as soon as each folder is read (content is None if the
+    folder is empty), so the caller can keep it at once; an exception there ends the run.
+    `stop()` is asked before each folder and ends the run there if it returns True. The result
+    holds the folders reached, so it is shorter than FOLDER_COUNT if `stop` ended the run.
+    """
+    out: List[Optional[bytes]] = []
+    for n in range(FOLDER_COUNT):
+        if stop is not None and stop():
+            break
+        if on_start is not None:
+            on_start(n)
+        content = read_folder(s, n, progress)
+        out.append(content)
+        if on_folder is not None:
+            on_folder(n, content)
+    return out
+
+
 def write_folder(s, folder: int, data: bytes, progress: Optional[Progress] = None) -> None:
     """Send a folder (inside a session). Does NOT back up or verify: use `safe_write_folder`."""
     if len(data) != FOLDER_SIZE:
