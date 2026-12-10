@@ -15,7 +15,7 @@ from .link import TransportError, open_port
 from .radios.base import describe_models, validated_notice
 from .radios.psr500.changes import describe_changes, summary_line
 from .radios.psr500.conventional import MODES, describe_lists, describe_squelch
-from .radios.psr500.csvio import CsvError, export_csv, import_csv
+from .radios.psr500.csvio import export_csv
 from .radios.psr500 import advanced as adv
 from .radios.psr500 import trunking as trunk
 from .radios.psr500 import general as gen
@@ -229,7 +229,7 @@ def cmd_upload(a) -> int:
         _print_changes(current, target)
         print(f"    {changed} bytes will change")
         print(f"Note: only the {validated_notice(RADIO.validated_on)}. Other scanners in the "
-              f"{RADIO.name} are expected to work but have not been tried.")
+              f"{RADIO.name} are supported but not yet validated.")
         return a.yes or _confirm("Write to the scanner now? [y/N] ")
 
     show = _progress("block")
@@ -267,7 +267,7 @@ def cmd_upload(a) -> int:
 
 # ---------------------------------------------------------- V-Scanner commands
 
-_FOLDER_NOTE = "Note: V-Scanner support is new and has had little testing."
+_FOLDER_NOTE = "Note: all four V-Scanner commands, and --all, have been run on a scanner."
 
 
 def _folder_number(text: str) -> int:
@@ -698,28 +698,28 @@ def cmd_export(a) -> int:
     return 0
 
 
-def cmd_import(a) -> int:
-    if Path(a.out).resolve() == Path(a.file).resolve():
-        print("Refusing to overwrite the input image; choose a different --out.")
-        return 1
-    image = _load(a.file)
-    if image is None:
-        return 1
-    original = image.tobytes()  # the image inside the file, which may be a PSREdit500 .bin
-    try:
-        with open(a.csv, newline="", encoding="utf-8-sig") as f:
-            done = import_csv(image, f)
-    except (CsvError, OSError) as e:
-        print(f"import failed, nothing written: {e}")
-        return 1
-    changed = sum(x != y for x, y in zip(original, image.data))
-    if a.stream:
-        image.save_stream(a.out)
-    else:
-        image.save(a.out)
-    print(f"{len(done.updated)} channel row(s) applied, {len(done.added)} added, {len(done.deleted)} deleted; "
-          f"{changed} byte(s) changed -> {a.out}")
-    print("Review with 'openpsr list', then 'openpsr upload' (a backup is taken first).")
+REPORT_FORM = "https://github.com/kgasso/openpsr/issues/new"
+
+
+def report_url(system: str, status: Optional[str] = None) -> str:
+    """The compatibility report form on GitHub with this tool's version and system filled in;
+    the reporter adds the scanner model and firmware and posts it."""
+    from urllib.parse import urlencode
+    fields = dict(template="compatibility-report.yml", tool="Command line (openpsr)", version=f"openpsr {__version__}",
+                  system=system)
+    if status:
+        fields["link"] = status[-1500:]
+    return f"{REPORT_FORM}?{urlencode(fields)}"
+
+
+def cmd_report(a) -> int:
+    import platform
+    system = f"{platform.system()} {platform.release()}, Python {platform.python_version()}".strip()
+    status = Path(a.status).read_text(encoding="utf-8", errors="replace") if a.status else None
+    print("Open this link to report how OpenPSR worked with your scanner. Add the model and firmware,")
+    print("check the rest, and post it (a GitHub account is needed). Nothing is sent until you do.")
+    print()
+    print(report_url(system, status))
     return 0
 
 
@@ -749,7 +749,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.formatter_class = argparse.RawDescriptionHelpFormatter
     p.epilog = ("keys:\n  " + "\n  ".join(textwrap.wrap(" ".join(remote.KEY_CODES), 72)) +
                 "\n\nKeys act like the scanner's own. Some change its programming (for example\n"
-                "L/OUT, PRI, ATT, or anything under PROG), with no backup and no read-back.")
+                "L/OUT, PRI, ATT, or anything under PROG, PGM on handhelds), with no backup and no read-back.")
     p = hw("download", cmd_download, "read the memory image from the scanner")
     p.add_argument("-o", "--out", help="output file (default openpsr_<timestamp>.bin)")
     p.add_argument("--force", action="store_true", help="overwrite an existing --out file")
@@ -800,6 +800,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("general", help="show the General Configuration settings in an image file")
     p.add_argument("file")
     p.set_defaults(func=cmd_general)
+    p = sub.add_parser("report", help="print a link to a compatibility report with this tool's details filled in")
+    p.add_argument("--status", metavar="FILE", help="a file holding what 'openpsr status' printed, to include")
+    p.set_defaults(func=cmd_report)
     p = sub.add_parser("check", help="list faults and doubtful settings in an image file")
     p.add_argument("file")
     p.set_defaults(func=cmd_check)
@@ -810,13 +813,6 @@ def build_parser() -> argparse.ArgumentParser:
     which.add_argument("--objects", type=int, nargs="+", metavar="N", help="only these channels")
     which.add_argument("--list", help="only the channels on this scan list: 1-20, fav or sky")
     p.set_defaults(func=cmd_export)
-    p = sub.add_parser("import", help="change, add and delete channels from a CSV, writing a new image")
-    p.add_argument("file", help="source image (never modified)")
-    p.add_argument("csv")
-    p.add_argument("-o", "--out", required=True, help="new image to write")
-    p.add_argument("--psredit", dest="stream", action="store_true",
-                   help="write a PSREdit500-compatible .bin (raw block stream) instead of a plain image")
-    p.set_defaults(func=cmd_import)
     commands.register(sub)
     return ap
 

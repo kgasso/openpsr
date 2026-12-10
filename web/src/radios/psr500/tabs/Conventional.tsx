@@ -18,9 +18,8 @@ import { DELAY_TENTHS, formatDelay, formatMHz, hex } from "../lib/format";
 import { channelCsvFor, duplicateMany, nameList, pickRows, pruneChecked } from "../lib/selection";
 import { change, store, useImage } from "../../../shell/lib/useStore";
 import { downloadFile } from "../../../shell/lib/write";
-import { ChannelImport } from "./ChannelImport";
 import { CopyFromFile } from "./CopyFromFile";
-import { RrChannelImport } from "./RrChannelImport";
+import { CsvImport } from "./CsvImport";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
 import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, Modal, Pill, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
@@ -35,7 +34,6 @@ export function Conventional() {
   const [dlg, setDlg] = useState<{ kind: "edit" | "add"; n?: number } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [importing, setImporting] = useState(false);
-  const [importingRr, setImportingRr] = useState(false);
   const [copying, setCopying] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   useEffect(() => setChecked((c) => pruneChecked(c, rows.map((x) => x.n))), [img]);
@@ -131,11 +129,8 @@ export function Conventional() {
             <Button small disabled={!rows.length} onClick={exportCsv} title="Save the channels (the checked ones, if any) as a CSV file">
               Export CSV
             </Button>
-            <Button small onClick={() => setImporting(true)} title="Change, add and delete channels from a CSV file">
+            <Button small onClick={() => setImporting(true)} title="Add, change and delete channels from a CSV file: an OpenPSR export, a RadioReference or CHIRP file, or any table">
               Import CSV…
-            </Button>
-            <Button small onClick={() => setImportingRr(true)} title="Add channels from a frequency file downloaded from RadioReference">
-              From RadioReference…
             </Button>
             <Button small onClick={() => setCopying(true)} title="Copy channels from another image file into this one">
               Copy from file…
@@ -154,8 +149,10 @@ export function Conventional() {
         ]}
       />
       {importing ? (
-        <ChannelImport
+        <CsvImport
+          kind="channels"
           bytes={store.bytes!}
+          listNames={lists}
           onClose={() => setImporting(false)}
           onImport={(image, summary) => {
             const err = change("Import channels", (i) => i.data.set(image));
@@ -172,18 +169,6 @@ export function Conventional() {
           onImport={(image, summary) => {
             const err = change("Copy from another file", (i) => i.data.set(image));
             if (!err) (setSel(null), setChecked(new Set()), toast(`Copied ${summary} from the other file. Undo takes it all back.`));
-            return err;
-          }}
-        />
-      ) : null}
-      {importingRr ? (
-        <RrChannelImport
-          bytes={store.bytes!}
-          listNames={lists}
-          onClose={() => setImportingRr(false)}
-          onImport={(image, summary) => {
-            const err = change("Import channels from RadioReference", (i) => i.data.set(image));
-            if (!err) (setSel(null), setChecked(new Set()), toast(`Channels imported from RadioReference: ${summary}. Undo takes it all back.`));
             return err;
           }}
         />

@@ -1,24 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * Reading the CSV files that RadioReference.com offers for download, so that their conventional
- * frequencies, trunking sites and talkgroups can be added to an image. The header names below are the
+ * Reading the CSV files that RadioReference.com offers for download. The header names below are the
  * ones in sample files the owner supplied (2026-12-06); columns are found by name, in any order, and
- * columns this code does not use are ignored. DOM-free, TypeScript only (the command line does not read
- * them).
+ * columns this code does not use are ignored. Both implementations follow the same rules (Python:
+ * rrimport.py).
  *
- * - Conventional: `Frequency,Input,Tone,Mode,Description,Tag`.
+ * - Conventional: `Frequency,Input,Tone,Mode,Description,Tag`. Read by the CSV import (csvimport.ts).
+ *   A second layout, `Frequency Output,Frequency Input,FCC Callsign,Agency/Category,Description,Alpha Tag,
+ *   PL Output Tone,PL Input Tone,Mode,Class Station Code,Tag`, is read too, and the older one still is; the
+ *   owner imported a real download in the newer layout, with a P25 channel and its NAC, and tried it on a
+ *   scanner (2026-12-10).
  * - Trunking sites: `RFSS,Site Dec,Site Hex,Site NAC,Description,County Name,Lat,Lon,Range,Frequencies`;
- *   a site's frequencies run on in cells past the last header name.
- * - Trunking talkgroups: `Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category` (as reported by others;
- *   not seen in a sample file). The Talkgroup import reads these columns by name already; the Mode column
- *   is only used here, to leave out encrypted or TDMA talkgroups.
+ *   a site's frequencies run on in cells past the last header name. Read here, to make a system.
+ * - Trunking talkgroups: `Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category`, with cells quoted. Read by
+ *   the CSV import; its Mode column can leave out encrypted or TDMA talkgroups.
  */
 import { parseCsv } from "../../shared/csv";
-import { CTCSS_TONES, type Conventional, DCS_CODES, FREQ_STEP_HZ } from "./conventional";
+import { FREQ_STEP_HZ } from "./conventional";
+import { planTalkgroupCsv, startSettings } from "./csvimport";
 import { ScannerImage } from "./image";
-import { defaultConventional, defaultTrunkSystem } from "./objects";
+import { defaultTrunkSystem } from "./objects";
 import { withSystemType } from "./rules";
-import { buildTalkgroupRows, importedTalkgroups, initialMapping, planTalkgroupImport } from "./tgcsv";
 import { LCN_COUNT } from "./trunking";
 
 /** Lower case with everything but letters and digits removed. */
@@ -36,123 +38,6 @@ function megahertz(text: string): number | null {
   if (!m) return null;
   const hz = Number(m[1]) * 1_000_000 + Number((m[2] ?? "").padEnd(6, "0"));
   return hz > 0 ? hz : null;
-}
-
-// ------------------------------------------------------------------ conventional
-
-export interface RrChannelOptions {
-  /** also add a channel for the Input (repeater input) frequency, its name ending in `i` */
-  includeInputs: boolean;
-  /** scan lists (1-20) for the new channels */
-  scanLists: number[];
-  /** leave out a frequency the image already has a channel on */
-  skipExisting: boolean;
-}
-
-export interface RrChannelRow {
-  /** 1-based line in the file */
-  line: number;
-  /** what will be added: one channel, or two with the repeater input */
-  channels: Conventional[];
-  /** why the row adds nothing, when it does not */
-  skipped?: string;
-  warnings: string[];
-}
-
-export interface RrChannelRead {
-  rows: RrChannelRow[];
-  /** problems that stop the whole file (not a RadioReference conventional file) */
-  problems: string[];
-}
-
-const FM_MODES: Readonly<Record<string, number>> = { AM: 0, FM: 1, FMN: 2, NFM: 2, NBFM: 2, "": 3 };
-
-/** A tone cell: a CTCSS tone has a decimal point, a DCS code is three digits (optionally `D` before, `N` after). */
-function toneSquelch(text: string, warnings: string[]): { squelchType: number; squelchValue: number } {
-  const none = { squelchType: 0, squelchValue: 0 };
-  const t = text.trim().toUpperCase().replace(/\b(PL|CTCSS|DPL|DCS|TONE)\b/g, " ").trim();
-  if (t === "" || t === "CSQ" || t === "NONE") return none;
-  let m = /^(\d{2,3}\.\d)$/.exec(t.split(/\s+/)[0] ?? "");
-  if (m) {
-    const tone = Number(m[1]);
-    const i = CTCSS_TONES.findIndex((v) => v !== null && Math.abs(v - tone) < 0.05);
-    if (i > 0) return { squelchType: 1, squelchValue: i };
-    warnings.push(`tone ${m[1]} Hz is not one the scanner has; no tone is set`);
-    return none;
-  }
-  m = /^D?(\d{3})([NI]?)$/.exec(t.split(/\s+/)[0] ?? "");
-  if (m) {
-    if (m[2] === "I") {
-      warnings.push(`DCS ${m[1]} is inverted, which the scanner does not support; no tone is set`);
-      return none;
-    }
-    const i = DCS_CODES.indexOf(m[1]!);
-    if (i > 0) return { squelchType: 2, squelchValue: i };
-    warnings.push(`DCS ${m[1]} is not a code the scanner has; no tone is set`);
-    return none;
-  }
-  warnings.push(`tone "${text.trim()}" is not understood; no tone is set`);
-  return none;
-}
-
-/** Reads a RadioReference conventional frequency file. `existingHz` are the frequencies already in the image. */
-export function readRrChannels(text: string, options: RrChannelOptions, existingHz: ReadonlySet<number> = new Set()): RrChannelRead {
-  const [header = [], ...data] = parseCsv(text);
-  const cols = {
-    freq: column(header, ["frequency", "frequencyoutput", "output", "freq"]),
-    input: column(header, ["input", "frequencyinput", "inputfrequency"]),
-    tone: column(header, ["tone", "toneout", "pl", "ctcss", "pltone"]),
-    mode: column(header, ["mode"]),
-    desc: column(header, ["description", "alphatag", "name"]),
-    tag: column(header, ["tag", "servicetag", "service"]),
-  };
-  if (cols.freq < 0) return { rows: [], problems: ["This is not a RadioReference frequency file: there is no Frequency column."] };
-
-  const seen = new Set<number>();
-  const rows = data
-    .map((cells, i): RrChannelRow | null => {
-      const cell = (c: number) => (c >= 0 ? (cells[c] ?? "").trim() : "");
-      if (cells.every((v) => v.trim() === "")) return null;
-      const row: RrChannelRow = { line: i + 2, channels: [], warnings: [] };
-      const hz = megahertz(cell(cols.freq));
-      if (hz === null) return { ...row, skipped: `"${cell(cols.freq)}" is not a frequency` };
-      if (hz % FREQ_STEP_HZ !== 0) return { ...row, skipped: `${cell(cols.freq)} MHz is not a multiple of ${FREQ_STEP_HZ} Hz, which the scanner needs` };
-      const modeText = cell(cols.mode).toUpperCase();
-      const mode = FM_MODES[modeText];
-      if (mode === undefined) return { ...row, skipped: `mode ${modeText} is not one the scanner can receive` };
-      if (options.skipExisting && existingHz.has(hz)) return { ...row, skipped: "the scanner already has a channel on this frequency" };
-      if (seen.has(hz)) return { ...row, skipped: "this frequency is repeated in the file" };
-      seen.add(hz);
-
-      let name = plain(cell(cols.desc)) || plain(cell(cols.tag));
-      if (name === "") name = cell(cols.freq);
-      if (name.length > 16) {
-        row.warnings.push("name shortened to 16 characters");
-        name = name.slice(0, 16).trimEnd();
-      }
-      const squelch = toneSquelch(cell(cols.tone), row.warnings);
-      const base: Conventional = { ...defaultConventional(), mode, ...squelch, scanLists: [...options.scanLists] };
-      row.channels.push({ ...base, tag: name, frequencyHz: hz });
-
-      if (options.includeInputs && cell(cols.input) !== "") {
-        const inHz = megahertz(cell(cols.input));
-        if (inHz === null || inHz % FREQ_STEP_HZ !== 0) row.warnings.push(`input "${cell(cols.input)}" is not a frequency the scanner can use; left out`);
-        else if (inHz !== hz && !(options.skipExisting && existingHz.has(inHz)) && !seen.has(inHz)) {
-          seen.add(inHz);
-          row.channels.push({ ...base, tag: `${name.slice(0, 15).trimEnd()}i`, frequencyHz: inHz });
-        }
-      }
-      return row;
-    })
-    .filter((r): r is RrChannelRow => r !== null);
-  return { rows, problems: [] };
-}
-
-/** `data` with the rows' channels added, and the object numbers they took. Throws when the image is full. */
-export function addRrChannels(data: Uint8Array, rows: readonly RrChannelRow[]): { image: Uint8Array; added: number[] } {
-  const img = new ScannerImage(data);
-  const added = rows.flatMap((r) => r.channels).map((c) => img.addConventional(c));
-  return { image: img.toBytes(), added };
 }
 
 // ------------------------------------------------------------------------- sites
@@ -177,11 +62,14 @@ export interface RrSitesRead {
   ignored: number;
 }
 
+/** Whether a header is a RadioReference sites file's. */
+export const isRrSitesFile = (header: readonly string[]): boolean => column(header, ["frequencies", "frequency"]) >= 0 && column(header, ["sitedec", "siteid", "site"]) >= 0;
+
 /** Reads a RadioReference trunking sites file. */
 export function readRrSites(text: string): RrSitesRead {
   const [header = [], ...data] = parseCsv(text);
   const freq = column(header, ["frequencies", "frequency"]);
-  if (freq < 0 || column(header, ["sitedec", "siteid", "site"]) < 0) {
+  if (!isRrSitesFile(header)) {
     return { sites: [], problems: ["This is not a RadioReference sites file: it needs Site Dec and Frequencies columns."], ignored: 0 };
   }
   const col = {
@@ -274,24 +162,22 @@ export function makeRrSystem(data: Uint8Array, spec: RrSystemSpec): RrSystemMade
   const img = new ScannerImage(data);
   const head = img.addTrunkSystem(withSystemType({ ...defaultTrunkSystem(), tag: spec.name, frequenciesHz: frequencies.frequenciesHz }, spec.type));
   const out: RrSystemMade = { image: new Uint8Array(), head, frequencies, added: 0, filtered: 0, repeated: 0, problems: 0, noId: false };
+  let image = img.toBytes();
   const rows = spec.talkgroups ? parseCsv(spec.talkgroups) : [];
   if (rows.length) {
-    const start = initialMapping(rows);
-    out.noId = !start.mapping.includes("id");
+    const settings = { ...startSettings("talkgroups", rows), skipRepeats: true, ...spec.filter, scanList: spec.scanList };
+    out.noId = !settings.mapping.includes("id");
     if (!out.noId) {
-      const body = start.header ? rows.slice(1) : rows;
-      const exclude = start.header ? body.map((r) => !keepsRrTalkgroup(rows[0]!, r, spec.filter)) : [];
-      const built = buildTalkgroupRows(body, start.mapping, { systemType: spec.type }, start.header ? 2 : 1);
-      const plan = planTalkgroupImport(built, [], true, exclude);
-      out.filtered = plan.filter((p) => p === "filtered").length;
-      out.problems = plan.filter((p) => p === "bad").length;
-      out.repeated = plan.filter((p) => p === "repeat" || p === "empty").length;
-      const tgs = importedTalkgroups(img.defaultTalkgroup(head), built, plan);
-      for (const t of tgs) img.addTalkgroup({ ...t, scanLists: spec.scanList ? [spec.scanList] : [] });
-      out.added = tgs.length;
+      const plan = planTalkgroupCsv(image, head, rows, settings);
+      const skips = plan.rows.filter((r) => r.action === "skip");
+      out.filtered = skips.filter((r) => /^(encrypted|TDMA)/.test(r.reason ?? "")).length;
+      out.repeated = skips.length - out.filtered;
+      out.problems = plan.rows.filter((r) => r.action === "bad").length;
+      out.added = plan.added.length;
+      if (plan.image) image = plan.image;
     }
   }
-  out.image = img.toBytes();
+  out.image = image;
   return out;
 }
 

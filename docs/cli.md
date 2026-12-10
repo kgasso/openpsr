@@ -6,8 +6,9 @@ a JSON copy of everything. The [web app](web-app.md) is the easier way to edit b
 hand ([what differs](cli-parity.md)); use the command line for scripting,
 spreadsheets, or where a Web Serial browser is not available.
 
-> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware. Keep a
-> copy of what was on your scanner before you write to it.
+> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been validated on hardware;
+> the other models are supported but not yet validated. Keep a copy of what was on
+> your scanner before you write to it.
 
 ## Install
 
@@ -38,8 +39,9 @@ full path as above. Replace `COM3` with [your port](cable.md#which-port-is-it).
 
 ## Commands
 
-Only the first nine talk to the scanner. All the others work on image files, and
-those that change anything write a **new** file: the input is never modified.
+Only the first nine talk to the scanner. All the others work on image files (except
+`report`), and those that change anything write a **new** file: the input is never
+modified.
 
 | Command | What it does |
 |---|---|
@@ -59,8 +61,9 @@ those that change anything write a **new** file: the input is never modified.
 | `openpsr general mine.bin` | Shows the general settings, scan list names and Quick Text |
 | `openpsr advanced mine.bin` | Shows the weather and advanced settings |
 | `openpsr check mine.bin` | Lists [faults and doubtful settings](#checking-a-file) |
-| `openpsr export` / `import` | Conventional channels [to and from CSV](#editing-channels-in-a-spreadsheet) |
+| `openpsr export` / `import` | Conventional channels [to and from CSV](#editing-channels-in-a-spreadsheet), and [other CSV files](#importing-other-csv-files) (RadioReference, CHIRP, any table) |
 | `openpsr tg-export` / `tg-import` | One system's talkgroups [to and from CSV](#talkgroups-in-a-spreadsheet) |
+| `openpsr system-import` | A trunking system [from RadioReference files](#a-system-from-radioreference) |
 | `openpsr add` / `delete` / `duplicate` | [Objects](#adding-deleting-and-copying) of any kind |
 | `openpsr tg-copy` / `tg-move` / `tg-renumber` | Talkgroups between systems and object numbers |
 | `openpsr copy-from` | Copies objects [from a second image or an ARC500 file](#copying-from-another-file) |
@@ -72,11 +75,13 @@ those that change anything write a **new** file: the input is never modified.
 | `openpsr preset` | Gives a system a preset custom trunking table |
 | `openpsr dump` / `apply` | Every setting and object [as JSON](#editing-everything-else-as-json) |
 | `openpsr convert` | Rewrites a file in the other format |
+| `openpsr report` | Prints a link to a [compatibility report](#reporting-results) with this tool's details filled in |
 
 `openpsr COMMAND --help` lists every option.
 
 Files may be plain 65,408-byte images or PSREdit500 `.bin` files (67,452 bytes);
-both are accepted everywhere a file is read. Anything else is refused.
+both are accepted everywhere a file is read (`copy-from` also reads an ARC500 `.gr5`
+as the file it copies from). Anything else is refused.
 
 ### Options for the scanner commands
 
@@ -88,7 +93,7 @@ both are accepted everywhere a file is read. Anything else is refused.
 file is named after the time.
 
 You do not say which model you have. Only the RadioShack PRO-651 and
-PRO-652 have been validated; the others in the family are expected to work but have not been tried.
+PRO-652 have been validated; the other models in the family are supported but not yet validated.
 
 ## Reading the scanner
 
@@ -110,7 +115,8 @@ back. Wait about 10 seconds before starting another transfer.
 The scanner keeps 21 saved copies of its memory, folders 0 to 20. These commands
 never change the memory the scanner is using; load a folder on the scanner itself
 (FUNC, then the VS key). Just after one folder command the scanner takes about 6
-seconds to answer the next; the command waits for it. **They are new and have had little testing**; all four have been run on a scanner.
+seconds to answer the next; the command waits for it. All four commands, and
+`--all`, have been run on a scanner.
 
 ```powershell
 openpsr vs-list COM3
@@ -168,11 +174,14 @@ key: the second key is only sent once the display shows the **F** icon, so a
 missed FUNC cannot turn it into the key's ordinary action.
 
 **Keys act like the scanner's own.** Some change its programming (for example
-L/OUT, PRI, ATT, or anything under PROG), with no backup and no read-back. The
+L/OUT, PRI, ATT, or anything under PROG, which handhelds label PGM), with no backup
+and no read-back. The
 scanner does not answer a key press; look at the display to see what happened.
 
-SCAN, MAN, WX, DIM and FUNC have been tried on a PRO-652. The other key codes
-come from GRE's published table. On the display, `>` and `<` stand for the
+SCAN, MAN, WX, DIM, FUNC and FUNC+WX have been tried with this command on a
+PRO-652. The owner reported on 2026-12-06 that every other key and printed function
+works through the web app's Remote tab, which sends the same key codes (from GRE's
+published table). On the display, `>` and `<` stand for the
 scanner's arrows, and `.` in the scan list rows is a list that is not enabled.
 
 ## Checking a file
@@ -216,7 +225,8 @@ Rules:
   anything else left blank takes the new-channel default.
 - To **delete** channels, add a column named `delete` and put `yes` in it on
   their rows. Removing a row from the file deletes nothing.
-- If any row is wrong, nothing is written and every bad line is listed.
+- If any row is wrong, nothing is written and every bad line is listed
+  (`--skip-bad` leaves those rows out instead).
 - Add `--psredit` to write `new.bin` as a PSREdit500-compatible file.
 - Spreadsheet programs like to reformat cells. Check the CSV as text if a value
   is rejected.
@@ -240,6 +250,10 @@ its Conventional tab).
 
 A value the tool has no name for exports as `#` and a number, and imports back
 unchanged.
+
+A file is read this way when its header has `object` and only the columns above
+(and `delete`). Any other file is read as described in
+[importing other CSV files](#importing-other-csv-files).
 
 The scanner holds eight LED color presets, and a channel picks one by number. The
 colors can be changed, so the CSV uses the number rather than a color name. In a
@@ -316,10 +330,66 @@ openpsr tg-import mine.bin 1851 talkgroups.csv -o new.bin
 ```
 
 `1851` is the system's number from `openpsr trunking`. The columns are those of
-the web app ([table](web-app.md#talkgroups-from-a-spreadsheet-csv)), matched by
-their header names. Import **adds** talkgroups and never changes existing ones.
-IDs the system already has are skipped unless you pass `--keep-repeats`. A bad
-row stops the import unless you pass `--skip-bad`.
+the web app ([table](web-app.md#the-openpsr-talkgroup-columns)). The export starts
+with each talkgroup's object number, so importing it into the same system
+**changes** those talkgroups; `yes` in an added `Delete` column deletes one. A row
+with no object number **adds** a talkgroup. To add an export's talkgroups to
+another system, ignore its object numbers with `--map Object=ignore`.
+
+`tg-import` also reads RadioReference talkgroup files and other tables, with the
+options described next; there, IDs the system already has are skipped unless you
+pass `--keep-repeats`, and encrypted talkgroups unless you pass `--keep-encrypted`
+(`--skip-tdma` leaves out TDMA ones too). A bad row stops the import unless you
+pass `--skip-bad`.
+
+## Importing other CSV files
+
+`import` (channels) and `tg-import` (talkgroups) read any CSV file. The format is
+worked out from the header, as in the web app
+([how each is read](web-app.md#importing-a-csv-file)): an OpenPSR export, a
+RadioReference file, a CHIRP export, or another table whose columns are guessed
+from their names and values.
+
+```powershell
+openpsr import mine.bin chirp.csv -o new.bin --inputs --scan-list 4
+```
+
+The command first prints how it read the file, for example
+`read as CHIRP (detected); columns 2=tag 3=frequency_mhz ...`, then each row it
+left out with the reason, each warning, and a count of what it did.
+
+| Option | Meaning |
+|---|---|
+| `--format F` | `openpsr`, `radioreference`, `chirp` or `custom`, instead of working it out |
+| `--map COLUMN=FIELD` | Read a column (its header text, or its number from 1) as a field, or as `ignore`. Repeat for more columns. `openpsr import --help` and `tg-import --help` list the fields |
+| `--no-header` | The first row is data |
+| `--skip-repeats` / `--keep-repeats` | Leave out, or add, rows the scanner already has (same frequency and tone, or the same talkgroup ID). Other files skip them by default, OpenPSR exports keep them |
+| `--scan-list N` | Scan list for added rows that have none in the file, `1` to `20` or `none` |
+| `--inputs` | Channels: also add each repeater input (RadioReference's Input or Frequency Input, or CHIRP's Duplex and Offset) as a channel, named with an `i` at the end |
+| `--tx-tone` | CHIRP: listen for a transmit-only tone (Tone) |
+| `--skip-bad` | Leave out rows with problems instead of stopping |
+
+For example, a table with the columns `Where,What,Notes`:
+
+```powershell
+openpsr import mine.bin mine.csv -o new.bin --map Where=frequency_mhz --map What=tag --map Notes=ignore
+```
+
+## A system from RadioReference
+
+```powershell
+openpsr system-import mine.bin sites.csv --talkgroups talkgroups.csv -o new.bin
+```
+
+This adds one trunking system made from a RadioReference **sites file** and,
+optionally, a talkgroups file (RadioReference's, an OpenPSR export, or another
+table with a talkgroup ID column). It lists the sites first. The frequencies of
+every site go in, control channels first and each once, up to 32; `--site 1 3`
+uses only those sites (by Site Dec). The type is P25 Auto when a site has a NAC and
+Motorola 800/900 otherwise; `--type` sets it. EDACS and LTR systems number their
+channels by position, so they need exactly one `--site`. `--name` sets the name
+(default: the first site's description), `--scan-list` the talkgroups' scan list,
+and `--keep-encrypted` and `--skip-tdma` work as for `tg-import`.
 
 ## Editing everything else as JSON
 
@@ -367,7 +437,7 @@ What happens:
 2. The scanner's current memory is saved to `backups/` (change the folder with
    `--backup-dir`). If that fails, nothing is written.
 3. It [lists what will change](#what-will-change), shows how many bytes differ,
-   reminds you which model has been validated, and asks before writing. If no
+   reminds you which models have been validated, and asks before writing. If no
    bytes would change, it stops after the backup.
 4. It writes (about 25 seconds; do not touch the scanner or cable).
 5. It reads the scanner back and compares. Look for `verify OK`.
@@ -404,8 +474,12 @@ openpsr upload COM3 backups\openpsr_backup_20260101-120000.bin
 
 ## Reporting results
 
-For a compatibility report, give your scanner model, the output of
-`openpsr --version`, `openpsr status` and, if you got that far, what `download` and `upload` printed.
+`openpsr report` prints a link to GitHub's compatibility report form with this
+tool's version and your operating system and Python version filled in. Save what
+`openpsr status COM3` printed to a file and add `--status that-file.txt` to
+include it too. Open the link, add your scanner's model and firmware and, if you
+got that far, what `download` and `upload` printed, then post it. Nothing is sent
+until you do.
 Do not attach your memory image unless you are happy for its contents to be
 public.
 

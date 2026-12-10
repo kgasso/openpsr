@@ -11,7 +11,8 @@ also see the scanner's screen and press its keys over the cable
 
 **[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, or Opera on a computer.
 
-> **Status: alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware.
+> **Status: alpha.** Only the RadioShack PRO-651 and PRO-652 have been validated on hardware;
+> the other models are supported but not yet validated.
 > The serial protocol and the General, Weather, Advanced, conventional channel,
 > trunking, search and sweeper data are mapped, and the web app edits all of the
 > mapped settings. **Testing is limited, and all of it is on PRO-651 and PRO-652 scanners:**
@@ -61,16 +62,17 @@ from an **ARC500 `.gr5`** file into an open image
 | RadioShack PRO-652 | **Validated** (all protocol and memory-map work so far) |
 | Whistler WS1040, WS1065 | Unvalidated |
 
-"Unvalidated" means expected to work but never tried: the vendor editor uses one
+"Unvalidated" means supported but not yet validated: the vendor editor uses one
 memory layout for all ten models, with different factory defaults
 ([details](docs/radios/psr500/memory-map.md#models)), but only the PRO-651 and
-PRO-652 have been tried on hardware. You do not choose a model: both tools treat all ten the
+PRO-652 have been validated on hardware. You do not choose a model: both tools treat all ten the
 same, and remind you of this before writing.
 
 If you have one of these, please
 [open a compatibility report](../../issues/new?template=compatibility-report.yml).
 It asks for your model and firmware, which tool and version you used, and whether
-reading and writing worked. The [cable notes](docs/cable.md) were also worked out
+reading and writing worked. **Report compatibility…** in the web app's read and
+write windows, or `openpsr report`, opens it with those details already filled in. The [cable notes](docs/cable.md) were also worked out
 on the PRO-652 only.
 
 ## Repository layout

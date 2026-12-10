@@ -5,9 +5,9 @@ browser, and writes it back. It can also show the scanner's screen and press its
 keys ([remote control](#remote-control)). Nothing is uploaded anywhere: your
 programming stays on your computer.
 
-> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware, and
-> writing has had limited testing. Save your own copy of what was on the scanner
-> before you write to it.
+> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been validated on
+> hardware; the other models are supported but not yet validated. Save your own
+> copy of what was on the scanner before you write to it.
 
 ## What you need
 
@@ -69,8 +69,8 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
-| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete from a CSV file, or add channels from a RadioReference file, or copy them from [another file](#copying-from-another-file). |
-| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; a system can be made from RadioReference files or copied from another file. |
+| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete them from a [CSV file](#importing-a-csv-file) (an OpenPSR export, a RadioReference or CHIRP file, or any table), or copy them from [another file](#copying-from-another-file). |
+| Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; talkgroups can come from a [CSV file](#importing-a-csv-file), and a system can be made from RadioReference files or copied from another file. |
 | Search | Limit and service searches, which can also be copied from another file, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers, or copy them from another file. |
 | Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once, and a printable sheet of the lists. |
@@ -104,19 +104,106 @@ Pick a system, then work on its talkgroups:
 
 Duplicating a system does not copy its talkgroups.
 
-### Talkgroups from a spreadsheet (CSV)
+### Importing a CSV file
 
-**Export CSV** saves the current system's talkgroups (only the checked ones, if
-any are checked). **Import CSV** takes a file or pasted rows, guesses which column
-is which, lets you correct the guess, and **adds** the rows as new talkgroups.
-Existing talkgroups are never changed, and by default IDs already in the system
-are skipped.
+The Conventional tab has an **Import CSV…** button. The Trunking tab has one in its
+top toolbar and one above each system's talkgroups; both open the same dialog. It
+reads a file, or rows pasted from a spreadsheet, in any of these layouts:
 
-The columns an export writes, which an import recognizes by name:
+| Read as | Recognized by its header | What it does |
+|---|---|---|
+| OpenPSR export | The columns **Export CSV** writes | A row with an object number changes that channel or talkgroup, and `yes` in a `delete` column deletes it. A row with a blank object number adds one. Values are read strictly: a value the scanner cannot take is a problem in that row. |
+| RadioReference | A conventional frequency file (`Frequency`, `Input`, `Tone`, `Mode`, `Description`, `Tag`, or the longer layout below) or a talkgroups file (`Decimal`, `Hex`, `Alpha Tag`, `Mode`, `Description`, `Tag`, `Category`) | Adds channels or talkgroups. |
+| CHIRP | CHIRP's own CSV export (`Location`, `Name`, `Frequency`, `Duplex`, `Offset`, `Tone`, `rToneFreq`, `cToneFreq`, ...) | Adds channels. |
+| Other | Anything else | You say which column is which; the app guesses from the header names, and from the values when the names say nothing. |
+
+The format the app recognized is shown under **Read as**, and you can change it.
+**Columns** lists every column of the file with a few of its values and what it is
+read as; change any of them, or set a column to **(ignore)**. Columns you map by
+hand in an "Other" file are remembered in this browser, so the next file with the
+same header maps itself.
+
+![Import CSV reading a CHIRP export with made-up data](images/import.png)
+
+Before anything changes, the dialog lists every row with what it will do: **Add**,
+**Change**, **Same** (already as written), **Delete**, **Left out** with the reason
+(a mode the scanner cannot receive, a repeat, an encrypted talkgroup), or
+**Problem**. Rows with problems are left out; the rest are applied when you press
+**Import**, and one **Undo** takes the whole import back.
+
+Choices, shown when they apply:
+
+- **Leave out channels the scanner already has** (same frequency and tone), or for
+  talkgroups **Leave out talkgroups whose ID the system already has**. On by
+  default, except for OpenPSR exports, whose rows are taken as written.
+- **Also add each repeater input as a channel**, from RadioReference's Input column
+  or CHIRP's Duplex and Offset; the extra channel's name ends in `i`. Off by default.
+- **Scan list for new channels** (or talkgroups), used when the file has no scan
+  list column.
+- RadioReference talkgroups: **Leave out encrypted talkgroups** (Mode contains E, on
+  by default) and **Leave out TDMA talkgroups** (Mode starts with T).
+- CHIRP: **Listen for transmit-only tones** (see below).
+
+How the files are read, apart from OpenPSR exports:
+
+- **Names** are cut to 16 characters and kept to plain text. For channels,
+  RadioReference's Alpha Tag is used when the file has one, then its Description;
+  without an Alpha Tag column, the Description, then the Tag. A channel with no name
+  at all is named after its frequency. Talkgroups take their name from Alpha Tag
+  only.
+- **Frequencies** may be in MHz, kHz or Hz: a number with a decimal point, or below
+  25000, is MHz. They must be on the scanner's 625 Hz step.
+- **Modes**: FM, NFM (also FMN or NBFM), AM and AUTO. P25 becomes AUTO, as the
+  scanner stores its P25 conventional channels. A row in any other mode (DMR, NXDN,
+  D-STAR, WFM and so on) is left out.
+- **Tones**: a CTCSS tone (`146.2`, `146.2 PL`), a DCS code (`023`, `D023N`), a P25
+  NAC in hex (`293 NAC`, `NAC 293`), or none (`CSQ`, blank). A tone the scanner does not have, or an inverted DCS code,
+  which the scanners do not support, leaves the channel without a tone, with a note.
+- **CHIRP's tones**: TSQL listens for cToneFreq; DTCS for DtcsCode; Cross for the part
+  after the arrow in CrossMode (Tone from cToneFreq, DTCS from RxDtcsCode). The
+  second letter of DtcsPolarity is the receive polarity, and R (inverted) gives no
+  tone. CHIRP's plain Tone is only sent to a repeater, so by default it gives no
+  tone; **Listen for transmit-only tones** uses it anyway. Skip `S` locks the
+  channel out. Location, Power, TStep, Comment and the D-STAR columns are not used.
+
+RadioReference's conventional frequency files are read in either of two layouts,
+so older downloads keep working. The older one,
+`Frequency,Input,Tone,Mode,Description,Tag`, comes from sample rows the owner
+supplied (2026-12-06). The newer one, `Frequency Output,Frequency Input,FCC
+Callsign,Agency/Category,Description,Alpha Tag,PL Output Tone,PL Input Tone,Mode,
+Class Station Code,Tag`, was first written from the owner's memory of a download;
+the owner then imported a real RadioReference file in this layout, including a P25
+conventional channel with a NAC, and tried the result on a scanner (2026-12-10).
+A P25 row is read as mode AUTO with its NAC (a PL Output Tone such as `107 NAC`).
+In the newer layout the frequency is Frequency Output, the repeater input is
+Frequency Input, and the tone is PL Output Tone, the one the repeater sends;
+PL Input Tone, FCC Callsign, Agency/Category, Class Station Code and Tag are not
+used.
+
+The CHIRP layout comes from CHIRP exports the owner supplied (2026-12-09). The
+RadioReference sites and talkgroups layouts come from sample rows the owner
+supplied (2026-12-06) and match the sample files of another open-source scanner
+project. The owner reported on 2026-12-06 that channels and a
+system imported from real RadioReference downloads work on a scanner (with the
+import dialogs this one replaced).
+
+#### The OpenPSR channel columns
+
+Easiest way to get them right: export first and edit that file. A file may keep
+only the columns it changes, as long as it has `object`. The columns are listed in
+the [command line guide](cli.md#editing-channels-in-a-spreadsheet).
+
+#### The OpenPSR talkgroup columns
+
+**Export CSV** on the Trunking tab saves the current system's talkgroups (only the
+checked ones, if any are checked). Importing that file into the same system changes
+those talkgroups; into another system, set the Object column to **(ignore)** to add
+them there as new talkgroups.
 
 | Column | Values |
 |---|---|
-| Talkgroup/Radio ID | A decimal ID; `AA-FFS` on EDACS or `A-HH-UUU` on LTR; or `Wildcard`. This is the one column an import needs. |
+| Object | The talkgroup's object number. Left blank, or ignored, the row adds a talkgroup. |
+| Talkgroup/Radio ID | A decimal ID; `AA-FFS` on EDACS or `A-HH-UUU` on LTR; or `Wildcard`. A new talkgroup needs one. |
 | Object Type | `Group` or `Private` |
 | Alpha Tag | Up to 16 characters |
 | Delay | `Yes` or `No` |
@@ -126,76 +213,30 @@ The columns an export writes, which an import recognizes by name:
 | Alarm Type, Backlight Mode | The names shown in the talkgroup editor |
 | LED Color | A color preset number, `0` to `7`, as the presets' colors can be changed. An import also reads the factory color names (`Off`, `Red`, `Yellow`, `Green`, `Aqua`, `Blue`, `Magenta`, `White`) as 0 to 7, whatever color that preset is now. |
 | LED Latch, LED Flash | `Yes` or `No` |
+| Delete | Added by hand: `yes` deletes the talkgroup the row names. |
 
-Easiest way to get the format right: export first and edit that file.
-
-The command line tool reads and writes the same file
+The command line tool reads and writes the same files
 ([talkgroups in a spreadsheet](cli.md#talkgroups-in-a-spreadsheet)).
-
-A talkgroups file downloaded from RadioReference (columns such as `Decimal`,
-`Hex`, `Alpha Tag`, `Mode`, `Description`, `Tag`) is recognized by its header: the
-Decimal and Alpha Tag columns are used. When the file has a Mode column, two
-choices appear: **Leave out encrypted talkgroups** (Mode contains E, on by
-default) and **Leave out TDMA talkgroups** (Mode starts with T).
 
 ### A system from RadioReference
 
-On the Trunking tab, **From RadioReference…** makes a whole new system from the
-files RadioReference.com offers for it:
+Choose a RadioReference **sites file** in the Trunking tab's **Import CSV…** and the
+app opens **New system from RadioReference files** with it:
 
-1. The **sites file** (columns `RFSS`, `Site Dec`, `Site Hex`, `Site NAC`,
+1. The sites file (columns `RFSS`, `Site Dec`, `Site Hex`, `Site NAC`,
    `Description`, `County Name`, `Lat`, `Lon`, `Range`, `Frequencies`; a site's
    frequencies run on past the last heading). Tick the sites to use, then name the
    system and choose its type. The app suggests P25 Auto when the sites have a NAC
    and Motorola 800/900 when they do not; check it.
-2. Optionally the **talkgroups file**, with the scan list the talkgroups go on and
-   the mode filters above.
+2. Optionally a **talkgroups file** (RadioReference's, an OpenPSR export, or any
+   file with a column the app recognizes as the talkgroup ID), with the scan list
+   the talkgroups go on and the mode filters above.
 
 The frequencies of all ticked sites go into the one system, control channels (the
 ones the file marks with a `c`) first and each frequency once, up to the
 scanner's 32; the dialog says if some did not fit. EDACS and LTR systems number
 their channels by position, so for those only one site is used. The site NAC and
 location columns are not stored. One **Undo** takes the whole import back.
-
-The layouts come from sample rows supplied by the owner (sites, 2026-12-06) and
-from what others report (talkgroups). The owner reported on 2026-12-06 that a
-system imported from a real RadioReference download works on a scanner.
-
-### Channels from a spreadsheet (CSV)
-
-On the Conventional tab, **Export CSV** saves the channels (only the checked
-ones, if any are checked; importing such a file leaves the others alone) and
-**Import CSV** takes a file or pasted rows (with the header row). A row with an object number
-changes that channel, a row with a blank object number adds one (it needs a
-frequency), and a column named `delete` holding `yes` deletes it. The app shows
-what will change before you apply it, and nothing is applied while any row is
-wrong. The columns are listed in the
-[command line guide](cli.md#editing-channels-in-a-spreadsheet).
-
-### Channels from RadioReference
-
-On the Conventional tab, **From RadioReference…** adds channels from a conventional
-frequency file downloaded from RadioReference.com (columns `Frequency`, `Input`,
-`Tone`, `Mode`, `Description` and `Tag`, found by name). Pick the file, or paste
-its text, and the app lists what will be added and what is left out and why.
-Nothing existing is changed, and one **Undo** takes the whole import back.
-
-- The channel's name is the Description, cut to 16 characters (the Tag is used if
-  there is no Description). The service Tag itself is not stored.
-- FM becomes FM, FMN or NFM becomes NFM, AM becomes AM, and a blank mode becomes
-  AUTO. Rows in a mode the scanner cannot receive (P25, DMR and so on) and
-  frequencies off the scanner's 625 Hz grid are left out, each with its reason.
-- A tone with a decimal point is a CTCSS tone, and three digits (optionally with D
-  before) a DCS code. A tone the scanner does not have, or an inverted DCS code,
-  leaves the channel without a tone, and the list says so.
-- **Scan list for the new channels** (the app's default is list 1).
-- **Skip frequencies the scanner already has a channel on** is on by default.
-- **Also add the repeater input frequency as a channel** is off by default; the
-  extra channel's name ends in `i`.
-
-The layout comes from sample rows supplied by the owner (2026-12-06). The owner
-reported the same day that channels imported from a real RadioReference download
-work on a scanner.
 
 ### Copying from another file
 
@@ -217,13 +258,14 @@ want and press **Copy**. The file you pick is only read.
 - Settings and the lockout list are not copied.
 
 One **Undo** takes the whole copy back. The owner reported on 2026-12-06 that
-copying from another file was tried on a scanner and works; copying searches and
-sweepers was added later and has not been tried on one.
+copying from another file was tried on a scanner and works. Searches and sweepers
+were added later; ones copied the same way with the command line tool were written
+to a scanner and read back identical, and the owner reported they looked right
+(2026-12-07).
 
 #### ARC500 `.gr5` files
 
-A `.gr5` file is copied from, not opened: open or read your scanner's memory first,
-then use **Copy from file**. Only the file's channels, trunking systems, talkgroups,
+A `.gr5` file is copied from, not opened ([see Files](#files)). Only the file's channels, trunking systems, talkgroups,
 searches and sweepers are read, never its settings.
 
 ARC500 does not save everything a scanner holds, and the app says so when you pick
@@ -245,9 +287,9 @@ identical, and the owner reported that the scanner showed what was expected
 
 - **Move up** and **Move down** (Conventional tab, and the talkgroups on the Trunking
   tab) swap the selected channel or talkgroup with the one before or after it in
-  object order, which is the order shown when the table is sorted by `#` or
-  Object. For a talkgroup, the neighbor is the previous or next talkgroup of the
-  same system. Each keeps its own settings, scan lists and hit count. The buttons
+  object order, which is the order shown when the Conventional table is sorted by
+  `#`, and the order talkgroups are listed in before you sort by any column. For a
+  talkgroup, the neighbor is the previous or next talkgroup of the same system. Each keeps its own settings, scan lists and hit count. The buttons
   are off while any row is checked. The owner reported on 2026-12-06 that
   reordering works on a scanner.
 - On the **Scanlist mapping** tab, **Copy, move or swap lists…** puts everything on
@@ -281,6 +323,8 @@ check the page in the preview, then press **Print…**: your browser's print
 dialog opens, where you can also save a PDF. Hit counts are not on the sheet.
 It reads the image as it is open now, including edits not yet written. This is
 new in 0.4.0; the owner reported on 2026-12-09 that it works.
+
+![The print sheet dialog with made-up data](images/print-sheet.png)
 
 ## Writing to the scanner
 
@@ -337,7 +381,7 @@ The scanner keeps 21 saved copies of its memory, folders 00 to 20. The
 cable. Nothing on this tab changes the memory the scanner is using. To put a folder
 into use, load it on the scanner: FUNC, then the VS key (PROG).
 
-**This is new.** Opening a folder, editing it and writing it back, writing an opened
+Opening a folder, editing it and writing it back, writing an opened
 file to a folder, saving a folder to a file and erasing one have been tried on a
 scanner, and a folder written from here loaded there and worked.
 
@@ -370,6 +414,8 @@ changed. Reading takes about 6 seconds per folder that holds something, and
 **Stop after this folder** ends it early, keeping what was already saved. This is
 new in 0.4.0; the owner reported on 2026-12-09 that it works on a scanner (model
 not stated).
+
+![The Save all folders dialog](images/save-folders.png)
 
 A folder does not hold the unused space of a memory image, so an image read from
 a folder has `FF` there.
@@ -466,9 +512,16 @@ your own copy next to other sites.
 
 ## Reporting results and problems
 
-Reports are very welcome, especially from models other than the PRO-652. The
-link at the foot of every page, **Report a problem or ask a question**, opens the
-project's issues on GitHub (a GitHub account is needed to post). Please
-give your scanner model, the **version** shown at the foot of the page, your browser and operating
-system, and what the dialog's message log said. Do not attach your memory image
-unless you are happy for its contents to be public.
+Reports are very welcome, especially from models other than the PRO-651 and
+PRO-652. After a read or a write, **Report compatibility…** in that window opens
+GitHub's compatibility report form in a new tab with what the app knows already
+filled in: the version, your operating system and browser, the read window's
+message log, and whether a write verified. Add your scanner's model and firmware,
+check the rest, and post it (a GitHub account is needed). Nothing is sent until
+you post it, and you can change or remove anything first.
+
+For anything else, **Problems or questions** at the foot of every page opens the
+project's issues on GitHub. Please give your scanner model, the **version** shown
+at the foot of the page, your browser and operating system, and what the
+dialog's message log said. Do not attach your memory image unless you are happy
+for its contents to be public.

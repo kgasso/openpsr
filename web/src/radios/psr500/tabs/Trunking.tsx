@@ -21,7 +21,7 @@ import {
   rebanded800Preset,
   systemEnables,
   tableForType,
-  talkgroupCsvRows,
+  talkgroupExportRows,
 } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { DELAY_TENTHS, edacsAfs, formatDelay, formatMHz, ltrParts, pad2, parseIntIn, parseMHz, talkgroupIdText } from "../lib/format";
@@ -30,7 +30,7 @@ import { duplicateMany, nameList, pickRows, pruneChecked } from "../lib/selectio
 import { DuplicatesDialog } from "./Duplicates";
 import { formatCsv } from "@openpsr/core";
 import { downloadFile } from "../../../shell/lib/write";
-import { TalkgroupImport } from "./TalkgroupImport";
+import { CsvImport } from "./CsvImport";
 import { CopyFromFile } from "./CopyFromFile";
 import { RrSystemImport } from "./RrSystemImport";
 import { change, useImage } from "../../../shell/lib/useStore";
@@ -56,7 +56,7 @@ export function Trunking() {
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   const [cmd, setCmd] = useState<"copy" | "move" | "renumber" | null>(null);
   const [csvOpen, setCsvOpen] = useState(false);
-  const [rrOpen, setRrOpen] = useState(false);
+  const [rrOpen, setRrOpen] = useState<{ text: string; name: string } | null>(null);
   const [copyOpen, setCopyOpen] = useState(false);
   const [dupOpen, setDupOpen] = useState(false);
   const [, setClipSerial] = useState(0);
@@ -75,7 +75,7 @@ export function Trunking() {
   const picked = pickRows(mine.map((t) => t.index), checked, tgSel);
   const otherSystems = systems.filter((s) => s.head !== sel);
   /** Move up and down act on the selected talkgroup, swapping it with the one before or after it in this system's object order. */
-  const MOVE_HINT = "Swap the selected talkgroup with the previous or next one in this system, in object order (the order shown when sorted by Object). Uncheck all rows first.";
+  const MOVE_HINT = "Swap the selected talkgroup with the previous or next one in this system, in object order (the order they are listed in before you sort by a column). Uncheck all rows first.";
   const tgAt = mine.findIndex((t) => t.index === tgSel);
   const canMoveTg = (dir: -1 | 1) => checked.size === 0 && tgAt >= 0 && tgAt + dir >= 0 && tgAt + dir < mine.length;
   const moveTg = (dir: -1 | 1) => {
@@ -120,9 +120,9 @@ export function Trunking() {
   };
   const exportCsv = () => {
     if (!cur) return;
-    const rows = (checked.size ? mine.filter((t) => checked.has(t.index)) : mine).map((t) => t.tg);
+    const rows = checked.size ? mine.filter((t) => checked.has(t.index)) : mine;
     const name = (cur.sys.tag || `system-${cur.head}`).trim().replace(/[^A-Za-z0-9._-]+/g, "_");
-    downloadFile(new TextEncoder().encode(formatCsv(talkgroupCsvRows(rows))), `${name}-talkgroups.csv`);
+    downloadFile(new TextEncoder().encode(formatCsv(talkgroupExportRows(rows))), `${name}-talkgroups.csv`);
     toast(`Exported ${rows.length} talkgroup${rows.length === 1 ? "" : "s"}`);
   };
 
@@ -184,8 +184,8 @@ export function Trunking() {
         <Button variant="primary" small onClick={() => setSysDlg("add")}>
           Add system
         </Button>
-        <Button small onClick={() => setRrOpen(true)} title="Make a system from the files RadioReference offers for it: its sites and, if you like, its talkgroups">
-          From RadioReference…
+        <Button small onClick={() => setCsvOpen(true)} title="Add, change and delete talkgroups from a CSV file, or make a system from a RadioReference sites file">
+          Import CSV…
         </Button>
         <Button small onClick={() => setCopyOpen(true)} title="Copy systems with their talkgroups, or talkgroups, from another image file into this one">
           Copy from file…
@@ -280,7 +280,7 @@ export function Trunking() {
                     <Button small disabled={!mine.length} onClick={exportCsv} title="Save this system's talkgroups (the checked ones, if any) as a CSV file">
                       Export CSV
                     </Button>
-                    <Button small onClick={() => setCsvOpen(true)} title="Add talkgroups from a CSV file">
+                    <Button small onClick={() => setCsvOpen(true)} title="Add, change and delete this system's talkgroups from a CSV file">
                       Import CSV…
                     </Button>
                   </>
@@ -360,7 +360,8 @@ export function Trunking() {
         <RrSystemImport
           bytes={img.toBytes()}
           listNames={img.getGeneral().scanListNames}
-          onClose={() => setRrOpen(false)}
+          sites={rrOpen}
+          onClose={() => setRrOpen(null)}
           onImport={(image, head, summary) => {
             const err = change("Import system from RadioReference", (i) => i.data.set(image));
             if (!err) (setSel(head), toast(`Added ${summary} from RadioReference. Undo takes it all back.`));
@@ -415,16 +416,18 @@ export function Trunking() {
           }}
         />
       ) : null}
-      {csvOpen && cur ? (
-        <TalkgroupImport
-          systemName={cur.sys.tag || `System ${cur.head}`}
-          systemType={cur.sys.systemType}
-          base={img.defaultTalkgroup(cur.head)}
-          existing={mine.map((t) => t.tg)}
+      {csvOpen ? (
+        <CsvImport
+          kind="talkgroups"
+          bytes={img.toBytes()}
+          listNames={img.getGeneral().scanListNames}
+          systems={systems.map((s) => ({ head: s.head, name: s.sys.tag || `System ${s.head}`, type: s.sys.systemType }))}
+          system={cur?.head ?? null}
+          onSites={(source) => (setCsvOpen(false), setRrOpen(source))}
           onClose={() => setCsvOpen(false)}
-          onImport={(list) => {
-            const err = change(`Import ${list.length} talkgroup${list.length === 1 ? "" : "s"} from CSV`, (i) => void list.forEach((t) => i.addTalkgroup(t)));
-            if (!err) toast(`Added ${list.length} talkgroup${list.length === 1 ? "" : "s"} from the CSV file`);
+          onImport={(image, summary, system) => {
+            const err = change("Import talkgroups from CSV", (i) => i.data.set(image));
+            if (!err) (system !== null && setSel(system), setChecked(new Set()), toast(`Talkgroups imported: ${summary}. Undo takes it all back.`));
             return err;
           }}
         />
@@ -821,7 +824,7 @@ function TalkgroupDialog(props: { title: string; tg: Talkgroup; hits?: number; t
         <section class="section">
           <h3>Alert</h3>
           <div class="form-grid">
-            <Select label="Alarm type" value={d.alarm} options={opts(ALARMS)} onChange={(v) => set("alarm", v)} hint="Only None and DTMF are confirmed." />
+            <Select label="Alarm type" value={d.alarm} options={opts(ALARMS)} onChange={(v) => set("alarm", v)} />
             <Select label="Backlight" value={d.backlight} options={opts(BACKLIGHT)} onChange={(v) => set("backlight", v)} />
             <LedSelect value={d.ledColor} onChange={(v) => set("ledColor", v)} />
           </div>

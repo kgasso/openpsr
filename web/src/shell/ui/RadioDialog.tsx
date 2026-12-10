@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { type SerialLink, type WebSerialLike, type WebSerialPortLike, openWebSerial } from "@openpsr/core";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { loadSession, saveImage } from "../backups";
 import { radio } from "../lib/radio";
 import { mayReplaceImage } from "../lib/session";
 import { beginTransfer } from "../lib/transfer";
 import { store } from "../lib/useStore";
+import { noteRead } from "../lib/compatReport";
 import { Button, Modal } from "./kit";
+import { ReportButton } from "./ReportButton";
 
 type Line = { text: string; kind: "" | "ok" | "err" };
 
@@ -21,12 +23,20 @@ export function RadioDialog(props: { onClose: () => void; onLoaded: () => void }
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  const log = (text: string, kind: Line["kind"] = "") => setLines((l) => [...l, { text: `${new Date().toLocaleTimeString()}  ${text}`, kind }]);
+  // the same lines, kept for a compatibility report
+  const said = useRef<string[]>([]);
+  const log = (text: string, kind: Line["kind"] = "") => {
+    const line = `${new Date().toLocaleTimeString()}  ${text}`;
+    said.current.push(line);
+    setLines((l) => [...l, { text: line, kind }]);
+  };
 
   async function start() {
     if (!serial) return;
     setBusy(true);
     let link: SerialLink | null = null;
+    let read = false;
+    let tried = false;
     const transfer = beginTransfer();
     try {
       const port: WebSerialPortLike = await serial.requestPort();
@@ -35,6 +45,7 @@ export function RadioDialog(props: { onClose: () => void; onLoaded: () => void }
         log("Nothing was read. Your unsaved changes are kept.");
         return;
       }
+      tried = true;
       link = await openWebSerial(port, radio.serial, { sleep: transfer.sleep });
       log("Serial port open (115200 8N1).");
       if (!(await radio.isResponding(link, transfer.timing))) {
@@ -48,12 +59,14 @@ export function RadioDialog(props: { onClose: () => void; onLoaded: () => void }
       store.load(bytes, `download ${stamp}`);
       store.markSaved();
       log(`Done: ${bytes.length} bytes. A copy is kept in this browser.`, "ok");
+      read = true;
       setDone(true);
       props.onLoaded();
     } catch (e) {
       const msg = (e as Error).message;
       log(/No port selected|NotFound|cancel/i.test(msg) ? "No port was chosen." : `Failed: ${msg}`, "err");
     } finally {
+      if (tried) noteRead(said.current, read);
       transfer.end();
       try {
         await link?.close();
@@ -72,6 +85,7 @@ export function RadioDialog(props: { onClose: () => void; onLoaded: () => void }
       onClose={() => !busy && props.onClose()}
       footer={
         <>
+          {lines.length && !busy ? <ReportButton /> : null}
           <Button onClick={props.onClose} disabled={busy}>
             {done ? "Close" : "Cancel"}
           </Button>

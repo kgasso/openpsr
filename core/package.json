@@ -1,6 +1,6 @@
 {
   "name": "@openpsr/core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "OpenPSR core: serial protocol, memory image and record codecs for GRE PSR-500-family scanners",
   "license": "GPL-3.0-or-later",
   "type": "module",

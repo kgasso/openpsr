@@ -195,12 +195,17 @@ def test_talkgroup_csv_export_and_import(built, tmp_path):
     sheet = tmp_path / "tg.csv"
     assert cli.main(["tg-export", str(c.path), str(one), "-o", str(sheet)]) == 0
     c.capsys.readouterr()
-    assert "2 talkgroup(s) added" in c.run("tg-import", two, sheet)
-    assert "0 talkgroup(s) added, 2 skipped" in c.run("tg-import", two, sheet)
-    assert "2 talkgroup(s) added" in c.run("tg-import", two, sheet, "--keep-repeats")
+    # the export names its objects, which are system one's: system two refuses them unless the column is ignored
+    assert "not a talkgroup of this system" in c.run("tg-import", two, sheet, code=1)
+    assert "2 talkgroup(s) added" in c.run("tg-import", two, sheet, "--map", "Object=ignore")
+    assert "0 talkgroup(s) added, 0 changed, 0 deleted, 2 left out" in c.run("tg-import", two, sheet, "--map", "1=ignore",
+                                                                         "--skip-repeats")
+    assert "2 talkgroup(s) added" in c.run("tg-import", two, sheet, "--map", "Object=ignore")  # repeats kept for exports
+    # into its own system the export changes nothing
+    assert "0 talkgroup(s) added, 0 changed" in c.run("tg-import", one, sheet)
     sheet.write_text("id,name\n7,GOOD\nnope,BAD\n", encoding="utf-8")
     assert "line 3" in c.run("tg-import", two, sheet, code=1)
-    assert "1 talkgroup(s) added, 0 skipped as already there, 1 left out as bad" in c.run("tg-import", two, sheet, "--skip-bad")
+    assert "1 talkgroup(s) added, 0 changed, 0 deleted, 0 left out, 1 with problems" in c.run("tg-import", two, sheet, "--skip-bad")
 
 
 def test_preset_needs_a_system_with_a_custom_table(built):
@@ -279,3 +284,48 @@ def test_convert_between_the_two_file_formats(start, capsys):
 def test_general_shows_scan_list_names_and_quick_text(start, capsys):
     out = Chain(start, capsys).show("general")
     assert "Quick Text:" in out and "  01 on" in out
+
+
+def test_csv_import_vectors():
+    from openpsr.radios.psr500 import csvimport as ci
+    v = load("csvimport")
+
+    def base():
+        image = bytearray(scene_image({int(i): 0x0FFF for i in v["baseHex"]},
+                                      {int(i): bytes.fromhex(h) for i, h in v["baseHex"].items()}))
+        header = bytes.fromhex(v["header"])
+        image[:len(header)] = header
+        return image
+
+    for c in v["frequencies"]:
+        assert ci.loose_frequency(c["text"])[0] == c["hz"], c
+    for c in v["squelch"]:
+        w = []
+        assert (ci.loose_squelch(c["text"], w), len(w)) == (c["result"], c["warnings"]), c
+    for c in v["chirpSquelch"]:
+        w = []
+        assert (ci.chirp_squelch(c["cells"], c["txTone"], w), len(w)) == (c["result"], c["warnings"]), c
+    for c in v["detect"]:
+        assert ci.detect_format(c["kind"], c["rows"]) == c["format"]
+        assert ci.format_mapping(c["kind"], c["format"], c["rows"]) == (c["header"], c["mapping"])
+
+    def settings(s):
+        return ci.ImportSettings(s["format"], s["header"], s["mapping"], s["skipRepeats"], s["inputs"], s["txTone"],
+                                 s["scanList"], s["skipEncrypted"], s["skipTdma"])
+
+    def check(c, start, plan):
+        assert [dict(line=r.line, action=r.action, object=r.object, reason=r.reason, errors=len(r.errors),
+                     warnings=len(r.warnings)) for r in plan.rows] == c["planned"], c["name"]
+        assert (plan.changed, plan.unchanged, plan.deleted, plan.added) == (
+            c["changed"], c["unchanged"], c["deleted"], c["added"]), c["name"]
+        after = plan.image or bytes(start)
+        assert {str(i): f"{after[i]:02x}" for i in range(len(after)) if after[i] != start[i]} == c["changes"], c["name"]
+
+    for c in v["channels"]:
+        start = bytes(base())
+        check(c, start, ci.plan_channel_csv(start, c["rows"], settings(c["settings"])))
+    trunk = base()
+    for i, h in v["trunkChanges"].items():
+        trunk[int(i)] = int(h, 16)
+    for c in v["talkgroups"]:
+        check(c, bytes(trunk), ci.plan_talkgroup_csv(bytes(trunk), c["system"], c["rows"], settings(c["settings"])))

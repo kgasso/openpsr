@@ -3,13 +3,15 @@
 and writes the result to a new file; nothing here talks to a scanner."""
 from __future__ import annotations
 
+import argparse
 import dataclasses
 import json
 import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from .radios.psr500 import config, rules, scanlists, tgcsv, welcome
+from .csvtext import parse_csv
+from .radios.psr500 import config, csvimport, rrimport, rules, scanlists, tgcsv, welcome
 from .radios.psr500 import trunking as trunk
 from .radios.psr500.conventional import FREQ_STEP_HZ
 from .radios.psr500.gr5 import Gr5Error, is_gr5, read_gr5
@@ -363,13 +365,144 @@ def _tg_export(a, image: Image) -> None:
         sys.stdout.write(text.replace("\r\n", "\n"))
 
 
+def _read_rows(path: str):
+    rows = parse_csv(Path(path).read_text(encoding="utf-8-sig"))
+    return rows
+
+
+def _scan_list_arg(text):
+    if text is None:
+        return None
+    t = text.strip().lower()
+    if t in ("none", "0", "-"):
+        return 0
+    if t.isdigit() and 1 <= int(t) <= 20:
+        return int(t)
+    raise Refused(f"bad scan list {text!r} (1 to 20, or none)")
+
+
+def _import_settings(a, kind: str, rows) -> csvimport.ImportSettings:
+    """The settings a CSV import starts from: the format (detected unless --format), the
+    columns as that format maps them, changed by --map, and the options."""
+    if not rows:
+        raise Refused("there are no rows in that file")
+    s = csvimport.start_settings(kind, rows, None if a.format == "auto" else a.format)
+    if a.no_header:
+        s.header = False
+    keys = {key for key, _, _ in csvimport.import_fields(kind)}
+    header = list(rows[0])
+    width = max(len(r) for r in rows)
+    s.mapping = list(s.mapping) + [None] * (width - len(s.mapping))
+    for item in a.map or []:
+        column, sep, key = item.partition("=")
+        column, key = column.strip(), key.strip()
+        if not sep:
+            raise Refused(f"--map {item!r}: write COLUMN=FIELD")
+        if column.isdigit() and 1 <= int(column) <= width:
+            c = int(column) - 1
+        else:
+            named = [i for i, h in enumerate(header) if csvimport.norm(h) == csvimport.norm(column)]
+            if not named:
+                raise Refused(f"--map {item!r}: no column is named {column!r} (or give its number, 1 to {width})")
+            c = named[0]
+            s.header = not a.no_header   # naming a column by its header says the first row is one
+        if key.lower() in ("", "ignore", "none", "-"):
+            s.mapping[c] = None
+            continue
+        if key not in keys:
+            raise Refused(f"--map {item!r}: unknown field {key!r} (one of {', '.join(sorted(keys))}, or ignore)")
+        s.mapping = [None if k == key else k for k in s.mapping]
+        s.mapping[c] = key
+    if a.keep_repeats:
+        s.skip_repeats = False
+    elif a.skip_repeats:
+        s.skip_repeats = True
+    s.scan_list = _scan_list_arg(a.scan_list)
+    if kind == "channels":
+        s.inputs, s.tx_tone = a.inputs, a.tx_tone
+    else:
+        s.skip_encrypted, s.skip_tdma = not a.keep_encrypted, a.skip_tdma
+    return s
+
+
+def _report(a, s: csvimport.ImportSettings, plan: csvimport.ImportPlan, noun: str) -> None:
+    """Print what the import does, row by row where it is not a plain change; refuse rows
+    with problems unless --skip-bad."""
+    label = dict(csvimport.FORMATS)[s.format]
+    used = [f"{i + 1}={k}" for i, k in enumerate(s.mapping) if k]
+    print(f"read as {label}{' (detected)' if a.format == 'auto' else ''}; columns {' '.join(used) or '(none)'}")
+    for r in plan.rows:
+        if r.action == "bad":
+            print(f"line {r.line}: {'; '.join(r.errors)}")
+        elif r.action == "skip":
+            print(f"line {r.line}: left out: {r.reason}")
+        for w in r.warnings:
+            print(f"line {r.line}: {w}")
+    bad = sum(1 for r in plan.rows if r.action == "bad")
+    if bad and not a.skip_bad:
+        raise Refused(f"{bad} row(s) have problems; fix them, or use --skip-bad to leave them out")
+    skipped = sum(1 for r in plan.rows if r.action == "skip")
+    print(f"{len(plan.added)} {noun}(s) added, {len(plan.changed)} changed, {len(plan.deleted)} deleted, "
+          f"{skipped} left out, {bad} with problems")
+
+
+def _csv_import(a, image: Image) -> None:
+    rows = _read_rows(a.csv)
+    s = _import_settings(a, "channels", rows)
+    plan = csvimport.plan_channel_csv(image.tobytes(), rows, s)
+    _report(a, s, plan, "channel")
+    if plan.image is not None:
+        image.data[:] = plan.image
+    print("Review with 'openpsr list', then 'openpsr upload' (a backup is taken first).")
+
+
 def _tg_import(a, image: Image) -> None:
-    text = Path(a.csv).read_text(encoding="utf-8-sig")
-    done = tgcsv.import_talkgroups_csv(image, a.system, text, skip_repeats=not a.keep_repeats, skip_bad=a.skip_bad)
-    for message in done.warnings + done.bad:
-        print(message)
-    print(f"{len(done.added)} talkgroup(s) added, {len(done.repeats)} skipped as already there, "
-          f"{len(done.bad)} left out as bad")
+    rows = _read_rows(a.csv)
+    s = _import_settings(a, "talkgroups", rows)
+    if "id" not in s.mapping and "object" not in s.mapping:
+        raise Refused("no column is a talkgroup ID; name one with --map COLUMN=id")
+    plan = csvimport.plan_talkgroup_csv(image.tobytes(), a.system, rows, s)
+    _report(a, s, plan, "talkgroup")
+    if plan.image is not None:
+        image.data[:] = plan.image
+
+
+def _system_import(a, image: Image) -> None:
+    read = rrimport.read_sites(Path(a.sites).read_text(encoding="utf-8-sig"))
+    if read.problems:
+        raise Refused(" ".join(read.problems))
+    for site in read.sites:
+        print(f"site {site.site_dec or '?'} (line {site.line}): {site.description or site.county or '(no name)'}, "
+              f"{len(site.frequencies)} frequencies")
+    sites = read.sites
+    if a.site:
+        wanted = {str(n) for n in a.site}
+        sites = [x for x in read.sites if x.site_dec.lstrip("0") in {w.lstrip("0") for w in wanted}]
+        if not sites:
+            raise Refused(f"no site numbered {', '.join(sorted(wanted))} in that file")
+    if not sites:
+        raise Refused("the file has no sites")
+    nac = any(x.nac and x.nac.strip("0") for x in sites)
+    system_type = _system_type(a.type) if a.type is not None else 3 if nac else 0
+    if system_type >= 4 and len(sites) != 1:
+        raise Refused(f"a {trunk.SYSTEM_TYPES[system_type]} system numbers its channels by position: "
+                      "choose one site with --site")
+    name = (a.name if a.name is not None else sites[0].description or sites[0].county)[:16]
+    talkgroups = Path(a.talkgroups).read_text(encoding="utf-8-sig") if a.talkgroups else None
+    made = rrimport.make_system(image.tobytes(), name, system_type, sites, talkgroups,
+                                skip_encrypted=not a.keep_encrypted, skip_tdma=a.skip_tdma,
+                                scan_list=_scan_list_arg(a.scan_list) or 0)
+    if not any(made.frequencies.frequencies_hz):
+        raise Refused("the chosen sites have no frequencies the scanner can use")
+    if made.no_id:
+        raise Refused("the talkgroups file has no talkgroup ID column")
+    image.data[:] = made.image
+    found = sum(1 for hz in made.frequencies.frequencies_hz if hz)
+    print(f"system {made.head} \"{name}\" ({trunk.SYSTEM_TYPES[system_type]}) with {found} frequencies"
+          + (f", {made.frequencies.dropped} more did not fit in 32" if made.frequencies.dropped else ""))
+    if talkgroups is not None:
+        print(f"{made.added} talkgroup(s) added, {made.filtered} left out as encrypted or TDMA, "
+              f"{made.repeated} as repeats, {made.problems} with problems")
 
 
 def _dump(a, image: Image) -> None:
@@ -466,11 +599,48 @@ def register(sub) -> None:
     p = command("tg-export", "write one system's talkgroups to CSV", _read(_tg_export))
     p.add_argument("system", type=int)
     p.add_argument("-o", "--out", help="CSV file (default: stdout)")
-    p = editing("tg-import", "add talkgroups to a system from CSV", _tg_import)
+    def csv_options(p, kind):
+        p.add_argument("--format", default="auto", choices=["auto"] + [f for f, _ in csvimport.FORMATS],
+                       help="how to read the file (default: worked out from its header)")
+        p.add_argument("--map", action="append", metavar="COLUMN=FIELD",
+                       help="read a column (its header or its number, from 1) as a field, or as ignore; repeat for more")
+        p.add_argument("--no-header", action="store_true", help="the first row is data, not a header")
+        repeats = p.add_mutually_exclusive_group()
+        repeats.add_argument("--keep-repeats", action="store_true",
+                             help="also add rows the scanner already has (the default for OpenPSR exports)")
+        repeats.add_argument("--skip-repeats", action="store_true",
+                             help="leave out rows the scanner already has (the default for other files)")
+        p.add_argument("--scan-list", help=f"scan list for added {kind} with none in the file: 1 to 20, or none")
+        p.add_argument("--skip-bad", action="store_true", help="leave out rows with problems instead of stopping")
+
+    p = editing("import", "change, add and delete channels from a CSV (OpenPSR, RadioReference, CHIRP or any table)",
+                _csv_import)
+    p.add_argument("csv")
+    csv_options(p, "channels")
+    p.add_argument("--inputs", action="store_true", help="also add each row's repeater input as a channel")
+    p.add_argument("--tx-tone", action="store_true",
+                   help="CHIRP: use a transmit-only tone (Tone) as the receive tone")
+    p.formatter_class = argparse.RawDescriptionHelpFormatter
+    p.epilog = "fields:\n  " + "\n  ".join(f"{k:15} {label}" for k, label, _ in csvimport.CHANNEL_FIELDS)
+    p = editing("tg-import", "change, add and delete a system's talkgroups from a CSV", _tg_import)
     p.add_argument("system", type=int)
     p.add_argument("csv")
-    p.add_argument("--keep-repeats", action="store_true", help="also add IDs the system already has")
-    p.add_argument("--skip-bad", action="store_true", help="leave out bad rows instead of stopping")
+    csv_options(p, "talkgroups")
+    p.add_argument("--keep-encrypted", action="store_true",
+                   help="RadioReference: also add talkgroups whose Mode says encrypted (E)")
+    p.add_argument("--skip-tdma", action="store_true", help="RadioReference: leave out TDMA talkgroups (Mode T)")
+    p.formatter_class = argparse.RawDescriptionHelpFormatter
+    p.epilog = "fields:\n  " + "\n  ".join(f"{k:15} {label}" for k, label, _ in csvimport.TALKGROUP_FIELDS)
+    p = editing("system-import", "make a trunking system from a RadioReference sites file", _system_import)
+    p.add_argument("sites", help="the system's sites CSV from RadioReference")
+    p.add_argument("--talkgroups", help="a talkgroups CSV (RadioReference, an OpenPSR export or another table)")
+    p.add_argument("--site", nargs="+", help="only these sites, by Site Dec (default: all; EDACS and LTR need one)")
+    p.add_argument("--type", help="system type, by name or number (default: P25 Auto when a site has a NAC, "
+                                  "else Motorola 800/900)")
+    p.add_argument("--name", help="system name, up to 16 characters (default: the first site's description)")
+    p.add_argument("--scan-list", help="scan list for the talkgroups with none in the file: 1 to 20, or none")
+    p.add_argument("--keep-encrypted", action="store_true", help="also add encrypted talkgroups (Mode E)")
+    p.add_argument("--skip-tdma", action="store_true", help="leave out TDMA talkgroups (Mode T)")
     p = command("dump", "write every setting and object as JSON", _read(_dump))
     p.add_argument("-o", "--out", help="JSON file (default: stdout)")
     p = editing("apply", "apply an edited JSON dump to an image", _apply)

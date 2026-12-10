@@ -1,7 +1,7 @@
 # Command line and web app: what differs
 
 How the `openpsr` command line tool and the [web app](web-app.md) differ. Checked
-against the code on 2026-12-09. Update this file when either tool gains a
+against the code on 2026-12-10. Update this file when either tool gains a
 feature.
 
 The command line can now show everything the web app edits, and change all of it:
@@ -18,7 +18,8 @@ package.
 | Add, edit, duplicate, delete conventional channels | yes | `add`, `duplicate`, `delete`, CSV, JSON | yes |
 | Duplicate several channels or talkgroups at once | yes | `duplicate`, any kind | one call per object |
 | Delete several objects at once | channels and talkgroups | `delete`, any kind | one call per object |
-| Channels to and from CSV | yes | `export`, `import` | `csvio` |
+| Channels to and from CSV | yes | `export`, `import` | `csvio`, `csvimport` |
+| Import any CSV (OpenPSR, RadioReference, CHIRP or another table), columns mapped automatically or by hand | yes, mappings made by hand are remembered in the browser | `import`, `tg-import` with `--format` and `--map` | `csvimport` |
 | Export only chosen channels to CSV | yes, the checked ones | `export --objects` or `--list` | `csvio.export_csv(only=...)` |
 | General settings, scan lists, Quick Text, LED color presets | yes | `general`, JSON | yes |
 | Welcome text alignment (left, center, right) | yes | `welcome` | `welcome` |
@@ -35,9 +36,9 @@ package.
 | Copy, move or swap whole scan lists | yes, Scanlist mapping | `scanlist` | `scanlists` |
 | Cut and paste talkgroups between images | yes | `copy-from --talkgroups`, then `delete` to cut | `objects.paste_talkgroups` |
 | Find duplicate talkgroups | yes | `duplicates` | `rules` |
-| Talkgroup CSV | yes, columns can be re-assigned | `tg-export`, `tg-import`, by header name | `tgcsv` |
+| Talkgroup CSV, changing and deleting by object number | yes, columns can be re-assigned | `tg-export`, `tg-import`, by header name or `--map` | `tgcsv`, `csvimport` |
 | Searches, sweepers, lockout list | yes | `search`, `add`, `delete`, JSON | yes |
-| Add channels, or a system with its talkgroups, from RadioReference files | yes, channels, and systems with sites and talkgroups | no: the command line does not read them | no |
+| Add channels, or a system with its talkgroups, from RadioReference files | yes, channels, and systems with sites and talkgroups | `import`, `system-import` | `csvimport`, `rrimport` |
 | Hit counts | shows and clears | shows, `clear-hits` | yes |
 | Show where the scanner's cursor is (remote control) | yes, in Tune and settings lists | no: `lcd` prints the text only | no |
 
@@ -60,6 +61,7 @@ package.
 | Lists what will change (settings, added, removed and changed objects) before the confirmation | yes, when a backup is taken | `upload`, always | `changes.describe_changes` |
 | Refuses an unrecognized or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
 | Warnings and notes about doubtful settings | Problems tab | `check` | `problems.find_problems` |
+| A compatibility report with the tool's details filled in | **Report compatibility…** after a read or write: version, system, read log, write result | `report`: version and system; `--status FILE` adds `status` output | `cli.report_url` |
 
 ## V-Scanner folders
 

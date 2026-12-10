@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { describeModels, validatedNotice } from "@openpsr/core";
+import { validatedNotice } from "@openpsr/core";
 import { imageFromFileBytes, isGr5, toStreamFile } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type StoredSession, clearSession, loadSession, saveSession } from "./shell/backups";
@@ -32,6 +32,14 @@ import { ChangeList } from "./radios/psr500/ui/ChangeList";
 import { Button, FormContext, Icon, Toasts, toast, useInvalid, useTheme } from "./shell/ui/kit";
 
 const NOTICE_KEY = "openpsr-hide-prealpha"; // named when the app was pre-alpha; kept so a dismissal lasts
+
+const REPO = "https://github.com/kgasso/openpsr";
+
+/** The build's version and, when it has one, the commit it was built from: "0.4.0 (8a9e7f5)" is split at the bracket. */
+const [buildVersion, buildCommit] = (() => {
+  const m = /^(.*?) \((.+)\)$/.exec(__APP_VERSION__);
+  return m ? [m[1], m[2]] : [__APP_VERSION__, ""];
+})();
 
 /** The tabs that show the image, and the V-Scanner and Remote tabs, which need only the cable. */
 type AppTab = TabId | "vscanner" | "remote";
@@ -200,7 +208,7 @@ export function App() {
         {!hidePre ? (
           <div class="banner warn" role="note">
             <div class="body">
-              <strong>Alpha.</strong> Only the {validatedNotice(radio.validatedOn)}. You can read from a scanner, edit a copy here and write it back. Testing has been limited, all on {describeModels(radio.validatedOn)} scanners, so keep your own backup too.
+              <strong>Alpha.</strong> Only the {validatedNotice(radio.validatedOn)}. You can read from a scanner, edit a copy here and write it back. Keep a backup of your configuration before making changes!
             </div>
             <button class="close" aria-label="Dismiss" onClick={() => (localStorage.setItem(NOTICE_KEY, "1"), setHidePre(true))}>
               ×
@@ -351,25 +359,46 @@ export function App() {
       </main>
 
       <footer class="app-footer">
-        <p>
-          Version {__APP_VERSION__}
-          <span class="sep" aria-hidden="true">•</span>
-          <a href="https://github.com/kgasso/openpsr/commits/main" target="_blank" rel="noopener noreferrer">
-            Changelog
-          </a>
-          <span class="sep" aria-hidden="true">•</span>
-          <a href="https://github.com/kgasso/openpsr/issues" target="_blank" rel="noopener noreferrer">
-            Report a problem or ask a question
-          </a>
-        </p>
-        <p>
-          Made with ♥️ &amp; ☕ by{" "}
-          <a href="https://kameron.gasso.org/" target="_blank" rel="noopener noreferrer">
-            W7KRG
-          </a>
-          <span class="sep" aria-hidden="true">•</span>
-          OpenPSR is GPL-3.0-or-later and unaffiliated with GRE, RadioShack or Whistler. All processing happens in your browser.
-        </p>
+        <ul class="footer-line">
+          <li>
+            OpenPSR{" "}
+            <a href={`${REPO}/releases`} target="_blank" rel="noopener noreferrer" title="Release notes">
+              {buildVersion}
+            </a>
+            {buildCommit ? <span class="build-id"> ({buildCommit})</span> : null}
+          </li>
+          <li>
+            Made with ♥ &amp; ☕ by{" "}
+            <a href="https://kameron.gasso.org/" target="_blank" rel="noopener noreferrer">
+              W7KRG
+            </a>
+          </li>
+        </ul>
+        <nav aria-label="Project links">
+          <ul class="footer-line">
+            <li>
+              <a href={REPO} target="_blank" rel="noopener noreferrer">
+                Source code
+              </a>
+            </li>
+            <li>
+              <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" title="GPL-3.0-or-later">
+                License
+              </a>
+            </li>
+            <li>
+              <a href={`${REPO}/blob/main/docs/web-app.md`} target="_blank" rel="noopener noreferrer">
+                User guide
+              </a>
+            </li>
+            <li>
+              <a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">
+                Problems or questions
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <p>Unaffiliated with GRE, RadioShack, or Whistler. All processing and data stay in your browser.</p>
       </footer>
 
       {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} review={(before, after) => <ChangeList before={before} after={after} />} /> : null}

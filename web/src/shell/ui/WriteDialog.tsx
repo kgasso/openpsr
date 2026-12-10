@@ -7,7 +7,9 @@ import { radio } from "../lib/radio";
 import { beginTransfer } from "../lib/transfer";
 import { store } from "../lib/useStore";
 import { downloadFile, persistBackup, writeBlockers } from "../lib/write";
+import { noteWrite } from "../lib/compatReport";
 import { Button, Modal } from "./kit";
+import { ReportButton } from "./ReportButton";
 
 type Line = { text: string; kind: "" | "ok" | "err" };
 type Phase = "idle" | "connecting" | "backup" | "confirm" | "write" | "verify" | "finished";
@@ -102,6 +104,8 @@ export function WriteDialog(props: {
           : { ...common, skipBackup: true },
       );
       setResult(res);
+      if (res.status === "verified") noteWrite(true);
+      else if (res.status === "mismatch") noteWrite(false);
       log(res.message, res.status === "verified" || res.status === "unchanged" || res.status === "canceled" ? "ok" : res.status === "unverified" ? "" : "err");
       setPhase("finished");
     } catch (e) {
@@ -144,6 +148,7 @@ export function WriteDialog(props: {
           </>
         ) : (
           <>
+            {finished ? <ReportButton /> : null}
             <Button onClick={props.onClose} disabled={busy}>
               {finished ? "Close" : "Cancel"}
             </Button>
@@ -216,7 +221,7 @@ export function WriteDialog(props: {
           ) : null}
           {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge or Opera on a computer.</div> : null}
           <div class="banner warn" role="note">
-            Writing has had limited testing, and only the {validatedNotice(radio.validatedOn)}. Other scanners in the {radio.name} are expected to work but have not been tried.
+            Only the {validatedNotice(radio.validatedOn)}. Other scanners in the {radio.name} are supported but not yet validated.
           </div>
           <label class="check">
             <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.currentTarget.checked)} />

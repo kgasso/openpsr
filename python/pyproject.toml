@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openpsr"
-version = "0.4.0"
+version = "0.5.0"
 description = "Python reference implementation and CLI for OpenPSR (GRE PSR-500-family scanners)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -19,6 +19,13 @@ classifiers = [
     "Topic :: Communications :: Ham Radio",
 ]
 dependencies = ["pyserial>=3.5"]
+
+[project.urls]
+Homepage = "https://kgasso.github.io/openpsr/"
+Source = "https://github.com/kgasso/openpsr"
+Issues = "https://github.com/kgasso/openpsr/issues"
+Documentation = "https://github.com/kgasso/openpsr/blob/main/docs/cli.md"
+Changelog = "https://github.com/kgasso/openpsr/releases"
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]

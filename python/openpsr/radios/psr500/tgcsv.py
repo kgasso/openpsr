@@ -6,7 +6,8 @@ also lets the user change which column is which field.
 The header names match existing talkgroup exports where those are correct; their
 Priority and Lock-Out columns repeat the delay time, so these use Yes/No. IDs are
 written in decimal; on import an EDACS `AA-FFS` or LTR `A-HH-UUU` ID is also read.
-Import only adds talkgroups.
+The export starts with each talkgroup's object number. Import is in csvimport.py;
+the functions here read the talkgroup fields.
 """
 from __future__ import annotations
 
@@ -106,11 +107,13 @@ def talkgroup_row(tg: Talkgroup) -> List[str]:
 
 def export_talkgroups_csv(image: Image, system: int) -> str:
     image.get_trunk_system(system)  # raises unless it is a system
-    rows = [[header for _, header, _ in FIELDS]]
+    # each talkgroup's object number first, so importing the file into the same system
+    # changes those talkgroups (csvimport.py) instead of adding copies
+    rows = [["Object"] + [header for _, header, _ in FIELDS]]
     for i in image.talkgroups():
         tg = image.get_talkgroup(i)
         if tg.system_index == system:
-            rows.append(talkgroup_row(tg))
+            rows.append([str(i)] + talkgroup_row(tg))
     return format_delimited(rows)
 
 
