@@ -42,7 +42,7 @@ CHANNEL_FIELDS: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
     ("input", "Repeater input frequency", ("input", "inputfrequency", "frequencyinput", "txfrequency", "txfreq")),
     ("mode", "Mode", ("mode", "modulation")),
     ("squelch", "Tone or code (CTCSS, DCS or NAC)", ("squelch", "tone", "pl", "ctcss", "dcs", "pltone", "toneout",
-                                                     "tonesquelch")),
+                                                     "tonesquelch", "ploutputtone", "outputtone")),
     ("delay_s", "Delay (seconds or off)", ("delays", "delay")),
     ("scan_lists", "Scan lists", ("scanlists", "scanlist", "lists")),
     ("lockout", "Lockout (yes or no)", ("lockout", "lo", "lockedout")),
@@ -98,6 +98,8 @@ def detect_format(kind: str, rows: Sequence[Sequence[str]]) -> str:
         if _has_all(h, "location", "name", "frequency", "duplex", "offset", "tone", "rtonefreq", "ctonefreq"):
             return "chirp"
         if _has_all(h, "frequency", "input", "tone", "description"):
+            return "radioreference"
+        if _has_all(h, "frequencyoutput", "frequencyinput", "ploutputtone", "description"):
             return "radioreference"
         return "custom"
     if _has_all(h, "talkgroupradioid", "alphatag", "scanlists"):
@@ -177,12 +179,14 @@ def format_mapping(kind: str, fmt: str, rows: Sequence[Sequence[str]]) -> Tuple[
                                         or cell.strip() == "delete" else None)
         if fmt == "chirp":
             return True, _named_mapping(h, lambda n, _: _CHIRP_MAP.get(n))
+        # both layouts: Frequency, Input, Tone, or Frequency Output, Frequency Input, PL Output Tone
+        # (the tone the repeater sends, which is the one a scanner hears; PL Input Tone is not used)
+        rr = {"frequency": "frequency_mhz", "frequencyoutput": "frequency_mhz", "input": "input",
+              "frequencyinput": "input", "tone": "squelch", "ploutputtone": "squelch", "mode": "mode"}
         if any(norm(c) == "alphatag" for c in h):
-            rr = {"frequency": "frequency_mhz", "input": "input", "tone": "squelch", "mode": "mode", "alphatag": "tag",
-                  "description": "tag2"}
+            rr.update(alphatag="tag", description="tag2")
         else:
-            rr = {"frequency": "frequency_mhz", "input": "input", "tone": "squelch", "mode": "mode",
-                  "description": "tag", "tag": "tag2"}
+            rr.update(description="tag", tag="tag2")
         return True, _named_mapping(h, lambda n, _: rr.get(n))
     if fmt == "openpsr":
         by_header = {"object": "object", "delete": "delete", **{norm(header): key for key, header, _ in TALKGROUP_CSV_FIELDS}}

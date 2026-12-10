@@ -15,7 +15,8 @@
  *   Comment and four D-STAR columns), as seen in files the owner exported (2026-12-09). Only what a
  *   receiver uses is read: the frequency, name, mode, the receive tone or code, Skip, and Duplex with
  *   Offset for the repeater input.
- * - RadioReference: the conventional and talkgroup files described in rrimport.ts.
+ * - RadioReference: the conventional and talkgroup files described in rrimport.ts, in both conventional
+ *   layouts.
  */
 import { parseCsv } from "../../shared/csv";
 import { CTCSS_TONES, type Conventional, DCS_CODES, FREQ_STEP_HZ } from "./conventional";
@@ -54,7 +55,7 @@ export const CHANNEL_FIELDS: readonly ImportField[] = [
   ch("frequency_mhz", "Frequency", "frequencymhz", "frequency", "freq", "rxfrequency", "rxfreq", "receivefrequency", "output", "frequencyoutput", "mhz"),
   ch("input", "Repeater input frequency", "input", "inputfrequency", "frequencyinput", "txfrequency", "txfreq"),
   ch("mode", "Mode", "mode", "modulation"),
-  ch("squelch", "Tone or code (CTCSS, DCS or NAC)", "squelch", "tone", "pl", "ctcss", "dcs", "pltone", "toneout", "tonesquelch"),
+  ch("squelch", "Tone or code (CTCSS, DCS or NAC)", "squelch", "tone", "pl", "ctcss", "dcs", "pltone", "toneout", "tonesquelch", "ploutputtone", "outputtone"),
   ch("delay_s", "Delay (seconds or off)", "delays", "delay"),
   ch("scan_lists", "Scan lists", "scanlists", "scanlist", "lists"),
   ch("lockout", "Lockout (yes or no)", "lockout", "lo", "lockedout"),
@@ -103,6 +104,7 @@ export function detectFormat(kind: ImportKind, rows: readonly (readonly string[]
     if (named.includes("object") && named.every((c) => c === "delete" || (CHANNEL_CSV_COLUMNS as readonly string[]).includes(c))) return "openpsr";
     if (hasAll(h, "location", "name", "frequency", "duplex", "offset", "tone", "rtonefreq", "ctonefreq")) return "chirp";
     if (hasAll(h, "frequency", "input", "tone", "description")) return "radioreference";
+    if (hasAll(h, "frequencyoutput", "frequencyinput", "ploutputtone", "description")) return "radioreference";
     return "custom";
   }
   if (hasAll(h, "talkgroupradioid", "alphatag", "scanlists")) return "openpsr";
@@ -167,10 +169,11 @@ export function formatMapping(kind: ImportKind, format: ImportFormat, rows: read
   if (kind === "channels") {
     if (format === "openpsr") return { header: true, mapping: namedMapping(h, (_, cell) => ((CHANNEL_CSV_COLUMNS as readonly string[]).includes(cell.trim()) || cell.trim() === "delete" ? cell.trim() : null)) };
     if (format === "chirp") return { header: true, mapping: namedMapping(h, (n) => CHIRP_MAP[n] ?? null) };
+    // both layouts: Frequency, Input, Tone, or Frequency Output, Frequency Input, PL Output Tone (the
+    // tone the repeater sends, which is the one a scanner hears; PL Input Tone is not used)
+    const both = { frequency: "frequency_mhz", frequencyoutput: "frequency_mhz", input: "input", frequencyinput: "input", tone: "squelch", ploutputtone: "squelch", mode: "mode" };
     const alpha = h.some((c) => norm(c) === "alphatag");
-    const rr: Record<string, string> = alpha
-      ? { frequency: "frequency_mhz", input: "input", tone: "squelch", mode: "mode", alphatag: "tag", description: "tag2" }
-      : { frequency: "frequency_mhz", input: "input", tone: "squelch", mode: "mode", description: "tag", tag: "tag2" };
+    const rr: Record<string, string> = alpha ? { ...both, alphatag: "tag", description: "tag2" } : { ...both, description: "tag", tag: "tag2" };
     return { header: true, mapping: namedMapping(h, (n) => rr[n] ?? null) };
   }
   if (format === "openpsr") {

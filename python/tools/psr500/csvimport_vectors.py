@@ -87,6 +87,17 @@ RR_ROWS = rows(
     "155.000100,,,FM,Off Grid,Other",
 )
 
+# the second conventional layout, as the owner remembers a later download (not yet seen in a file)
+RR_ROWS_2 = rows(
+    "Frequency Output,Frequency Input,FCC Callsign,Agency/Category,Description,Alpha Tag,PL Output Tone,"
+    "PL Input Tone,Mode,Class Station Code,Tag",
+    "151.100000,155.200000,WXX000,Example County Fire,Example County Fire Dispatch,EXCO FIRE DISP,131.8 PL,"
+    "131.8 PL,FMN,FB2,Fire Dispatch",
+    "453.250000,,,Example City,Example City Public Works,,D023 DPL,,FM,FB,Public Works",
+    "155.475000,,,Statewide,Interop Example,INTEROP,CSQ,,FM,FB,Interop",
+    "460.100000,,,Example City,Digital Example,EXCITY PD,NAC 293,,P25,FB2,Law Dispatch",
+)
+
 RR_TALKGROUPS = rows(
     "Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category",
     "100,64,HAVE,D,Already there,Law,Example",
@@ -102,7 +113,7 @@ DETECT = [
     ("channels", rows("object,tag,frequency_mhz,squelch,delete")), ("channels", rows("object,tag")),
     ("channels", rows("object,tag,color")),
     ("channels", rows("Freq,Label,Tone,Whatever,Lock Out")), ("channels", rows("Fire Dispatch,154.43")),
-    ("channels", rows("Frequency,Input,Tone,Mode,Alpha Tag,Description,Tag")),
+    ("channels", rows("Frequency,Input,Tone,Mode,Alpha Tag,Description,Tag")), ("channels", RR_ROWS_2[:1]),
     ("channels", rows("Where,What,Notes", "155.3400,MED ONE,x")), ("channels", rows("Label,Notes,Other", "MED ONE,155.34,x")),
     ("talkgroups", RR_TALKGROUPS[:1]),
     ("talkgroups", rows("Object,Talkgroup/Radio ID,Object Type,Alpha Tag,Delay,Delay Time,Priority,Lock-Out,"
@@ -178,10 +189,12 @@ def csvimport_vectors():
         header, mapping = ci.format_mapping(kind, fmt, table)
         detect.append(dict(kind=kind, rows=table, format=fmt, header=header, mapping=mapping))
     assert [d["format"] for d in detect] == ["chirp", "radioreference", "openpsr", "openpsr", "custom", "custom", "custom",
-                                             "radioreference", "custom", "custom", "radioreference", "openpsr", "custom",
-                                             "custom"]
-    assert (detect[8]["header"], detect[8]["mapping"]) == (True, ["frequency_mhz", "tag", None])
-    assert (detect[9]["header"], detect[9]["mapping"]) == (True, ["tag", "frequency_mhz", None])
+                                             "radioreference", "radioreference", "custom", "custom", "radioreference",
+                                             "openpsr", "custom", "custom"]
+    assert detect[8]["mapping"] == ["frequency_mhz", "input", None, None, "tag2", "tag", "squelch", None, "mode", None,
+                                    None]
+    assert (detect[9]["header"], detect[9]["mapping"]) == (True, ["frequency_mhz", "tag", None])
+    assert (detect[10]["header"], detect[10]["mapping"]) == (True, ["tag", "frequency_mhz", None])
     assert detect[4]["mapping"] == ["object", "tag", None]
     assert detect[5]["mapping"] == ["frequency_mhz", "tag", "squelch", None, "lockout"]
     assert (detect[6]["header"], detect[6]["mapping"]) == (False, ["tag", "frequency_mhz"])
@@ -206,6 +219,9 @@ def csvimport_vectors():
         channel_case("RadioReference rows", RR_ROWS, [
             (2, "add", n, None), (3, "add", n + 1, None), (4, "add", n + 2, None), (5, "add", n + 3, None),
             (6, "skip", None, "mode P25 is not one the scanner can receive"), (7, "bad", None, None)], scan_list=0),
+        channel_case("RadioReference rows in the second layout, with inputs", RR_ROWS_2, [
+            (2, "add", n, None), (3, "add", n + 2, None), (4, "add", n + 3, None),
+            (5, "skip", None, "mode P25 is not one the scanner can receive")], inputs=True),
         channel_case("an OpenPSR export: change, delete, add, and problems", rows(
             "object,tag,frequency_mhz,squelch,delete",
             "0,RENAMED,,,", "1,,,,yes", ",NEW,155.0,ctcss:146.2,", ",NO FREQ,,,", "2,,,ctcss:99.9,", "0,TWICE,,,",

@@ -112,7 +112,7 @@ file, or rows pasted from a spreadsheet, in any of these layouts:
 | Read as | Recognized by its header | What it does |
 |---|---|---|
 | OpenPSR export | The columns **Export CSV** writes | A row with an object number changes that channel or talkgroup, and `yes` in a `delete` column deletes it. A row with a blank object number adds one. Values are read strictly: a value the scanner cannot take is a problem in that row. |
-| RadioReference | A conventional frequency file (`Frequency`, `Input`, `Tone`, `Mode`, `Description`, `Tag`) or a talkgroups file (`Decimal`, `Hex`, `Alpha Tag`, `Mode`, ...) | Adds channels or talkgroups. |
+| RadioReference | A conventional frequency file (`Frequency`, `Input`, `Tone`, `Mode`, `Description`, `Tag`, or the longer layout below) or a talkgroups file (`Decimal`, `Hex`, `Alpha Tag`, `Mode`, `Description`, `Tag`, `Category`) | Adds channels or talkgroups. |
 | CHIRP | CHIRP's own CSV export (`Location`, `Name`, `Frequency`, `Duplex`, `Offset`, `Tone`, `rToneFreq`, `cToneFreq`, ...) | Adds channels. |
 | Other | Anything else | You say which column is which; the app guesses from the header names, and from the values when the names say nothing. |
 
@@ -144,8 +144,9 @@ Choices, shown when they apply:
 How the files are read, apart from OpenPSR exports:
 
 - **Names** are cut to 16 characters and kept to plain text. RadioReference's
-  Description is used (its Tag when the Description is blank, or its Alpha Tag when
-  the file has one); a channel with no name at all is named after its frequency.
+  Alpha Tag is used when the file has one, then its Description; without an Alpha
+  Tag column, the Description, then the Tag. A channel with no name at all is named
+  after its frequency.
 - **Frequencies** may be in MHz, kHz or Hz: a number with a decimal point, or below
   25000, is MHz. They must be on the scanner's 625 Hz step.
 - **Modes**: FM, NFM (also FMN or NBFM), AM and AUTO. A row in any other mode (P25,
@@ -160,9 +161,20 @@ How the files are read, apart from OpenPSR exports:
   tone; **Listen for transmit-only tones** uses it anyway. Skip `S` locks the
   channel out. Location, Power, TStep, Comment and the D-STAR columns are not used.
 
-The CHIRP layout comes from CHIRP exports the owner supplied (2026-12-09); the
-RadioReference layouts from sample rows the owner supplied (2026-12-06; talkgroups
-from what others report). The owner reported on 2026-12-06 that channels and a
+RadioReference's conventional frequency files are read in two layouts. The first,
+`Frequency,Input,Tone,Mode,Description,Tag`, comes from sample rows the owner
+supplied (2026-12-06). The second, `Frequency Output,Frequency Input,FCC Callsign,
+Agency/Category,Description,Alpha Tag,PL Output Tone,PL Input Tone,Mode,Class
+Station Code,Tag`, is how the owner remembers a later download; no file in it has
+been seen yet. There the frequency is Frequency Output, the repeater input is
+Frequency Input, and the tone is PL Output Tone, the one the repeater sends;
+PL Input Tone, FCC Callsign, Agency/Category, Class Station Code and Tag are not
+used.
+
+The CHIRP layout comes from CHIRP exports the owner supplied (2026-12-09). The
+RadioReference sites and talkgroups layouts come from sample rows the owner
+supplied (2026-12-06) and match the sample files of another open-source scanner
+project. The owner reported on 2026-12-06 that channels and a
 system imported from real RadioReference downloads work on a scanner (with the
 import dialogs this one replaced).
 
