@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { describeModels, validatedNotice } from "@openpsr/core";
+import { validatedNotice } from "@openpsr/core";
 import { imageFromFileBytes, isGr5, toStreamFile } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type StoredSession, clearSession, loadSession, saveSession } from "./shell/backups";
@@ -208,7 +208,7 @@ export function App() {
         {!hidePre ? (
           <div class="banner warn" role="note">
             <div class="body">
-              <strong>Alpha.</strong> Only the {validatedNotice(radio.validatedOn)}. You can read from a scanner, edit a copy here and write it back. Testing has been limited, all on {describeModels(radio.validatedOn)} scanners, so keep your own backup too.
+              <strong>Alpha.</strong> Only the {validatedNotice(radio.validatedOn)}. You can read from a scanner, edit a copy here and write it back. Keep a backup of your configuration before making changes!
             </div>
             <button class="close" aria-label="Dismiss" onClick={() => (localStorage.setItem(NOTICE_KEY, "1"), setHidePre(true))}>
               ×

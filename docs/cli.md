@@ -6,8 +6,9 @@ a JSON copy of everything. The [web app](web-app.md) is the easier way to edit b
 hand ([what differs](cli-parity.md)); use the command line for scripting,
 spreadsheets, or where a Web Serial browser is not available.
 
-> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware. Keep a
-> copy of what was on your scanner before you write to it.
+> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been validated on hardware;
+> the other models are supported but not yet validated. Keep a copy of what was on
+> your scanner before you write to it.
 
 ## Install
 
@@ -38,8 +39,9 @@ full path as above. Replace `COM3` with [your port](cable.md#which-port-is-it).
 
 ## Commands
 
-Only the first nine talk to the scanner. All the others work on image files, and
-those that change anything write a **new** file: the input is never modified.
+Only the first nine talk to the scanner. All the others work on image files (except
+`report`), and those that change anything write a **new** file: the input is never
+modified.
 
 | Command | What it does |
 |---|---|
@@ -73,11 +75,13 @@ those that change anything write a **new** file: the input is never modified.
 | `openpsr preset` | Gives a system a preset custom trunking table |
 | `openpsr dump` / `apply` | Every setting and object [as JSON](#editing-everything-else-as-json) |
 | `openpsr convert` | Rewrites a file in the other format |
+| `openpsr report` | Prints a link to a [compatibility report](#reporting-results) with this tool's details filled in |
 
 `openpsr COMMAND --help` lists every option.
 
 Files may be plain 65,408-byte images or PSREdit500 `.bin` files (67,452 bytes);
-both are accepted everywhere a file is read. Anything else is refused.
+both are accepted everywhere a file is read (`copy-from` also reads an ARC500 `.gr5`
+as the file it copies from). Anything else is refused.
 
 ### Options for the scanner commands
 
@@ -89,7 +93,7 @@ both are accepted everywhere a file is read. Anything else is refused.
 file is named after the time.
 
 You do not say which model you have. Only the RadioShack PRO-651 and
-PRO-652 have been validated; the others in the family are expected to work but have not been tried.
+PRO-652 have been validated; the other models in the family are supported but not yet validated.
 
 ## Reading the scanner
 
@@ -111,7 +115,8 @@ back. Wait about 10 seconds before starting another transfer.
 The scanner keeps 21 saved copies of its memory, folders 0 to 20. These commands
 never change the memory the scanner is using; load a folder on the scanner itself
 (FUNC, then the VS key). Just after one folder command the scanner takes about 6
-seconds to answer the next; the command waits for it. **They are new and have had little testing**; all four have been run on a scanner.
+seconds to answer the next; the command waits for it. All four commands, and
+`--all`, have been run on a scanner.
 
 ```powershell
 openpsr vs-list COM3
@@ -169,11 +174,14 @@ key: the second key is only sent once the display shows the **F** icon, so a
 missed FUNC cannot turn it into the key's ordinary action.
 
 **Keys act like the scanner's own.** Some change its programming (for example
-L/OUT, PRI, ATT, or anything under PROG), with no backup and no read-back. The
+L/OUT, PRI, ATT, or anything under PROG, which handhelds label PGM), with no backup
+and no read-back. The
 scanner does not answer a key press; look at the display to see what happened.
 
-SCAN, MAN, WX, DIM and FUNC have been tried on a PRO-652. The other key codes
-come from GRE's published table. On the display, `>` and `<` stand for the
+SCAN, MAN, WX, DIM, FUNC and FUNC+WX have been tried with this command on a
+PRO-652. The owner reported on 2026-12-06 that every other key and printed function
+works through the web app's Remote tab, which sends the same key codes (from GRE's
+published table). On the display, `>` and `<` stand for the
 scanner's arrows, and `.` in the scan list rows is a list that is not enabled.
 
 ## Checking a file
@@ -357,7 +365,7 @@ left out with the reason, each warning, and a count of what it did.
 | `--no-header` | The first row is data |
 | `--skip-repeats` / `--keep-repeats` | Leave out, or add, rows the scanner already has (same frequency and tone, or the same talkgroup ID). Other files skip them by default, OpenPSR exports keep them |
 | `--scan-list N` | Scan list for added rows that have none in the file, `1` to `20` or `none` |
-| `--inputs` | Channels: also add each repeater input (RadioReference Input, or CHIRP Duplex and Offset) as a channel, named with an `i` at the end |
+| `--inputs` | Channels: also add each repeater input (RadioReference's Input or Frequency Input, or CHIRP's Duplex and Offset) as a channel, named with an `i` at the end |
 | `--tx-tone` | CHIRP: listen for a transmit-only tone (Tone) |
 | `--skip-bad` | Leave out rows with problems instead of stopping |
 
@@ -429,7 +437,7 @@ What happens:
 2. The scanner's current memory is saved to `backups/` (change the folder with
    `--backup-dir`). If that fails, nothing is written.
 3. It [lists what will change](#what-will-change), shows how many bytes differ,
-   reminds you which model has been validated, and asks before writing. If no
+   reminds you which models have been validated, and asks before writing. If no
    bytes would change, it stops after the backup.
 4. It writes (about 25 seconds; do not touch the scanner or cable).
 5. It reads the scanner back and compares. Look for `verify OK`.

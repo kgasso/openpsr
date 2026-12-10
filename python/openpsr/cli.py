@@ -229,7 +229,7 @@ def cmd_upload(a) -> int:
         _print_changes(current, target)
         print(f"    {changed} bytes will change")
         print(f"Note: only the {validated_notice(RADIO.validated_on)}. Other scanners in the "
-              f"{RADIO.name} are expected to work but have not been tried.")
+              f"{RADIO.name} are supported but not yet validated.")
         return a.yes or _confirm("Write to the scanner now? [y/N] ")
 
     show = _progress("block")
@@ -267,7 +267,7 @@ def cmd_upload(a) -> int:
 
 # ---------------------------------------------------------- V-Scanner commands
 
-_FOLDER_NOTE = "Note: V-Scanner support is new and has had little testing."
+_FOLDER_NOTE = "Note: all four V-Scanner commands, and --all, have been run on a scanner."
 
 
 def _folder_number(text: str) -> int:
@@ -749,7 +749,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.formatter_class = argparse.RawDescriptionHelpFormatter
     p.epilog = ("keys:\n  " + "\n  ".join(textwrap.wrap(" ".join(remote.KEY_CODES), 72)) +
                 "\n\nKeys act like the scanner's own. Some change its programming (for example\n"
-                "L/OUT, PRI, ATT, or anything under PROG), with no backup and no read-back.")
+                "L/OUT, PRI, ATT, or anything under PROG, PGM on handhelds), with no backup and no read-back.")
     p = hw("download", cmd_download, "read the memory image from the scanner")
     p.add_argument("-o", "--out", help="output file (default openpsr_<timestamp>.bin)")
     p.add_argument("--force", action="store_true", help="overwrite an existing --out file")

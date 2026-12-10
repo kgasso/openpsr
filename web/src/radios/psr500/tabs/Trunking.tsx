@@ -75,7 +75,7 @@ export function Trunking() {
   const picked = pickRows(mine.map((t) => t.index), checked, tgSel);
   const otherSystems = systems.filter((s) => s.head !== sel);
   /** Move up and down act on the selected talkgroup, swapping it with the one before or after it in this system's object order. */
-  const MOVE_HINT = "Swap the selected talkgroup with the previous or next one in this system, in object order (the order shown when sorted by Object). Uncheck all rows first.";
+  const MOVE_HINT = "Swap the selected talkgroup with the previous or next one in this system, in object order (the order they are listed in before you sort by a column). Uncheck all rows first.";
   const tgAt = mine.findIndex((t) => t.index === tgSel);
   const canMoveTg = (dir: -1 | 1) => checked.size === 0 && tgAt >= 0 && tgAt + dir >= 0 && tgAt + dir < mine.length;
   const moveTg = (dir: -1 | 1) => {
@@ -824,7 +824,7 @@ function TalkgroupDialog(props: { title: string; tg: Talkgroup; hits?: number; t
         <section class="section">
           <h3>Alert</h3>
           <div class="form-grid">
-            <Select label="Alarm type" value={d.alarm} options={opts(ALARMS)} onChange={(v) => set("alarm", v)} hint="Only None and DTMF are confirmed." />
+            <Select label="Alarm type" value={d.alarm} options={opts(ALARMS)} onChange={(v) => set("alarm", v)} />
             <Select label="Backlight" value={d.backlight} options={opts(BACKLIGHT)} onChange={(v) => set("backlight", v)} />
             <LedSelect value={d.ledColor} onChange={(v) => set("ledColor", v)} />
           </div>

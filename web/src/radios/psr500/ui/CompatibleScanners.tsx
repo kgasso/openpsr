@@ -36,7 +36,7 @@ export function CompatibleScanners() {
         ))}
       </dl>
       <p class="small">
-        <span class="mark" aria-hidden="true">✓</span> Validated. The others are expected to work but have not been tried.
+        <span class="mark" aria-hidden="true">✓</span> Validated. The others are supported but not yet validated.
       </p>
     </div>
   );

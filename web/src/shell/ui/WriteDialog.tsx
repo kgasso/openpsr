@@ -221,7 +221,7 @@ export function WriteDialog(props: {
           ) : null}
           {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge or Opera on a computer.</div> : null}
           <div class="banner warn" role="note">
-            Writing has had limited testing, and only the {validatedNotice(radio.validatedOn)}. Other scanners in the {radio.name} are expected to work but have not been tried.
+            Only the {validatedNotice(radio.validatedOn)}. Other scanners in the {radio.name} are supported but not yet validated.
           </div>
           <label class="check">
             <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.currentTarget.checked)} />

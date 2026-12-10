@@ -5,9 +5,9 @@ browser, and writes it back. It can also show the scanner's screen and press its
 keys ([remote control](#remote-control)). Nothing is uploaded anywhere: your
 programming stays on your computer.
 
-> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been tried on hardware, and
-> writing has had limited testing. Save your own copy of what was on the scanner
-> before you write to it.
+> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been validated on
+> hardware; the other models are supported but not yet validated. Save your own
+> copy of what was on the scanner before you write to it.
 
 ## What you need
 
@@ -106,8 +106,9 @@ Duplicating a system does not copy its talkgroups.
 
 ### Importing a CSV file
 
-The Conventional and Trunking tabs each have one **Import CSV…** button. It reads a
-file, or rows pasted from a spreadsheet, in any of these layouts:
+The Conventional tab has an **Import CSV…** button. The Trunking tab has one in its
+top toolbar and one above each system's talkgroups; both open the same dialog. It
+reads a file, or rows pasted from a spreadsheet, in any of these layouts:
 
 | Read as | Recognized by its header | What it does |
 |---|---|---|
@@ -145,10 +146,11 @@ Choices, shown when they apply:
 
 How the files are read, apart from OpenPSR exports:
 
-- **Names** are cut to 16 characters and kept to plain text. RadioReference's
-  Alpha Tag is used when the file has one, then its Description; without an Alpha
-  Tag column, the Description, then the Tag. A channel with no name at all is named
-  after its frequency.
+- **Names** are cut to 16 characters and kept to plain text. For channels,
+  RadioReference's Alpha Tag is used when the file has one, then its Description;
+  without an Alpha Tag column, the Description, then the Tag. A channel with no name
+  at all is named after its frequency. Talkgroups take their name from Alpha Tag
+  only.
 - **Frequencies** may be in MHz, kHz or Hz: a number with a decimal point, or below
   25000, is MHz. They must be on the scanner's 625 Hz step.
 - **Modes**: FM, NFM (also FMN or NBFM), AM and AUTO. P25 becomes AUTO, as the
@@ -256,13 +258,14 @@ want and press **Copy**. The file you pick is only read.
 - Settings and the lockout list are not copied.
 
 One **Undo** takes the whole copy back. The owner reported on 2026-12-06 that
-copying from another file was tried on a scanner and works; copying searches and
-sweepers was added later and has not been tried on one.
+copying from another file was tried on a scanner and works. Searches and sweepers
+were added later; ones copied the same way with the command line tool were written
+to a scanner and read back identical, and the owner reported they looked right
+(2026-12-07).
 
 #### ARC500 `.gr5` files
 
-A `.gr5` file is copied from, not opened: open or read your scanner's memory first,
-then use **Copy from file**. Only the file's channels, trunking systems, talkgroups,
+A `.gr5` file is copied from, not opened ([see Files](#files)). Only the file's channels, trunking systems, talkgroups,
 searches and sweepers are read, never its settings.
 
 ARC500 does not save everything a scanner holds, and the app says so when you pick
@@ -284,9 +287,9 @@ identical, and the owner reported that the scanner showed what was expected
 
 - **Move up** and **Move down** (Conventional tab, and the talkgroups on the Trunking
   tab) swap the selected channel or talkgroup with the one before or after it in
-  object order, which is the order shown when the table is sorted by `#` or
-  Object. For a talkgroup, the neighbor is the previous or next talkgroup of the
-  same system. Each keeps its own settings, scan lists and hit count. The buttons
+  object order, which is the order shown when the Conventional table is sorted by
+  `#`, and the order talkgroups are listed in before you sort by any column. For a
+  talkgroup, the neighbor is the previous or next talkgroup of the same system. Each keeps its own settings, scan lists and hit count. The buttons
   are off while any row is checked. The owner reported on 2026-12-06 that
   reordering works on a scanner.
 - On the **Scanlist mapping** tab, **Copy, move or swap lists…** puts everything on
@@ -378,7 +381,7 @@ The scanner keeps 21 saved copies of its memory, folders 00 to 20. The
 cable. Nothing on this tab changes the memory the scanner is using. To put a folder
 into use, load it on the scanner: FUNC, then the VS key (PROG).
 
-**This is new.** Opening a folder, editing it and writing it back, writing an opened
+Opening a folder, editing it and writing it back, writing an opened
 file to a folder, saving a folder to a file and erasing one have been tried on a
 scanner, and a folder written from here loaded there and worked.
 
