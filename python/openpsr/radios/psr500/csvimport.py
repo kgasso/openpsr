@@ -255,6 +255,10 @@ def loose_squelch(text: str, warnings: List[str]) -> str:
     raw = text.strip()
     if re.fullmatch(r"(?i)none|search|(ctcss|dcs|nac):.+", raw):
         return raw.lower()
+    # a P25 NAC, in hex, named as one: 293 NAC, NAC 293, NAC $F7E
+    nac = re.fullmatch(r"NAC\s*\$?(?:0X)?([0-9A-F]{1,3})|\$?(?:0X)?([0-9A-F]{1,3})\s*NAC", raw.upper())
+    if nac:
+        return f"nac:{(nac.group(1) or nac.group(2)).lower()}"
     t = re.sub(r"\b(PL|CTCSS|DPL|DCS|TONE)\b", " ", raw.upper()).strip()
     if t in ("", "CSQ", "NONE", "OFF"):
         return "none"
@@ -268,7 +272,9 @@ def loose_squelch(text: str, warnings: List[str]) -> str:
     return "none"
 
 
-_LOOSE_MODES = {"AM": "AM", "FM": "FM", "NFM": "NFM", "FMN": "NFM", "NBFM": "NFM", "NARROW": "NFM", "AUTO": "AUTO"}
+# P25 conventional channels are AUTO with a NAC (memory-map.md), so P25 reads as AUTO
+_LOOSE_MODES = {"AM": "AM", "FM": "FM", "NFM": "NFM", "FMN": "NFM", "NBFM": "NFM", "NARROW": "NFM", "AUTO": "AUTO",
+                "P25": "AUTO"}
 
 
 def loose_mode(text: str) -> Optional[str]:

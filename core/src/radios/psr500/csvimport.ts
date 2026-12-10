@@ -233,12 +233,15 @@ function dcsText(code: string, inverted: boolean, warnings: string[]): string {
 
 /**
  * A tone cell as squelch text: the channel CSV's own forms, CTCSS tones (146.2, 146.2 PL), DCS codes
- * (023, D023N, 023I), or blank, CSQ and none for no tone. What the scanner cannot use becomes no tone,
+ * (023, D023N, 023I), P25 NACs in hex (293 NAC, NAC 293), or blank, CSQ and none for no tone. What the scanner cannot use becomes no tone,
  * with a warning.
  */
 export function looseSquelch(text: string, warnings: string[]): string {
   const raw = text.trim();
   if (/^(none|search|(ctcss|dcs|nac):.+)$/i.test(raw)) return raw.toLowerCase();
+  // a P25 NAC, in hex, named as one: 293 NAC, NAC 293, NAC $F7E
+  const nac = /^(?:NAC\s*\$?(?:0X)?([0-9A-F]{1,3})|\$?(?:0X)?([0-9A-F]{1,3})\s*NAC)$/.exec(raw.toUpperCase());
+  if (nac) return `nac:${(nac[1] ?? nac[2])!.toLowerCase()}`;
   const t = raw.toUpperCase().replace(/\b(PL|CTCSS|DPL|DCS|TONE)\b/g, " ").trim();
   if (t === "" || t === "CSQ" || t === "NONE" || t === "OFF") return "none";
   const first = t.split(/\s+/)[0]!;
@@ -249,7 +252,8 @@ export function looseSquelch(text: string, warnings: string[]): string {
   return "none";
 }
 
-const LOOSE_MODES: Readonly<Record<string, string>> = { AM: "AM", FM: "FM", NFM: "NFM", FMN: "NFM", NBFM: "NFM", NARROW: "NFM", AUTO: "AUTO" };
+/** P25 conventional channels are AUTO with a NAC (memory-map.md), so P25 reads as AUTO. */
+const LOOSE_MODES: Readonly<Record<string, string>> = { AM: "AM", FM: "FM", NFM: "NFM", FMN: "NFM", NBFM: "NFM", NARROW: "NFM", AUTO: "AUTO", P25: "AUTO" };
 
 /** A mode cell as one of the scanner's modes, or null when the scanner cannot receive it. */
 export function looseMode(text: string): string | null {

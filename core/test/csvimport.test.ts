@@ -40,7 +40,7 @@ const RR = rowsOf(
   "462.562500,,141.3,FM,Example Channel One,Interoperability",
   "152.000000,,D023,FM,DCS Example,Business",
   "153.000000,,,AM,No Tone,Other",
-  "154.000000,,,P25,Digital Example,Law",
+  "154.000000,,,DMR,Digital Example,Law",
   "155.000100,,,FM,Off Grid,Other",
   "151.100000,,131.8,FM,Repeated Frequency,Law",
 );
@@ -126,7 +126,7 @@ describe("RadioReference channels", () => {
     const plan = channels(blank(), RR, { scanList: 3 });
     expect(plan.rows.filter((r) => r.action === "add").map((r) => r.channels[0]!.frequencyHz)).toEqual([151_100_000, 462_562_500, 152_000_000, 153_000_000]);
     expect(plan.rows.filter((r) => r.action !== "add").map((r) => [r.line, r.action, r.reason ?? r.errors[0]])).toEqual([
-      [6, "skip", "mode P25 is not one the scanner can receive"],
+      [6, "skip", "mode DMR is not one the scanner can receive"],
       [7, "bad", "Frequency: 155.000100 MHz is not a multiple of 625 Hz, which the scanner needs"],
       [8, "skip", "the scanner already has a channel on this frequency with this tone, or an earlier row adds one"],
     ]);
@@ -137,6 +137,15 @@ describe("RadioReference channels", () => {
     expect(CTCSS_TONES[a!.squelchValue]).toBe(131.8);
     expect(DCS_CODES[c!.squelchValue]).toBe("023");
     expect(new ScannerImage(plan.image!).getConventional(1).frequencyHz).toBe(462_562_500);
+  });
+
+  it("reads P25 rows as AUTO with their NAC", () => {
+    const rows = rowsOf(
+      "Frequency Output,Frequency Input,FCC Callsign,Agency/Category,Description,Alpha Tag,PL Output Tone,PL Input Tone,Mode,Class Station Code,Tag",
+      "155.01,159.01,,,EXPD,EXPD,107 NAC,,P25,BM,Law",
+    );
+    expect(detectFormat("channels", rows)).toBe("radioreference");
+    expect(channels(blank(), rows).rows[0]!.channels[0]).toMatchObject({ tag: "EXPD", frequencyHz: 155_010_000, mode: 3, squelchType: 3, squelchValue: 0x107 });
   });
 
   it("uses the Tag column for a blank description, and adds repeater inputs only when asked", () => {

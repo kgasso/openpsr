@@ -37,7 +37,8 @@ FREQUENCIES = [
 SQUELCH = [
     ("146.2", "ctcss:146.2", 0), ("146.2 PL", "ctcss:146.2", 0), ("D023N", "dcs:023", 0), ("023", "dcs:023", 0),
     ("CSQ", "none", 0), ("", "none", 0), ("ctcss:88.5", "ctcss:88.5", 0), ("NAC:293", "nac:293", 0),
-    ("99.9", "none", 1), ("D023I", "none", 1), ("D999", "none", 1), ("what", "none", 1),
+    ("107 NAC", "nac:107", 0), ("NAC 293", "nac:293", 0), ("NAC $F7E", "nac:f7e", 0), ("0x293 nac", "nac:293", 0),
+    ("99.9", "none", 1), ("D023I", "none", 1), ("D999", "none", 1), ("what", "none", 1), ("NAC 1000", "none", 1),
 ]
 
 
@@ -84,6 +85,7 @@ RR_ROWS = rows(
     "152.000000,,D023N,FM,DCS Example,Business",
     "153.000000,,99.9,AM,Odd Tone,Other",
     "154.000000,,,P25,Digital Example,Law",
+    "154.100000,,,DMR,Other Digital,Law",
     "155.000100,,,FM,Off Grid,Other",
 )
 
@@ -96,6 +98,7 @@ RR_ROWS_2 = rows(
     "453.250000,,,Example City,Example City Public Works,,D023 DPL,,FM,FB,Public Works",
     "155.475000,,,Statewide,Interop Example,INTEROP,CSQ,,FM,FB,Interop",
     "460.100000,,,Example City,Digital Example,EXCITY PD,NAC 293,,P25,FB2,Law Dispatch",
+    "155.010000,159.010000,,,EXPD,EXPD,107 NAC,,P25,BM,Law",
 )
 
 RR_TALKGROUPS = rows(
@@ -218,10 +221,11 @@ def csvimport_vectors():
             (11, "add", n + 8, None)], tx_tone=True, skip_repeats=False, scan_list=4),
         channel_case("RadioReference rows", RR_ROWS, [
             (2, "add", n, None), (3, "add", n + 1, None), (4, "add", n + 2, None), (5, "add", n + 3, None),
-            (6, "skip", None, "mode P25 is not one the scanner can receive"), (7, "bad", None, None)], scan_list=0),
+            (6, "add", n + 4, None), (7, "skip", None, "mode DMR is not one the scanner can receive"),
+            (8, "bad", None, None)], scan_list=0),
         channel_case("RadioReference rows in the second layout, with inputs", RR_ROWS_2, [
-            (2, "add", n, None), (3, "add", n + 2, None), (4, "add", n + 3, None),
-            (5, "skip", None, "mode P25 is not one the scanner can receive")], inputs=True),
+            (2, "add", n, None), (3, "add", n + 2, None), (4, "add", n + 3, None), (5, "add", n + 4, None),
+            (6, "add", n + 5, None)], inputs=True),
         channel_case("an OpenPSR export: change, delete, add, and problems", rows(
             "object,tag,frequency_mhz,squelch,delete",
             "0,RENAMED,,,", "1,,,,yes", ",NEW,155.0,ctcss:146.2,", ",NO FREQ,,,", "2,,,ctcss:99.9,", "0,TWICE,,,",

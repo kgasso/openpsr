@@ -149,10 +149,11 @@ How the files are read, apart from OpenPSR exports:
   after its frequency.
 - **Frequencies** may be in MHz, kHz or Hz: a number with a decimal point, or below
   25000, is MHz. They must be on the scanner's 625 Hz step.
-- **Modes**: FM, NFM (also FMN or NBFM), AM and AUTO. A row in any other mode (P25,
-  DMR, D-STAR, WFM and so on) is left out.
-- **Tones**: a CTCSS tone (`146.2`, `146.2 PL`), a DCS code (`023`, `D023N`), or
-  none (`CSQ`, blank). A tone the scanner does not have, or an inverted DCS code,
+- **Modes**: FM, NFM (also FMN or NBFM), AM and AUTO. P25 becomes AUTO, as the
+  scanner stores its P25 conventional channels. A row in any other mode (DMR, NXDN,
+  D-STAR, WFM and so on) is left out.
+- **Tones**: a CTCSS tone (`146.2`, `146.2 PL`), a DCS code (`023`, `D023N`), a P25
+  NAC in hex (`293 NAC`, `NAC 293`), or none (`CSQ`, blank). A tone the scanner does not have, or an inverted DCS code,
   which the scanners do not support, leaves the channel without a tone, with a note.
 - **CHIRP's tones**: TSQL listens for cToneFreq; DTCS for DtcsCode; Cross for the part
   after the arrow in CrossMode (Tone from cToneFreq, DTCS from RxDtcsCode). The
@@ -166,7 +167,8 @@ RadioReference's conventional frequency files are read in two layouts. The first
 supplied (2026-12-06). The second, `Frequency Output,Frequency Input,FCC Callsign,
 Agency/Category,Description,Alpha Tag,PL Output Tone,PL Input Tone,Mode,Class
 Station Code,Tag`, is how the owner remembers a later download; no file in it has
-been seen yet. There the frequency is Frequency Output, the repeater input is
+been seen yet; the owner recalls a P25 row there as Mode `P25` with
+PL Output Tone `107 NAC`. There the frequency is Frequency Output, the repeater input is
 Frequency Input, and the tone is PL Output Tone, the one the repeater sends;
 PL Input Tone, FCC Callsign, Agency/Category, Class Station Code and Tag are not
 used.
