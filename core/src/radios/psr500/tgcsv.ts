@@ -133,6 +133,15 @@ export function talkgroupRow(tg: Talkgroup): string[] {
 
 export const talkgroupCsvRows = (tgs: readonly Talkgroup[]): string[][] => [talkgroupCsvHeader(), ...tgs.map(talkgroupRow)];
 
+/**
+ * The export file: the rows above with each talkgroup's object number first, so that importing the
+ * file into the same system changes those talkgroups (csvimport.ts) instead of adding copies.
+ */
+export const talkgroupExportRows = (items: ReadonlyArray<{ index: number; tg: Talkgroup }>): string[][] => [
+  ["Object", ...talkgroupCsvHeader()],
+  ...items.map(({ index, tg }) => [String(index), ...talkgroupRow(tg)]),
+];
+
 // ------------------------------------------------------------------ import
 
 type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };

@@ -50,12 +50,14 @@ function CsvSource(props: { label: string; onText: (text: string, name: string) 
 export function RrSystemImport(props: {
   bytes: Uint8Array;
   listNames: readonly string[];
+  /** the sites file already chosen (in Import CSV) */
+  sites?: { text: string; name: string } | null;
   onClose: () => void;
   /** the finished image, the new system's head object and a summary; returns an error message or null */
   onImport: (image: Uint8Array, head: number, summary: string) => string | null;
 }) {
   const [error, setError] = useState<string | null>(null);
-  const [sitesSource, setSitesSource] = useState<{ text: string; name: string } | null>(null);
+  const [sitesSource, setSitesSource] = useState<{ text: string; name: string } | null>(props.sites ?? null);
   const [tgSource, setTgSource] = useState<{ text: string; name: string } | null>(null);
   const [unchecked, setUnchecked] = useState<ReadonlySet<number>>(new Set());
   const [nameEdit, setNameEdit] = useState<string | null>(null);
@@ -104,7 +106,7 @@ export function RrSystemImport(props: {
 
   return (
     <Modal
-      title="Import a system from RadioReference"
+      title="New system from RadioReference files"
       size="large"
       onClose={props.onClose}
       footer={
@@ -118,9 +120,10 @@ export function RrSystemImport(props: {
     >
       {error ? <div class="banner error" role="alert">{error}</div> : null}
       <p class="muted small">
-        Step 1: the system's sites file, which gives its frequencies. Step 2, if you want them: its talkgroups file. This adds one new system; nothing existing is changed.
+        The system's sites file from RadioReference gives its frequencies. A talkgroups file, if you add one, gives its talkgroups: RadioReference's, an OpenPSR export or any table with a talkgroup ID column. This adds one new system; nothing existing is changed.
       </p>
-      <CsvSource label="Sites file (CSV)" onText={(text, nameOf) => (setError(null), setSitesSource({ text, name: nameOf }), setUnchecked(new Set()), setNameEdit(null), setTypeEdit(null))} onError={setError} />
+      {sitesSource ? <p class="small">Sites file: {sitesSource.name}</p> : null}
+      <CsvSource label={sitesSource ? "Another sites file (CSV)" : "Sites file (CSV)"} onText={(text, nameOf) => (setError(null), setSitesSource({ text, name: nameOf }), setUnchecked(new Set()), setNameEdit(null), setTypeEdit(null))} onError={setError} />
       {sites?.problems.length ? (
         <div class="banner error" role="alert">
           {sitesSource!.name}: {sites.problems.join(" ")}
@@ -199,7 +202,7 @@ export function RrSystemImport(props: {
           ) : null}
         </>
       ) : null}
-      {made?.noId ? <div class="banner warn" role="note">{tgSource!.name} has no Decimal (talkgroup ID) column, so no talkgroups can be read from it.</div> : null}
+      {made?.noId ? <div class="banner warn" role="note">{tgSource!.name} has no column recognized as a talkgroup ID (such as Decimal), so no talkgroups can be read from it. Import it afterward with Import CSV, where its columns can be chosen.</div> : null}
       {made?.error ? (
         <div class="banner error" role="alert">
           This does not fit in the image: {made.error}

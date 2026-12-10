@@ -53,7 +53,7 @@ def test_import_refuses_to_overwrite_input(image_file, tmp_path, capsys):
     csv_path = tmp_path / "ch.csv"
     csv_path.write_text("object,tag\n0,X\n", encoding="utf-8")
     assert cli.main(["import", str(image_file), str(csv_path), "-o", str(image_file)]) == 1
-    assert "Refusing" in capsys.readouterr().out
+    assert "refusing to overwrite" in capsys.readouterr().out
 
 
 def test_import_error_writes_nothing(image_file, tmp_path, capsys):
@@ -199,3 +199,56 @@ def test_upload_writes_and_reports(image_file, tmp_path, monkeypatch, capsys, ex
     assert said in out and "1 bytes will change" in out
     assert out.index("What will change: 1 channel changed.") < out.index("1 bytes will change")
     assert [p.read_bytes() for p in folder.iterdir()] == [bytes(current)]
+
+
+CHIRP_SAMPLE = (
+    "Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,RxDtcsCode,CrossMode,"
+    "Mode,TStep,Skip,Power,Comment,URCALL,RPT1CALL,RPT2CALL,DVCODE\n"
+    "1,RPT ONE,146.940000,-,0.600000,TSQL,88.5,100.0,023,NN,023,Tone->Tone,FM,5.00,,5.0W,,,,,\n"
+    "2,DIGITAL,145.000000,,0.000000,,88.5,88.5,023,NN,023,Tone->Tone,DV,5.00,,5.0W,,,,,\n"
+    "3,REVERSED,462.625000,,0.000000,DTCS,88.5,88.5,023,NR,023,Tone->Tone,FM,5.00,S,5.0W,,,,,\n")
+
+
+def test_import_reads_a_chirp_file(image_file, tmp_path, capsys):
+    sheet, out = tmp_path / "chirp.csv", tmp_path / "out.bin"
+    sheet.write_text(CHIRP_SAMPLE, encoding="utf-8")
+    assert cli.main(["import", str(image_file), str(sheet), "-o", str(out), "--inputs", "--scan-list", "5"]) == 0
+    said = capsys.readouterr().out
+    assert "read as CHIRP (detected)" in said and "line 3: left out: mode DV" in said and "inverted" in said
+    assert "3 channel(s) added, 0 changed, 0 deleted, 1 left out" in said
+    image = Image.load(out)
+    got = {r.tag: r for _, r in image.conventional_objects()}
+    assert got["RPT ONE"].frequency_hz == 146_940_000 and got["RPT ONE"].squelch_type == 1
+    assert got["RPT ONEi"].frequency_hz == 146_340_000 and got["RPT ONE"].scan_lists == frozenset({5})
+    assert got["REVERSED"].squelch_type == 0 and got["REVERSED"].lockout
+
+
+def test_import_maps_columns_by_hand(image_file, tmp_path, capsys):
+    sheet, out = tmp_path / "mine.csv", tmp_path / "out.bin"
+    sheet.write_text("Where,What,Other\n155.3400,MED ONE,153.0000\n", encoding="utf-8")
+    assert cli.main(["import", str(image_file), str(sheet), "-o", str(out)]) == 0   # guessed from the values
+    assert "columns 1=frequency_mhz 2=tag" in capsys.readouterr().out
+    assert cli.main(["import", str(image_file), str(sheet), "-o", str(out), "--map", "Other=frequency_mhz",
+                     "--map", "1=ignore"]) == 0
+    assert "1 channel(s) added" in capsys.readouterr().out
+    assert any(r.tag == "MED ONE" and r.frequency_hz == 153_000_000 for _, r in Image.load(out).conventional_objects())
+    assert cli.main(["import", str(image_file), str(sheet), "-o", str(out), "--map", "Where=colour"]) == 1
+    assert "unknown field 'colour'" in capsys.readouterr().out
+
+
+def test_system_import_from_sites_and_talkgroups(image_file, tmp_path, capsys):
+    sites, tgs, out = tmp_path / "sites.csv", tmp_path / "tgs.csv", tmp_path / "out.bin"
+    sites.write_text("RFSS,Site Dec,Site Hex,Site NAC,Description,County Name,Lat,Lon,Range,Frequencies\n"
+                     "1,001,01,293,Example North,Example County,,,,851.01250c,851.51250\n"
+                     "1,002,02,293,Example South,Example County,,,,852.01250c,851.51250\n", encoding="utf-8")
+    tgs.write_text("Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category\n100,64,DISPATCH,D,x,Law,x\n"
+                   "200,c8,SECRET,DE,x,Law,x\n", encoding="utf-8")
+    assert cli.main(["system-import", str(image_file), str(sites), "-o", str(out), "--talkgroups", str(tgs)]) == 0
+    said = capsys.readouterr().out
+    assert '"Example North" (P25 Auto) with 3 frequencies' in said
+    assert "1 talkgroup(s) added, 1 left out as encrypted or TDMA" in said
+    image = Image.load(out)
+    head = image.trunk_systems()[-1]
+    assert image.get_trunk_system(head).frequencies_hz[:3] == [851_012_500, 852_012_500, 851_512_500]
+    assert cli.main(["system-import", str(image_file), str(sites), "-o", str(out), "--type", "EDACS Standard"]) == 1
+    assert "choose one site" in capsys.readouterr().out

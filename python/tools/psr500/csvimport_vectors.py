@@ -1,0 +1,239 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""CSV import vectors for spec/vectors/psr500/csvimport.json.
+
+Imported by gen_vectors.py. The lenient cell readings, format detection and each row's
+action and reason are written out by hand and asserted against the Python
+implementation; the bytes each import changes are taken from it. Every row is made up.
+"""
+import dataclasses
+
+from openpsr.csvtext import parse_csv
+from openpsr.radios.psr500 import csvimport as ci
+from openpsr.radios.psr500.image import Image
+from openpsr.radios.psr500.objects import default_trunk_system
+
+from csvio_vectors import base as csvio_base
+from synthetic import HEADER, SAMPLE_RECORDS
+
+CHIRP_HEADER = ("Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,RxDtcsCode,"
+                "CrossMode,Mode,TStep,Skip,Power,Comment,URCALL,RPT1CALL,RPT2CALL,DVCODE")
+
+
+def chirp(loc, name, freq, duplex, offset, tone, r, c, dtcs, pol, rx, cross, mode="FM", skip=""):
+    return ",".join([str(loc), name, freq, duplex, offset, tone, r, c, dtcs, pol, rx, cross, mode, "5.00", skip,
+                     "5.0W", "", "", "", "", ""])
+
+
+def rows(*lines):
+    return parse_csv("\n".join(lines) + "\n")
+
+
+FREQUENCIES = [
+    ("462.5625", 462_562_500), ("155", 155_000_000), ("155370", 155_370_000), ("851012500", 851_012_500),
+    ("851.01250c", 851_012_500), (" 146.52 MHz", 146_520_000), ("155.000100", None), ("abc", None), ("0", None),
+    ("146.5200001", None),
+]
+
+SQUELCH = [
+    ("146.2", "ctcss:146.2", 0), ("146.2 PL", "ctcss:146.2", 0), ("D023N", "dcs:023", 0), ("023", "dcs:023", 0),
+    ("CSQ", "none", 0), ("", "none", 0), ("ctcss:88.5", "ctcss:88.5", 0), ("NAC:293", "nac:293", 0),
+    ("99.9", "none", 1), ("D023I", "none", 1), ("D999", "none", 1), ("what", "none", 1),
+]
+
+
+def chirp_cells(tone, **extra):
+    cells = dict(chirp_tone=tone, chirp_rtone="100.0", chirp_ctone="141.3", chirp_dtcs="743", chirp_polarity="NN",
+                 chirp_rx_dtcs="125", chirp_cross="Tone->Tone")
+    cells.update(extra)
+    return cells
+
+
+CHIRP_SQUELCH = [
+    (chirp_cells(""), False, "none", 0),
+    (chirp_cells("Tone"), False, "none", 0),
+    (chirp_cells("Tone"), True, "ctcss:100.0", 0),
+    (chirp_cells("TSQL"), False, "ctcss:141.3", 0),
+    (chirp_cells("DTCS"), False, "dcs:743", 0),
+    (chirp_cells("DTCS", chirp_polarity="NR"), False, "none", 1),
+    (chirp_cells("DTCS", chirp_polarity="RN"), False, "dcs:743", 0),
+    (chirp_cells("Cross", chirp_cross="DTCS->DTCS"), False, "dcs:125", 0),
+    (chirp_cells("Cross", chirp_cross="DTCS->Tone"), False, "ctcss:141.3", 0),
+    (chirp_cells("Cross", chirp_cross="Tone->"), False, "none", 0),
+    (chirp_cells("Cross", chirp_cross="Tone->Odd"), False, "none", 1),
+    (chirp_cells("Weird"), False, "none", 1),
+]
+
+CHIRP_ROWS = rows(
+    CHIRP_HEADER,
+    chirp(1, "RPT ONE", "146.940000", "-", "0.600000", "Tone", "100.0", "88.5", "023", "NN", "023", "Tone->Tone"),
+    chirp(2, "RPT TWO", "444.100000", "+", "5.000000", "TSQL", "88.5", "141.3", "023", "NN", "023", "Tone->Tone"),
+    chirp(3, "DCS ONE", "462.600000", "", "0.000000", "DTCS", "88.5", "88.5", "743", "NN", "023", "Tone->Tone"),
+    chirp(4, "DCS REV", "462.625000", "", "0.000000", "DTCS", "88.5", "88.5", "023", "NR", "023", "Tone->Tone"),
+    chirp(5, "CROSS RX", "462.650000", "", "0.000000", "Cross", "88.5", "88.5", "051", "NN", "125", "DTCS->DTCS"),
+    chirp(6, "SIMPLEX", "146.520000", "", "0.000000", "", "88.5", "88.5", "023", "NN", "023", "Tone->Tone", "NFM", "S"),
+    chirp(7, "AIR", "122.100000", "off", "0.000000", "", "88.5", "88.5", "023", "NN", "023", "Tone->Tone", "AM"),
+    chirp(8, "DIGITAL", "145.000000", "", "0.000000", "", "88.5", "88.5", "023", "NN", "023", "Tone->Tone", "DV"),
+    chirp(9, "SPLIT", "155.000000", "split", "160.000000", "", "88.5", "88.5", "023", "NN", "023", "Tone->Tone"),
+    chirp(10, "TWICE", "146.520000", "", "0.000000", "", "88.5", "88.5", "023", "NN", "023", "Tone->Tone", "NFM"),
+)
+
+RR_ROWS = rows(
+    "Frequency,Input,Tone,Mode,Description,Tag",
+    "151.100000,155.200000,131.8,FMN,Example County Sheriff Dispatch,Law Dispatch",
+    "462.562500,,141.3 PL,FM,,Interoperability",
+    "152.000000,,D023N,FM,DCS Example,Business",
+    "153.000000,,99.9,AM,Odd Tone,Other",
+    "154.000000,,,P25,Digital Example,Law",
+    "155.000100,,,FM,Off Grid,Other",
+)
+
+RR_TALKGROUPS = rows(
+    "Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category",
+    "100,64,HAVE,D,Already there,Law,Example",
+    "200,c8,NEW ONE,D,New,Law,Example",
+    "300,12c,SECRET,DE,Encrypted,Law,Example",
+    "400,190,PHASE TWO,TD,TDMA,Law,Example",
+    "200,c8,AGAIN,D,Repeated,Law,Example",
+    "abc,,BAD ID,D,Bad,Law,Example",
+)
+
+DETECT = [
+    ("channels", CHIRP_ROWS[:1]), ("channels", RR_ROWS[:1]),
+    ("channels", rows("object,tag,frequency_mhz,squelch,delete")), ("channels", rows("object,tag")),
+    ("channels", rows("object,tag,color")),
+    ("channels", rows("Freq,Label,Tone,Whatever,Lock Out")), ("channels", rows("Fire Dispatch,154.43")),
+    ("channels", rows("Frequency,Input,Tone,Mode,Alpha Tag,Description,Tag")),
+    ("channels", rows("Where,What,Notes", "155.3400,MED ONE,x")), ("channels", rows("Label,Notes,Other", "MED ONE,155.34,x")),
+    ("talkgroups", RR_TALKGROUPS[:1]),
+    ("talkgroups", rows("Object,Talkgroup/Radio ID,Object Type,Alpha Tag,Delay,Delay Time,Priority,Lock-Out,"
+                        "Audio Boost,Scan Lists,Alarm Type,Backlight Mode,LED Color,LED Latch,LED Flash")),
+    ("talkgroups", rows("TGID,Name,Unused")), ("talkgroups", rows("500,FIVE")),
+]
+
+
+def settings_json(s):
+    return dict(format=s.format, header=s.header, mapping=s.mapping, skipRepeats=s.skip_repeats, inputs=s.inputs,
+                txTone=s.tx_tone, scanList=s.scan_list, skipEncrypted=s.skip_encrypted, skipTdma=s.skip_tdma)
+
+
+def changes(before, after):
+    return {str(i): f"{after[i]:02x}" for i in range(len(after)) if after[i] != before[i]} if after else {}
+
+
+def plan_json(name, table, settings, plan, before, expected):
+    # an expected row is (line, action, object, reason), or (line, action, reason) to leave the object out
+    got = [(r.line, r.action, r.object, r.reason) if len(e) == 4 else (r.line, r.action, r.reason)
+           for r, e in zip(plan.rows, expected)]
+    assert len(plan.rows) == len(expected) and got == expected, (name, got)
+    return dict(name=name, rows=table, settings=settings_json(settings),
+                planned=[dict(line=r.line, action=r.action, object=r.object, reason=r.reason, errors=len(r.errors),
+                              warnings=len(r.warnings)) for r in plan.rows],
+                changed=plan.changed, unchanged=plan.unchanged, deleted=plan.deleted, added=plan.added,
+                changes=changes(before, plan.image))
+
+
+def channel_case(name, table, expected, fmt=None, **over):
+    s = ci.start_settings("channels", table, fmt)
+    for k, v in over.items():
+        setattr(s, k, v)
+    before = csvio_base()
+    return plan_json(name, table, s, ci.plan_channel_csv(before, table, s), before, expected)
+
+
+def trunk_base():
+    """The channel base with a system (two talkgroups, IDs 100 and 101) added."""
+    img = Image(csvio_base())
+    head = img.add_trunk_system(dataclasses.replace(default_trunk_system(), tag="SYSTEM"))
+    a = img.add_talkgroup(dataclasses.replace(img.default_talkgroup(head), tag="HAVE", talkgroup_id=100))
+    b = img.add_talkgroup(dataclasses.replace(img.default_talkgroup(head), tag="ALSO", talkgroup_id=101))
+    other = img.add_trunk_system(dataclasses.replace(default_trunk_system(), tag="OTHER"))
+    c = img.add_talkgroup(dataclasses.replace(img.default_talkgroup(other), tag="ELSEWHERE", talkgroup_id=7))
+    return img.tobytes(), head, other, (a, b, c)
+
+
+def talkgroup_case(name, table, expected, system_key="head", **over):
+    before, head, other, _ = trunk_base()
+    system = head if system_key == "head" else other
+    s = ci.start_settings("talkgroups", table)
+    for k, v in over.items():
+        setattr(s, k, v)
+    out = plan_json(name, table, s, ci.plan_talkgroup_csv(before, system, table, s), before, expected)
+    out["system"] = system
+    return out
+
+
+def csvimport_vectors():
+    for text, hz in FREQUENCIES:
+        assert ci.loose_frequency(text)[0] == hz, text
+    for text, result, n in SQUELCH:
+        w = []
+        assert (ci.loose_squelch(text, w), len(w)) == (result, n), text
+    for cells, tx, result, n in CHIRP_SQUELCH:
+        w = []
+        assert (ci.chirp_squelch(cells, tx, w), len(w)) == (result, n), cells
+
+    detect = []
+    for kind, table in DETECT:
+        fmt = ci.detect_format(kind, table)
+        header, mapping = ci.format_mapping(kind, fmt, table)
+        detect.append(dict(kind=kind, rows=table, format=fmt, header=header, mapping=mapping))
+    assert [d["format"] for d in detect] == ["chirp", "radioreference", "openpsr", "openpsr", "custom", "custom", "custom",
+                                             "radioreference", "custom", "custom", "radioreference", "openpsr", "custom",
+                                             "custom"]
+    assert (detect[8]["header"], detect[8]["mapping"]) == (True, ["frequency_mhz", "tag", None])
+    assert (detect[9]["header"], detect[9]["mapping"]) == (True, ["tag", "frequency_mhz", None])
+    assert detect[4]["mapping"] == ["object", "tag", None]
+    assert detect[5]["mapping"] == ["frequency_mhz", "tag", "squelch", None, "lockout"]
+    assert (detect[6]["header"], detect[6]["mapping"]) == (False, ["tag", "frequency_mhz"])
+    assert detect[7]["mapping"] == ["frequency_mhz", "input", "squelch", "mode", "tag", "tag2", None]
+
+    trunk, head, other, (a, b, c) = trunk_base()
+    n = len(SAMPLE_RECORDS)
+    added = "the scanner already has a channel on this frequency with this tone, or an earlier row adds one"
+    rr_tg = rows("Object,Talkgroup/Radio ID,Alpha Tag,Delete", f"{a},,RENAMED,", f"{b},,,yes", f"{c},,THEIRS,",
+                 ",102,BRAND NEW,", f"{a},,AGAIN,")
+    channel = [
+        channel_case("CHIRP rows, with repeater inputs", CHIRP_ROWS, [
+            (2, "add", n, None), (3, "add", n + 2, None), (4, "add", n + 4, None), (5, "add", n + 5, None),
+            (6, "add", n + 6, None), (7, "skip", None, added), (8, "add", n + 7, None),
+            (9, "skip", None, "mode DV is not one the scanner can receive"), (10, "add", n + 8, None),
+            (11, "skip", None, added)], inputs=True),
+        channel_case("CHIRP's transmit tone as the receive tone, repeats kept", CHIRP_ROWS, [
+            (2, "add", n, None), (3, "add", n + 1, None), (4, "add", n + 2, None), (5, "add", n + 3, None),
+            (6, "add", n + 4, None), (7, "add", n + 5, None), (8, "add", n + 6, None),
+            (9, "skip", None, "mode DV is not one the scanner can receive"), (10, "add", n + 7, None),
+            (11, "add", n + 8, None)], tx_tone=True, skip_repeats=False, scan_list=4),
+        channel_case("RadioReference rows", RR_ROWS, [
+            (2, "add", n, None), (3, "add", n + 1, None), (4, "add", n + 2, None), (5, "add", n + 3, None),
+            (6, "skip", None, "mode P25 is not one the scanner can receive"), (7, "bad", None, None)], scan_list=0),
+        channel_case("an OpenPSR export: change, delete, add, and problems", rows(
+            "object,tag,frequency_mhz,squelch,delete",
+            "0,RENAMED,,,", "1,,,,yes", ",NEW,155.0,ctcss:146.2,", ",NO FREQ,,,", "2,,,ctcss:99.9,", "0,TWICE,,,",
+            "3,,,,maybe"), [
+            (2, "change", 0, None), (3, "delete", 1, None), (4, "add", 1, None), (5, "bad", None, None),
+            (6, "bad", None, None), (7, "bad", None, None), (8, "bad", None, None)]),
+        channel_case("a custom file read as custom, with an unchanged row", rows(
+            "Object,Name,Freq", f"0,{SAMPLE_RECORDS[0][4:20].decode().rstrip()},", ",HUNDRED,100000"),
+            [(2, "change", 0, None), (3, "add", n, None)]),
+    ]
+    talkgroup = [
+        talkgroup_case("RadioReference talkgroups", RR_TALKGROUPS, [
+            (2, "skip", "this system already has ID 100, or an earlier row adds it"),
+            (3, "add", None), (4, "skip", "encrypted (Mode DE)"), (5, "add", None),
+            (6, "skip", "this system already has ID 200, or an earlier row adds it"),
+            (7, "bad", None)]),
+        talkgroup_case("RadioReference talkgroups, TDMA left out, on scan list 7", RR_TALKGROUPS, [
+            (2, "skip", "this system already has ID 100, or an earlier row adds it"),
+            (3, "add", None), (4, "skip", "encrypted (Mode DE)"), (5, "skip", "TDMA (Mode TD)"),
+            (6, "skip", "this system already has ID 200, or an earlier row adds it"),
+            (7, "bad", None)], skip_tdma=True, scan_list=7),
+        talkgroup_case("object numbers change and delete this system's talkgroups only", rr_tg, [
+            (2, "change", a, None), (3, "delete", b, None), (4, "bad", None), (5, "add", b, None),
+            (6, "bad", None)]),
+    ]
+    return dict(baseHex={str(i): r.hex() for i, r in enumerate(SAMPLE_RECORDS)}, header=HEADER.hex(),
+                trunkChanges=changes(csvio_base(), trunk), system=head, otherSystem=other,
+                frequencies=[dict(text=t, hz=hz) for t, hz in FREQUENCIES],
+                squelch=[dict(text=t, result=r, warnings=n) for t, r, n in SQUELCH],
+                chirpSquelch=[dict(cells=c, txTone=tx, result=r, warnings=n) for c, tx, r, n in CHIRP_SQUELCH],
+                detect=detect, channels=channel, talkgroups=talkgroup)

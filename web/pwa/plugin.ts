@@ -32,7 +32,8 @@ export function serviceWorker(): Plugin {
     // The bundle and the files from public/ are all on disk by now.
     writeBundle() {
       const files = walk(outDir)
-        .filter((f) => f !== "sw.js" && !f.endsWith(".map"))
+        // social.png is only for link previews on other sites, never shown by the app
+        .filter((f) => f !== "sw.js" && f !== "social.png" && !f.endsWith(".map"))
         .sort();
       const template = source("./sw.js");
       const hash = createHash("sha256").update(template);

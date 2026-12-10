@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from "vitest";
 import {
-  CTCSS_TONES,
-  DCS_CODES,
   ScannerImage,
-  addRrChannels,
-  defaultConventional,
   filterRrTalkgroups,
   hasModeColumn,
   makeRrSystem,
-  readRrChannels,
   readRrSites,
   systemFrequencies,
 } from "../src/radios/psr500";
@@ -22,86 +17,6 @@ function blank(): Uint8Array {
   b.fill(0xff, 0x980, 0x1800);
   return b;
 }
-
-const OPTS = { includeInputs: false, scanLists: [3], skipExisting: true };
-
-// made-up rows in the layout of the owner's sample file
-const CONVENTIONAL = [
-  "Frequency,Input,Tone,Mode,Description,Tag",
-  "151.100000,155.200000,131.8,FMN,Example County Sheriff Dispatch,Law Dispatch",
-  "462.562500,,141.3,FM,Example Channel One,Interoperability",
-  "152.000000,,D023,FM,DCS Example,Business",
-  "153.000000,,,AM,No Tone,Other",
-  "154.000000,,,P25,Digital Example,Law",
-  "155.000100,,,FM,Off Grid,Other",
-  "151.100000,,,FM,Repeated Frequency,Law",
-].join("\n");
-
-describe("RadioReference conventional frequencies", () => {
-  it("makes channels from the rows it can use and says why it skipped the others", () => {
-    const read = readRrChannels(CONVENTIONAL, OPTS);
-    expect(read.problems).toEqual([]);
-    const usable = read.rows.filter((r) => r.channels.length);
-    expect(usable.map((r) => r.channels[0]!.frequencyHz)).toEqual([151_100_000, 462_562_500, 152_000_000, 153_000_000]);
-    const skipped = read.rows.filter((r) => r.skipped).map((r) => [r.line, r.skipped]);
-    expect(skipped).toEqual([
-      [6, "mode P25 is not one the scanner can receive"],
-      [7, "155.000100 MHz is not a multiple of 625 Hz, which the scanner needs"],
-      [8, "this frequency is repeated in the file"],
-    ]);
-  });
-
-  it("reads modes, tones and names", () => {
-    const [a, b, c, d] = readRrChannels(CONVENTIONAL, OPTS).rows.filter((r) => r.channels.length).map((r) => r.channels[0]!);
-    expect([a!.mode, b!.mode, d!.mode]).toEqual([2, 1, 0]); // FMN -> NFM, FM, AM
-    expect(a).toMatchObject({ squelchType: 1, tag: "Example County S", scanLists: [3] });
-    expect(CTCSS_TONES[a!.squelchValue]).toBe(131.8);
-    expect(CTCSS_TONES[b!.squelchValue]).toBe(141.3);
-    expect(c).toMatchObject({ squelchType: 2 });
-    expect(DCS_CODES[c!.squelchValue]).toBe("023");
-    expect(d).toMatchObject({ squelchType: 0, squelchValue: 0 });
-    expect(a!.tag.length).toBeLessThanOrEqual(16);
-  });
-
-  it("warns when it shortens a name or cannot use a tone", () => {
-    const text = "Frequency,Tone,Mode,Description,Tag\n151.100000,99.9,FM,A name that is far too long for the scanner,x\n152.000000,D023I,FM,Inverted,x\n";
-    const rows = readRrChannels(text, OPTS).rows;
-    expect(rows[0]!.warnings).toEqual(["name shortened to 16 characters", "tone 99.9 Hz is not one the scanner has; no tone is set"]);
-    expect(rows[1]!.warnings[0]).toMatch(/inverted/);
-  });
-
-  it("uses the tag when there is no description, and adds repeater inputs only when asked", () => {
-    const text = "Frequency,Input,Tone,Mode,Description,Tag\n151.100000,155.200000,,FM,,Law Dispatch\n";
-    expect(readRrChannels(text, OPTS).rows[0]!.channels.map((c) => c.tag)).toEqual(["Law Dispatch"]);
-    const both = readRrChannels(text, { ...OPTS, includeInputs: true }).rows[0]!.channels;
-    expect(both.map((c) => [c.tag, c.frequencyHz])).toEqual([
-      ["Law Dispatch", 151_100_000],
-      ["Law Dispatchi", 155_200_000],
-    ]);
-    const long = readRrChannels("Frequency,Input,Mode,Description\n151.100000,155.200000,FM,Sixteen chars!!!!\n", { ...OPTS, includeInputs: true }).rows[0]!.channels;
-    expect(long[1]!.tag).toBe("Sixteen chars!!i");
-  });
-
-  it("leaves out frequencies the image already has, if asked", () => {
-    const img = new ScannerImage(blank());
-    img.addConventional({ ...defaultConventional(), tag: "HAVE", frequencyHz: 151_100_000 });
-    const existing = new Set(img.conventionalObjects().map(([, c]) => c.frequencyHz));
-    const rows = readRrChannels(CONVENTIONAL, OPTS, existing).rows;
-    expect(rows[0]!.skipped).toMatch(/already has a channel/);
-    expect(readRrChannels(CONVENTIONAL, { ...OPTS, skipExisting: false }, existing).rows[0]!.channels).toHaveLength(1);
-  });
-
-  it("adds the channels to an image, each in the lowest free slot", () => {
-    const rows = readRrChannels(CONVENTIONAL, OPTS).rows;
-    const { image, added } = addRrChannels(blank(), rows);
-    expect(added).toEqual([0, 1, 2, 3]);
-    expect(new ScannerImage(image).getConventional(1).frequencyHz).toBe(462_562_500);
-  });
-
-  it("refuses a file without a frequency column", () => {
-    expect(readRrChannels("Name,Value\nx,1\n", OPTS).problems[0]).toMatch(/no Frequency column/);
-  });
-});
 
 const SITES = [
   "RFSS,Site Dec,Site Hex,Site NAC,Description,County Name,Lat,Lon,Range,Frequencies",

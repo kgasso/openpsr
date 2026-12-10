@@ -15,7 +15,7 @@ from .link import TransportError, open_port
 from .radios.base import describe_models, validated_notice
 from .radios.psr500.changes import describe_changes, summary_line
 from .radios.psr500.conventional import MODES, describe_lists, describe_squelch
-from .radios.psr500.csvio import CsvError, export_csv, import_csv
+from .radios.psr500.csvio import export_csv
 from .radios.psr500 import advanced as adv
 from .radios.psr500 import trunking as trunk
 from .radios.psr500 import general as gen
@@ -698,31 +698,6 @@ def cmd_export(a) -> int:
     return 0
 
 
-def cmd_import(a) -> int:
-    if Path(a.out).resolve() == Path(a.file).resolve():
-        print("Refusing to overwrite the input image; choose a different --out.")
-        return 1
-    image = _load(a.file)
-    if image is None:
-        return 1
-    original = image.tobytes()  # the image inside the file, which may be a PSREdit500 .bin
-    try:
-        with open(a.csv, newline="", encoding="utf-8-sig") as f:
-            done = import_csv(image, f)
-    except (CsvError, OSError) as e:
-        print(f"import failed, nothing written: {e}")
-        return 1
-    changed = sum(x != y for x, y in zip(original, image.data))
-    if a.stream:
-        image.save_stream(a.out)
-    else:
-        image.save(a.out)
-    print(f"{len(done.updated)} channel row(s) applied, {len(done.added)} added, {len(done.deleted)} deleted; "
-          f"{changed} byte(s) changed -> {a.out}")
-    print("Review with 'openpsr list', then 'openpsr upload' (a backup is taken first).")
-    return 0
-
-
 # ------------------------------------------------------------------------ main
 
 def build_parser() -> argparse.ArgumentParser:
@@ -810,13 +785,6 @@ def build_parser() -> argparse.ArgumentParser:
     which.add_argument("--objects", type=int, nargs="+", metavar="N", help="only these channels")
     which.add_argument("--list", help="only the channels on this scan list: 1-20, fav or sky")
     p.set_defaults(func=cmd_export)
-    p = sub.add_parser("import", help="change, add and delete channels from a CSV, writing a new image")
-    p.add_argument("file", help="source image (never modified)")
-    p.add_argument("csv")
-    p.add_argument("-o", "--out", required=True, help="new image to write")
-    p.add_argument("--psredit", dest="stream", action="store_true",
-                   help="write a PSREdit500-compatible .bin (raw block stream) instead of a plain image")
-    p.set_defaults(func=cmd_import)
     commands.register(sub)
     return ap
 

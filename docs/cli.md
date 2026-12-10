@@ -59,8 +59,9 @@ those that change anything write a **new** file: the input is never modified.
 | `openpsr general mine.bin` | Shows the general settings, scan list names and Quick Text |
 | `openpsr advanced mine.bin` | Shows the weather and advanced settings |
 | `openpsr check mine.bin` | Lists [faults and doubtful settings](#checking-a-file) |
-| `openpsr export` / `import` | Conventional channels [to and from CSV](#editing-channels-in-a-spreadsheet) |
+| `openpsr export` / `import` | Conventional channels [to and from CSV](#editing-channels-in-a-spreadsheet), and [other CSV files](#importing-other-csv-files) (RadioReference, CHIRP, any table) |
 | `openpsr tg-export` / `tg-import` | One system's talkgroups [to and from CSV](#talkgroups-in-a-spreadsheet) |
+| `openpsr system-import` | A trunking system [from RadioReference files](#a-system-from-radioreference) |
 | `openpsr add` / `delete` / `duplicate` | [Objects](#adding-deleting-and-copying) of any kind |
 | `openpsr tg-copy` / `tg-move` / `tg-renumber` | Talkgroups between systems and object numbers |
 | `openpsr copy-from` | Copies objects [from a second image or an ARC500 file](#copying-from-another-file) |
@@ -216,7 +217,8 @@ Rules:
   anything else left blank takes the new-channel default.
 - To **delete** channels, add a column named `delete` and put `yes` in it on
   their rows. Removing a row from the file deletes nothing.
-- If any row is wrong, nothing is written and every bad line is listed.
+- If any row is wrong, nothing is written and every bad line is listed
+  (`--skip-bad` leaves those rows out instead).
 - Add `--psredit` to write `new.bin` as a PSREdit500-compatible file.
 - Spreadsheet programs like to reformat cells. Check the CSV as text if a value
   is rejected.
@@ -240,6 +242,10 @@ its Conventional tab).
 
 A value the tool has no name for exports as `#` and a number, and imports back
 unchanged.
+
+A file is read this way when its header has `object` and only the columns above
+(and `delete`). Any other file is read as described in
+[importing other CSV files](#importing-other-csv-files).
 
 The scanner holds eight LED color presets, and a channel picks one by number. The
 colors can be changed, so the CSV uses the number rather than a color name. In a
@@ -316,10 +322,66 @@ openpsr tg-import mine.bin 1851 talkgroups.csv -o new.bin
 ```
 
 `1851` is the system's number from `openpsr trunking`. The columns are those of
-the web app ([table](web-app.md#talkgroups-from-a-spreadsheet-csv)), matched by
-their header names. Import **adds** talkgroups and never changes existing ones.
-IDs the system already has are skipped unless you pass `--keep-repeats`. A bad
-row stops the import unless you pass `--skip-bad`.
+the web app ([table](web-app.md#the-openpsr-talkgroup-columns)). The export starts
+with each talkgroup's object number, so importing it into the same system
+**changes** those talkgroups; `yes` in an added `Delete` column deletes one. A row
+with no object number **adds** a talkgroup. To add an export's talkgroups to
+another system, ignore its object numbers with `--map Object=ignore`.
+
+`tg-import` also reads RadioReference talkgroup files and other tables, with the
+options described next; there, IDs the system already has are skipped unless you
+pass `--keep-repeats`, and encrypted talkgroups unless you pass `--keep-encrypted`
+(`--skip-tdma` leaves out TDMA ones too). A bad row stops the import unless you
+pass `--skip-bad`.
+
+## Importing other CSV files
+
+`import` (channels) and `tg-import` (talkgroups) read any CSV file. The format is
+worked out from the header, as in the web app
+([how each is read](web-app.md#importing-a-csv-file)): an OpenPSR export, a
+RadioReference file, a CHIRP export, or another table whose columns are guessed
+from their names and values.
+
+```powershell
+openpsr import mine.bin chirp.csv -o new.bin --inputs --scan-list 4
+```
+
+The command first prints how it read the file, for example
+`read as CHIRP (detected); columns 2=tag 3=frequency_mhz ...`, then each row it
+left out with the reason, each warning, and a count of what it did.
+
+| Option | Meaning |
+|---|---|
+| `--format F` | `openpsr`, `radioreference`, `chirp` or `custom`, instead of working it out |
+| `--map COLUMN=FIELD` | Read a column (its header text, or its number from 1) as a field, or as `ignore`. Repeat for more columns. `openpsr import --help` and `tg-import --help` list the fields |
+| `--no-header` | The first row is data |
+| `--skip-repeats` / `--keep-repeats` | Leave out, or add, rows the scanner already has (same frequency and tone, or the same talkgroup ID). Other files skip them by default, OpenPSR exports keep them |
+| `--scan-list N` | Scan list for added rows that have none in the file, `1` to `20` or `none` |
+| `--inputs` | Channels: also add each repeater input (RadioReference Input, or CHIRP Duplex and Offset) as a channel, named with an `i` at the end |
+| `--tx-tone` | CHIRP: listen for a transmit-only tone (Tone) |
+| `--skip-bad` | Leave out rows with problems instead of stopping |
+
+For example, a table with the columns `Where,What,Notes`:
+
+```powershell
+openpsr import mine.bin mine.csv -o new.bin --map Where=frequency_mhz --map What=tag --map Notes=ignore
+```
+
+## A system from RadioReference
+
+```powershell
+openpsr system-import mine.bin sites.csv --talkgroups talkgroups.csv -o new.bin
+```
+
+This adds one trunking system made from a RadioReference **sites file** and,
+optionally, a talkgroups file (RadioReference's, an OpenPSR export, or another
+table with a talkgroup ID column). It lists the sites first. The frequencies of
+every site go in, control channels first and each once, up to 32; `--site 1 3`
+uses only those sites (by Site Dec). The type is P25 Auto when a site has a NAC and
+Motorola 800/900 otherwise; `--type` sets it. EDACS and LTR systems number their
+channels by position, so they need exactly one `--site`. `--name` sets the name
+(default: the first site's description), `--scan-list` the talkgroups' scan list,
+and `--keep-encrypted` and `--skip-tdma` work as for `tg-import`.
 
 ## Editing everything else as JSON
 

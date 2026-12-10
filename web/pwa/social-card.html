@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  The link preview card (Open Graph and Twitter), 1200 x 630: public/social.png. Drawn from the
+  app's own mark (the same shapes as public/icons/icon.svg) in the light theme's colors.
+  To redraw it after a change, from web/ in PowerShell, with Edge (or Chrome) and the Segoe UI
+  font (Windows):
+    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot="$env:TEMP\social.png" "file:///$PWD/pwa/social-card.html"
+    Copy-Item "$env:TEMP\social.png" public\social.png
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: #edf1f2;
+    color: #13232a;
+    display: flex; align-items: center;
+    padding: 0 96px 64px; box-sizing: border-box;
+    position: relative;
+  }
+  /* faint radio waves behind the text, from the mark's own arcs */
+  .waves { position: absolute; right: -140px; top: 50%; transform: translateY(-38%); opacity: 0.07; }
+  .tile { flex: none; width: 240px; height: 240px; margin-right: 64px; filter: drop-shadow(0 10px 24px rgba(15,118,110,0.28)); }
+  h1 { margin: 0; font-size: 104px; font-weight: 700; letter-spacing: -2px; line-height: 1; color: #0b4f49; }
+  .lead { margin: 22px 0 0; font-size: 40px; line-height: 1.22; font-weight: 600; max-width: 700px; }
+  .sub { margin: 26px 0 0; font-size: 28px; color: #4a5d63; }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0f766e; color: #fff;
+         display: flex; align-items: center; justify-content: space-between; padding: 0 96px; box-sizing: border-box; font-size: 26px; }
+  .bar b { font-weight: 600; }
+</style>
+</head>
+<body>
+  <svg class="waves" width="760" height="760" viewBox="0 0 32 32" aria-hidden="true">
+    <g fill="none" stroke="#0f766e" stroke-width="1.2" stroke-linecap="round">
+      <path d="M2 20a14 14 0 0 1 28 0M6 20a10 10 0 0 1 20 0M10 20a6 6 0 0 1 12 0" />
+    </g>
+  </svg>
+  <svg class="tile" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="7" fill="#0f766e"/>
+    <g transform="translate(0 -3)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+      <path d="M6 20a10 10 0 0 1 20 0M10 20a6 6 0 0 1 12 0M16 22v6"/>
+      <circle cx="16" cy="20" r="1.8" fill="#fff"/>
+    </g>
+  </svg>
+  <div>
+    <h1>OpenPSR</h1>
+    <p class="lead">Free programming software for the PSR-500 scanner family</p>
+    <p class="sub">Runs in your browser · Free and open source</p>
+  </div>
+  <div class="bar"><b>kgasso.github.io/openpsr</b></div>
+</body>
+</html>
