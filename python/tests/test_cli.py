@@ -252,3 +252,18 @@ def test_system_import_from_sites_and_talkgroups(image_file, tmp_path, capsys):
     assert image.get_trunk_system(head).frequencies_hz[:3] == [851_012_500, 852_012_500, 851_512_500]
     assert cli.main(["system-import", str(image_file), str(sites), "-o", str(out), "--type", "EDACS Standard"]) == 1
     assert "choose one site" in capsys.readouterr().out
+
+
+def test_report_prints_a_prefilled_link(tmp_path, capsys):
+    from urllib.parse import parse_qs, urlsplit
+    from openpsr import __version__
+    said = tmp_path / "status.txt"
+    said.write_text("Scanner answered.\n", encoding="utf-8")
+    assert cli.main(["report", "--status", str(said)]) == 0
+    url = capsys.readouterr().out.strip().splitlines()[-1]
+    parts = urlsplit(url)
+    assert parts.netloc == "github.com" and parts.path == "/kgasso/openpsr/issues/new"
+    q = {k: v[0] for k, v in parse_qs(parts.query).items()}
+    assert q["template"] == "compatibility-report.yml" and q["tool"] == "Command line (openpsr)"
+    assert q["version"] == f"openpsr {__version__}" and "Python" in q["system"]
+    assert q["link"] == "Scanner answered.\n" and "model" not in q

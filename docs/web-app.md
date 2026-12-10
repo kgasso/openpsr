@@ -122,6 +122,8 @@ read as; change any of them, or set a column to **(ignore)**. Columns you map by
 hand in an "Other" file are remembered in this browser, so the next file with the
 same header maps itself.
 
+![Import CSV reading a CHIRP export with made-up data](images/import.png)
+
 Before anything changes, the dialog lists every row with what it will do: **Add**,
 **Change**, **Same** (already as written), **Delete**, **Left out** with the reason
 (a mode the scanner cannot receive, a repeat, an encrypted talkgroup), or
@@ -162,13 +164,16 @@ How the files are read, apart from OpenPSR exports:
   tone; **Listen for transmit-only tones** uses it anyway. Skip `S` locks the
   channel out. Location, Power, TStep, Comment and the D-STAR columns are not used.
 
-RadioReference's conventional frequency files are read in two layouts. The first,
+RadioReference's conventional frequency files are read in either of two layouts,
+so older downloads keep working. The older one,
 `Frequency,Input,Tone,Mode,Description,Tag`, comes from sample rows the owner
-supplied (2026-12-06). The second, `Frequency Output,Frequency Input,FCC Callsign,
-Agency/Category,Description,Alpha Tag,PL Output Tone,PL Input Tone,Mode,Class
-Station Code,Tag`, is how the owner remembers a later download; no file in it has
-been seen yet; the owner recalls a P25 row there as Mode `P25` with
-PL Output Tone `107 NAC`. There the frequency is Frequency Output, the repeater input is
+supplied (2026-12-06). The newer one, `Frequency Output,Frequency Input,FCC
+Callsign,Agency/Category,Description,Alpha Tag,PL Output Tone,PL Input Tone,Mode,
+Class Station Code,Tag`, was first written from the owner's memory of a download;
+the owner then imported a real RadioReference file in this layout, including a P25
+conventional channel with a NAC, and tried the result on a scanner (2026-12-10).
+A P25 row is read as mode AUTO with its NAC (a PL Output Tone such as `107 NAC`).
+In the newer layout the frequency is Frequency Output, the repeater input is
 Frequency Input, and the tone is PL Output Tone, the one the repeater sends;
 PL Input Tone, FCC Callsign, Agency/Category, Class Station Code and Tag are not
 used.
@@ -316,6 +321,8 @@ dialog opens, where you can also save a PDF. Hit counts are not on the sheet.
 It reads the image as it is open now, including edits not yet written. This is
 new in 0.4.0; the owner reported on 2026-12-09 that it works.
 
+![The print sheet dialog with made-up data](images/print-sheet.png)
+
 ## Writing to the scanner
 
 Writing replaces **everything** programmed in the scanner with the image in the
@@ -404,6 +411,8 @@ changed. Reading takes about 6 seconds per folder that holds something, and
 **Stop after this folder** ends it early, keeping what was already saved. This is
 new in 0.4.0; the owner reported on 2026-12-09 that it works on a scanner (model
 not stated).
+
+![The Save all folders dialog](images/save-folders.png)
 
 A folder does not hold the unused space of a memory image, so an image read from
 a folder has `FF` there.
@@ -500,9 +509,16 @@ your own copy next to other sites.
 
 ## Reporting results and problems
 
-Reports are very welcome, especially from models other than the PRO-652. The
-link at the foot of every page, **Report a problem or ask a question**, opens the
-project's issues on GitHub (a GitHub account is needed to post). Please
-give your scanner model, the **version** shown at the foot of the page, your browser and operating
-system, and what the dialog's message log said. Do not attach your memory image
-unless you are happy for its contents to be public.
+Reports are very welcome, especially from models other than the PRO-651 and
+PRO-652. After a read or a write, **Report compatibility…** in that window opens
+GitHub's compatibility report form in a new tab with what the app knows already
+filled in: the version, your operating system and browser, the read window's
+message log, and whether a write verified. Add your scanner's model and firmware,
+check the rest, and post it (a GitHub account is needed). Nothing is sent until
+you post it, and you can change or remove anything first.
+
+For anything else, **Problems or questions** at the foot of every page opens the
+project's issues on GitHub. Please give your scanner model, the **version** shown
+at the foot of the page, your browser and operating system, and what the
+dialog's message log said. Do not attach your memory image unless you are happy
+for its contents to be public.

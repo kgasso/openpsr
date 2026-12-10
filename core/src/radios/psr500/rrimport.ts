@@ -7,8 +7,9 @@
  *
  * - Conventional: `Frequency,Input,Tone,Mode,Description,Tag`. Read by the CSV import (csvimport.ts).
  *   A second layout, `Frequency Output,Frequency Input,FCC Callsign,Agency/Category,Description,Alpha Tag,
- *   PL Output Tone,PL Input Tone,Mode,Class Station Code,Tag`, is read too; it is how the owner remembers
- *   a later download (2026-12-09), not yet seen in a file.
+ *   PL Output Tone,PL Input Tone,Mode,Class Station Code,Tag`, is read too, and the older one still is; the
+ *   owner imported a real download in the newer layout, with a P25 channel and its NAC, and tried it on a
+ *   scanner (2026-12-10).
  * - Trunking sites: `RFSS,Site Dec,Site Hex,Site NAC,Description,County Name,Lat,Lon,Range,Frequencies`;
  *   a site's frequencies run on in cells past the last header name. Read here, to make a system.
  * - Trunking talkgroups: `Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category`, with cells quoted. Read by

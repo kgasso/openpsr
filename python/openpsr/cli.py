@@ -698,6 +698,31 @@ def cmd_export(a) -> int:
     return 0
 
 
+REPORT_FORM = "https://github.com/kgasso/openpsr/issues/new"
+
+
+def report_url(system: str, status: Optional[str] = None) -> str:
+    """The compatibility report form on GitHub with this tool's version and system filled in;
+    the reporter adds the scanner model and firmware and posts it."""
+    from urllib.parse import urlencode
+    fields = dict(template="compatibility-report.yml", tool="Command line (openpsr)", version=f"openpsr {__version__}",
+                  system=system)
+    if status:
+        fields["link"] = status[-1500:]
+    return f"{REPORT_FORM}?{urlencode(fields)}"
+
+
+def cmd_report(a) -> int:
+    import platform
+    system = f"{platform.system()} {platform.release()}, Python {platform.python_version()}".strip()
+    status = Path(a.status).read_text(encoding="utf-8", errors="replace") if a.status else None
+    print("Open this link to report how OpenPSR worked with your scanner. Add the model and firmware,")
+    print("check the rest, and post it (a GitHub account is needed). Nothing is sent until you do.")
+    print()
+    print(report_url(system, status))
+    return 0
+
+
 # ------------------------------------------------------------------------ main
 
 def build_parser() -> argparse.ArgumentParser:
@@ -775,6 +800,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("general", help="show the General Configuration settings in an image file")
     p.add_argument("file")
     p.set_defaults(func=cmd_general)
+    p = sub.add_parser("report", help="print a link to a compatibility report with this tool's details filled in")
+    p.add_argument("--status", metavar="FILE", help="a file holding what 'openpsr status' printed, to include")
+    p.set_defaults(func=cmd_report)
     p = sub.add_parser("check", help="list faults and doubtful settings in an image file")
     p.add_argument("file")
     p.set_defaults(func=cmd_check)

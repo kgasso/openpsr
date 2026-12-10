@@ -1,7 +1,7 @@
 # Command line and web app: what differs
 
 How the `openpsr` command line tool and the [web app](web-app.md) differ. Checked
-against the code on 2026-12-09. Update this file when either tool gains a
+against the code on 2026-12-10. Update this file when either tool gains a
 feature.
 
 The command line can now show everything the web app edits, and change all of it:
@@ -61,6 +61,7 @@ package.
 | Lists what will change (settings, added, removed and changed objects) before the confirmation | yes, when a backup is taken | `upload`, always | `changes.describe_changes` |
 | Refuses an unrecognized or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
 | Warnings and notes about doubtful settings | Problems tab | `check` | `problems.find_problems` |
+| A compatibility report with the tool's details filled in | **Report compatibility…** after a read or write: version, system, read log, write result | `report`: version and system; `--status FILE` adds `status` output | `cli.report_url` |
 
 ## V-Scanner folders
 

@@ -70,7 +70,8 @@ same, and remind you of this before writing.
 If you have one of these, please
 [open a compatibility report](../../issues/new?template=compatibility-report.yml).
 It asks for your model and firmware, which tool and version you used, and whether
-reading and writing worked. The [cable notes](docs/cable.md) were also worked out
+reading and writing worked. **Report compatibility…** in the web app's read and
+write windows, or `openpsr report`, opens it with those details already filled in. The [cable notes](docs/cable.md) were also worked out
 on the PRO-652 only.
 
 ## Repository layout

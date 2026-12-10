@@ -466,8 +466,12 @@ openpsr upload COM3 backups\openpsr_backup_20260101-120000.bin
 
 ## Reporting results
 
-For a compatibility report, give your scanner model, the output of
-`openpsr --version`, `openpsr status` and, if you got that far, what `download` and `upload` printed.
+`openpsr report` prints a link to GitHub's compatibility report form with this
+tool's version and your operating system and Python version filled in. Save what
+`openpsr status COM3` printed to a file and add `--status that-file.txt` to
+include it too. Open the link, add your scanner's model and firmware and, if you
+got that far, what `download` and `upload` printed, then post it. Nothing is sent
+until you do.
 Do not attach your memory image unless you are happy for its contents to be
 public.
 

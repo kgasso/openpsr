@@ -89,7 +89,7 @@ RR_ROWS = rows(
     "155.000100,,,FM,Off Grid,Other",
 )
 
-# the second conventional layout, as the owner remembers a later download (not yet seen in a file)
+# the second conventional layout, as in a real download the owner imported (2026-12-10); made-up rows
 RR_ROWS_2 = rows(
     "Frequency Output,Frequency Input,FCC Callsign,Agency/Category,Description,Alpha Tag,PL Output Tone,"
     "PL Input Tone,Mode,Class Station Code,Tag",
