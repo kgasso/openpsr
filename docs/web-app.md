@@ -156,7 +156,11 @@ How the files are read, apart from OpenPSR exports:
   25000, is MHz. They must be on the scanner's 625 Hz step.
 - **Modes**: FM, NFM (also FMN or NBFM), AM and AUTO. P25 becomes AUTO, as the
   scanner stores its P25 conventional channels. A row in any other mode (DMR, NXDN,
-  D-STAR, WFM and so on) is left out.
+  D-STAR, WFM and so on) is left out. County lists also hold the frequencies of
+  trunked systems (modes such as `Project 25`, `Motorola`, `LTR` and `EDACS`);
+  those belong to a system, not a channel, so they are left out with a pointer to
+  making the system from its sites file. RadioReference writes "no repeater input"
+  as `0.00000`, which is read as none.
 - **Tones**: a CTCSS tone (`146.2`, `146.2 PL`), a DCS code (`023`, `D023N`), a P25
   NAC in hex (`293 NAC`, `NAC 293`), or none (`CSQ`, blank). A tone the scanner does not have, or an inverted DCS code,
   which the scanners do not support, leaves the channel without a tone, with a note.

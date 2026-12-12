@@ -255,6 +255,9 @@ export function looseSquelch(text: string, warnings: string[]): string {
 /** P25 conventional channels are AUTO with a NAC (memory-map.md), so P25 reads as AUTO. */
 const LOOSE_MODES: Readonly<Record<string, string>> = { AM: "AM", FM: "FM", NFM: "NFM", FMN: "NFM", NBFM: "NFM", NARROW: "NFM", AUTO: "AUTO", P25: "AUTO" };
 
+/** The modes of a county list's trunked-system frequencies, which belong to a system rather than a channel. */
+const TRUNKED_MODE = /^(project 25|motorola|ltr|edacs)/i;
+
 /** A mode cell as one of the scanner's modes, or null when the scanner cannot receive it. */
 export function looseMode(text: string): string | null {
   return LOOSE_MODES[text.trim().toUpperCase()] ?? null;
@@ -418,9 +421,12 @@ export function planChannelCsv(data: Uint8Array, rows: readonly (readonly string
         else {
           csv["frequency_mhz"] = frequencyText(f.hz);
           if (cells["input"]) {
-            const g = looseFrequency(cells["input"]);
-            if (g.hz === undefined) row.warnings.push(`input "${cells["input"]}" is not a frequency the scanner can use; left out`);
-            else input = g.hz;
+            // RadioReference writes no input as 0.00000
+            if (!/^0*(\.0*)?$/.test(cells["input"])) {
+              const g = looseFrequency(cells["input"]);
+              if (g.hz === undefined) row.warnings.push(`input "${cells["input"]}" is not a frequency the scanner can use; left out`);
+              else input = g.hz;
+            }
           } else if (cells["chirp_duplex"] !== undefined) input = chirpInput(cells, f.hz);
           if (input === f.hz) input = null;
         }
@@ -429,7 +435,9 @@ export function planChannelCsv(data: Uint8Array, rows: readonly (readonly string
         const m = looseMode(csv["mode"]);
         if (m === null) {
           row.action = "skip";
-          row.reason = `mode ${csv["mode"]} is not one the scanner can receive`;
+          row.reason = TRUNKED_MODE.test(csv["mode"])
+            ? `mode ${csv["mode"]} is a trunked system's frequency; make the system from its sites file with Import CSV on the Trunking tab`
+            : `mode ${csv["mode"]} is not one the scanner can receive`;
         } else csv["mode"] = m;
       }
       if (cells["chirp_tone"] !== undefined) csv["squelch"] = chirpSquelch(cells, s.txTone, row.warnings);
@@ -492,6 +500,7 @@ export function planChannelCsv(data: Uint8Array, rows: readonly (readonly string
       Object.assign(row, { action: "bad", errors: [...row.errors, message(e)] });
     }
   }
+  for (const r of out.rows) if (r.action === "skip") r.warnings = []; // a row that is left out needs no notes
   if (out.changed.length || out.deleted.length || out.added.length) out.image = work.toBytes();
   return out;
 }
@@ -586,6 +595,7 @@ export function planTalkgroupCsv(data: Uint8Array, system: number, rows: readonl
       Object.assign(row, { action: "bad", errors: [...row.errors, message(e)] });
     }
   }
+  for (const r of out.rows) if (r.action === "skip") r.warnings = []; // a row that is left out needs no notes
   if (out.changed.length || out.deleted.length || out.added.length) out.image = work.toBytes();
   return out;
 }

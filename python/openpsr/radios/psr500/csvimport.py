@@ -277,6 +277,10 @@ _LOOSE_MODES = {"AM": "AM", "FM": "FM", "NFM": "NFM", "FMN": "NFM", "NBFM": "NFM
                 "P25": "AUTO"}
 
 
+# the modes of a county list's trunked-system frequencies, which belong to a system rather than a channel
+_TRUNKED_MODE = re.compile(r"(project 25|motorola|ltr|edacs)", re.I)
+
+
 def loose_mode(text: str) -> Optional[str]:
     return _LOOSE_MODES.get(text.strip().upper())
 
@@ -439,9 +443,11 @@ def plan_channel_csv(data: bytes, rows: Sequence[Sequence[str]], s: ImportSettin
                 else:
                     csv["frequency_mhz"] = frequency_text(hz)
                     if cells.get("input"):
-                        inp = loose_frequency(cells["input"])[0]
-                        if inp is None:
-                            row.warnings.append(f'input "{cells["input"]}" is not a frequency the scanner can use; left out')
+                        # RadioReference writes no input as 0.00000
+                        if not re.fullmatch(r"0*(\.0*)?", cells["input"]):
+                            inp = loose_frequency(cells["input"])[0]
+                            if inp is None:
+                                row.warnings.append(f'input "{cells["input"]}" is not a frequency the scanner can use; left out')
                     elif "chirp_duplex" in cells:
                         inp = chirp_input(cells, hz)
                     if inp == hz:
@@ -450,7 +456,9 @@ def plan_channel_csv(data: bytes, rows: Sequence[Sequence[str]], s: ImportSettin
                 m = loose_mode(csv["mode"])
                 if m is None:
                     row.action = "skip"
-                    row.reason = f"mode {csv['mode']} is not one the scanner can receive"
+                    row.reason = (f"mode {csv['mode']} is a trunked system's frequency; make the system from its sites "
+                                  "file with Import CSV on the Trunking tab" if _TRUNKED_MODE.match(csv["mode"])
+                                  else f"mode {csv['mode']} is not one the scanner can receive")
                 else:
                     csv["mode"] = m
             if "chirp_tone" in cells:
@@ -527,6 +535,9 @@ def plan_channel_csv(data: bytes, rows: Sequence[Sequence[str]], s: ImportSettin
         except (ValueError, IndexError) as e:
             row.action = "bad"
             row.errors.append(str(e))
+    for r in out.rows:
+        if r.action == "skip":
+            r.warnings = []   # a row that is left out needs no notes
     if out.changed or out.deleted or out.added:
         out.image = work.tobytes()
     return out
@@ -635,6 +646,9 @@ def plan_talkgroup_csv(data: bytes, system: int, rows: Sequence[Sequence[str]], 
         except (ValueError, IndexError) as e:
             row.action = "bad"
             row.errors.append(str(e))
+    for r in out.rows:
+        if r.action == "skip":
+            r.warnings = []   # a row that is left out needs no notes
     if out.changed or out.deleted or out.added:
         out.image = work.tobytes()
     return out

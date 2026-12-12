@@ -103,6 +103,16 @@ RR_ROWS_2 = rows(
     "155.010000,159.010000,,,EXPD,EXPD,107 NAC,,P25,BM,Law",
 )
 
+# a county list: no input is 0.00000, and trunked systems' frequencies are in it too
+COUNTY_ROWS = rows(
+    "Frequency Output,Frequency Input,FCC Callsign,Agency/Category,Description,Alpha Tag,PL Output Tone,"
+    "PL Input Tone,Mode,Class Station Code,Tag",
+    "119.400000,0.00000,,Example Airport,Tower,Tower,CSQ,,AM,BM,Aircraft",
+    "154.032500,0.00000, ,Example System,Site 001 North Simulcast With A Long Name,,,,Project 25,,TRS",
+    "155.077500,153.91250,,Example City,Police 3 Tac,Ex PD 3,293 NAC,,P25,RM,Law Tac",
+    "857.462500,0.00000, ,Example Manor,Site 001 Primary,,,,Motorola,,TRS",
+)
+
 RR_TALKGROUPS = rows(
     "Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category",
     "100,64,HAVE,D,Already there,Law,Example",
@@ -263,6 +273,7 @@ def csvimport_vectors():
     added = "the scanner already has a channel on this frequency with this tone, or an earlier row adds one"
     rr_tg = rows("Object,Talkgroup/Radio ID,Alpha Tag,Delete", f"{a},,RENAMED,", f"{b},,,yes", f"{c},,THEIRS,",
                  ",102,BRAND NEW,", f"{a},,AGAIN,")
+    TRUNKED = "mode {} is a trunked system's frequency; make the system from its sites file with Import CSV on the Trunking tab"
     channel = [
         channel_case("CHIRP rows, with repeater inputs", CHIRP_ROWS, [
             (2, "add", n, None), (3, "add", n + 2, None), (4, "add", n + 4, None), (5, "add", n + 5, None),
@@ -281,6 +292,10 @@ def csvimport_vectors():
         channel_case("RadioReference rows in the second layout, with inputs", RR_ROWS_2, [
             (2, "add", n, None), (3, "add", n + 2, None), (4, "add", n + 3, None), (5, "add", n + 4, None),
             (6, "add", n + 5, None)], inputs=True),
+        channel_case("a county list: no notes on zero inputs or left-out rows, a clear reason for trunked rows", COUNTY_ROWS, [
+            (2, "add", n, None), (3, "skip", None, TRUNKED.format("Project 25")), (4, "add", n + 1, None),
+            (5, "skip", None, TRUNKED.format("Motorola"))],
+            inputs=True),
         channel_case("an OpenPSR export: change, delete, add, and problems", rows(
             "object,tag,frequency_mhz,squelch,delete",
             "0,RENAMED,,,", "1,,,,yes", ",NEW,155.0,ctcss:146.2,", ",NO FREQ,,,", "2,,,ctcss:99.9,", "0,TWICE,,,",
