@@ -11,8 +11,11 @@ import {
   formatMapping,
   looseFrequency,
   looseSquelch,
+  makeRrSystem,
+  makeRrSystems,
   planChannelCsv,
   planTalkgroupCsv,
+  readRrSites,
   startSettings,
   talkgroupExportRows,
   type ImportSettings,
@@ -286,5 +289,40 @@ describe("csv import vectors", () => {
   it.each(V.talkgroups as any[])("talkgroups: $name", (c) => {
     const start = trunk();
     check(c, start, planTalkgroupCsv(start, c.system, c.rows, c.settings));
+  });
+});
+
+describe("systems from RadioReference sites files (vectors)", () => {
+  const V = loadVectors("csvimport");
+  const blankImage = () => {
+    const img = new Uint8Array(IMAGE_SIZE);
+    img.set(fromHex(V.header), 0);
+    img.fill(0xff, TABLE_OFFSET, POOL_OFFSET);
+    for (const [i, hex] of Object.entries(V.baseHex as Record<string, string>)) {
+      img.set([0xff, 0x0f], TABLE_OFFSET + 2 * Number(i));
+      img.set(fromHex(hex), POOL_OFFSET + 32 * Number(i));
+    }
+    return img;
+  };
+  it.each(V.rrSystems as any[])("$name", (c) => {
+    const read = readRrSites(c.sites);
+    const sites = c.choose.length ? read.sites.filter((x) => c.choose.includes(`${x.rfss}.${x.siteDec.replace(/^0+/, "")}`)) : read.sites;
+    const got = c.perSite
+      ? (() => {
+          const made = makeRrSystems(blankImage(), { type: c.type, sites, filter: { skipEncrypted: true, skipTdma: true }, scanList: 0, talkgroupsTo: "all" });
+          return made.names.map((name, i) => ({ name, frequenciesHz: made.frequencies[i]!.frequenciesHz.slice(0, 16), dropped: made.frequencies[i]!.dropped }));
+        })()
+      : (() => {
+          const made = makeRrSystem(blankImage(), { name: "COMBINED", type: c.type, sites, filter: { skipEncrypted: true, skipTdma: true }, scanList: 0 });
+          return [{ name: "COMBINED", frequenciesHz: made.frequencies.frequenciesHz.slice(0, 16), dropped: made.frequencies.dropped }];
+        })();
+    expect(got).toEqual(c.systems);
+  });
+
+  it("refuses talkgroups that do not fit, and says where", () => {
+    const sites = readRrSites(V.rrSystems[2].sites).sites;
+    const ids = Array.from({ length: 1700 }, (_, i) => `${i + 1},,T${i},A,x,x,x`);
+    const talkgroups = ["Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category", ...ids].join("\n");
+    expect(() => makeRrSystems(blankImage(), { type: 4, sites, talkgroups, filter: { skipEncrypted: true, skipTdma: true }, scanList: 0, talkgroupsTo: "all" })).toThrow(/Out of room at system \d of 3/);
   });
 });

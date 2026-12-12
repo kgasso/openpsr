@@ -329,3 +329,25 @@ def test_csv_import_vectors():
         trunk[int(i)] = int(h, 16)
     for c in v["talkgroups"]:
         check(c, bytes(trunk), ci.plan_talkgroup_csv(bytes(trunk), c["system"], c["rows"], settings(c["settings"])))
+
+
+def test_rr_system_vectors():
+    from openpsr.radios.psr500 import rrimport as rr
+    v = load("csvimport")
+    image = bytearray(scene_image({int(i): 0x0FFF for i in v["baseHex"]},
+                                  {int(i): bytes.fromhex(h) for i, h in v["baseHex"].items()}))
+    header = bytes.fromhex(v["header"])
+    image[:len(header)] = header
+    for c in v["rrSystems"]:
+        sites = rr.read_sites(c["sites"]).sites
+        if c["choose"]:
+            sites = [x for x in sites if f"{x.rfss}.{x.site_dec.lstrip('0')}" in c["choose"]]
+        if c["perSite"]:
+            made = rr.make_systems(bytes(image), c["type"], sites)
+            got = [dict(name=n, frequenciesHz=f.frequencies_hz[:16], dropped=f.dropped)
+                   for n, f in zip(made.names, made.frequencies)]
+        else:
+            made = rr.make_system(bytes(image), "COMBINED", c["type"], sites)
+            got = [dict(name="COMBINED", frequenciesHz=made.frequencies.frequencies_hz[:16],
+                        dropped=made.frequencies.dropped)]
+        assert got == c["systems"], c["name"]

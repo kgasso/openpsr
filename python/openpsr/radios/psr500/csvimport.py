@@ -342,7 +342,7 @@ class ImportSettings:
     tx_tone: bool = False
     scan_list: Optional[int] = None   # None keeps the default, 0 is none, 1 to 20
     skip_encrypted: bool = True
-    skip_tdma: bool = False
+    skip_tdma: bool = True
 
 
 def start_settings(kind: str, rows: Sequence[Sequence[str]], fmt: Optional[str] = None) -> ImportSettings:
@@ -532,6 +532,17 @@ def plan_channel_csv(data: bytes, rows: Sequence[Sequence[str]], s: ImportSettin
     return out
 
 
+def with_ltr_id(row: Sequence[str], column: int) -> Sequence[str]:
+    """`row` with its RadioReference LTR decimal ID (AHHUUU) as "A-HH-UUU", or as it was when it is not one."""
+    text = row[column].strip() if column < len(row) else ""
+    if not re.fullmatch(r"\d{1,6}", text):
+        return row
+    n = int(text)
+    out = list(row)
+    out[column] = f"{n // 100_000}-{n // 1000 % 100}-{n % 1000}"
+    return out
+
+
 _TALKGROUP_KEYS = {key for key, _, _ in TALKGROUP_CSV_FIELDS}
 
 
@@ -545,7 +556,12 @@ def plan_talkgroup_csv(data: bytes, system: int, rows: Sequence[Sequence[str]], 
     ids = {work.get_talkgroup(i).talkgroup_id for i in mine if not work.get_talkgroup(i).wildcard}
     wildcard = any(work.get_talkgroup(i).wildcard for i in mine)
     seen: set = set()
-    body = list(rows[1:] if s.header else rows)
+    # RadioReference writes an LTR talkgroup as one decimal number with area, home repeater and user run
+    # together (1050 is home repeater 1, user 50; 19001 is home repeater 19, user 1); the scanner's own
+    # ID is the packed form, so the digits are split and read as A-HH-UUU
+    id_column = s.mapping.index("id") if "id" in s.mapping else -1
+    body = [with_ltr_id(r, id_column) if system_type == 6 and s.format == "radioreference" and id_column >= 0 else r
+            for r in (rows[1:] if s.header else rows)]
     tg_mapping = [k if k in _TALKGROUP_KEYS else None for k in s.mapping]
     built = build_rows(body, tg_mapping, system_type, first)
     adds = []

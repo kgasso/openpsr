@@ -421,7 +421,7 @@ def _import_settings(a, kind: str, rows) -> csvimport.ImportSettings:
     if kind == "channels":
         s.inputs, s.tx_tone = a.inputs, a.tx_tone
     else:
-        s.skip_encrypted, s.skip_tdma = not a.keep_encrypted, a.skip_tdma
+        s.skip_encrypted, s.skip_tdma = not a.keep_encrypted, not a.keep_tdma
     return s
 
 
@@ -472,26 +472,47 @@ def _system_import(a, image: Image) -> None:
     if read.problems:
         raise Refused(" ".join(read.problems))
     for site in read.sites:
-        print(f"site {site.site_dec or '?'} (line {site.line}): {site.description or site.county or '(no name)'}, "
-              f"{len(site.frequencies)} frequencies")
+        where = f"{site.rfss}." if site.rfss else ""
+        print(f"site {where}{site.site_dec or '?'} (line {site.line}): "
+              f"{site.description or site.county or '(no name)'}, {rrimport.usable_frequencies(site)} frequencies")
     sites = read.sites
     if a.site:
-        wanted = {str(n) for n in a.site}
-        sites = [x for x in read.sites if x.site_dec.lstrip("0") in {w.lstrip("0") for w in wanted}]
+        # "7" is every site numbered 7; "2.7" is site 7 of RFSS or region 2
+        wanted = {w.strip() for w in a.site}
+        sites = [x for x in read.sites
+                 if x.site_dec.lstrip("0") in {w.lstrip("0") for w in wanted}
+                 or f"{x.rfss}.{x.site_dec.lstrip('0')}" in {w.replace(".0", ".", 1) if "." in w else w for w in wanted}]
         if not sites:
             raise Refused(f"no site numbered {', '.join(sorted(wanted))} in that file")
     if not sites:
         raise Refused("the file has no sites")
     nac = any(x.nac and x.nac.strip("0") for x in sites)
     system_type = _system_type(a.type) if a.type is not None else 3 if nac else 0
-    if system_type >= 4 and len(sites) != 1:
+    if a.per_site and a.name is not None:
+        raise Refused("--name names one combined system; with --per-site each system is named after its site")
+    if system_type >= 4 and len(sites) != 1 and not a.per_site:
         raise Refused(f"a {trunk.SYSTEM_TYPES[system_type]} system numbers its channels by position: "
-                      "choose one site with --site")
-    name = (a.name if a.name is not None else sites[0].description or sites[0].county)[:16]
+                      "choose one site with --site, or make one system for each site with --per-site")
     talkgroups = Path(a.talkgroups).read_text(encoding="utf-8-sig") if a.talkgroups else None
-    made = rrimport.make_system(image.tobytes(), name, system_type, sites, talkgroups,
-                                skip_encrypted=not a.keep_encrypted, skip_tdma=a.skip_tdma,
-                                scan_list=_scan_list_arg(a.scan_list) or 0)
+    options = dict(skip_encrypted=not a.keep_encrypted, skip_tdma=not a.keep_tdma,
+                   scan_list=_scan_list_arg(a.scan_list) or 0)
+    if a.per_site:
+        made = rrimport.make_systems(image.tobytes(), system_type, sites, talkgroups,
+                                     talkgroups_to=a.talkgroups_to, **options)
+        if made.no_id:
+            raise Refused("the talkgroups file has no talkgroup ID column")
+        image.data[:] = made.image
+        for head, name, freqs in zip(made.heads, made.names, made.frequencies):
+            found = sum(1 for hz in freqs.frequencies_hz if hz)
+            print(f"system {head} \"{name}\" ({trunk.SYSTEM_TYPES[system_type]}) with {found} frequencies"
+                  + (f", {freqs.dropped} more did not fit in 32" if freqs.dropped else ""))
+        print(f"{len(made.heads)} system(s) made")
+        if talkgroups is not None:
+            print(f"{made.added} talkgroup(s) added in all, {made.filtered} left out as encrypted or TDMA, "
+                  f"{made.repeated} as repeats, {made.problems} with problems (counted for one system)")
+        return
+    name = (a.name if a.name is not None else sites[0].description or sites[0].county)[:16]
+    made = rrimport.make_system(image.tobytes(), name, system_type, sites, talkgroups, **options)
     if not any(made.frequencies.frequencies_hz):
         raise Refused("the chosen sites have no frequencies the scanner can use")
     if made.no_id:
@@ -500,6 +521,9 @@ def _system_import(a, image: Image) -> None:
     found = sum(1 for hz in made.frequencies.frequencies_hz if hz)
     print(f"system {made.head} \"{name}\" ({trunk.SYSTEM_TYPES[system_type]}) with {found} frequencies"
           + (f", {made.frequencies.dropped} more did not fit in 32" if made.frequencies.dropped else ""))
+    if made.frequencies.dropped:
+        print("A system missing its voice frequencies cannot follow calls: --per-site makes one system for each "
+              "site and keeps every frequency.")
     if talkgroups is not None:
         print(f"{made.added} talkgroup(s) added, {made.filtered} left out as encrypted or TDMA, "
               f"{made.repeated} as repeats, {made.problems} with problems")
@@ -628,19 +652,31 @@ def register(sub) -> None:
     csv_options(p, "talkgroups")
     p.add_argument("--keep-encrypted", action="store_true",
                    help="RadioReference: also add talkgroups whose Mode says encrypted (E)")
-    p.add_argument("--skip-tdma", action="store_true", help="RadioReference: leave out TDMA talkgroups (Mode T)")
+    p.add_argument("--keep-tdma", action="store_true",
+                   help="RadioReference: also add TDMA (P25 Phase 2) talkgroups, Mode T, which the scanner cannot decode")
+    p.add_argument("--skip-tdma", action="store_true", help=argparse.SUPPRESS)  # the default; older scripts pass it
     p.formatter_class = argparse.RawDescriptionHelpFormatter
     p.epilog = "fields:\n  " + "\n  ".join(f"{k:15} {label}" for k, label, _ in csvimport.TALKGROUP_FIELDS)
     p = editing("system-import", "make a trunking system from a RadioReference sites file", _system_import)
     p.add_argument("sites", help="the system's sites CSV from RadioReference")
     p.add_argument("--talkgroups", help="a talkgroups CSV (RadioReference, an OpenPSR export or another table)")
-    p.add_argument("--site", nargs="+", help="only these sites, by Site Dec (default: all; EDACS and LTR need one)")
+    p.add_argument("--site", nargs="+",
+                   help="only these sites, by Site Dec, or REGION.SITE (RFSS.SITE) when Site Dec repeats between "
+                        "regions (default: all; EDACS and LTR need one, or --per-site)")
     p.add_argument("--type", help="system type, by name or number (default: P25 Auto when a site has a NAC, "
                                   "else Motorola 800/900)")
     p.add_argument("--name", help="system name, up to 16 characters (default: the first site's description)")
+    p.add_argument("--per-site", action="store_true",
+                   help="make one system for each site (named after it), not one combined system; "
+                        "the way to import a big multi-site system, and the only way for several EDACS or LTR sites")
+    p.add_argument("--talkgroups-to", choices=["all", "first"], default="all",
+                   help="with --per-site: give the talkgroups to every system, or to the first only (default all; "
+                        "the scanner holds 1852 objects in all)")
     p.add_argument("--scan-list", help="scan list for the talkgroups with none in the file: 1 to 20, or none")
     p.add_argument("--keep-encrypted", action="store_true", help="also add encrypted talkgroups (Mode E)")
-    p.add_argument("--skip-tdma", action="store_true", help="leave out TDMA talkgroups (Mode T)")
+    p.add_argument("--keep-tdma", action="store_true",
+                   help="also add TDMA (P25 Phase 2) talkgroups, Mode T, which the scanner cannot decode")
+    p.add_argument("--skip-tdma", action="store_true", help=argparse.SUPPRESS)  # the default; older scripts pass it
     p = command("dump", "write every setting and object as JSON", _read(_dump))
     p.add_argument("-o", "--out", help="JSON file (default: stdout)")
     p = editing("apply", "apply an edited JSON dump to an image", _apply)

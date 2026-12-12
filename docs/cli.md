@@ -338,9 +338,9 @@ another system, ignore its object numbers with `--map Object=ignore`.
 
 `tg-import` also reads RadioReference talkgroup files and other tables, with the
 options described next; there, IDs the system already has are skipped unless you
-pass `--keep-repeats`, and encrypted talkgroups unless you pass `--keep-encrypted`
-(`--skip-tdma` leaves out TDMA ones too). A bad row stops the import unless you
-pass `--skip-bad`.
+pass `--keep-repeats`, encrypted talkgroups unless you pass `--keep-encrypted`, and
+TDMA (P25 Phase 2) talkgroups, which the scanners cannot decode, unless you pass
+`--keep-tdma`. A bad row stops the import unless you pass `--skip-bad`.
 
 ## Importing other CSV files
 
@@ -381,15 +381,28 @@ openpsr import mine.bin mine.csv -o new.bin --map Where=frequency_mhz --map What
 openpsr system-import mine.bin sites.csv --talkgroups talkgroups.csv -o new.bin
 ```
 
-This adds one trunking system made from a RadioReference **sites file** and,
+This adds a trunking system made from a RadioReference **sites file** and,
 optionally, a talkgroups file (RadioReference's, an OpenPSR export, or another
-table with a talkgroup ID column). It lists the sites first. The frequencies of
-every site go in, control channels first and each once, up to 32; `--site 1 3`
-uses only those sites (by Site Dec). The type is P25 Auto when a site has a NAC and
-Motorola 800/900 otherwise; `--type` sets it. EDACS and LTR systems number their
-channels by position, so they need exactly one `--site`. `--name` sets the name
-(default: the first site's description), `--scan-list` the talkgroups' scan list,
-and `--keep-encrypted` and `--skip-tdma` work as for `tg-import`.
+table with a talkgroup ID column). It lists the sites first. `--site 1 3` uses only
+those sites, by Site Dec (or `2.7` for site 7 of region or RFSS 2, when the same
+number appears in several regions). The type is P25 Auto when a site has a NAC and
+Motorola 800/900 otherwise; `--type` sets it (the files do not say whether a system
+is EDACS or LTR). `--name` names the system (default: the first site's
+description), `--scan-list` sets the talkgroups' scan list, and `--keep-encrypted`
+and `--keep-tdma` work as for `tg-import`.
+
+By default the sites go into **one** system: control channels first, each frequency
+once, up to 32, and the command says when some did not fit. A system missing its
+voice frequencies cannot follow calls, so for a big multi-site system use
+`--per-site`: one system for each site, named after it, every frequency kept.
+`--talkgroups-to first` gives the talkgroups to the first system only (default
+`all`; the scanner holds 1852 objects in all, so a long list fits in only a few
+systems, and the command says where it ran out, writing nothing).
+
+EDACS and LTR number their channels by position, so the file's order is kept as
+the LCN order and blanks are kept. They take one `--site`, or `--per-site` for
+several. RadioReference's LTR talkgroup numbers run area, home repeater and user
+together (`1050` is home repeater 1, user 50) and are read that way.
 
 ## Editing everything else as JSON
 

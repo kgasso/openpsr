@@ -254,7 +254,7 @@ export function CsvImport(props: {
             {kind === "talkgroups" && has("rr_mode") ? (
               <>
                 <Check label="Leave out encrypted talkgroups" hint="Mode contains E." checked={settings.skipEncrypted} onChange={(v) => (update({ skipEncrypted: v }), null)} />
-                <Check label="Leave out TDMA talkgroups" hint="Mode starts with T." checked={settings.skipTdma} onChange={(v) => (update({ skipTdma: v }), null)} />
+                <Check label="Leave out TDMA talkgroups" hint="Mode starts with T: P25 Phase 2, which the scanner cannot decode." checked={settings.skipTdma} onChange={(v) => (update({ skipTdma: v }), null)} />
               </>
             ) : null}
           </div>

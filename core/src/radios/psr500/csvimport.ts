@@ -316,14 +316,14 @@ export interface ImportSettings {
   txTone: boolean;
   /** the scan list for added rows with no scan lists cell: null keeps the default, 0 is none, 1 to 20 */
   scanList: number | null;
-  /** talkgroups: leave out rows whose RadioReference Mode contains E (encrypted), and TDMA rows (T) */
+  /** talkgroups: leave out rows whose RadioReference Mode contains E (encrypted), and TDMA rows (T: P25 Phase 2, which the scanner cannot decode); both on by default */
   skipEncrypted: boolean;
   skipTdma: boolean;
 }
 
 /** The settings a file starts with: its detected format's mapping, and the usual options for that format. */
 export function startSettings(kind: ImportKind, rows: readonly (readonly string[])[], format: ImportFormat = detectFormat(kind, rows)): ImportSettings {
-  return { format, ...formatMapping(kind, format, rows), skipRepeats: format !== "openpsr", inputs: false, txTone: false, scanList: null, skipEncrypted: true, skipTdma: false };
+  return { format, ...formatMapping(kind, format, rows), skipRepeats: format !== "openpsr", inputs: false, txTone: false, scanList: null, skipEncrypted: true, skipTdma: true };
 }
 
 export type RowAction = "change" | "delete" | "add" | "skip" | "bad";
@@ -496,6 +496,16 @@ export function planChannelCsv(data: Uint8Array, rows: readonly (readonly string
   return out;
 }
 
+/** `row` with its RadioReference LTR decimal ID (AHHUUU) as "A-HH-UUU", or as it was when it is not one. */
+export function withLtrId(row: readonly string[], column: number): readonly string[] {
+  const text = (row[column] ?? "").trim();
+  if (!/^\d{1,6}$/.test(text)) return row;
+  const n = Number(text);
+  const out = [...row];
+  out[column] = `${Math.floor(n / 100_000)}-${Math.floor(n / 1000) % 100}-${n % 1000}`;
+  return out;
+}
+
 const TALKGROUP_KEYS = new Set<string>(TALKGROUP_CSV_FIELDS.map((f) => f.key));
 
 /** What a talkgroup CSV would do to the system whose head object is `system`, with the image it makes. */
@@ -508,7 +518,11 @@ export function planTalkgroupCsv(data: Uint8Array, system: number, rows: readonl
   const ids = new Set([...mine].map((i) => work.getTalkgroup(i)).filter((t) => !t.wildcard).map((t) => t.talkgroupId));
   let wildcard = [...mine].some((i) => work.getTalkgroup(i).wildcard);
   const seen = new Set<number>();
-  const body = s.header ? rows.slice(1) : rows;
+  // RadioReference writes an LTR talkgroup as one decimal number with area, home repeater and user run
+  // together (1050 is home repeater 1, user 50; 19001 is home repeater 19, user 1); the scanner's own
+  // ID is the packed form, so the digits are split and read as A-HH-UUU
+  const idColumn = s.mapping.indexOf("id");
+  const body = (s.header ? rows.slice(1) : rows).map((r) => (systemType === 6 && s.format === "radioreference" && idColumn >= 0 ? withLtrId(r, idColumn) : r));
   const tgMapping = s.mapping.map((k) => (k && TALKGROUP_KEYS.has(k) ? (k as FieldKey) : null));
   const built = buildTalkgroupRows(body, tgMapping, { systemType }, first);
   const adds: Array<{ row: PlannedRow; patch: Partial<Talkgroup> }> = [];

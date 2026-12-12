@@ -267,3 +267,49 @@ def test_report_prints_a_prefilled_link(tmp_path, capsys):
     assert q["template"] == "compatibility-report.yml" and q["tool"] == "Command line (openpsr)"
     assert q["version"] == f"openpsr {__version__}" and "Python" in q["system"]
     assert q["link"] == "Scanner answered.\n" and "model" not in q
+
+
+def test_tdma_talkgroups_are_left_out_unless_asked(image_file, tmp_path, capsys):
+    sites, tgs, out = tmp_path / "sites.csv", tmp_path / "tgs.csv", tmp_path / "out.bin"
+    sites.write_text("RFSS,Site Dec,Site Hex,Site NAC,Description,County Name,Lat,Lon,Range,Frequencies\n"
+                     "1,001,1,1F0,Example North,Example County,,,,851.01250c,851.51250\n", encoding="utf-8")
+    tgs.write_text("Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category\n100,64,PHASE ONE,D,x,Law,x\n"
+                   "200,c8,PHASE TWO,T,x,Law,x\n", encoding="utf-8")
+    assert cli.main(["system-import", str(image_file), str(sites), "--talkgroups", str(tgs), "-o", str(out)]) == 0
+    assert "1 talkgroup(s) added, 1 left out as encrypted or TDMA" in capsys.readouterr().out
+    assert cli.main(["system-import", str(image_file), str(sites), "--talkgroups", str(tgs), "-o", str(out),
+                     "--keep-tdma"]) == 0
+    assert "2 talkgroup(s) added, 0 left out" in capsys.readouterr().out
+    head = Image.load(out).trunk_systems()[-1]
+    assert cli.main(["tg-import", str(out), str(head), str(tgs), "-o", str(tmp_path / "again.bin"), "--keep-repeats",
+                     "--skip-tdma"]) == 0                      # the old flag still works
+    assert "1 talkgroup(s) added" in capsys.readouterr().out
+
+
+def test_system_import_per_site_ltr_and_edacs(image_file, tmp_path, capsys):
+    ltr, edacs, tgs, out = tmp_path / "ltr.csv", tmp_path / "edacs.csv", tmp_path / "tgs.csv", tmp_path / "out.bin"
+    ltr.write_text("Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n"
+                   "001,1,Example LTR,Example,1,1,1,452.500000,454.025000,0.000000,460.900000\n", encoding="utf-8")
+    edacs.write_text("Region,Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n"
+                     "2,001,1,Example Peak,Example,1,1,25,851.275000,851.575000c,851.900000\n"
+                     "3,001,1,Example Peak,Example,1,1,25,856.262500c,857.262500\n", encoding="utf-8")
+    tgs.write_text("Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category\n1050,41a,HOME ONE,A,x,Business,All\n"
+                   "19001,4a39,HOME NINETEEN,A,x,Business,All\n", encoding="utf-8")
+    # LTR: each frequency at its own LCN, the blank kept, and the IDs read as home repeater and user
+    assert cli.main(["system-import", str(image_file), str(ltr), "--type", "LTR", "--talkgroups", str(tgs), "-o", str(out)]) == 0
+    capsys.readouterr()
+    image = Image.load(out)
+    head = image.trunk_systems()[-1]
+    assert image.get_trunk_system(head).frequencies_hz[:4] == [452_500_000, 454_025_000, 0, 460_900_000]
+    ids = sorted(image.get_talkgroup(i).talkgroup_id for i in image.talkgroups() if image.get_talkgroup(i).system_index == head)
+    assert ids == [(0 << 13) | (1 << 8) | 50, (0 << 13) | (19 << 8) | 1]
+    # EDACS: several sites need --per-site, and a region picks among sites with the same number
+    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "-o", str(out)]) == 1
+    assert "--per-site" in capsys.readouterr().out
+    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "--per-site", "-o", str(out)]) == 0
+    said = capsys.readouterr().out
+    assert "2 system(s) made" in said and "Example Pe 2.001" in said and "Example Pe 3.001" in said
+    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "--site", "3.1", "-o", str(out)]) == 0
+    assert 'system' in capsys.readouterr().out
+    image = Image.load(out)
+    assert image.get_trunk_system(image.trunk_systems()[-1]).frequencies_hz[:2] == [856_262_500, 857_262_500]

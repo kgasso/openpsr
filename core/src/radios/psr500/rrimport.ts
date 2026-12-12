@@ -51,14 +51,21 @@ export interface RrSite {
   nac: string;
   description: string;
   county: string;
-  /** in file order, with the control channels the file marks */
+  /**
+   * In file order, with the control channels the file marks. An entry with `hz` 0 is a blank: the file
+   * gave 0.000000 or a frequency the scanner cannot use. It keeps the position, which EDACS and LTR
+   * need (their channels are numbered by position); `systemFrequencies` leaves blanks out.
+   */
   frequencies: Array<{ hz: number; control: boolean }>;
 }
+
+/** How many of a site's frequencies the scanner can use. */
+export const usableFrequencies = (site: RrSite): number => site.frequencies.filter((f) => f.hz > 0).length;
 
 export interface RrSitesRead {
   sites: RrSite[];
   problems: string[];
-  /** frequencies the scanner cannot use (not on its 625 Hz grid), left out */
+  /** frequencies the scanner cannot use (not on its 625 Hz grid), left blank */
   ignored: number;
 }
 
@@ -73,7 +80,7 @@ export function readRrSites(text: string): RrSitesRead {
     return { sites: [], problems: ["This is not a RadioReference sites file: it needs Site Dec and Frequencies columns."], ignored: 0 };
   }
   const col = {
-    rfss: column(header, ["rfss"]),
+    rfss: column(header, ["rfss", "region"]),
     dec: column(header, ["sitedec", "siteid", "site"]),
     hex: column(header, ["sitehex"]),
     nac: column(header, ["sitenac", "nac"]),
@@ -90,10 +97,11 @@ export function readRrSites(text: string): RrSitesRead {
         .slice(freq)
         .map((v) => v.trim())
         .filter((v) => v !== "")
-        .flatMap((v) => {
+        .map((v) => {
           const hz = megahertz(v);
-          if (hz === null || hz % FREQ_STEP_HZ !== 0) return (ignored++, []);
-          return [{ hz, control: /c$/i.test(v) }];
+          if (hz !== null && hz % FREQ_STEP_HZ === 0) return { hz, control: /c$/i.test(v) };
+          if (!/^0*(\.0*)?[a-z]?$/i.test(v)) ignored++; // an explicit 0.000000 is a blank LCN, not a problem
+          return { hz: 0, control: false };
         });
       return { line: i + 2, rfss: cell(col.rfss), siteDec: cell(col.dec), siteHex: cell(col.hex), nac: cell(col.nac), description: plain(cell(col.desc)), county: plain(cell(col.county)), frequencies };
     })
@@ -112,15 +120,29 @@ export interface RrSystemFrequencies {
 /**
  * The 32 system frequencies for the chosen sites: control channels first, then the rest in file order,
  * each frequency once. Motorola and P25 systems take them as a list; EDACS and LTR number their channels
- * (LCN) by position, so use one site at a time for those.
+ * (LCN) by position, so they use `lcnFrequencies` for one site instead.
  */
 export function systemFrequencies(sites: readonly RrSite[]): RrSystemFrequencies {
-  const all = sites.flatMap((s) => s.frequencies);
+  const all = sites.flatMap((s) => s.frequencies).filter((f) => f.hz > 0);
   const ordered = [...all.filter((f) => f.control), ...all.filter((f) => !f.control)].map((f) => f.hz);
   const unique = [...new Set(ordered)];
   const kept = unique.slice(0, LCN_COUNT);
   return { frequenciesHz: [...kept, ...Array<number>(LCN_COUNT - kept.length).fill(0)], dropped: unique.length - kept.length, repeated: ordered.length - unique.length };
 }
+
+/**
+ * One site's frequencies for an EDACS or LTR system: in file order, each at its own LCN (position 1 is
+ * LCN 1), blanks kept, nothing moved or dropped except what is past LCN 32. The file's order is taken
+ * to be the LCN order.
+ */
+export function lcnFrequencies(site: RrSite): RrSystemFrequencies {
+  const all = site.frequencies.map((f) => f.hz);
+  const kept = all.slice(0, LCN_COUNT);
+  return { frequenciesHz: [...kept, ...Array<number>(LCN_COUNT - kept.length).fill(0)], dropped: all.slice(LCN_COUNT).filter((hz) => hz > 0).length, repeated: 0 };
+}
+
+/** EDACS (type 4, 5) and LTR (6) number their channels by position. */
+export const usesLcnPositions = (type: number): boolean => type >= 4;
 
 // ------------------------------------------------------------------- a whole system
 
@@ -151,6 +173,8 @@ export interface RrSystemMade {
   problems: number;
   /** the talkgroups file has no talkgroup ID column, so none were read */
   noId: boolean;
+  /** the first problem a talkgroup row had, if any, to tell a full image from a bad row */
+  firstProblem?: string;
 }
 
 /**
@@ -158,7 +182,7 @@ export interface RrSystemMade {
  * scanner's rules refuse them (for example no free objects).
  */
 export function makeRrSystem(data: Uint8Array, spec: RrSystemSpec): RrSystemMade {
-  const frequencies = systemFrequencies(spec.sites);
+  const frequencies = usesLcnPositions(spec.type) && spec.sites[0] ? lcnFrequencies(spec.sites[0]) : systemFrequencies(spec.sites);
   const img = new ScannerImage(data);
   const head = img.addTrunkSystem(withSystemType({ ...defaultTrunkSystem(), tag: spec.name, frequenciesHz: frequencies.frequenciesHz }, spec.type));
   const out: RrSystemMade = { image: new Uint8Array(), head, frequencies, added: 0, filtered: 0, repeated: 0, problems: 0, noId: false };
@@ -172,11 +196,78 @@ export function makeRrSystem(data: Uint8Array, spec: RrSystemSpec): RrSystemMade
       const skips = plan.rows.filter((r) => r.action === "skip");
       out.filtered = skips.filter((r) => /^(encrypted|TDMA)/.test(r.reason ?? "")).length;
       out.repeated = skips.length - out.filtered;
-      out.problems = plan.rows.filter((r) => r.action === "bad").length;
+      const bad = plan.rows.filter((r) => r.action === "bad");
+      out.problems = bad.length;
+      out.firstProblem = bad.flatMap((r) => r.errors).find((e) => /no free object/i.test(e)) ?? bad[0]?.errors[0];
       out.added = plan.added.length;
       if (plan.image) image = plan.image;
     }
   }
+  out.image = image;
+  return out;
+}
+
+// ------------------------------------------------------------- one system per site
+
+/** Unique system names of at most 16 characters, from the sites' descriptions (or counties, or numbers). */
+export function siteSystemNames(sites: readonly RrSite[]): string[] {
+  const base = sites.map((s) => (s.description || s.county || `Site ${s.siteDec}`).slice(0, 16).trimEnd());
+  const count = new Map<string, number>();
+  for (const n of base) count.set(n.toLowerCase(), (count.get(n.toLowerCase()) ?? 0) + 1);
+  return base.map((n, i) => {
+    if (count.get(n.toLowerCase()) === 1) return n;
+    const tail = ` ${sites[i]!.rfss ? `${sites[i]!.rfss}.` : ""}${sites[i]!.siteDec}`;
+    return `${(sites[i]!.description || sites[i]!.county).slice(0, 16 - tail.length).trimEnd()}${tail}`;
+  });
+}
+
+export interface RrSystemsSpec extends Omit<RrSystemSpec, "name" | "sites"> {
+  /** each site becomes its own system, named from its description */
+  sites: readonly RrSite[];
+  /** give the talkgroups to every system, or to the first only */
+  talkgroupsTo: "all" | "first";
+}
+
+export interface RrSystemsMade {
+  image: Uint8Array;
+  /** object index and name of each new system, in site order */
+  heads: number[];
+  names: string[];
+  frequencies: RrSystemFrequencies[];
+  /** talkgroups added, in all */
+  added: number;
+  filtered: number;
+  repeated: number;
+  problems: number;
+  noId: boolean;
+}
+
+/**
+ * A copy of `data` with one system for each site, and the talkgroups in every system or the first. Throws
+ * when they do not fit: the scanner holds 1852 objects in all, so a big talkgroup list fits in a few
+ * systems at most.
+ */
+export function makeRrSystems(data: Uint8Array, spec: RrSystemsSpec): RrSystemsMade {
+  const names = siteSystemNames(spec.sites);
+  let image = data;
+  const out: RrSystemsMade = { image, heads: [], names, frequencies: [], added: 0, filtered: 0, repeated: 0, problems: 0, noId: false };
+  spec.sites.forEach((site, i) => {
+    const withTalkgroups = spec.talkgroupsTo === "all" || i === 0;
+    let made: RrSystemMade;
+    try {
+      made = makeRrSystem(image, { ...spec, name: names[i]!, sites: [site], talkgroups: withTalkgroups ? spec.talkgroups : undefined });
+    } catch (e) {
+      throw new Error(`Out of room at system ${i + 1} of ${spec.sites.length} (${names[i]}): ${(e as Error).message} The scanner holds 1852 objects in all; choose fewer sites, or give the talkgroups to the first system only.`);
+    }
+    if (withTalkgroups && /no free object/i.test(made.firstProblem ?? "")) {
+      throw new Error(`Out of room at system ${i + 1} of ${spec.sites.length} (${names[i]}): the talkgroups do not fit. The scanner holds 1852 objects in all; choose fewer sites, or give the talkgroups to the first system only.`);
+    }
+    image = made.image;
+    out.heads.push(made.head);
+    out.frequencies.push(made.frequencies);
+    out.added += made.added;
+    if (i === 0) Object.assign(out, { filtered: made.filtered, repeated: made.repeated, problems: made.problems, noId: made.noId }); // the same for every system
+  });
   out.image = image;
   return out;
 }
