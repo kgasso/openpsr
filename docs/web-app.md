@@ -11,9 +11,9 @@ programming stays on your computer.
 
 ## What you need
 
-- **Chrome, Edge or Opera on a computer.** Talking to the scanner uses Web
-  Serial, which Firefox, Safari and phone browsers do not have. You can still
-  open and edit image files without it.
+- **Chrome, Edge, Opera or Firefox on a computer.** Talking to the scanner uses Web
+  Serial, which Safari and phone browsers do not have. You can still open and edit
+  image files without it.
 - A suitable cable: see [Cable, connection and troubleshooting](cable.md).
 
 ## Your first session
@@ -527,7 +527,8 @@ key down on the scanner is not possible.
 ## Installing and offline use
 
 The **Install app** button (or the install button in the address bar) installs
-the app. Once opened, it also works without a network connection. When a newer
+the app. Firefox does not offer the button; use its own install option in the
+address bar or menu. Once opened, it also works without a network connection. When a newer
 version has downloaded, the app says so and keeps running the old one until you
 choose **Update now**; it never reloads by itself. Closing every tab and
 installed window of the app also lets the new version take over; reloading the

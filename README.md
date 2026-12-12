@@ -9,7 +9,7 @@ that you can open, write and erase from your computer, then load on the scanner 
 also see the scanner's screen and press its keys over the cable
 ([remote control](docs/web-app.md#remote-control)).
 
-**[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, or Opera on a computer.
+**[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, Opera or Firefox on a computer.
 
 > **Status: alpha.** Only the RadioShack PRO-651 and PRO-652 have been validated on hardware;
 > the other models are supported but not yet validated.
@@ -36,8 +36,8 @@ it yourself (see [Development](#development)).
 
 ## Browser support
 
-Web Serial works in **Chromium-based browsers on a computer: Chrome, Edge and
-Opera**. Firefox and Safari do not support it, so v1 is Chromium-only. The
+Web Serial works in **Chrome, Edge, Opera and Firefox on a computer**. Safari and phone
+browsers do not support it. The
 [command line tool](docs/cli.md) covers reading, writing and editing
 without it. You can open and edit image files in any current browser.
 

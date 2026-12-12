@@ -303,7 +303,7 @@ export function App() {
             {Icon.logo()}
             <h1>Free programming software for the PSR-500 scanner family</h1>
             <p class="intro">
-              OpenPSR is a free, open-source programming tool for GRE PSR-500-family scanners, including the PSR-500, PSR-500C, PSR-600, PSR-600C, RadioShack PRO-106, PRO-197, PRO-651 and PRO-652, and Whistler WS1040 and WS1065. Read your scanner over a serial cable, edit channels and trunking systems in Chrome or Edge, and write it back with a backup and a read-back check. Nothing leaves your computer.
+              OpenPSR is a free, open-source programming tool for GRE PSR-500-family scanners, including the PSR-500, PSR-500C, PSR-600, PSR-600C, RadioShack PRO-106, PRO-197, PRO-651 and PRO-652, and Whistler WS1040 and WS1065. Read your scanner over a serial cable, edit channels and trunking systems in Chrome, Edge, Opera or Firefox, and write it back with a backup and a read-back check. Nothing leaves your computer.
             </p>
             <h2>Open a scanner image to begin</h2>
             <p>

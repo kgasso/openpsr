@@ -153,7 +153,7 @@ export function VScanner(props: { onOpened: () => void }) {
       <div class="banner warn" role="note">
         Use a crossover cable with the scanner on its normal scan/hold screen.
       </div>
-      {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge or Opera on a computer.</div> : null}
+      {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge, Opera or Firefox on a computer.</div> : null}
       <div class="toolbar">
         <Button variant="primary" onClick={readList} disabled={!serial || !idle}>
           {headers ? "Read the list again" : "Read folder list"}

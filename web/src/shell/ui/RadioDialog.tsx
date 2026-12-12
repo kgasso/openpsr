@@ -98,7 +98,7 @@ export function RadioDialog(props: { onClose: () => void; onLoaded: () => void }
       }
     >
       <p class="muted">Use a crossover cable with the scanner on its normal scan/hold screen. Do not use the scanner's Clone menu. Nothing is written to the scanner.</p>
-      {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge or Opera on a computer. You can still open image files.</div> : null}
+      {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge, Opera or Firefox on a computer. You can still open image files.</div> : null}
       {progress ? <progress max={progress.total} value={progress.done} aria-label="Download progress" /> : null}
       {lines.length ? (
         <pre class="log" aria-live="polite">

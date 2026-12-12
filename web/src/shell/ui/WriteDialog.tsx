@@ -219,7 +219,7 @@ export function WriteDialog(props: {
               </ul>
             </div>
           ) : null}
-          {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge or Opera on a computer.</div> : null}
+          {!serial ? <div class="banner warn">This browser does not support Web Serial. Use Chrome, Edge, Opera or Firefox on a computer.</div> : null}
           <div class="banner warn" role="note">
             Only the {validatedNotice(radio.validatedOn)}. Other scanners in the {radio.name} are supported but not yet validated.
           </div>
