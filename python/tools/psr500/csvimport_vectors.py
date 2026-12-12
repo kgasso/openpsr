@@ -147,6 +147,30 @@ RR_SITES = dict(
 )
 
 
+def rr_helpers():
+    """What a talkgroups file's modes say, and what a sites file says about control channels and a name."""
+    mode_cases = []
+    for name, table in (("RadioReference, a mix", RR_TALKGROUPS), ("all TDMA", rows(
+            "Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category", "1,1,A,T,x,x,x", "2,2,B,TE,x,x,x")),
+            ("no Mode column", rows("Decimal,Alpha Tag", "1,A"))):
+        settings = ci.start_settings("talkgroups", table)
+        mode_cases.append(dict(name=name, rows=table, expected=ci.mode_counts(table, settings)))
+    site_cases = []
+    same_county = SITES_HEADER + "\n001,1,North Site,Example County,1,1,1,851.0125c,851.5125\n002,2,South Site,Example County,1,1,1,852.0125,852.5125\n"
+    mixed = SITES_HEADER + "\n001,1,North Site,Example County,1,1,1,851.0125,851.5125\n002,2,South Site,Other County,1,1,1,852.0125,852.5125\n"
+    for name, text in (("two sites in one county, one control channel marked", same_county),
+                       ("two sites in different counties, none marked", mixed),
+                       ("one site with a long description", SITES_HEADER + "\n001,1,A Very Long Site Description,Example,1,1,1,851.0125\n")):
+        sites = rr.read_sites(text).sites
+        site_cases.append(dict(name=name, sites=text, controlMarks=rr.has_control_marks(sites),
+                               combinedName=rr.combined_system_name(sites)))
+    assert [c["combinedName"] for c in site_cases] == ["Example County", "North Site", "A Very Long Site"]
+    assert [c["controlMarks"] for c in site_cases] == [True, False, False]
+    assert [c["expected"] for c in mode_cases][1] == dict(total=2, tdma=2, encrypted=1)
+    assert [c["expected"] for c in mode_cases][2] == dict(total=0, tdma=0, encrypted=0)
+    return dict(modes=mode_cases, sites=site_cases)
+
+
 def rr_systems():
     """Systems made from sites files: EDACS and LTR keep file order and blanks, one system for each site,
     and a combined Motorola system with more frequencies than it holds."""
@@ -325,7 +349,7 @@ def csvimport_vectors():
     ]
     return dict(baseHex={str(i): r.hex() for i, r in enumerate(SAMPLE_RECORDS)}, header=HEADER.hex(),
                 trunkChanges=changes(csvio_base(), trunk), system=head, otherSystem=other, ltrSystem=ltr,
-                rrSystems=rr_systems(),
+                rrSystems=rr_systems(), rrHelpers=rr_helpers(),
                 frequencies=[dict(text=t, hz=hz) for t, hz in FREQUENCIES],
                 squelch=[dict(text=t, result=r, warnings=n) for t, r, n in SQUELCH],
                 chirpSquelch=[dict(cells=c, txTone=tx, result=r, warnings=n) for c, tx, r, n in CHIRP_SQUELCH],

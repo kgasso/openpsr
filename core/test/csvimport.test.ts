@@ -5,14 +5,17 @@ import {
   DCS_CODES,
   ScannerImage,
   chirpSquelch,
+  combinedSystemName,
   defaultConventional,
   defaultTrunkSystem,
   detectFormat,
   formatMapping,
+  hasControlMarks,
   looseFrequency,
   looseSquelch,
   makeRrSystem,
   makeRrSystems,
+  modeCounts,
   planChannelCsv,
   planTalkgroupCsv,
   readRrSites,
@@ -324,5 +327,16 @@ describe("systems from RadioReference sites files (vectors)", () => {
     const ids = Array.from({ length: 1700 }, (_, i) => `${i + 1},,T${i},A,x,x,x`);
     const talkgroups = ["Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category", ...ids].join("\n");
     expect(() => makeRrSystems(blankImage(), { type: 4, sites, talkgroups, filter: { skipEncrypted: true, skipTdma: true }, scanList: 0, talkgroupsTo: "all" })).toThrow(/Out of room at system \d of 3/);
+  });
+});
+
+describe("what a talkgroups file and a sites file say (vectors)", () => {
+  const V = loadVectors("csvimport");
+  it.each(V.rrHelpers.modes as any[])("modes: $name", (c) => {
+    expect(modeCounts(c.rows, startSettings("talkgroups", c.rows))).toEqual(c.expected);
+  });
+  it.each(V.rrHelpers.sites as any[])("sites: $name", (c) => {
+    const sites = readRrSites(c.sites).sites;
+    expect([hasControlMarks(sites), combinedSystemName(sites)]).toEqual([c.controlMarks, c.combinedName]);
   });
 });

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { LCN_COUNT, SYSTEM_TYPES, hasModeColumn, makeRrSystem, makeRrSystems, readRrSites, siteSystemNames, systemFrequencies, usableFrequencies, usesLcnPositions } from "@openpsr/core/psr500";
+import { LCN_COUNT, SYSTEM_TYPES, combinedSystemName, hasControlMarks, hasModeColumn, makeRrSystem, makeRrSystems, modeCounts, readRrSites, siteSystemNames, startSettings, systemFrequencies, usableFrequencies, usesLcnPositions } from "@openpsr/core/psr500";
 import { parseCsv } from "@openpsr/core";
 import { useMemo, useState } from "preact/hooks";
 import { Button, Check, Modal, Select, TextInput } from "../../../shell/ui/kit";
@@ -77,13 +77,15 @@ export function RrSystemImport(props: {
   const autoPerSite = ticked.length > 1 && (unique > LCN_COUNT || usesLcnPositions(type));
   const perSite = perSiteEdit ?? autoPerSite;
   const chosen = useMemo(() => (!perSite && usesLcnPositions(type) ? ticked.slice(0, 1) : ticked), [ticked, perSite, type]);
-  const suggestedName = (chosen[0]?.description || chosen[0]?.county || "").slice(0, 16);
+  const suggestedName = combinedSystemName(chosen);
   const name = nameEdit ?? suggestedName;
   const freqs = useMemo(() => systemFrequencies(chosen), [chosen]);
   const found = usesLcnPositions(type) && !perSite ? (chosen[0] ? usableFrequencies(chosen[0]) : 0) : freqs.frequenciesHz.filter((v) => v > 0).length;
 
   const talkgroupRows = useMemo(() => (tgSource ? parseCsv(tgSource.text) : null), [tgSource]);
   const modeFilter = !!talkgroupRows?.[0] && hasModeColumn(talkgroupRows[0]);
+  const tgModes = useMemo(() => (talkgroupRows ? modeCounts(talkgroupRows, startSettings("talkgroups", talkgroupRows)) : null), [talkgroupRows]);
+  const allTdma = !!tgModes && tgModes.total > 0 && tgModes.tdma === tgModes.total;
 
   // Make the whole result on a copy, so that what is shown is exactly what Add will do. With several
   // systems the talkgroups go in every one when that fits, else in the first only (unless chosen).
@@ -243,6 +245,11 @@ export function RrSystemImport(props: {
                 {freqs.repeated && !usesLcnPositions(type) ? `; ${freqs.repeated} repeats dropped` : ""}
                 {sites.ignored ? `; ${sites.ignored} the scanner cannot use left blank` : ""}.
               </p>
+              {!usesLcnPositions(type) && !hasControlMarks(chosen) ? (
+                <div class="banner warn" role="note">
+                  This file marks no frequency as a control channel (with a c), so the frequencies go in in the file's order.
+                </div>
+              ) : null}
               {freqs.dropped && !usesLcnPositions(type) ? (
                 <div class="banner warn" role="note">
                   These sites list {unique} frequencies and a system holds 32, so {freqs.dropped} are left out. A system missing its voice frequencies cannot follow calls: choose "One system for each ticked site" to keep them all.
@@ -251,6 +258,12 @@ export function RrSystemImport(props: {
             </>
           )}
           <CsvSource label="Talkgroups file (CSV), optional" onText={(text, nameOf) => (setError(null), setTgSource({ text, name: nameOf }))} onError={setError} />
+          {allTdma ? (
+            <div class="banner warn" role="note">
+              All {tgModes!.total} talkgroups in this file are TDMA (P25 Phase 2), which this scanner cannot decode.{" "}
+              {skipTdma ? "None will be added; the system is probably Phase 2 only, so it may not be worth adding." : "They will be added, but they will not be heard."}
+            </div>
+          ) : null}
           {talkgroupRows ? (
             <>
               <Select label="Scan list for the talkgroups" value={list} options={listOptions} onChange={(v) => (setList(Number(v)), null)} />

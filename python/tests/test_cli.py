@@ -245,7 +245,7 @@ def test_system_import_from_sites_and_talkgroups(image_file, tmp_path, capsys):
                    "200,c8,SECRET,DE,x,Law,x\n", encoding="utf-8")
     assert cli.main(["system-import", str(image_file), str(sites), "-o", str(out), "--talkgroups", str(tgs)]) == 0
     said = capsys.readouterr().out
-    assert '"Example North" (P25 Auto) with 3 frequencies' in said
+    assert '"Example County" (P25 Auto) with 3 frequencies' in said  # the sites share a county
     assert "1 talkgroup(s) added, 1 left out as encrypted or TDMA" in said
     image = Image.load(out)
     head = image.trunk_systems()[-1]
@@ -313,3 +313,16 @@ def test_system_import_per_site_ltr_and_edacs(image_file, tmp_path, capsys):
     assert 'system' in capsys.readouterr().out
     image = Image.load(out)
     assert image.get_trunk_system(image.trunk_systems()[-1]).frequencies_hz[:2] == [856_262_500, 857_262_500]
+
+
+def test_system_import_says_when_a_system_looks_like_phase_2(image_file, tmp_path, capsys):
+    sites, tgs, out = tmp_path / "sites.csv", tmp_path / "tgs.csv", tmp_path / "out.bin"
+    sites.write_text("RFSS,Site Dec,Site Hex,Site NAC,Description,County Name,Lat,Lon,Range,Frequencies\n"
+                     "1,001,1,1,North Simulcast,Example County,,,,851.0125,851.5125\n"
+                     "1,002,2,1,South Simulcast,Example County,,,,852.0125\n", encoding="utf-8")
+    tgs.write_text("Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category\n1,1,ONE,T,x,x,x\n2,2,TWO,T,x,x,x\n", encoding="utf-8")
+    assert cli.main(["system-import", str(image_file), str(sites), "--talkgroups", str(tgs), "-o", str(out)]) == 0
+    said = capsys.readouterr().out
+    assert "All 2 talkgroups in that file are TDMA (P25 Phase 2)" in said and "none will be added" in said
+    assert "marks no frequency as a control channel" in said
+    assert 'system' in said and '"Example County"' in said            # their shared county names the system

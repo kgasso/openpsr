@@ -554,6 +554,23 @@ def with_ltr_id(row: Sequence[str], column: int) -> Sequence[str]:
     return out
 
 
+def mode_counts(rows: Sequence[Sequence[str]], s: ImportSettings) -> Dict[str, int]:
+    """How many of a talkgroup file's rows carry a RadioReference Mode, and how many of those are TDMA
+    (Mode starts with T: P25 Phase 2, which the scanners cannot decode) or encrypted (contains E)."""
+    out = {"total": 0, "tdma": 0, "encrypted": 0}
+    if "rr_mode" not in s.mapping:
+        return out
+    column = s.mapping.index("rr_mode")
+    for row in (rows[1:] if s.header else rows):
+        mode = (row[column] if column < len(row) else "").strip().upper()
+        if not mode:
+            continue
+        out["total"] += 1
+        out["tdma"] += mode.startswith("T")
+        out["encrypted"] += "E" in mode
+    return out
+
+
 _TALKGROUP_KEYS = {key for key, _, _ in TALKGROUP_CSV_FIELDS}
 
 

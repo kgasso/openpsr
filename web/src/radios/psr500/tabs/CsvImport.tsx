@@ -11,6 +11,7 @@ import {
   formatMapping,
   importFields,
   isRrSitesFile,
+  modeCounts,
   planChannelCsv,
   planTalkgroupCsv,
   startSettings,
@@ -121,6 +122,8 @@ export function CsvImport(props: {
   const noun = kind === "channels" ? "channel" : "talkgroup";
   const summary = ok ? [ok.added.length && `${plural(ok.added.length, noun)} added`, ok.changed.length && `${ok.changed.length} changed`, ok.deleted.length && `${ok.deleted.length} deleted`].filter(Boolean).join(", ") : "";
   const has = (key: string) => mapping.includes(key);
+  const modes = kind === "talkgroups" && rows && settings ? modeCounts(rows, { header: settings.header, mapping }) : null;
+  const allTdma = !!modes && modes.total > 0 && modes.tdma === modes.total;
   const systemType = props.systems?.find((s) => s.head === system)?.type ?? 0;
 
   const fieldOptions = useMemo(() => [{ value: IGNORE, label: "(ignore)" }, ...importFields(kind).map((f) => ({ value: f.key, label: f.label }))], [kind]);
@@ -270,6 +273,12 @@ export function CsvImport(props: {
           {plan && "error" in plan ? (
             <div class="banner error" role="alert">
               {plan.error}
+            </div>
+          ) : null}
+          {allTdma ? (
+            <div class="banner warn" role="note">
+              All {modes!.total} talkgroups in this file are TDMA (P25 Phase 2), which this scanner cannot decode.{" "}
+              {settings.skipTdma ? "None will be added; the system is probably Phase 2 only." : "They will be added, but they will not be heard."}
             </div>
           ) : null}
           {ok ? (

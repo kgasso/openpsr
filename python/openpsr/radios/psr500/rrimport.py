@@ -129,6 +129,22 @@ def lcn_frequencies(site: Site) -> SystemFrequencies:
     return SystemFrequencies(kept + [0] * (LCN_COUNT - len(kept)), sum(1 for hz in every[LCN_COUNT:] if hz > 0), 0)
 
 
+def has_control_marks(sites: Sequence[Site]) -> bool:
+    """Whether the file marks any frequency as a control channel (a trailing c)."""
+    return any(control for s in sites for _, control in s.frequencies)
+
+
+def combined_system_name(sites: Sequence[Site]) -> str:
+    """The default name of one system made from several sites: their county when they share one, else the
+    first site's description (or county), cut to 16 characters."""
+    if not sites:
+        return ""
+    first = sites[0]
+    if len(sites) > 1 and first.county and all(s.county == first.county for s in sites):
+        return first.county[:16].rstrip()
+    return (first.description or first.county)[:16].rstrip()
+
+
 def uses_lcn_positions(system_type: int) -> bool:
     """EDACS (4, 5) and LTR (6) number their channels by position."""
     return system_type >= 4

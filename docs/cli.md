@@ -387,9 +387,12 @@ table with a talkgroup ID column). It lists the sites first. `--site 1 3` uses o
 those sites, by Site Dec (or `2.7` for site 7 of region or RFSS 2, when the same
 number appears in several regions). The type is P25 Auto when a site has a NAC and
 Motorola 800/900 otherwise; `--type` sets it (the files do not say whether a system
-is EDACS or LTR). `--name` names the system (default: the first site's
-description), `--scan-list` sets the talkgroups' scan list, and `--keep-encrypted`
-and `--keep-tdma` work as for `tg-import`.
+is EDACS or LTR). `--name` names the system (default: their county when all the
+sites share one, else the first site's description), `--scan-list` sets the
+talkgroups' scan list, and `--keep-encrypted` and `--keep-tdma` work as for
+`tg-import`. The command says so when every talkgroup in the file is TDMA (P25
+Phase 2, which the scanner cannot decode) and when the sites file marks no
+frequency as a control channel.
 
 By default the sites go into **one** system: control channels first, each frequency
 once, up to 32, and the command says when some did not fit. A system missing its

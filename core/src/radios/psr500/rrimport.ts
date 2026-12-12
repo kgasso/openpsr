@@ -141,6 +141,20 @@ export function lcnFrequencies(site: RrSite): RrSystemFrequencies {
   return { frequenciesHz: [...kept, ...Array<number>(LCN_COUNT - kept.length).fill(0)], dropped: all.slice(LCN_COUNT).filter((hz) => hz > 0).length, repeated: 0 };
 }
 
+/** Whether the file marks any frequency as a control channel (a trailing c). */
+export const hasControlMarks = (sites: readonly RrSite[]): boolean => sites.some((s) => s.frequencies.some((f) => f.control));
+
+/**
+ * The default name of one system made from several sites: their county when they share one, else the
+ * first site's description (or county), cut to 16 characters.
+ */
+export function combinedSystemName(sites: readonly RrSite[]): string {
+  const first = sites[0];
+  if (!first) return "";
+  if (sites.length > 1 && first.county && sites.every((s) => s.county === first.county)) return first.county.slice(0, 16).trimEnd();
+  return (first.description || first.county).slice(0, 16).trimEnd();
+}
+
 /** EDACS (type 4, 5) and LTR (6) number their channels by position. */
 export const usesLcnPositions = (type: number): boolean => type >= 4;
 

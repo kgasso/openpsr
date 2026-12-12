@@ -515,6 +515,24 @@ export function withLtrId(row: readonly string[], column: number): readonly stri
   return out;
 }
 
+/**
+ * How many of a talkgroup file's rows carry a RadioReference Mode, and how many of those are TDMA (Mode
+ * starts with T: P25 Phase 2, which the scanners cannot decode) or encrypted (contains E).
+ */
+export function modeCounts(rows: readonly (readonly string[])[], s: Pick<ImportSettings, "header" | "mapping">): { total: number; tdma: number; encrypted: number } {
+  const column = s.mapping.indexOf("rr_mode");
+  const out = { total: 0, tdma: 0, encrypted: 0 };
+  if (column < 0) return out;
+  for (const row of s.header ? rows.slice(1) : rows) {
+    const mode = (row[column] ?? "").trim().toUpperCase();
+    if (mode === "") continue;
+    out.total++;
+    if (mode.startsWith("T")) out.tdma++;
+    if (mode.includes("E")) out.encrypted++;
+  }
+  return out;
+}
+
 const TALKGROUP_KEYS = new Set<string>(TALKGROUP_CSV_FIELDS.map((f) => f.key));
 
 /** What a talkgroup CSV would do to the system whose head object is `system`, with the image it makes. */

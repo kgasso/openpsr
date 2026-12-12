@@ -351,3 +351,14 @@ def test_rr_system_vectors():
             got = [dict(name="COMBINED", frequenciesHz=made.frequencies.frequencies_hz[:16],
                         dropped=made.frequencies.dropped)]
         assert got == c["systems"], c["name"]
+
+
+def test_rr_helper_vectors():
+    from openpsr.radios.psr500 import csvimport as ci
+    from openpsr.radios.psr500 import rrimport as rr
+    v = load("csvimport")["rrHelpers"]
+    for c in v["modes"]:
+        assert ci.mode_counts(c["rows"], ci.start_settings("talkgroups", c["rows"])) == c["expected"], c["name"]
+    for c in v["sites"]:
+        sites = rr.read_sites(c["sites"]).sites
+        assert (rr.has_control_marks(sites), rr.combined_system_name(sites)) == (c["controlMarks"], c["combinedName"]), c["name"]

@@ -237,13 +237,17 @@ app opens **New system from RadioReference files** with it:
    Narrow** or **LTR** yourself.
 2. Optionally a **talkgroups file** (RadioReference's, an OpenPSR export, or any
    file with a column the app recognizes as the talkgroup ID), with the scan list
-   the talkgroups go on and the mode filters above.
+   the talkgroups go on and the mode filters above. When every talkgroup in the
+   file is TDMA, the dialog says so: the system is probably P25 Phase 2, which the
+   scanner cannot decode, so none of its talkgroups would be heard.
 
-**One system from all the ticked sites.** Their frequencies go into one system,
+**One system from all the ticked sites.** It is named after their county when they
+share one, else after the first site. Their frequencies go into one system,
 control channels (the ones the file marks with a `c`) first and each frequency
 once, up to the scanner's 32; the dialog says if some did not fit. A system
 missing its voice frequencies cannot follow calls, so when the sites list more than
-32 the dialog warns and suggests the next choice.
+32 the dialog warns and suggests the next choice. If the file marks no frequency as a
+control channel, the dialog says so and the frequencies go in in the file's order.
 
 **One system for each ticked site.** Each site becomes its own system, named after
 it (a name clash gets the region and site number). This is the way to import a

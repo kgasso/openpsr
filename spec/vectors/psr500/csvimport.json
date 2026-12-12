@@ -434,6 +434,158 @@
    ]
   }
  ],
+ "rrHelpers": {
+  "modes": [
+   {
+    "name": "RadioReference, a mix",
+    "rows": [
+     [
+      "Decimal",
+      "Hex",
+      "Alpha Tag",
+      "Mode",
+      "Description",
+      "Tag",
+      "Category"
+     ],
+     [
+      "100",
+      "64",
+      "HAVE",
+      "D",
+      "Already there",
+      "Law",
+      "Example"
+     ],
+     [
+      "200",
+      "c8",
+      "NEW ONE",
+      "D",
+      "New",
+      "Law",
+      "Example"
+     ],
+     [
+      "300",
+      "12c",
+      "SECRET",
+      "DE",
+      "Encrypted",
+      "Law",
+      "Example"
+     ],
+     [
+      "400",
+      "190",
+      "PHASE TWO",
+      "TD",
+      "TDMA",
+      "Law",
+      "Example"
+     ],
+     [
+      "200",
+      "c8",
+      "AGAIN",
+      "D",
+      "Repeated",
+      "Law",
+      "Example"
+     ],
+     [
+      "abc",
+      "",
+      "BAD ID",
+      "D",
+      "Bad",
+      "Law",
+      "Example"
+     ]
+    ],
+    "expected": {
+     "total": 6,
+     "tdma": 1,
+     "encrypted": 1
+    }
+   },
+   {
+    "name": "all TDMA",
+    "rows": [
+     [
+      "Decimal",
+      "Hex",
+      "Alpha Tag",
+      "Mode",
+      "Description",
+      "Tag",
+      "Category"
+     ],
+     [
+      "1",
+      "1",
+      "A",
+      "T",
+      "x",
+      "x",
+      "x"
+     ],
+     [
+      "2",
+      "2",
+      "B",
+      "TE",
+      "x",
+      "x",
+      "x"
+     ]
+    ],
+    "expected": {
+     "total": 2,
+     "tdma": 2,
+     "encrypted": 1
+    }
+   },
+   {
+    "name": "no Mode column",
+    "rows": [
+     [
+      "Decimal",
+      "Alpha Tag"
+     ],
+     [
+      "1",
+      "A"
+     ]
+    ],
+    "expected": {
+     "total": 0,
+     "tdma": 0,
+     "encrypted": 0
+    }
+   }
+  ],
+  "sites": [
+   {
+    "name": "two sites in one county, one control channel marked",
+    "sites": "Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n001,1,North Site,Example County,1,1,1,851.0125c,851.5125\n002,2,South Site,Example County,1,1,1,852.0125,852.5125\n",
+    "controlMarks": true,
+    "combinedName": "Example County"
+   },
+   {
+    "name": "two sites in different counties, none marked",
+    "sites": "Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n001,1,North Site,Example County,1,1,1,851.0125,851.5125\n002,2,South Site,Other County,1,1,1,852.0125,852.5125\n",
+    "controlMarks": false,
+    "combinedName": "North Site"
+   },
+   {
+    "name": "one site with a long description",
+    "sites": "Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n001,1,A Very Long Site Description,Example,1,1,1,851.0125\n",
+    "controlMarks": false,
+    "combinedName": "A Very Long Site"
+   }
+  ]
+ },
  "frequencies": [
   {
    "text": "462.5625",

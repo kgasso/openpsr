@@ -425,6 +425,15 @@ def _import_settings(a, kind: str, rows) -> csvimport.ImportSettings:
     return s
 
 
+def _tdma_note(rows, s: csvimport.ImportSettings) -> None:
+    """Say so when every talkgroup in a RadioReference file is TDMA (P25 Phase 2)."""
+    counts = csvimport.mode_counts(rows, s)
+    if counts["total"] and counts["tdma"] == counts["total"]:
+        print(f"All {counts['total']} talkgroups in that file are TDMA (P25 Phase 2), which the scanner cannot "
+              + ("decode; none will be added (--keep-tdma adds them anyway)." if s.skip_tdma
+                 else "decode: they will be added, but not heard."))
+
+
 def _report(a, s: csvimport.ImportSettings, plan: csvimport.ImportPlan, noun: str) -> None:
     """Print what the import does, row by row where it is not a plain change; refuse rows
     with problems unless --skip-bad."""
@@ -461,6 +470,7 @@ def _tg_import(a, image: Image) -> None:
     s = _import_settings(a, "talkgroups", rows)
     if "id" not in s.mapping and "object" not in s.mapping:
         raise Refused("no column is a talkgroup ID; name one with --map COLUMN=id")
+    _tdma_note(rows, s)
     plan = csvimport.plan_talkgroup_csv(image.tobytes(), a.system, rows, s)
     _report(a, s, plan, "talkgroup")
     if plan.image is not None:
@@ -494,6 +504,15 @@ def _system_import(a, image: Image) -> None:
         raise Refused(f"a {trunk.SYSTEM_TYPES[system_type]} system numbers its channels by position: "
                       "choose one site with --site, or make one system for each site with --per-site")
     talkgroups = Path(a.talkgroups).read_text(encoding="utf-8-sig") if a.talkgroups else None
+    if not a.per_site and not rrimport.uses_lcn_positions(system_type) and not rrimport.has_control_marks(sites):
+        print("Note: that file marks no frequency as a control channel (with a c), so the frequencies go in in "
+              "the file's order.")
+    if talkgroups:
+        tg_rows = parse_csv(talkgroups)
+        if tg_rows:
+            tg_settings = csvimport.start_settings("talkgroups", tg_rows)
+            tg_settings.skip_tdma = not a.keep_tdma
+            _tdma_note(tg_rows, tg_settings)
     options = dict(skip_encrypted=not a.keep_encrypted, skip_tdma=not a.keep_tdma,
                    scan_list=_scan_list_arg(a.scan_list) or 0)
     if a.per_site:
@@ -511,7 +530,7 @@ def _system_import(a, image: Image) -> None:
             print(f"{made.added} talkgroup(s) added in all, {made.filtered} left out as encrypted or TDMA, "
                   f"{made.repeated} as repeats, {made.problems} with problems (counted for one system)")
         return
-    name = (a.name if a.name is not None else sites[0].description or sites[0].county)[:16]
+    name = (a.name if a.name is not None else rrimport.combined_system_name(sites))[:16]
     made = rrimport.make_system(image.tobytes(), name, system_type, sites, talkgroups, **options)
     if not any(made.frequencies.frequencies_hz):
         raise Refused("the chosen sites have no frequencies the scanner can use")
@@ -665,7 +684,7 @@ def register(sub) -> None:
                         "regions (default: all; EDACS and LTR need one, or --per-site)")
     p.add_argument("--type", help="system type, by name or number (default: P25 Auto when a site has a NAC, "
                                   "else Motorola 800/900)")
-    p.add_argument("--name", help="system name, up to 16 characters (default: the first site's description)")
+    p.add_argument("--name", help="system name, up to 16 characters (default: their county when all the sites share one, else the first site's description)")
     p.add_argument("--per-site", action="store_true",
                    help="make one system for each site (named after it), not one combined system; "
                         "the way to import a big multi-site system, and the only way for several EDACS or LTR sites")
