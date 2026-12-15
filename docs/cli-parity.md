@@ -38,7 +38,7 @@ package.
 | Find duplicate talkgroups | yes | `duplicates` | `rules` |
 | Talkgroup CSV, changing and deleting by object number | yes, columns can be re-assigned | `tg-export`, `tg-import`, by header name or `--map` | `tgcsv`, `csvimport` |
 | Searches, sweepers, lockout list | yes | `search`, `add`, `delete`, JSON | yes |
-| Add channels, or a system with its talkgroups, from RadioReference files | yes, channels, and systems with sites and talkgroups | `import`, `system-import` | `csvimport`, `rrimport` |
+| Add channels, or a system with its talkgroups, from RadioReference files; one system per site | yes, channels, and systems with sites and talkgroups, combined or one for each site | `import`, `system-import` (`--per-site`) | `csvimport`, `rrimport` |
 | Hit counts | shows and clears | shows, `clear-hits` | yes |
 | Show where the scanner's cursor is (remote control) | yes, in Tune and settings lists | no: `lcd` prints the text only | no |
 

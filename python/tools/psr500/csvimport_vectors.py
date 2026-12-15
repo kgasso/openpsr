@@ -9,6 +9,8 @@ import dataclasses
 
 from openpsr.csvtext import parse_csv
 from openpsr.radios.psr500 import csvimport as ci
+from openpsr.radios.psr500 import rrimport as rr
+from openpsr.radios.psr500.rules import with_system_type
 from openpsr.radios.psr500.image import Image
 from openpsr.radios.psr500.objects import default_trunk_system
 
@@ -101,6 +103,16 @@ RR_ROWS_2 = rows(
     "155.010000,159.010000,,,EXPD,EXPD,107 NAC,,P25,BM,Law",
 )
 
+# a county list: no input is 0.00000, and trunked systems' frequencies are in it too
+COUNTY_ROWS = rows(
+    "Frequency Output,Frequency Input,FCC Callsign,Agency/Category,Description,Alpha Tag,PL Output Tone,"
+    "PL Input Tone,Mode,Class Station Code,Tag",
+    "119.400000,0.00000,,Example Airport,Tower,Tower,CSQ,,AM,BM,Aircraft",
+    "154.032500,0.00000, ,Example System,Site 001 North Simulcast With A Long Name,,,,Project 25,,TRS",
+    "155.077500,153.91250,,Example City,Police 3 Tac,Ex PD 3,293 NAC,,P25,RM,Law Tac",
+    "857.462500,0.00000, ,Example Manor,Site 001 Primary,,,,Motorola,,TRS",
+)
+
 RR_TALKGROUPS = rows(
     "Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category",
     "100,64,HAVE,D,Already there,Law,Example",
@@ -110,6 +122,82 @@ RR_TALKGROUPS = rows(
     "200,c8,AGAIN,D,Repeated,Law,Example",
     "abc,,BAD ID,D,Bad,Law,Example",
 )
+
+# RadioReference writes an LTR talkgroup as area, home repeater (2 digits) and user (3 digits) run together
+LTR_TGS = rows(
+    "Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category",
+    "1050,41a,HOME ONE,A,x,Business,All",
+    "19001,4a39,HOME NINETEEN,A,x,Business,All",
+    "10040,2738,HOME TEN,A,x,Business,All",
+    "1999,3e7,USER TOO BIG,A,x,Business,All",
+    "100005,186a5,AREA ONE,A,x,Business,All",
+)
+
+SITES_HEADER = "Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies"
+RR_SITES = dict(
+    ltr=SITES_HEADER + "\n001,1,Example LTR,Example,1,1,1,452.500000,454.025000,460.900000,0.000000,462.512500,452.800000\n",
+    edacs="Region,Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n"
+          "2,001,1,Example North Peak,Example,1,1,25,851.275000,851.575000c,851.900000,853.250000\n"
+          "3,001,1,Example North Peak,Example,1,1,25,856.262500c,857.262500,858.262500\n"
+          "3,002,2,Other Site,Example,1,1,25,851.100000c,851.200000\n",
+    moto=SITES_HEADER + "\n"
+         + "\n".join(f"{n:03d},{n:x},Example Site {n},Example,1,1,1,"
+                      + ",".join((f"{851 + n + k * 0.025:.6f}" + ("c" if k == 0 else "")) for k in range(12))
+                      for n in (1, 2, 3)) + "\n",
+)
+
+
+def rr_helpers():
+    """What a talkgroups file's modes say, and what a sites file says about control channels and a name."""
+    mode_cases = []
+    for name, table in (("RadioReference, a mix", RR_TALKGROUPS), ("all TDMA", rows(
+            "Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category", "1,1,A,T,x,x,x", "2,2,B,TE,x,x,x")),
+            ("no Mode column", rows("Decimal,Alpha Tag", "1,A"))):
+        settings = ci.start_settings("talkgroups", table)
+        mode_cases.append(dict(name=name, rows=table, expected=ci.mode_counts(table, settings)))
+    site_cases = []
+    same_county = SITES_HEADER + "\n001,1,North Site,Example County,1,1,1,851.0125c,851.5125\n002,2,South Site,Example County,1,1,1,852.0125,852.5125\n"
+    mixed = SITES_HEADER + "\n001,1,North Site,Example County,1,1,1,851.0125,851.5125\n002,2,South Site,Other County,1,1,1,852.0125,852.5125\n"
+    for name, text in (("two sites in one county, one control channel marked", same_county),
+                       ("two sites in different counties, none marked", mixed),
+                       ("one site with a long description", SITES_HEADER + "\n001,1,A Very Long Site Description,Example,1,1,1,851.0125\n")):
+        sites = rr.read_sites(text).sites
+        site_cases.append(dict(name=name, sites=text, controlMarks=rr.has_control_marks(sites),
+                               combinedName=rr.combined_system_name(sites)))
+    assert [c["combinedName"] for c in site_cases] == ["Example County", "North Site", "A Very Long Site"]
+    assert [c["controlMarks"] for c in site_cases] == [True, False, False]
+    assert [c["expected"] for c in mode_cases][1] == dict(total=2, tdma=2, encrypted=1)
+    assert [c["expected"] for c in mode_cases][2] == dict(total=0, tdma=0, encrypted=0)
+    return dict(modes=mode_cases, sites=site_cases)
+
+
+def rr_systems():
+    """Systems made from sites files: EDACS and LTR keep file order and blanks, one system for each site,
+    and a combined Motorola system with more frequencies than it holds."""
+    cases = []
+    for name, key, system_type, choose, per_site in (
+            ("LTR keeps each frequency at its LCN, blank included", "ltr", 6, None, False),
+            ("EDACS keeps the file's order, with the control channel where the file puts it", "edacs", 4, ["2.1"], False),
+            ("one EDACS system for each site, names made unique", "edacs", 4, None, True),
+            ("Motorola, combined: control channels first, the rest left out", "moto", 0, None, False),
+            ("Motorola, one system for each site keeps every frequency", "moto", 0, None, True)):
+        read = rr.read_sites(RR_SITES[key])
+        sites = read.sites
+        if choose:
+            sites = [x for x in sites if f"{x.rfss}.{x.site_dec.lstrip('0')}" in choose]
+        base = csvio_base()
+        if per_site:
+            made = rr.make_systems(base, system_type, sites)
+            systems = [dict(name=n, frequenciesHz=f.frequencies_hz[:16], dropped=f.dropped)
+                       for n, f in zip(made.names, made.frequencies)]
+        else:
+            made = rr.make_system(base, "COMBINED", system_type, sites)
+            systems = [dict(name="COMBINED", frequenciesHz=made.frequencies.frequencies_hz[:16],
+                            dropped=made.frequencies.dropped)]
+        cases.append(dict(name=name, sites=RR_SITES[key], type=system_type, choose=choose or [], perSite=per_site,
+                          systems=systems))
+    return cases
+
 
 DETECT = [
     ("channels", CHIRP_ROWS[:1]), ("channels", RR_ROWS[:1]),
@@ -162,12 +250,13 @@ def trunk_base():
     b = img.add_talkgroup(dataclasses.replace(img.default_talkgroup(head), tag="ALSO", talkgroup_id=101))
     other = img.add_trunk_system(dataclasses.replace(default_trunk_system(), tag="OTHER"))
     c = img.add_talkgroup(dataclasses.replace(img.default_talkgroup(other), tag="ELSEWHERE", talkgroup_id=7))
-    return img.tobytes(), head, other, (a, b, c)
+    ltr = img.add_trunk_system(with_system_type(dataclasses.replace(default_trunk_system(), tag="LTR"), 6))
+    return img.tobytes(), head, other, (a, b, c), ltr
 
 
 def talkgroup_case(name, table, expected, system_key="head", **over):
-    before, head, other, _ = trunk_base()
-    system = head if system_key == "head" else other
+    before, head, other, _, ltr = trunk_base()
+    system = {"head": head, "other": other, "ltr": ltr}[system_key]
     s = ci.start_settings("talkgroups", table)
     for k, v in over.items():
         setattr(s, k, v)
@@ -203,11 +292,12 @@ def csvimport_vectors():
     assert (detect[6]["header"], detect[6]["mapping"]) == (False, ["tag", "frequency_mhz"])
     assert detect[7]["mapping"] == ["frequency_mhz", "input", "squelch", "mode", "tag", "tag2", None]
 
-    trunk, head, other, (a, b, c) = trunk_base()
+    trunk, head, other, (a, b, c), ltr = trunk_base()
     n = len(SAMPLE_RECORDS)
     added = "the scanner already has a channel on this frequency with this tone, or an earlier row adds one"
     rr_tg = rows("Object,Talkgroup/Radio ID,Alpha Tag,Delete", f"{a},,RENAMED,", f"{b},,,yes", f"{c},,THEIRS,",
                  ",102,BRAND NEW,", f"{a},,AGAIN,")
+    TRUNKED = "mode {} is a trunked system's frequency; make the system from its sites file with Import CSV on the Trunking tab"
     channel = [
         channel_case("CHIRP rows, with repeater inputs", CHIRP_ROWS, [
             (2, "add", n, None), (3, "add", n + 2, None), (4, "add", n + 4, None), (5, "add", n + 5, None),
@@ -226,6 +316,10 @@ def csvimport_vectors():
         channel_case("RadioReference rows in the second layout, with inputs", RR_ROWS_2, [
             (2, "add", n, None), (3, "add", n + 2, None), (4, "add", n + 3, None), (5, "add", n + 4, None),
             (6, "add", n + 5, None)], inputs=True),
+        channel_case("a county list: no notes on zero inputs or left-out rows, a clear reason for trunked rows", COUNTY_ROWS, [
+            (2, "add", n, None), (3, "skip", None, TRUNKED.format("Project 25")), (4, "add", n + 1, None),
+            (5, "skip", None, TRUNKED.format("Motorola"))],
+            inputs=True),
         channel_case("an OpenPSR export: change, delete, add, and problems", rows(
             "object,tag,frequency_mhz,squelch,delete",
             "0,RENAMED,,,", "1,,,,yes", ",NEW,155.0,ctcss:146.2,", ",NO FREQ,,,", "2,,,ctcss:99.9,", "0,TWICE,,,",
@@ -237,22 +331,25 @@ def csvimport_vectors():
             [(2, "change", 0, None), (3, "add", n, None)]),
     ]
     talkgroup = [
-        talkgroup_case("RadioReference talkgroups", RR_TALKGROUPS, [
-            (2, "skip", "this system already has ID 100, or an earlier row adds it"),
-            (3, "add", None), (4, "skip", "encrypted (Mode DE)"), (5, "add", None),
-            (6, "skip", "this system already has ID 200, or an earlier row adds it"),
-            (7, "bad", None)]),
-        talkgroup_case("RadioReference talkgroups, TDMA left out, on scan list 7", RR_TALKGROUPS, [
+        talkgroup_case("RadioReference talkgroups, TDMA and encrypted left out by default", RR_TALKGROUPS, [
             (2, "skip", "this system already has ID 100, or an earlier row adds it"),
             (3, "add", None), (4, "skip", "encrypted (Mode DE)"), (5, "skip", "TDMA (Mode TD)"),
             (6, "skip", "this system already has ID 200, or an earlier row adds it"),
-            (7, "bad", None)], skip_tdma=True, scan_list=7),
+            (7, "bad", None)]),
+        talkgroup_case("RadioReference talkgroups, TDMA kept, on scan list 7", RR_TALKGROUPS, [
+            (2, "skip", "this system already has ID 100, or an earlier row adds it"),
+            (3, "add", None), (4, "skip", "encrypted (Mode DE)"), (5, "add", None),
+            (6, "skip", "this system already has ID 200, or an earlier row adds it"),
+            (7, "bad", None)], skip_tdma=False, scan_list=7),
+        talkgroup_case("RadioReference LTR talkgroups: the decimal is area, home repeater and user run together", LTR_TGS, [
+            (2, "add", None), (3, "add", None), (4, "add", None), (5, "bad", None), (6, "add", None)], "ltr"),
         talkgroup_case("object numbers change and delete this system's talkgroups only", rr_tg, [
             (2, "change", a, None), (3, "delete", b, None), (4, "bad", None), (5, "add", b, None),
             (6, "bad", None)]),
     ]
     return dict(baseHex={str(i): r.hex() for i, r in enumerate(SAMPLE_RECORDS)}, header=HEADER.hex(),
-                trunkChanges=changes(csvio_base(), trunk), system=head, otherSystem=other,
+                trunkChanges=changes(csvio_base(), trunk), system=head, otherSystem=other, ltrSystem=ltr,
+                rrSystems=rr_systems(), rrHelpers=rr_helpers(),
                 frequencies=[dict(text=t, hz=hz) for t, hz in FREQUENCIES],
                 squelch=[dict(text=t, result=r, warnings=n) for t, r, n in SQUELCH],
                 chirpSquelch=[dict(cells=c, txTone=tx, result=r, warnings=n) for c, tx, r, n in CHIRP_SQUELCH],

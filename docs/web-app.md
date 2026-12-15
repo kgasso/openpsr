@@ -11,9 +11,9 @@ programming stays on your computer.
 
 ## What you need
 
-- **Chrome, Edge or Opera on a computer.** Talking to the scanner uses Web
-  Serial, which Firefox, Safari and phone browsers do not have. You can still
-  open and edit image files without it.
+- **Chrome, Edge, Opera or Firefox on a computer.** Talking to the scanner uses Web
+  Serial, which Safari and phone browsers do not have. You can still open and edit
+  image files without it.
 - A suitable cable: see [Cable, connection and troubleshooting](cable.md).
 
 ## Your first session
@@ -140,8 +140,9 @@ Choices, shown when they apply:
   or CHIRP's Duplex and Offset; the extra channel's name ends in `i`. Off by default.
 - **Scan list for new channels** (or talkgroups), used when the file has no scan
   list column.
-- RadioReference talkgroups: **Leave out encrypted talkgroups** (Mode contains E, on
-  by default) and **Leave out TDMA talkgroups** (Mode starts with T).
+- RadioReference talkgroups: **Leave out encrypted talkgroups** (Mode contains E) and
+  **Leave out TDMA talkgroups** (Mode starts with T). Both are on by default: TDMA
+  is P25 Phase 2, and the scanners decode Phase 1 (FDMA) only.
 - CHIRP: **Listen for transmit-only tones** (see below).
 
 How the files are read, apart from OpenPSR exports:
@@ -155,7 +156,11 @@ How the files are read, apart from OpenPSR exports:
   25000, is MHz. They must be on the scanner's 625 Hz step.
 - **Modes**: FM, NFM (also FMN or NBFM), AM and AUTO. P25 becomes AUTO, as the
   scanner stores its P25 conventional channels. A row in any other mode (DMR, NXDN,
-  D-STAR, WFM and so on) is left out.
+  D-STAR, WFM and so on) is left out. County lists also hold the frequencies of
+  trunked systems (modes such as `Project 25`, `Motorola`, `LTR` and `EDACS`);
+  those belong to a system, not a channel, so they are left out with a pointer to
+  making the system from its sites file. RadioReference writes "no repeater input"
+  as `0.00000`, which is read as none.
 - **Tones**: a CTCSS tone (`146.2`, `146.2 PL`), a DCS code (`023`, `D023N`), a P25
   NAC in hex (`293 NAC`, `NAC 293`), or none (`CSQ`, blank). A tone the scanner does not have, or an inverted DCS code,
   which the scanners do not support, leaves the channel without a tone, with a note.
@@ -223,20 +228,50 @@ The command line tool reads and writes the same files
 Choose a RadioReference **sites file** in the Trunking tab's **Import CSV…** and the
 app opens **New system from RadioReference files** with it:
 
-1. The sites file (columns `RFSS`, `Site Dec`, `Site Hex`, `Site NAC`,
-   `Description`, `County Name`, `Lat`, `Lon`, `Range`, `Frequencies`; a site's
-   frequencies run on past the last heading). Tick the sites to use, then name the
-   system and choose its type. The app suggests P25 Auto when the sites have a NAC
-   and Motorola 800/900 when they do not; check it.
+1. The sites file (columns such as `RFSS` or `Region`, `Site Dec`, `Site Hex`,
+   `Site NAC`, `Description`, `County Name`, `Lat`, `Lon`, `Range`, `Frequencies`; a
+   site's frequencies run on past the last heading). Tick the sites to use, choose
+   the system's type, and say how to **Make** them (below). The app suggests P25
+   Auto when the sites have a NAC and Motorola 800/900 when they do not; EDACS
+   and LTR files do not say which they are, so choose **EDACS Standard**, **EDACS
+   Narrow** or **LTR** yourself.
 2. Optionally a **talkgroups file** (RadioReference's, an OpenPSR export, or any
    file with a column the app recognizes as the talkgroup ID), with the scan list
-   the talkgroups go on and the mode filters above.
+   the talkgroups go on and the mode filters above. When every talkgroup in the
+   file is TDMA, the dialog says so: the system is probably P25 Phase 2, which the
+   scanner cannot decode, so none of its talkgroups would be heard.
 
-The frequencies of all ticked sites go into the one system, control channels (the
-ones the file marks with a `c`) first and each frequency once, up to the
-scanner's 32; the dialog says if some did not fit. EDACS and LTR systems number
-their channels by position, so for those only one site is used. The site NAC and
-location columns are not stored. One **Undo** takes the whole import back.
+**One system from all the ticked sites.** It is named after their county when they
+share one, else after the first site. Their frequencies go into one system,
+control channels (the ones the file marks with a `c`) first and each frequency
+once, up to the scanner's 32; the dialog says if some did not fit. A system
+missing its voice frequencies cannot follow calls, so when the sites list more than
+32 the dialog warns and suggests the next choice. If the file marks no frequency as a
+control channel, the dialog says so and the frequencies go in in the file's order.
+
+**One system for each ticked site.** Each site becomes its own system, named after
+it (a name clash gets the region and site number). This is the way to import a
+large multi-site system, such as a statewide one: it keeps every frequency, and it
+is the only way to bring in several EDACS or LTR sites. It is chosen for you when
+the ticked sites list more than 32 frequencies, or for EDACS and LTR with more than one
+site. The scanner holds 1852 objects in all, so a long talkgroup list fits in
+only a few systems: **Talkgroups go in** every system when that fits, and
+otherwise in the first system only (you can choose). If the talkgroups do not fit
+at all, the dialog says where it ran out and nothing is added.
+
+**EDACS and LTR number their channels by position** (LCN), so the file's order is
+kept as the LCN order, a blank (`0.000000`) leaves that LCN empty, and a frequency
+the scanner cannot use leaves a blank too. Without a position they could not
+be told apart, so one combined system takes one site.
+
+RadioReference writes an **LTR** talkgroup as one decimal number with the area,
+home repeater (two digits) and user (three digits) run together: `1050` is home
+repeater 1, user 50. The import reads it that way, as `A-HH-UUU`, which is how
+the scanner shows LTR talkgroups. EDACS and Motorola IDs are plain decimal numbers
+and are read as they are.
+
+The site NAC and location columns are not stored. One **Undo** takes the whole
+import back.
 
 ### Copying from another file
 
@@ -492,7 +527,8 @@ key down on the scanner is not possible.
 ## Installing and offline use
 
 The **Install app** button (or the install button in the address bar) installs
-the app. Once opened, it also works without a network connection. When a newer
+the app. Firefox does not offer the button; use its own install option in the
+address bar or menu. Once opened, it also works without a network connection. When a newer
 version has downloaded, the app says so and keeps running the old one until you
 choose **Update now**; it never reloads by itself. Closing every tab and
 installed window of the app also lets the new version take over; reloading the

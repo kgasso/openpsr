@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * Web Serial adapter (Chromium browsers: Chrome, Edge, Opera).
+ * Web Serial adapter (Chrome, Edge, Opera and Firefox).
  *
  * Structural types are declared locally so this file needs no extra @types
  * package and the rest of core stays free of browser dependencies.

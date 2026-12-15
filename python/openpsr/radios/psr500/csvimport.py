@@ -277,6 +277,10 @@ _LOOSE_MODES = {"AM": "AM", "FM": "FM", "NFM": "NFM", "FMN": "NFM", "NBFM": "NFM
                 "P25": "AUTO"}
 
 
+# the modes of a county list's trunked-system frequencies, which belong to a system rather than a channel
+_TRUNKED_MODE = re.compile(r"(project 25|motorola|ltr|edacs)", re.I)
+
+
 def loose_mode(text: str) -> Optional[str]:
     return _LOOSE_MODES.get(text.strip().upper())
 
@@ -342,7 +346,7 @@ class ImportSettings:
     tx_tone: bool = False
     scan_list: Optional[int] = None   # None keeps the default, 0 is none, 1 to 20
     skip_encrypted: bool = True
-    skip_tdma: bool = False
+    skip_tdma: bool = True
 
 
 def start_settings(kind: str, rows: Sequence[Sequence[str]], fmt: Optional[str] = None) -> ImportSettings:
@@ -439,9 +443,11 @@ def plan_channel_csv(data: bytes, rows: Sequence[Sequence[str]], s: ImportSettin
                 else:
                     csv["frequency_mhz"] = frequency_text(hz)
                     if cells.get("input"):
-                        inp = loose_frequency(cells["input"])[0]
-                        if inp is None:
-                            row.warnings.append(f'input "{cells["input"]}" is not a frequency the scanner can use; left out')
+                        # RadioReference writes no input as 0.00000
+                        if not re.fullmatch(r"0*(\.0*)?", cells["input"]):
+                            inp = loose_frequency(cells["input"])[0]
+                            if inp is None:
+                                row.warnings.append(f'input "{cells["input"]}" is not a frequency the scanner can use; left out')
                     elif "chirp_duplex" in cells:
                         inp = chirp_input(cells, hz)
                     if inp == hz:
@@ -450,7 +456,9 @@ def plan_channel_csv(data: bytes, rows: Sequence[Sequence[str]], s: ImportSettin
                 m = loose_mode(csv["mode"])
                 if m is None:
                     row.action = "skip"
-                    row.reason = f"mode {csv['mode']} is not one the scanner can receive"
+                    row.reason = (f"mode {csv['mode']} is a trunked system's frequency; make the system from its sites "
+                                  "file with Import CSV on the Trunking tab" if _TRUNKED_MODE.match(csv["mode"])
+                                  else f"mode {csv['mode']} is not one the scanner can receive")
                 else:
                     csv["mode"] = m
             if "chirp_tone" in cells:
@@ -527,8 +535,39 @@ def plan_channel_csv(data: bytes, rows: Sequence[Sequence[str]], s: ImportSettin
         except (ValueError, IndexError) as e:
             row.action = "bad"
             row.errors.append(str(e))
+    for r in out.rows:
+        if r.action == "skip":
+            r.warnings = []   # a row that is left out needs no notes
     if out.changed or out.deleted or out.added:
         out.image = work.tobytes()
+    return out
+
+
+def with_ltr_id(row: Sequence[str], column: int) -> Sequence[str]:
+    """`row` with its RadioReference LTR decimal ID (AHHUUU) as "A-HH-UUU", or as it was when it is not one."""
+    text = row[column].strip() if column < len(row) else ""
+    if not re.fullmatch(r"\d{1,6}", text):
+        return row
+    n = int(text)
+    out = list(row)
+    out[column] = f"{n // 100_000}-{n // 1000 % 100}-{n % 1000}"
+    return out
+
+
+def mode_counts(rows: Sequence[Sequence[str]], s: ImportSettings) -> Dict[str, int]:
+    """How many of a talkgroup file's rows carry a RadioReference Mode, and how many of those are TDMA
+    (Mode starts with T: P25 Phase 2, which the scanners cannot decode) or encrypted (contains E)."""
+    out = {"total": 0, "tdma": 0, "encrypted": 0}
+    if "rr_mode" not in s.mapping:
+        return out
+    column = s.mapping.index("rr_mode")
+    for row in (rows[1:] if s.header else rows):
+        mode = (row[column] if column < len(row) else "").strip().upper()
+        if not mode:
+            continue
+        out["total"] += 1
+        out["tdma"] += mode.startswith("T")
+        out["encrypted"] += "E" in mode
     return out
 
 
@@ -545,7 +584,12 @@ def plan_talkgroup_csv(data: bytes, system: int, rows: Sequence[Sequence[str]], 
     ids = {work.get_talkgroup(i).talkgroup_id for i in mine if not work.get_talkgroup(i).wildcard}
     wildcard = any(work.get_talkgroup(i).wildcard for i in mine)
     seen: set = set()
-    body = list(rows[1:] if s.header else rows)
+    # RadioReference writes an LTR talkgroup as one decimal number with area, home repeater and user run
+    # together (1050 is home repeater 1, user 50; 19001 is home repeater 19, user 1); the scanner's own
+    # ID is the packed form, so the digits are split and read as A-HH-UUU
+    id_column = s.mapping.index("id") if "id" in s.mapping else -1
+    body = [with_ltr_id(r, id_column) if system_type == 6 and s.format == "radioreference" and id_column >= 0 else r
+            for r in (rows[1:] if s.header else rows)]
     tg_mapping = [k if k in _TALKGROUP_KEYS else None for k in s.mapping]
     built = build_rows(body, tg_mapping, system_type, first)
     adds = []
@@ -619,6 +663,9 @@ def plan_talkgroup_csv(data: bytes, system: int, rows: Sequence[Sequence[str]], 
         except (ValueError, IndexError) as e:
             row.action = "bad"
             row.errors.append(str(e))
+    for r in out.rows:
+        if r.action == "skip":
+            r.warnings = []   # a row that is left out needs no notes
     if out.changed or out.deleted or out.added:
         out.image = work.tobytes()
     return out

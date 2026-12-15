@@ -10,6 +10,13 @@
   "2441": "1f",
   "2443": "1f",
   "2445": "1f",
+  "6089": "27",
+  "6090": "24",
+  "6091": "27",
+  "6092": "25",
+  "6093": "27",
+  "6094": "26",
+  "6095": "2f",
   "6097": "27",
   "6098": "28",
   "6099": "27",
@@ -117,6 +124,25 @@
   "6362": "31",
   "6363": "07",
   "6364": "07",
+  "64660": "c0",
+  "64736": "02",
+  "64737": "06",
+  "64738": "4c",
+  "64739": "54",
+  "64740": "52",
+  "64741": "20",
+  "64742": "20",
+  "64743": "20",
+  "64744": "20",
+  "64745": "20",
+  "64746": "20",
+  "64747": "20",
+  "64748": "20",
+  "64749": "20",
+  "64750": "20",
+  "64751": "20",
+  "64752": "20",
+  "64753": "20",
   "64980": "c0",
   "64981": "5f",
   "64982": "4b",
@@ -160,6 +186,406 @@
  },
  "system": 1851,
  "otherSystem": 1841,
+ "ltrSystem": 1831,
+ "rrSystems": [
+  {
+   "name": "LTR keeps each frequency at its LCN, blank included",
+   "sites": "Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n001,1,Example LTR,Example,1,1,1,452.500000,454.025000,460.900000,0.000000,462.512500,452.800000\n",
+   "type": 6,
+   "choose": [],
+   "perSite": false,
+   "systems": [
+    {
+     "name": "COMBINED",
+     "frequenciesHz": [
+      452500000,
+      454025000,
+      460900000,
+      0,
+      462512500,
+      452800000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "dropped": 0
+    }
+   ]
+  },
+  {
+   "name": "EDACS keeps the file's order, with the control channel where the file puts it",
+   "sites": "Region,Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n2,001,1,Example North Peak,Example,1,1,25,851.275000,851.575000c,851.900000,853.250000\n3,001,1,Example North Peak,Example,1,1,25,856.262500c,857.262500,858.262500\n3,002,2,Other Site,Example,1,1,25,851.100000c,851.200000\n",
+   "type": 4,
+   "choose": [
+    "2.1"
+   ],
+   "perSite": false,
+   "systems": [
+    {
+     "name": "COMBINED",
+     "frequenciesHz": [
+      851275000,
+      851575000,
+      851900000,
+      853250000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "dropped": 0
+    }
+   ]
+  },
+  {
+   "name": "one EDACS system for each site, names made unique",
+   "sites": "Region,Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n2,001,1,Example North Peak,Example,1,1,25,851.275000,851.575000c,851.900000,853.250000\n3,001,1,Example North Peak,Example,1,1,25,856.262500c,857.262500,858.262500\n3,002,2,Other Site,Example,1,1,25,851.100000c,851.200000\n",
+   "type": 4,
+   "choose": [],
+   "perSite": true,
+   "systems": [
+    {
+     "name": "Example No 2.001",
+     "frequenciesHz": [
+      851275000,
+      851575000,
+      851900000,
+      853250000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "dropped": 0
+    },
+    {
+     "name": "Example No 3.001",
+     "frequenciesHz": [
+      856262500,
+      857262500,
+      858262500,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "dropped": 0
+    },
+    {
+     "name": "Other Site",
+     "frequenciesHz": [
+      851100000,
+      851200000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "dropped": 0
+    }
+   ]
+  },
+  {
+   "name": "Motorola, combined: control channels first, the rest left out",
+   "sites": "Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n001,1,Example Site 1,Example,1,1,1,852.000000c,852.025000,852.050000,852.075000,852.100000,852.125000,852.150000,852.175000,852.200000,852.225000,852.250000,852.275000\n002,2,Example Site 2,Example,1,1,1,853.000000c,853.025000,853.050000,853.075000,853.100000,853.125000,853.150000,853.175000,853.200000,853.225000,853.250000,853.275000\n003,3,Example Site 3,Example,1,1,1,854.000000c,854.025000,854.050000,854.075000,854.100000,854.125000,854.150000,854.175000,854.200000,854.225000,854.250000,854.275000\n",
+   "type": 0,
+   "choose": [],
+   "perSite": false,
+   "systems": [
+    {
+     "name": "COMBINED",
+     "frequenciesHz": [
+      852000000,
+      853000000,
+      854000000,
+      852025000,
+      852050000,
+      852075000,
+      852100000,
+      852125000,
+      852150000,
+      852175000,
+      852200000,
+      852225000,
+      852250000,
+      852275000,
+      853025000,
+      853050000
+     ],
+     "dropped": 4
+    }
+   ]
+  },
+  {
+   "name": "Motorola, one system for each site keeps every frequency",
+   "sites": "Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n001,1,Example Site 1,Example,1,1,1,852.000000c,852.025000,852.050000,852.075000,852.100000,852.125000,852.150000,852.175000,852.200000,852.225000,852.250000,852.275000\n002,2,Example Site 2,Example,1,1,1,853.000000c,853.025000,853.050000,853.075000,853.100000,853.125000,853.150000,853.175000,853.200000,853.225000,853.250000,853.275000\n003,3,Example Site 3,Example,1,1,1,854.000000c,854.025000,854.050000,854.075000,854.100000,854.125000,854.150000,854.175000,854.200000,854.225000,854.250000,854.275000\n",
+   "type": 0,
+   "choose": [],
+   "perSite": true,
+   "systems": [
+    {
+     "name": "Example Site 1",
+     "frequenciesHz": [
+      852000000,
+      852025000,
+      852050000,
+      852075000,
+      852100000,
+      852125000,
+      852150000,
+      852175000,
+      852200000,
+      852225000,
+      852250000,
+      852275000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "dropped": 0
+    },
+    {
+     "name": "Example Site 2",
+     "frequenciesHz": [
+      853000000,
+      853025000,
+      853050000,
+      853075000,
+      853100000,
+      853125000,
+      853150000,
+      853175000,
+      853200000,
+      853225000,
+      853250000,
+      853275000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "dropped": 0
+    },
+    {
+     "name": "Example Site 3",
+     "frequenciesHz": [
+      854000000,
+      854025000,
+      854050000,
+      854075000,
+      854100000,
+      854125000,
+      854150000,
+      854175000,
+      854200000,
+      854225000,
+      854250000,
+      854275000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "dropped": 0
+    }
+   ]
+  }
+ ],
+ "rrHelpers": {
+  "modes": [
+   {
+    "name": "RadioReference, a mix",
+    "rows": [
+     [
+      "Decimal",
+      "Hex",
+      "Alpha Tag",
+      "Mode",
+      "Description",
+      "Tag",
+      "Category"
+     ],
+     [
+      "100",
+      "64",
+      "HAVE",
+      "D",
+      "Already there",
+      "Law",
+      "Example"
+     ],
+     [
+      "200",
+      "c8",
+      "NEW ONE",
+      "D",
+      "New",
+      "Law",
+      "Example"
+     ],
+     [
+      "300",
+      "12c",
+      "SECRET",
+      "DE",
+      "Encrypted",
+      "Law",
+      "Example"
+     ],
+     [
+      "400",
+      "190",
+      "PHASE TWO",
+      "TD",
+      "TDMA",
+      "Law",
+      "Example"
+     ],
+     [
+      "200",
+      "c8",
+      "AGAIN",
+      "D",
+      "Repeated",
+      "Law",
+      "Example"
+     ],
+     [
+      "abc",
+      "",
+      "BAD ID",
+      "D",
+      "Bad",
+      "Law",
+      "Example"
+     ]
+    ],
+    "expected": {
+     "total": 6,
+     "tdma": 1,
+     "encrypted": 1
+    }
+   },
+   {
+    "name": "all TDMA",
+    "rows": [
+     [
+      "Decimal",
+      "Hex",
+      "Alpha Tag",
+      "Mode",
+      "Description",
+      "Tag",
+      "Category"
+     ],
+     [
+      "1",
+      "1",
+      "A",
+      "T",
+      "x",
+      "x",
+      "x"
+     ],
+     [
+      "2",
+      "2",
+      "B",
+      "TE",
+      "x",
+      "x",
+      "x"
+     ]
+    ],
+    "expected": {
+     "total": 2,
+     "tdma": 2,
+     "encrypted": 1
+    }
+   },
+   {
+    "name": "no Mode column",
+    "rows": [
+     [
+      "Decimal",
+      "Alpha Tag"
+     ],
+     [
+      "1",
+      "A"
+     ]
+    ],
+    "expected": {
+     "total": 0,
+     "tdma": 0,
+     "encrypted": 0
+    }
+   }
+  ],
+  "sites": [
+   {
+    "name": "two sites in one county, one control channel marked",
+    "sites": "Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n001,1,North Site,Example County,1,1,1,851.0125c,851.5125\n002,2,South Site,Example County,1,1,1,852.0125,852.5125\n",
+    "controlMarks": true,
+    "combinedName": "Example County"
+   },
+   {
+    "name": "two sites in different counties, none marked",
+    "sites": "Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n001,1,North Site,Example County,1,1,1,851.0125,851.5125\n002,2,South Site,Other County,1,1,1,852.0125,852.5125\n",
+    "controlMarks": false,
+    "combinedName": "North Site"
+   },
+   {
+    "name": "one site with a long description",
+    "sites": "Site Dec,Site Hex,Description,County Name,Lat,Lon,Range,Frequencies\n001,1,A Very Long Site Description,Example,1,1,1,851.0125\n",
+    "controlMarks": false,
+    "combinedName": "A Very Long Site"
+   }
+  ]
+ },
  "frequencies": [
   {
    "text": "462.5625",
@@ -1115,7 +1541,7 @@
     "txTone": false,
     "scanList": null,
     "skipEncrypted": true,
-    "skipTdma": false
+    "skipTdma": true
    },
    "planned": [
     {
@@ -1748,7 +2174,7 @@
     "txTone": true,
     "scanList": 4,
     "skipEncrypted": true,
-    "skipTdma": false
+    "skipTdma": true
    },
    "planned": [
     {
@@ -2153,7 +2579,7 @@
     "txTone": false,
     "scanList": 0,
     "skipEncrypted": true,
-    "skipTdma": false
+    "skipTdma": true
    },
    "planned": [
     {
@@ -2446,7 +2872,7 @@
     "txTone": false,
     "scanList": null,
     "skipEncrypted": true,
-    "skipTdma": false
+    "skipTdma": true
    },
    "planned": [
     {
@@ -2682,6 +3108,219 @@
    }
   },
   {
+   "name": "a county list: no notes on zero inputs or left-out rows, a clear reason for trunked rows",
+   "rows": [
+    [
+     "Frequency Output",
+     "Frequency Input",
+     "FCC Callsign",
+     "Agency/Category",
+     "Description",
+     "Alpha Tag",
+     "PL Output Tone",
+     "PL Input Tone",
+     "Mode",
+     "Class Station Code",
+     "Tag"
+    ],
+    [
+     "119.400000",
+     "0.00000",
+     "",
+     "Example Airport",
+     "Tower",
+     "Tower",
+     "CSQ",
+     "",
+     "AM",
+     "BM",
+     "Aircraft"
+    ],
+    [
+     "154.032500",
+     "0.00000",
+     " ",
+     "Example System",
+     "Site 001 North Simulcast With A Long Name",
+     "",
+     "",
+     "",
+     "Project 25",
+     "",
+     "TRS"
+    ],
+    [
+     "155.077500",
+     "153.91250",
+     "",
+     "Example City",
+     "Police 3 Tac",
+     "Ex PD 3",
+     "293 NAC",
+     "",
+     "P25",
+     "RM",
+     "Law Tac"
+    ],
+    [
+     "857.462500",
+     "0.00000",
+     " ",
+     "Example Manor",
+     "Site 001 Primary",
+     "",
+     "",
+     "",
+     "Motorola",
+     "",
+     "TRS"
+    ]
+   ],
+   "settings": {
+    "format": "radioreference",
+    "header": true,
+    "mapping": [
+     "frequency_mhz",
+     "input",
+     null,
+     null,
+     "tag2",
+     "tag",
+     "squelch",
+     null,
+     "mode",
+     null,
+     null
+    ],
+    "skipRepeats": true,
+    "inputs": true,
+    "txTone": false,
+    "scanList": null,
+    "skipEncrypted": true,
+    "skipTdma": true
+   },
+   "planned": [
+    {
+     "line": 2,
+     "action": "add",
+     "object": 4,
+     "reason": null,
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 3,
+     "action": "skip",
+     "object": null,
+     "reason": "mode Project 25 is a trunked system's frequency; make the system from its sites file with Import CSV on the Trunking tab",
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 4,
+     "action": "add",
+     "object": 5,
+     "reason": null,
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 5,
+     "action": "skip",
+     "object": null,
+     "reason": "mode Motorola is a trunked system's frequency; make the system from its sites file with Import CSV on the Trunking tab",
+     "errors": 0,
+     "warnings": 0
+    }
+   ],
+   "changed": [],
+   "unchanged": [],
+   "deleted": [],
+   "added": [
+    4,
+    5,
+    6
+   ],
+   "changes": {
+    "2441": "0f",
+    "2443": "0f",
+    "2445": "0f",
+    "6273": "01",
+    "6276": "54",
+    "6277": "6f",
+    "6278": "77",
+    "6279": "65",
+    "6280": "72",
+    "6281": "20",
+    "6282": "20",
+    "6283": "20",
+    "6284": "20",
+    "6285": "20",
+    "6286": "20",
+    "6287": "20",
+    "6288": "20",
+    "6289": "20",
+    "6290": "20",
+    "6291": "20",
+    "6293": "42",
+    "6295": "14",
+    "6298": "40",
+    "6299": "ea",
+    "6300": "02",
+    "6301": "80",
+    "6305": "01",
+    "6308": "45",
+    "6309": "78",
+    "6310": "20",
+    "6311": "50",
+    "6312": "44",
+    "6313": "20",
+    "6314": "33",
+    "6315": "20",
+    "6316": "20",
+    "6317": "20",
+    "6318": "20",
+    "6319": "20",
+    "6320": "20",
+    "6321": "20",
+    "6322": "20",
+    "6323": "20",
+    "6325": "42",
+    "6327": "14",
+    "6330": "3c",
+    "6331": "c9",
+    "6332": "03",
+    "6333": "b3",
+    "6334": "93",
+    "6335": "02",
+    "6337": "01",
+    "6340": "45",
+    "6341": "78",
+    "6342": "20",
+    "6343": "50",
+    "6344": "44",
+    "6345": "20",
+    "6346": "33",
+    "6347": "69",
+    "6348": "20",
+    "6349": "20",
+    "6350": "20",
+    "6351": "20",
+    "6352": "20",
+    "6353": "20",
+    "6354": "20",
+    "6355": "20",
+    "6357": "42",
+    "6359": "14",
+    "6362": "f4",
+    "6363": "c1",
+    "6364": "03",
+    "6365": "b3",
+    "6366": "93",
+    "6367": "02"
+   }
+  },
+  {
    "name": "an OpenPSR export: change, delete, add, and problems",
    "rows": [
     [
@@ -2756,7 +3395,7 @@
     "txTone": false,
     "scanList": null,
     "skipEncrypted": true,
-    "skipTdma": false
+    "skipTdma": true
    },
    "planned": [
     {
@@ -2886,7 +3525,7 @@
     "txTone": false,
     "scanList": null,
     "skipEncrypted": true,
-    "skipTdma": false
+    "skipTdma": true
    },
    "planned": [
     {
@@ -2943,7 +3582,7 @@
  ],
  "talkgroups": [
   {
-   "name": "RadioReference talkgroups",
+   "name": "RadioReference talkgroups, TDMA and encrypted left out by default",
    "rows": [
     [
      "Decimal",
@@ -3026,7 +3665,7 @@
     "txTone": false,
     "scanList": null,
     "skipEncrypted": true,
-    "skipTdma": false
+    "skipTdma": true
    },
    "planned": [
     {
@@ -3055,9 +3694,9 @@
     },
     {
      "line": 5,
-     "action": "add",
-     "object": 8,
-     "reason": null,
+     "action": "skip",
+     "object": null,
+     "reason": "TDMA (Mode TD)",
      "errors": 0,
      "warnings": 0
     },
@@ -3082,12 +3721,10 @@
    "unchanged": [],
    "deleted": [],
    "added": [
-    7,
-    8
+    7
    ],
    "changes": {
     "2447": "1f",
-    "2449": "1f",
     "6368": "01",
     "6369": "01",
     "6372": "4e",
@@ -3110,36 +3747,12 @@
     "6391": "14",
     "6394": "3b",
     "6395": "07",
-    "6396": "c8",
-    "6400": "01",
-    "6401": "01",
-    "6404": "50",
-    "6405": "48",
-    "6406": "41",
-    "6407": "53",
-    "6408": "45",
-    "6409": "20",
-    "6410": "54",
-    "6411": "57",
-    "6412": "4f",
-    "6413": "20",
-    "6414": "20",
-    "6415": "20",
-    "6416": "20",
-    "6417": "20",
-    "6418": "20",
-    "6419": "20",
-    "6421": "40",
-    "6423": "14",
-    "6426": "3b",
-    "6427": "07",
-    "6428": "90",
-    "6429": "01"
+    "6396": "c8"
    },
    "system": 1851
   },
   {
-   "name": "RadioReference talkgroups, TDMA left out, on scan list 7",
+   "name": "RadioReference talkgroups, TDMA kept, on scan list 7",
    "rows": [
     [
      "Decimal",
@@ -3222,7 +3835,7 @@
     "txTone": false,
     "scanList": 7,
     "skipEncrypted": true,
-    "skipTdma": true
+    "skipTdma": false
    },
    "planned": [
     {
@@ -3251,9 +3864,9 @@
     },
     {
      "line": 5,
-     "action": "skip",
-     "object": null,
-     "reason": "TDMA (Mode TD)",
+     "action": "add",
+     "object": 8,
+     "reason": null,
      "errors": 0,
      "warnings": 0
     },
@@ -3278,10 +3891,12 @@
    "unchanged": [],
    "deleted": [],
    "added": [
-    7
+    7,
+    8
    ],
    "changes": {
     "2447": "1f",
+    "2449": "1f",
     "6368": "01",
     "6369": "40",
     "6372": "4e",
@@ -3304,9 +3919,265 @@
     "6391": "14",
     "6394": "3b",
     "6395": "07",
-    "6396": "c8"
+    "6396": "c8",
+    "6400": "01",
+    "6401": "40",
+    "6404": "50",
+    "6405": "48",
+    "6406": "41",
+    "6407": "53",
+    "6408": "45",
+    "6409": "20",
+    "6410": "54",
+    "6411": "57",
+    "6412": "4f",
+    "6413": "20",
+    "6414": "20",
+    "6415": "20",
+    "6416": "20",
+    "6417": "20",
+    "6418": "20",
+    "6419": "20",
+    "6421": "40",
+    "6423": "14",
+    "6426": "3b",
+    "6427": "07",
+    "6428": "90",
+    "6429": "01"
    },
    "system": 1851
+  },
+  {
+   "name": "RadioReference LTR talkgroups: the decimal is area, home repeater and user run together",
+   "rows": [
+    [
+     "Decimal",
+     "Hex",
+     "Alpha Tag",
+     "Mode",
+     "Description",
+     "Tag",
+     "Category"
+    ],
+    [
+     "1050",
+     "41a",
+     "HOME ONE",
+     "A",
+     "x",
+     "Business",
+     "All"
+    ],
+    [
+     "19001",
+     "4a39",
+     "HOME NINETEEN",
+     "A",
+     "x",
+     "Business",
+     "All"
+    ],
+    [
+     "10040",
+     "2738",
+     "HOME TEN",
+     "A",
+     "x",
+     "Business",
+     "All"
+    ],
+    [
+     "1999",
+     "3e7",
+     "USER TOO BIG",
+     "A",
+     "x",
+     "Business",
+     "All"
+    ],
+    [
+     "100005",
+     "186a5",
+     "AREA ONE",
+     "A",
+     "x",
+     "Business",
+     "All"
+    ]
+   ],
+   "settings": {
+    "format": "radioreference",
+    "header": true,
+    "mapping": [
+     "id",
+     null,
+     "tag",
+     "rr_mode",
+     null,
+     null,
+     null
+    ],
+    "skipRepeats": true,
+    "inputs": false,
+    "txTone": false,
+    "scanList": null,
+    "skipEncrypted": true,
+    "skipTdma": true
+   },
+   "planned": [
+    {
+     "line": 2,
+     "action": "add",
+     "object": 7,
+     "reason": null,
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 3,
+     "action": "add",
+     "object": 8,
+     "reason": null,
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 4,
+     "action": "add",
+     "object": 9,
+     "reason": null,
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 5,
+     "action": "bad",
+     "object": null,
+     "reason": null,
+     "errors": 1,
+     "warnings": 0
+    },
+    {
+     "line": 6,
+     "action": "add",
+     "object": 10,
+     "reason": null,
+     "errors": 0,
+     "warnings": 0
+    }
+   ],
+   "changed": [],
+   "unchanged": [],
+   "deleted": [],
+   "added": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "changes": {
+    "2447": "1f",
+    "2449": "1f",
+    "2451": "1f",
+    "2453": "1f",
+    "6368": "01",
+    "6369": "01",
+    "6372": "48",
+    "6373": "4f",
+    "6374": "4d",
+    "6375": "45",
+    "6376": "20",
+    "6377": "4f",
+    "6378": "4e",
+    "6379": "45",
+    "6380": "20",
+    "6381": "20",
+    "6382": "20",
+    "6383": "20",
+    "6384": "20",
+    "6385": "20",
+    "6386": "20",
+    "6387": "20",
+    "6389": "40",
+    "6391": "14",
+    "6394": "27",
+    "6395": "07",
+    "6396": "32",
+    "6397": "01",
+    "6400": "01",
+    "6401": "01",
+    "6404": "48",
+    "6405": "4f",
+    "6406": "4d",
+    "6407": "45",
+    "6408": "20",
+    "6409": "4e",
+    "6410": "49",
+    "6411": "4e",
+    "6412": "45",
+    "6413": "54",
+    "6414": "45",
+    "6415": "45",
+    "6416": "4e",
+    "6417": "20",
+    "6418": "20",
+    "6419": "20",
+    "6421": "40",
+    "6423": "14",
+    "6426": "27",
+    "6427": "07",
+    "6428": "01",
+    "6429": "13",
+    "6432": "01",
+    "6433": "01",
+    "6436": "48",
+    "6437": "4f",
+    "6438": "4d",
+    "6439": "45",
+    "6440": "20",
+    "6441": "54",
+    "6442": "45",
+    "6443": "4e",
+    "6444": "20",
+    "6445": "20",
+    "6446": "20",
+    "6447": "20",
+    "6448": "20",
+    "6449": "20",
+    "6450": "20",
+    "6451": "20",
+    "6453": "40",
+    "6455": "14",
+    "6458": "27",
+    "6459": "07",
+    "6460": "28",
+    "6461": "0a",
+    "6464": "01",
+    "6465": "01",
+    "6468": "41",
+    "6469": "52",
+    "6470": "45",
+    "6471": "41",
+    "6472": "20",
+    "6473": "4f",
+    "6474": "4e",
+    "6475": "45",
+    "6476": "20",
+    "6477": "20",
+    "6478": "20",
+    "6479": "20",
+    "6480": "20",
+    "6481": "20",
+    "6482": "20",
+    "6483": "20",
+    "6485": "40",
+    "6487": "14",
+    "6490": "27",
+    "6491": "07",
+    "6492": "05",
+    "6493": "20"
+   },
+   "system": 1831
   },
   {
    "name": "object numbers change and delete this system's talkgroups only",
@@ -3362,7 +4233,7 @@
     "txTone": false,
     "scanList": null,
     "skipEncrypted": true,
-    "skipTdma": false
+    "skipTdma": true
    },
    "planned": [
     {
