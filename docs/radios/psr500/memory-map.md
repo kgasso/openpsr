@@ -386,6 +386,21 @@ writes `FF FF FF`, clearing it writes the given ID and `00` at `+0x1E`, and chan
 `addTalkgroup` with tag `WILDCARD` and `wildcard` set gives the editor's bytes (vector "add a wildcard talkgroup");
 the web editor's "Add wildcard" button does the same.
 
+**A system with no talkgroups is not scanned** (PRO-652, 2026-12-17, read-only watching of the screen
+after a verified write; the original memory was written back and read identical). Two made-up Motorola
+800/900 systems, same control channels, one holding one talkgroup in an enabled scan list and one holding
+none, were added to a memory with no trunking systems. Over 150 s of scanning, 18 of 438 screen
+samples showed the system with the talkgroup (its name on the fourth line while the scanner looked for a
+control channel) and none showed the empty one; an earlier 90 s watch agreed.
+
+**A wildcard alone does not make a system scanned** (same scanner, same day, a fresh read as the backup,
+the same routine). Three made-up Motorola 800/900 systems with the same control channels: one holding an
+ordinary talkgroup, one holding none, one holding only a wildcard talkgroup (`FF FF FF`, in the enabled
+scan list, "Wildcard Ignores stored Talkgroups" as it was in the memory, on). Over two 150 s watches
+(878 screen samples) the system with the ordinary talkgroup was on the screen 330 times; the empty one and the
+wildcard-only one never. As before, no trunked system was in range, so this says what the scanner
+does before it has a signal; what a wildcard does for a system it can hear is not tried.
+
 **Talkgroup list commands** (right-click menu), diffed from saves in `research/images/ranges/`:
 - **Renumber Selected Talkgroup Objects**: asks for a first Object ID ("Range 0 to 1851") and moves the
   selected objects, in list order, to consecutive object indexes from it. The record bytes are copied

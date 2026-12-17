@@ -5,8 +5,8 @@ browser, and writes it back. It can also show the scanner's screen and press its
 keys ([remote control](#remote-control)). Nothing is uploaded anywhere: your
 programming stays on your computer.
 
-> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been validated on
-> hardware; the other models are supported but not yet validated. Save your own
+> **Alpha.** Only the RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated
+> on hardware; the other models are supported but not yet validated. Save your own
 > copy of what was on the scanner before you write to it.
 
 ## What you need
@@ -74,7 +74,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Search | Limit and service searches, which can also be copied from another file, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers, or copy them from another file. |
 | Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once, and a printable sheet of the lists. |
-| Problems | Checks on the current image. Errors stop a write; warnings and notes do not. |
+| Problems | Checks on the current image, including trunking systems that hold no ordinary talkgroup, which the scanner skips. Errors stop a write; warnings and notes do not. |
 | V-Scanner | The scanner's saved copies of memory ([V-Scanner folders](#v-scanner-folders)). Needs an image only to write one. |
 | Remote | The scanner's screen and keys over the cable ([remote control](#remote-control)). Needs no image. |
 
@@ -259,6 +259,20 @@ only a few systems: **Talkgroups go in** every system when that fits, and
 otherwise in the first system only (you can choose). If the talkgroups do not fit
 at all, the dialog says where it ran out and nothing is added.
 
+**A system with no talkgroups is not scanned.** On a PRO-652 (2026-12-17), of two
+made-up Motorola systems that were identical apart from one talkgroup, only the one
+with the talkgroup came up on the screen while scanning; the empty one never did. So
+a system that receives no talkgroups here will be skipped by the scanner. A wildcard
+talkgroup (Add wildcard on the Trunking tab) did not change that: a third system that held
+only a wildcard in an enabled scan list never came up either, while a system with an
+ordinary talkgroup did (same scanner and day, two more watches of 150 s). Give each system
+you want scanned at least one ordinary talkgroup. Both checks were made with no trunked
+system in range, so what a wildcard does for a system the scanner can hear is not known.
+The Problems tab warns about each such system (a system that is not locked out and has
+channels, but holds no ordinary talkgroup); with more than three it sums them up in one
+line, so a long per-site import does not bury the other notes. It is advice and does not stop
+a write.
+
 **EDACS and LTR number their channels by position** (LCN), so the file's order is
 kept as the LCN order, a blank (`0.000000`) leaves that LCN empty, and a frequency
 the scanner cannot use leaves a blank too. Without a position they could not
@@ -366,8 +380,8 @@ new in 0.4.0; the owner reported on 2026-12-09 that it works.
 Writing replaces **everything** programmed in the scanner with the image in the
 browser.
 
-1. Choose **Write to radio**. Only the PRO-651 and PRO-652 have been validated,
-   and the window says so.
+1. Choose **Write to radio**. Only the PRO-106, PRO-197, PRO-651 and PRO-652 have been
+   validated, and the window says so.
 2. Leave both safety options on unless you have a reason not to:
    - **Back up the scanner's current memory first** (about 8 seconds). The backup
      is kept in the browser and also downloaded as a file.
@@ -418,7 +432,8 @@ into use, load it on the scanner: FUNC, then the VS key (PROG).
 
 Opening a folder, editing it and writing it back, writing an opened
 file to a folder, saving a folder to a file and erasing one have been tried on a
-scanner, and a folder written from here loaded there and worked.
+scanner, and a folder written from here loaded there and worked. The owner
+reported on 2026-12-17 that V-Scanner works fully on a PRO-106.
 
 Press **Read folder list** and choose the port. The scanner should be on its normal
 scan or hold screen. Just after one folder action the scanner takes about 6 seconds
@@ -480,6 +495,17 @@ there with **Remote control** in the toolbar or on the start page.
    So `146.520` then Enter enters that frequency in Tune. Keys with Ctrl, Alt or
    Cmd are left alone.
 
+**Tune to** (under the Connect row) does this for you: type a frequency in MHz
+(from 25 to 1300, for example `146.520`; a trailing "MHz" is fine) and choose **Go**
+or press Enter. The app presses TUNE (unless the scanner is in Tune already), then
+the digits and point, then ENT. Each digit is sent only while the screen shows Tune,
+because digits pressed anywhere else would change something else; if the scanner
+does not get there within two seconds, or leaves Tune part-way, the rest is not
+sent and the app says so. It will not start while a frequency is half typed on the
+scanner: press CLR there first. The scanner turns away a frequency it does not
+cover. This box was checked against a stand-in scanner; it has not been tried on a
+real one.
+
 **Front panel** chooses the desktop or the handheld layout. **Automatic** follows
 what the scanner reports about itself.
 
@@ -521,7 +547,8 @@ what the scanner reports about itself.
 
 The owner reported (2026-12-04) that this tab works well on a PRO-652, and
 (2026-12-06) that every key, every printed function (including the key lock on the
-handheld layout) and the handheld layout work, the last on a PRO-651. Holding a
+handheld layout) and the handheld layout work, the last on a PRO-651, and
+(2026-12-17) that this tab and the V-Scanner tab work fully on a PRO-106. Holding a
 key down on the scanner is not possible.
 
 ## Installing and offline use
@@ -548,8 +575,8 @@ your own copy next to other sites.
 
 ## Reporting results and problems
 
-Reports are very welcome, especially from models other than the PRO-651 and
-PRO-652. After a read or a write, **Report compatibility…** in that window opens
+Reports are very welcome, especially from models other than the PRO-106, PRO-197,
+PRO-651 and PRO-652. After a read or a write, **Report compatibility…** in that window opens
 GitHub's compatibility report form in a new tab with what the app knows already
 filled in: the version, your operating system and browser, the read window's
 message log, and whether a write verified. Add your scanner's model and firmware,

@@ -25,6 +25,9 @@ export interface Problem {
   message: string;
 }
 
+/** Up to this many systems without a talkgroup get a line each; more are summed up in one. */
+const IDLE_LISTED = 3;
+
 export function findProblems(bytes: Uint8Array): Problem[] {
   const out: Problem[] = [];
   const add = (severity: Severity, area: TabId, message: string) => out.push({ severity, area, message });
@@ -59,16 +62,30 @@ export function findProblems(bytes: Uint8Array): Problem[] {
     }
     check(o);
   };
+  /** Systems that could be scanned (a channel list, not locked out); the ones holding no ordinary talkgroup are reported below. */
+  const scannable: { head: number; tag: string }[] = [];
   for (const h of listTrunkSystems(bytes)) {
     readable(() => decodeTrunkSystem(bytes, h), (s) => {
       if (!s.frequenciesHz.some((f) => f > 0)) add("warning", "trunking", `System "${s.tag}" has no control or voice channels (LCN list is empty).`);
+      else if (!s.lockout) scannable.push({ head: h, tag: s.tag });
     });
   }
   const heads = new Set(listTrunkSystems(bytes));
+  const withTalkgroup = new Set<number>();
   for (const t of listTalkgroups(bytes)) {
     readable(() => decodeTalkgroup(bytes, t), (tg) => {
+      if (!tg.wildcard) withTalkgroup.add(tg.systemIndex);
       if (heads.has(tg.systemIndex) && tg.scanLists.length === 0 && !tg.favorites && !tg.skywarn) add("info", "trunking", `Talkgroup "${tg.tag}" is in no scan list, so it will not be scanned.`);
     });
+  }
+  // On a PRO-652 a system holding no talkgroup, or only a wildcard, never came up while scanning (docs/radios/psr500/memory-map.md).
+  const idle = scannable.filter((s) => !withTalkgroup.has(s.head));
+  const wildcardNote = "A wildcard alone does not help.";
+  if (idle.length > 0 && idle.length <= IDLE_LISTED) {
+    for (const s of idle) add("warning", "trunking", `System "${s.tag}" has no ordinary talkgroup, so the scanner skips it. ${wildcardNote}`);
+  } else if (idle.length > IDLE_LISTED) {
+    const names = idle.slice(0, IDLE_LISTED).map((s) => `"${s.tag}"`).join(", ");
+    add("warning", "trunking", `${idle.length} systems have no ordinary talkgroup, so the scanner skips them: ${names} and ${idle.length - IDLE_LISTED} more. ${wildcardNote}`);
   }
   for (const h of listSearchObjects(bytes)) {
     readable(() => decodeSearchObject(bytes, h), (o) => {

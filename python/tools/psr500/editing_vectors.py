@@ -68,6 +68,10 @@ def problem_cases():
     unlisted = dict(talkgroup, index=5, tag="UNHEARD", scanLists=[], systemIndex=edacs["head"])
     favorite = dict(talkgroup, index=6, tag="FAVORITE", scanLists=[], favorites=True, systemIndex=edacs["head"])
     orphan = dict(talkgroup, index=7, tag="LOST", scanLists=[], systemIndex=1500)
+    wildcard = TRUNK_SCENE["talkgroups"][2]   # a wildcard in the first system
+    # edacs-sized systems with a channel list and no talkgroups; chains of four objects each
+    sites = [dict(edacs, head=1801 + k, chain=[1801 + k, 10 + 3 * k, 11 + 3 * k, 12 + 3 * k], tag=f"SITE {k + 1}")
+             for k in range(4)]
 
     def backwards(image):
         image.add_search_object(dataclasses.replace(default_limit_search(), tag="BACKWARD", low_hz=155_000_000,
@@ -100,8 +104,21 @@ def problem_cases():
         ("system with no channels and a talkgroup on no list", "good", scene([silent], [unlisted, favorite]),
          [p("warning", "trunking", 'System "NO LCN" has no control or voice channels (LCN list is empty).'),
           p("info", "trunking", 'Talkgroup "UNHEARD" is in no scan list, so it will not be scanned.')]),
-        ("a talkgroup without its system is an error only", "good", scene([motorola], [orphan]),
+        ("a talkgroup without its system is an error only", "good", scene([motorola], [talkgroup, orphan]),
          [p("error", "trunking", 'Talkgroup "LOST" (object 7) belongs to system 1500, which does not exist.')]),
+        ("systems with no ordinary talkgroup: none, or only a wildcard", "good", scene([motorola, edacs], [wildcard]),
+         [p("warning", "trunking", 'System "TSYS B" has no ordinary talkgroup, so the scanner skips it. '
+                                   "A wildcard alone does not help."),
+          p("warning", "trunking", 'System "TSYS A" has no ordinary talkgroup, so the scanner skips it. '
+                                   "A wildcard alone does not help.")]),
+        ("a locked out system and a system with an ordinary talkgroup are not reported", "good",
+         scene([dict(motorola, lockout=True), edacs], [dict(talkgroup, index=5, systemIndex=edacs["head"])]), []),
+        ("three systems without a talkgroup get a line each", "good", scene(sites[:3], []),
+         [p("warning", "trunking", f'System "SITE {n}" has no ordinary talkgroup, so the scanner skips it. '
+                                   "A wildcard alone does not help.") for n in (1, 2, 3)]),
+        ("more than three are summed up in one line", "good", scene(sites, []),
+         [p("warning", "trunking", '4 systems have no ordinary talkgroup, so the scanner skips them: "SITE 1", '
+                                   '"SITE 2", "SITE 3" and 1 more. A wildcard alone does not help.')]),
         ("searches and sweepers that find nothing", "good", edited(backwards, silent_service, silent_sweeper),
          [p("warning", "search", 'Limit search "BACKWARD" has its low frequency at or above its high frequency, '
                                  "so it searches nothing."),

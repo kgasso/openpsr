@@ -6,7 +6,7 @@ a JSON copy of everything. The [web app](web-app.md) is the easier way to edit b
 hand ([what differs](cli-parity.md)); use the command line for scripting,
 spreadsheets, or where a Web Serial browser is not available.
 
-> **Alpha.** Only the RadioShack PRO-651 and PRO-652 have been validated on hardware;
+> **Alpha.** Only the RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
 > the other models are supported but not yet validated. Keep a copy of what was on
 > your scanner before you write to it.
 
@@ -92,8 +92,8 @@ as the file it copies from). Anything else is refused.
 `download` and `vs-download` also take `--force` to overwrite an existing file. Without `-o` the
 file is named after the time.
 
-You do not say which model you have. Only the RadioShack PRO-651 and
-PRO-652 have been validated; the other models in the family are supported but not yet validated.
+You do not say which model you have. Only the RadioShack PRO-106, PRO-197, PRO-651
+and PRO-652 have been validated; the other models in the family are supported but not yet validated.
 
 ## Reading the scanner
 
@@ -169,7 +169,10 @@ openpsr key COM3 FUNC+WX
 ```
 
 `openpsr key --help` lists the key names; give several to press them in turn,
-half a second apart (`--gap`). `FUNC+KEY` presses the function printed above a
+half a second apart (`--gap`). To enter a frequency, press `TUNE`, the digits and
+`.`, then `ENT` (`openpsr key COM3 TUNE 1 4 6 . 5 2 0 ENT`); unlike the web app's
+**Tune to** box, the command does not check that the scanner reached Tune before the
+digits go out, so look at the display first. `FUNC+KEY` presses the function printed above a
 key: the second key is only sent once the display shows the **F** icon, so a
 missed FUNC cannot turn it into the key's ordinary action.
 
@@ -192,8 +195,8 @@ openpsr check new.bin
 
 This is the same list as the web app's Problems tab. Each line is an `error`,
 `warning` or `info`. Errors are what stop `upload` from writing the file;
-warnings and notes are advice, such as a channel with no frequency or a talkgroup
-on no scan list. The command's exit status is 1 when there is an error (or the
+warnings and notes are advice, such as a channel with no frequency, a talkgroup
+on no scan list or a trunking system with no ordinary talkgroup (the scanner skips it). The command's exit status is 1 when there is an error (or the
 file cannot be read) and 0 otherwise.
 
 ## Editing channels in a spreadsheet

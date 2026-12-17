@@ -3,7 +3,7 @@ import { type SerialLink, concat, toHex } from "@openpsr/core";
 import { KEY_CODES, frame } from "@openpsr/core/psr500";
 import { describe, expect, it } from "vitest";
 import { GLYPHS, LCD_UNKNOWN, glyphFor, lcdDots, textBytes } from "../src/radios/psr500/lib/lcdFont";
-import { QUEUE_LIMIT, type RemoteSnapshot, RemoteSession } from "../src/radios/psr500/lib/remoteSession";
+import { MODE_WAIT_MS, QUEUE_LIMIT, type RemoteSnapshot, RemoteSession } from "../src/radios/psr500/lib/remoteSession";
 
 /** A scanner that answers status and screen requests and notes the keys it gets. */
 class Fake implements SerialLink {
@@ -13,6 +13,9 @@ class Fake implements SerialLink {
   closed = false;
   funcLit = false;
   ignoreKeys = false;
+  /** whether the TUNE key takes the scanner to Tune */
+  tuneWorks = true;
+  onKey: (code: number) => void = () => {};
   mode = 1; // scanning
   text: Uint8Array = textBytes([]);
   private tx: Uint8Array = new Uint8Array();
@@ -22,6 +25,8 @@ class Fake implements SerialLink {
     if (data.length === 5 && data[1] === 0x4b) {
       this.keys.push(data[2]!);
       if (!this.ignoreKeys) this.funcLit = data[2] === KEY_CODES.FUNC ? !this.funcLit : false;
+      if (data[2] === KEY_CODES.TUNE && this.tuneWorks) this.mode = 0;
+      this.onKey(data[2]!);
       return;
     }
     if (this.silent) return;
@@ -181,6 +186,92 @@ describe("remote session", () => {
     expect(t.lost[0]).toMatch(/device lost/);
     expect(t.scanner.closed).toBe(true);
     expect(t.session.press("SCAN")).toBe(false);
+  });
+});
+
+describe("remote session: entering a frequency", () => {
+  const tuneScreen = (typed = "") => textBytes(["Tune", typed ? typed.padStart(16) : "FM    155.250000", "", ""]);
+  const codes = (...names: Array<keyof typeof KEY_CODES>) => names.map((n) => KEY_CODES[n]);
+
+  it("presses TUNE, then the digits and ENT, when the scanner is scanning", async () => {
+    const t = start();
+    await t.until(() => t.updates.length >= 1);
+    expect(t.session.tune(["1", "4", "6", ".", "5", "2"])).toBe(true);
+    await t.until(() => t.scanner.keys.length === 8);
+    expect(t.scanner.keys).toEqual(codes("TUNE", "1", "4", "6", ".", "5", "2", "ENT"));
+    for (let i = 1; i < t.sentAt.length; i++) expect(t.sentAt[i]! - t.sentAt[i - 1]!).toBeGreaterThanOrEqual(200);
+    expect(t.notices).toEqual([]);
+    await t.session.stop();
+  });
+
+  it("skips TUNE when the scanner is in Tune already", async () => {
+    const scanner = new Fake();
+    scanner.mode = 0;
+    scanner.text = tuneScreen();
+    const t = start(scanner);
+    await t.until(() => t.updates.length >= 1);
+    expect(t.session.tune(["4", "6", "2"])).toBe(true);
+    await t.until(() => t.scanner.keys.length === 4);
+    expect(t.scanner.keys).toEqual(codes("4", "6", "2", "ENT"));
+    await t.session.stop();
+  });
+
+  it("sends no digits when the scanner does not go to Tune, and says so", async () => {
+    const scanner = new Fake();
+    scanner.tuneWorks = false;
+    const t = start(scanner);
+    await t.until(() => t.updates.length >= 1);
+    expect(t.session.tune(["1", "4", "6"])).toBe(true);
+    await t.until(() => t.notices.length === 1);
+    expect(t.notices[0]).toBe("The scanner is not in Tune; the rest of the frequency was not sent.");
+    expect(t.scanner.keys).toEqual(codes("TUNE"));
+    expect(MODE_WAIT_MS).toBeGreaterThan(0);
+    const polls = t.updates.length;
+    await t.until(() => t.updates.length > polls + 20);
+    expect(t.scanner.keys).toEqual(codes("TUNE")); // nothing more goes out later
+    await t.session.stop();
+  });
+
+  it("stops at once when the scanner leaves Tune part-way", async () => {
+    const scanner = new Fake();
+    scanner.onKey = (code) => {
+      if (code === KEY_CODES["4"]) scanner.mode = 1;
+    };
+    const t = start(scanner);
+    await t.until(() => t.updates.length >= 1);
+    expect(t.session.tune(["1", "4", "6", "2"])).toBe(true);
+    await t.until(() => t.notices.length === 1);
+    expect(t.scanner.keys).toEqual(codes("TUNE", "1", "4")); // no 6, 2 or ENT
+    await t.session.stop();
+  });
+
+  it("refuses while a frequency is half typed on the scanner", async () => {
+    const scanner = new Fake();
+    scanner.mode = 0;
+    scanner.text = tuneScreen("146.5");
+    const t = start(scanner);
+    await t.until(() => t.updates.length >= 1);
+    expect(t.session.tune(["1", "4", "6"])).toBe(false);
+    expect(t.notices.at(-1)).toBe("A frequency is already being typed on the scanner. Press CLR, then try again.");
+    expect(t.scanner.keys).toEqual([]);
+    await t.session.stop();
+  });
+
+  it("refuses when too many keys are waiting, and when the scanner is silent", async () => {
+    const t = start();
+    await t.until(() => t.updates.length >= 1);
+    for (let i = 0; i < QUEUE_LIMIT - 3; i++) t.session.press("UP");
+    expect(t.session.tune(["1", "4", "6"])).toBe(false);
+    expect(t.notices.at(-1)).toBe("Too many keys are waiting; the frequency was not sent.");
+    await t.session.stop();
+
+    const quiet = start();
+    await quiet.until(() => quiet.updates.length >= 1);
+    quiet.scanner.silent = true;
+    await quiet.until(() => quiet.updates.at(-1)!.answering === false);
+    expect(quiet.session.tune(["1", "4", "6"])).toBe(false);
+    expect(quiet.notices.at(-1)).toBe("The scanner is not answering; the frequency was not sent.");
+    await quiet.session.stop();
   });
 });
 
