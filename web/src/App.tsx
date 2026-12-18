@@ -368,9 +368,8 @@ export function App() {
             {buildCommit ? <span class="build-id"> ({buildCommit})</span> : null}
           </li>
           <li>
-            Made with ♥ &amp; ☕ by{" "}
             <a href="https://kameron.gasso.org/" target="_blank" rel="noopener noreferrer">
-              W7KRG
+              Kameron Gasso (W7KRG)
             </a>
           </li>
         </ul>

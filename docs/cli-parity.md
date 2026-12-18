@@ -40,6 +40,7 @@ package.
 | Searches, sweepers, lockout list | yes | `search`, `add`, `delete`, JSON | yes |
 | Add channels, or a system with its talkgroups, from RadioReference files; one system per site | yes, channels, and systems with sites and talkgroups, combined or one for each site | `import`, `system-import` (`--per-site`) | `csvimport`, `rrimport` |
 | Hit counts | shows and clears | shows, `clear-hits` | yes |
+| Enter a frequency in Tune (remote control) | yes, the Tune to box; the digits go out only while the scanner shows Tune | `key TUNE 1 4 6 . 5 2 0 ENT`, with no check that Tune was reached | `remote.send_key` |
 | Show where the scanner's cursor is (remote control) | yes, in Tune and settings lists | no: `lcd` prints the text only | no |
 
 ## Looking through an image

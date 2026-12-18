@@ -11,14 +11,16 @@ also see the scanner's screen and press its keys over the cable
 
 **[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, Opera or Firefox on a computer.
 
-> **Status: alpha.** Only the RadioShack PRO-651 and PRO-652 have been validated on hardware;
+> **Status: alpha.** Only the RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
 > the other models are supported but not yet validated.
 > The serial protocol and the General, Weather, Advanced, conventional channel,
 > trunking, search and sweeper data are mapped, and the web app edits all of the
-> mapped settings. **Testing is limited, and all of it is on PRO-651 and PRO-652 scanners:**
+> mapped settings. **Testing is limited, and most of it is on PRO-651 and PRO-652 scanners:**
 > the web app and the command line tool have been used to create, modify and
 > delete objects and write them to the scanner. Writes read back identically and
-> the scanners behaved correctly. Keep your own backup.
+> the scanners behaved correctly. A PRO-106 was tested in full with the web app and
+> the command line tool, and on a PRO-197 a user reported a read and a verified
+> write with the web app. Keep your own backup.
 
 ![The OpenPSR web app showing made-up trunking data](docs/images/trunking.png)
 
@@ -57,15 +59,16 @@ from an **ARC500 `.gr5`** file into an open image
 | Model | Status |
 |---|---|
 | GRE PSR-500, PSR-500C, PSR-600, PSR-600C | Unvalidated |
-| RadioShack PRO-106, PRO-197 | Unvalidated |
+| RadioShack PRO-106 | **Validated** (a full test with the web app and the command line tool, reported by the owner on 2026-12-17) |
+| RadioShack PRO-197 | **Validated** (read and write, [reported by a user](https://github.com/kgasso/openpsr/issues/11) on 2026-12-16) |
 | RadioShack PRO-651 | **Validated** (a full test, reported by the owner on 2026-12-06) |
 | RadioShack PRO-652 | **Validated** (all protocol and memory-map work so far) |
 | Whistler WS1040, WS1065 | Unvalidated |
 
 "Unvalidated" means supported but not yet validated: the vendor editor uses one
 memory layout for all ten models, with different factory defaults
-([details](docs/radios/psr500/memory-map.md#models)), but only the PRO-651 and
-PRO-652 have been validated on hardware. You do not choose a model: both tools treat all ten the
+([details](docs/radios/psr500/memory-map.md#models)), but only the PRO-106, PRO-197,
+PRO-651 and PRO-652 have been validated on hardware. You do not choose a model: both tools treat all ten the
 same, and remind you of this before writing.
 
 If you have one of these, please

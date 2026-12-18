@@ -10,6 +10,7 @@ import { type RemoteSnapshot, RemoteSession } from "../lib/remoteSession";
 import { DesktopPanel } from "../ui/remote/DesktopPanel";
 import { HandheldPanel } from "../ui/remote/HandheldPanel";
 import type { ScreenView } from "../ui/remote/parts";
+import { TuneBox } from "../ui/remote/TuneBox";
 
 type Panel = "desktop" | "handheld";
 type Choice = "auto" | Panel;
@@ -148,6 +149,14 @@ export function Remote(props: { suspended: boolean }) {
     session.current.press(key, func);
   }
 
+  function tune(digits: KeyName[]): boolean {
+    if (!session.current) {
+      setMessage({ text: "Connect to the scanner first." });
+      return false;
+    }
+    return session.current.tune(digits);
+  }
+
   let screen = NOT_CONNECTED;
   if (snapshot?.lcd && status) {
     const icons = describeIcons(snapshot.lcd.icons);
@@ -207,6 +216,8 @@ export function Remote(props: { suspended: boolean }) {
         </div>
       ) : null}
 
+      <TuneBox enabled={phase === "on" && !stale} onGo={tune} />
+
       <div class={`remote-face ${panel} ${stale ? "stale" : ""}`}>
         <Face screen={screen} led={led} onKey={press} />
       </div>
@@ -221,6 +232,10 @@ export function Remote(props: { suspended: boolean }) {
           and Esc for CLR.
         </li>
         <li>The symbols and words printed beside some keys can be pressed too.</li>
+        <li>
+          <strong>Tune to</strong> enters a frequency for you: it presses TUNE (unless the scanner is in Tune already), the digits and ENT. The digits go out only while the screen shows Tune, and
+          not while a frequency is half typed there.
+        </li>
         <li>
           The scanner does not send its cursor, so it is placed from what the screen shows, in Tune and in settings menus. Along the contrast digits and in the text editor there is a faint line, and a
           steady one under the likely character, estimated from Left and Right pressed here. Keys pressed on the scanner itself are not seen. Other screens may have a cursor that is not shown.
