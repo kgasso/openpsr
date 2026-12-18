@@ -503,8 +503,8 @@ because digits pressed anywhere else would change something else; if the scanner
 does not get there within two seconds, or leaves Tune part-way, the rest is not
 sent and the app says so. It will not start while a frequency is half typed on the
 scanner: press CLR there first. The scanner turns away a frequency it does not
-cover. This box was checked against a stand-in scanner; it has not been tried on a
-real one.
+cover. It was checked against a stand-in scanner, and the owner then tried it on a
+scanner and reported on 2026-12-17 that it works (model not stated).
 
 **Front panel** chooses the desktop or the handheld layout. **Automatic** follows
 what the scanner reports about itself.
