@@ -58,6 +58,7 @@ modified.
 | `openpsr list mine.bin` | Lists the conventional channels |
 | `openpsr trunking mine.bin` | Shows trunking systems and talkgroups |
 | `openpsr search mine.bin` | Shows searches, sweepers and the lockout list |
+| `openpsr diff old.bin new.bin` | Shows what differs between two image files |
 | `openpsr general mine.bin` | Shows the general settings, scan list names and Quick Text |
 | `openpsr advanced mine.bin` | Shows the weather and advanced settings |
 | `openpsr check mine.bin` | Lists [faults and doubtful settings](#checking-a-file) |
@@ -199,6 +200,23 @@ warnings and notes are advice, such as a channel with no frequency, a talkgroup
 on no scan list or a trunking system with no ordinary talkgroup (the scanner skips it). The command's exit status is 1 when there is an error (or the
 file cannot be read) and 0 otherwise.
 
+## Comparing two files
+
+```powershell
+openpsr diff backup.bin mine.bin
+```
+
+This lists what differs from the first file to the second, in the same words as
+the list `upload` prints before a write: settings that changed, channels,
+trunking systems, talkgroups, searches and sweepers that were added, removed,
+moved or changed, lockouts, and how many hit counts differ. The number of
+differing bytes comes first. Bytes the app does not interpret are compared too, so
+that number can be larger than what is listed. Swap the two files to read it the
+other way (what was added becomes removed). The exit status is 0 when the files
+were compared; add `--exit-code` to get 1 when they differ, as `git diff
+--exit-code` does. An ARC500 `.gr5` holds no settings, so `diff` refuses it; see
+what one holds with `list`, `trunking` or `search`.
+
 ## Editing channels in a spreadsheet
 
 ```powershell
@@ -319,8 +337,10 @@ openpsr copy-from mine.bin other.gr5 --channels all --systems all -o new.bin
 Only its channels, trunking systems, talkgroups, searches and sweepers are read,
 never its settings. ARC500 does not save everything, so check what you copy
 ([what can be lost](web-app.md#arc500-gr5-files)); the command says so each time
-and lists any line it had to leave out. `list` and `trunking` do not open a `.gr5`, so
-use `all`, then `delete` what you do not want.
+and lists any line it had to leave out. To see what a `.gr5` holds before you copy,
+run `list`, `trunking` or `search` on it: each reads the file into an empty image,
+says it is an ARC500 file and shows the same listing as for an image. Other commands
+(`check`, `export` and the rest) still need an image.
 
 ## Talkgroups in a spreadsheet
 

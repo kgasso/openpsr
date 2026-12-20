@@ -32,6 +32,8 @@ package.
 | Copy, move, renumber talkgroups | yes | `tg-copy`, `tg-move`, `tg-renumber` | yes |
 | Copy channels, systems with their talkgroups, talkgroups, searches or sweepers from a second image file | yes, Copy from file | `copy-from` | `objects.transfer_objects` |
 | Copy from an ARC500 `.gr5` file | yes, Copy from file | `copy-from` | `gr5.read_gr5` |
+| Compare two image files (settings, objects, hit counts) | yes, Compare | `diff` | `changes.describe_changes` |
+| See what an ARC500 `.gr5` file holds | yes, in Copy from file's list | `list`, `trunking`, `search` | `gr5.read_gr5` |
 | Move a channel or talkgroup up or down in object order | yes | `move` | `Image.move_object` |
 | Copy, move or swap whole scan lists | yes, Scanlist mapping | `scanlist` | `scanlists` |
 | Cut and paste talkgroups between images | yes | `copy-from --talkgroups`, then `delete` to cut | `objects.paste_talkgroups` |

@@ -31,7 +31,7 @@ programming stays on your computer.
 
 ## Files
 
-**Open file** (or drag a file onto the page) accepts:
+**Open ▾**, then **Open file…** (or drag a file onto the page) accepts:
 
 - a plain memory image, 65,408 bytes (`.bin` or `.img`);
 - a PSREdit500 `.bin`, 67,452 bytes.
@@ -46,6 +46,23 @@ then bring its channels, systems and searches in with
 
 An image holds the scanner's whole memory. Treat your saved files as private if
 your programming is.
+
+### Comparing two files
+
+**Open ▾**, then **Compare with another file…** lists what differs between the image you
+are editing and another file. Choose a file, or one of the copies kept from a read
+(the same ones **Recent downloads…** lists). The list is the one the Write dialog shows before a write:
+settings that changed, channels, trunking systems, talkgroups, searches and sweepers
+that were added, removed, moved or changed, lockouts, and how many hit counts differ,
+with the number of differing bytes first. Nothing is changed or written.
+
+A comparison reads from one image to the other. By default it goes from the other
+file to your image, so a channel you added since a backup shows as *added*. **From
+this image to the other file** reads it the other way, which is what writing the other
+file over this image would do. Bytes the app does not interpret are compared too, so
+the byte count can be larger than what is listed. An ARC500 `.gr5` holds no settings
+and is refused (use [Copy from file](#copying-from-another-file) to see what it holds).
+The command line version is `openpsr diff`.
 
 ## Editing
 
@@ -378,7 +395,7 @@ new in 0.4.0; the owner reported on 2026-12-09 that it works.
 ## Writing to the scanner
 
 Writing replaces **everything** programmed in the scanner with the image in the
-browser.
+browser, which is why it is backed up first and shown to you before it is written.
 
 1. Choose **Write to radio**. Only the PRO-106, PRO-197, PRO-651 and PRO-652 have been
    validated, and the window says so.
@@ -388,7 +405,8 @@ browser.
    - **Read the scanner back afterward to check it** (about 8 seconds). The
      scanner does not acknowledge a write, so this is the only proof that it kept
      the data.
-3. Check the box saying you understand, then **Choose port and write**.
+3. Choose **Choose port and write**. (If you turned the backup off, the window also asks
+   you to tick that you understand there is no backup of what is on the scanner.)
 4. With a backup, the app shows how many bytes differ and what will change, then
    waits for you to confirm. The list says which settings change (old value to
    new), which channels, talkgroups, trunking systems, search objects and sweepers
@@ -415,9 +433,10 @@ command line refuses the same ones).
 
 ### Getting your old programming back
 
-- Open **Recent downloads**, choose the entry called *scanner backup before
-  write …*, **Open** it, then **Write to radio**.
-- Or **Open file** on the backup file that was downloaded, then write it.
+- Choose **Open ▾**, then **Recent downloads…**, choose the entry called *scanner
+  backup before write …*, **Open** it, then **Write to radio**.
+- Or **Open ▾**, then **Open file…** on the backup file that was downloaded, then
+  write it.
 
 **Recent downloads** keeps the 20 newest reads and backups. It lives in the
 browser's storage, which can be cleared, so files you save yourself are the only

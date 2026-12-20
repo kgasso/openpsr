@@ -153,7 +153,7 @@ export function WriteDialog(props: {
               {finished ? "Close" : "Cancel"}
             </Button>
             {!finished ? (
-              <Button variant="danger" onClick={start} disabled={busy || !serial || blockers.length > 0 || !understood}>
+              <Button variant="danger" onClick={start} disabled={busy || !serial || blockers.length > 0 || (!backup && !understood)}>
                 {lines.length ? "Try again" : "Choose port and write"}
               </Button>
             ) : null}
@@ -164,11 +164,9 @@ export function WriteDialog(props: {
       {!finished && phase === "idle" ? (
         <>
           <p>
-            This replaces the scanner's memory with <strong>{store.label}</strong>.{" "}
-            {backup
-              ? "First the scanner's current memory is read and kept (in this browser and as a downloaded file), then you are asked to confirm, then it is written"
-              : "It is written"}
-            {verify ? " and read back to check it." : " and not read back."}
+            This writes <strong>{store.label}</strong> to the scanner.
+            {backup ? " Its current memory is saved first (in this browser and as a downloaded file), then you confirm." : " Its current memory is not saved."}
+            {verify ? " The write is read back to check it." : " The write is not read back."}
           </p>
           <label class="check">
             <input
@@ -181,7 +179,7 @@ export function WriteDialog(props: {
             />
             <span class="text">
               <span>Back up the scanner's current memory first</span>
-              <span class="hint">About 8 seconds. Recommended: it is the only way to get back what was on the scanner. Your choice is remembered.</span>
+              <span class="hint">About 8 seconds. Keeps what is on the scanner now.</span>
             </span>
           </label>
           {!backup ? (
@@ -200,7 +198,7 @@ export function WriteDialog(props: {
             />
             <span class="text">
               <span>Read the scanner back afterward to check it</span>
-              <span class="hint">About 8 seconds. Recommended: the scanner does not acknowledge a write, so this is the only proof it kept the data. Your choice is remembered.</span>
+              <span class="hint">About 8 seconds. The only check that the scanner kept the data.</span>
             </span>
           </label>
           {!verify ? (
@@ -223,10 +221,12 @@ export function WriteDialog(props: {
           <div class="banner warn" role="note">
             Only the {validatedNotice(radio.validatedOn)}. Other scanners in the {radio.name} are supported but not yet validated.
           </div>
-          <label class="check">
-            <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.currentTarget.checked)} />
-            <span class="text">I understand this overwrites everything programmed in the scanner.</span>
-          </label>
+          {!backup ? (
+            <label class="check">
+              <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.currentTarget.checked)} />
+              <span class="text">I understand there is no backup of what is on the scanner now.</span>
+            </label>
+          ) : null}
         </>
       ) : null}
       {PHASE_TEXT[phase] ? <p aria-live="polite">{PHASE_TEXT[phase]}</p> : null}

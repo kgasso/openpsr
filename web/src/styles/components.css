@@ -27,7 +27,8 @@ a.btn { text-decoration: none; }
 .menu-list button {
   text-align: left; background: none; border: 0; padding: 0.5rem 0.7rem; border-radius: 6px;
 }
-.menu-list button:hover { background: var(--surface-2); }
+.menu-list button:hover:not(:disabled) { background: var(--surface-2); }
+.menu-list button:disabled { opacity: 0.45; }
 .menu-list small { display: block; color: var(--muted); font-size: 0.78rem; }
 
 /* ---------------------------------------------------------------- forms */

@@ -24,6 +24,7 @@ import { VScanner } from "./radios/psr500/tabs/VScanner";
 import { Weather } from "./radios/psr500/tabs/Weather";
 import { CompatibleScanners } from "./radios/psr500/ui/CompatibleScanners";
 import { BackupsDialog } from "./shell/ui/BackupsDialog";
+import { CompareDialog } from "./radios/psr500/ui/CompareDialog";
 import { InstallButton } from "./shell/ui/InstallButton";
 import { RadioDialog } from "./shell/ui/RadioDialog";
 import { UpdateNotice, useUpdateState } from "./shell/ui/UpdateNotice";
@@ -52,7 +53,8 @@ export function App() {
   const [radioOpen, setRadioOpen] = useState(false);
   const [writeOpen, setWriteOpen] = useState(false);
   const [backupsOpen, setBackupsOpen] = useState(false);
-  const [saveOpen, setSaveOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [menu, setMenu] = useState<"open" | "save" | null>(null);
   const [restore, setRestore] = useState<StoredSession | null>(null);
   const [hidePre, setHidePre] = useState(() => localStorage.getItem(NOTICE_KEY) === "1");
   const [dragging, setDragging] = useState(false);
@@ -60,6 +62,7 @@ export function App() {
   const updateState = useUpdateState();
   const [updateLater, setUpdateLater] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const openMenu = useRef<HTMLDivElement>(null);
   const saveMenu = useRef<HTMLDivElement>(null);
   // The fields of the open tab. While one holds an unusable entry, saving, writing and leaving the tab wait.
   const tabForm = useMemo(() => new Validity(), []);
@@ -104,13 +107,14 @@ export function App() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // Close the save menu on outside click.
+  // Close the open menu or the save menu on outside click.
   useEffect(() => {
-    if (!saveOpen) return;
-    const off = (e: MouseEvent) => !saveMenu.current?.contains(e.target as Node) && setSaveOpen(false);
+    if (!menu) return;
+    const ref = menu === "open" ? openMenu : saveMenu;
+    const off = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setMenu(null);
     document.addEventListener("mousedown", off);
     return () => document.removeEventListener("mousedown", off);
-  }, [saveOpen]);
+  }, [menu]);
 
   async function openFile(f: File | undefined) {
     if (!f) return;
@@ -143,7 +147,7 @@ export function App() {
     const base = safeName(store.label);
     downloadFile(kind === "stream" ? toStreamFile(b) : b, `${base}${kind === "stream" ? "_psredit" : ""}.bin`);
     store.markSaved();
-    setSaveOpen(false);
+    setMenu(null);
   }
 
   const tabs: Array<{ id: AppTab; label: string; badge?: number; kind?: "warn" | "error" }> = !loaded
@@ -208,7 +212,7 @@ export function App() {
         {!hidePre ? (
           <div class="banner warn" role="note">
             <div class="body">
-              <strong>Alpha.</strong> Only the {validatedNotice(radio.validatedOn)}. You can read from a scanner, edit a copy here and write it back. Keep a backup of your configuration before making changes!
+              <strong>Alpha.</strong> Only some models have been validated. Keep a backup of your configuration before making changes!
             </div>
             <button class="close" aria-label="Dismiss" onClick={() => (localStorage.setItem(NOTICE_KEY, "1"), setHidePre(true))}>
               ×
@@ -219,14 +223,32 @@ export function App() {
         <section class="card command-bar" aria-label="File and radio commands">
           <div class="command-row">
             <input ref={fileInput} type="file" accept=".bin,.img" hidden onChange={(e) => (void openFile(e.currentTarget.files?.[0]), (e.currentTarget.value = ""))} />
-            <Button icon={Icon.open()} onClick={() => fileInput.current?.click()}>
-              Open file
-            </Button>
+            <div class="menu" ref={openMenu}>
+              <Button icon={Icon.open()} onClick={() => setMenu((m) => (m === "open" ? null : "open"))}>
+                Open ▾
+              </Button>
+              {menu === "open" ? (
+                <div class="menu-list" role="menu">
+                  <button role="menuitem" onClick={() => (setMenu(null), fileInput.current?.click())}>
+                    Open file…
+                    <small>An image or a PSREdit500 file (or drag one onto the page)</small>
+                  </button>
+                  <button role="menuitem" onClick={() => (setMenu(null), setBackupsOpen(true))}>
+                    Recent downloads…
+                    <small>Copies kept in this browser from your reads</small>
+                  </button>
+                  <button role="menuitem" disabled={!loaded || invalid} title={invalid ? FIX_FIRST : loaded ? undefined : "Open an image first"} onClick={() => (setMenu(null), setCompareOpen(true))}>
+                    Compare with another file…
+                    <small>See what differs from this image</small>
+                  </button>
+                </div>
+              ) : null}
+            </div>
             <div class="menu" ref={saveMenu}>
-              <Button icon={Icon.save()} disabled={!loaded || invalid} title={invalid ? FIX_FIRST : undefined} onClick={() => setSaveOpen((o) => !o)}>
+              <Button icon={Icon.save()} disabled={!loaded || invalid} title={invalid ? FIX_FIRST : undefined} onClick={() => setMenu((m) => (m === "save" ? null : "save"))}>
                 Save ▾
               </Button>
-              {saveOpen && !invalid ? (
+              {menu === "save" && !invalid ? (
                 <div class="menu-list" role="menu">
                   <button role="menuitem" onClick={() => saveAs("image")}>
                     Image file (.bin)
@@ -258,9 +280,6 @@ export function App() {
             </Button>
             <Button icon={Icon.redo()} disabled={!store.canRedo} onClick={() => store.redo()} title={store.redoLabel ? `Redo: ${store.redoLabel}` : "Nothing to redo"}>
               Redo
-            </Button>
-            <Button variant="ghost" onClick={() => setBackupsOpen(true)}>
-              Recent downloads
             </Button>
             <span class={`status ${store.dirty || invalid ? "dirty" : ""}`} aria-live="polite">
               <span class="dot" />
@@ -402,6 +421,7 @@ export function App() {
 
       {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} review={(before, after) => <ChangeList before={before} after={after} />} /> : null}
       {radioOpen ? <RadioDialog onClose={() => setRadioOpen(false)} onLoaded={() => (setTab("general"), setRestore(null))} /> : null}
+      {compareOpen && store.bytes ? <CompareDialog current={store.bytes} currentName={store.label} onClose={() => setCompareOpen(false)} /> : null}
       {backupsOpen ? <BackupsDialog onClose={() => setBackupsOpen(false)} onOpened={() => (setBackupsOpen(false), setTab("general"))} /> : null}
       {updateState === "applying" || (updateState === "ready" && !updateLater) ? <UpdateNotice state={updateState} onLater={() => setUpdateLater(true)} /> : null}
       <Toasts />

@@ -38,11 +38,11 @@ function Group(props: { group: ChangeGroup; open: boolean }) {
   );
 }
 
-/** What a write will change, from the scanner's current memory to the image about to be written. */
-export function ChangeList(props: { before: Uint8Array; after: Uint8Array }) {
+/** What a write will change, from the scanner's current memory to the image about to be written; also used by Compare. */
+export function ChangeList(props: { before: Uint8Array; after: Uint8Array; label?: string; note?: string }) {
   const changes = useMemo(() => describeChanges(props.before, props.after), [props.before, props.after]);
   return (
-    <div class="changes" role="region" aria-label="What will change">
+    <div class="changes" role="region" aria-label={props.label ?? "What will change"}>
       <p>
         <strong>{summaryLine(changes)}.</strong>
       </p>
@@ -54,7 +54,7 @@ export function ChangeList(props: { before: Uint8Array; after: Uint8Array }) {
           {n}
         </p>
       ))}
-      <p class="muted small">Bytes the app does not interpret are written too, so the byte count can be larger than what is listed.</p>
+      <p class="muted small">{props.note ?? "Bytes the app does not interpret are written too, so the byte count can be larger than what is listed."}</p>
     </div>
   );
 }

@@ -16,6 +16,7 @@ from .radios.base import describe_models, validated_notice
 from .radios.psr500.changes import describe_changes, summary_line
 from .radios.psr500.conventional import MODES, describe_lists, describe_squelch
 from .radios.psr500.csvio import export_csv
+from .radios.psr500.gr5 import Gr5Error, is_gr5, read_gr5
 from .radios.psr500 import advanced as adv
 from .radios.psr500 import trunking as trunk
 from .radios.psr500 import general as gen
@@ -174,9 +175,9 @@ def _printable(text: str) -> str:
     return text.replace("→", "->").encode(encoding, "replace").decode(encoding)
 
 
-def _print_changes(before: bytes, after: bytes) -> None:
+def _print_changes(before: bytes, after: bytes, lead: str = "What will change") -> None:
     changes = describe_changes(before, after)
-    print(_printable(f"    What will change: {summary_line(changes)}."))
+    print(_printable(f"    {lead}: {summary_line(changes)}."))
     for group in changes.groups:
         print(f"    {group.title}")
         for heading, items in (("added", group.added), ("removed", group.removed), ("moved", group.moved),
@@ -489,8 +490,33 @@ def _load(path: str) -> Optional[Image]:
         return None
 
 
+_GR5_VIEW_NOTE = ("Note: this is an ARC500 file. Only its channels, trunking systems, talkgroups, searches and\n"
+                  "sweepers are shown, not its settings. ARC500 does not save everything: some frequencies are\n"
+                  "rounded down, delay off can be saved as on, and some search band choices are lost.")
+
+
+def _load_viewable(path: str) -> Optional[Image]:
+    """An image file, or an ARC500 .gr5 file read into an otherwise empty image (for `list`, `trunking`, `search`)."""
+    try:
+        data = Path(path).read_bytes()
+    except OSError as e:
+        print(f"{path}: {e}")
+        return None
+    if not is_gr5(data):
+        return _load(path)
+    try:
+        read = read_gr5(data)
+    except Gr5Error as e:
+        print(f"{path}: {e}")
+        return None
+    print(_GR5_VIEW_NOTE)
+    for line in read.skipped:
+        print(f"left out, {line}")
+    return Image(read.image)
+
+
 def cmd_list(a) -> int:
-    image = _load(a.file)
+    image = _load_viewable(a.file)
     if image is None:
         return 1
     print(f"{len(image.used_indices())} conventional channel(s)")
@@ -510,8 +536,38 @@ def cmd_list(a) -> int:
     return 0
 
 
+def cmd_diff(a) -> int:
+    """What differs between two image files, in the same words as the list `upload` prints before a write."""
+    images = []
+    for path in (a.before, a.after):
+        try:
+            data = Path(path).read_bytes()
+        except OSError as e:
+            print(f"{path}: {e}")
+            return 1
+        if is_gr5(data):
+            print(f"{path}: this is an ARC500 file; it holds no settings to compare. "
+                  "Use `openpsr list`, `trunking` or `search` to see what it holds, or `copy-from` to copy from it.")
+            return 1
+        image = _load(path)
+        if image is None:
+            return 1
+        images.append(bytes(image.data))
+    before, after = images
+    differing = sum(1 for x, y in zip(before, after) if x != y) + abs(len(before) - len(after))
+    print(f"from {a.before}")
+    print(f"  to {a.after}")
+    if differing == 0:
+        print("The two files are identical.")
+        return 0
+    print(f"{differing:,} byte{'' if differing == 1 else 's'} differ.")
+    _print_changes(before, after, "What differs")
+    print("    Bytes the app does not interpret are compared too, so the byte count can be larger than what is listed.")
+    return 1 if a.exit_code else 0
+
+
 def cmd_search(a) -> int:
-    image = _load(a.file)
+    image = _load_viewable(a.file)
     if image is None:
         return 1
     for line in show.search_lines(image):
@@ -562,7 +618,7 @@ def cmd_general(a) -> int:
 
 
 def cmd_trunking(a) -> int:
-    image = _load(a.file)
+    image = _load_viewable(a.file)
     if image is None:
         return 1
     heads = image.trunk_systems()
@@ -785,13 +841,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--backup-dir", default="backups", help="where the folder's backup goes (default ./backups)")
     p.add_argument("-y", "--yes", action="store_true", help="don't ask before erasing")
 
-    p = sub.add_parser("list", help="show the conventional channels in an image file")
+    p = sub.add_parser("list", help="show the conventional channels in an image file (or an ARC500 .gr5 file)")
     p.add_argument("file")
     p.set_defaults(func=cmd_list)
-    p = sub.add_parser("search", help="show the searches, sweepers and lockout list in an image file")
+    p = sub.add_parser("search", help="show the searches, sweepers and lockout list in an image file (or an ARC500 .gr5 file)")
     p.add_argument("file")
     p.set_defaults(func=cmd_search)
-    p = sub.add_parser("trunking", help="show the trunking systems and talkgroups in an image file")
+    p = sub.add_parser("trunking", help="show the trunking systems and talkgroups in an image file (or an ARC500 .gr5 file)")
     p.add_argument("file")
     p.set_defaults(func=cmd_trunking)
     p = sub.add_parser("advanced", help="show the Weather/Advanced settings in an image file")
@@ -803,6 +859,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("report", help="print a link to a compatibility report with this tool's details filled in")
     p.add_argument("--status", metavar="FILE", help="a file holding what 'openpsr status' printed, to include")
     p.set_defaults(func=cmd_report)
+    p = sub.add_parser("diff", help="show what differs between two image files (settings, objects, hit counts)")
+    p.add_argument("before", help="the older file, or the one to compare from")
+    p.add_argument("after", help="the newer file, or the one to compare to")
+    p.add_argument("--exit-code", action="store_true", help="exit with 1 when the files differ (like git diff --exit-code)")
+    p.set_defaults(func=cmd_diff)
     p = sub.add_parser("check", help="list faults and doubtful settings in an image file")
     p.add_argument("file")
     p.set_defaults(func=cmd_check)
