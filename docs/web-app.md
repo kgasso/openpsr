@@ -97,7 +97,8 @@ Edits change only the copy in your browser until you write it to the scanner.
 
 In the tables, type in the filter box to narrow the rows, click a column heading
 to sort, double-click a row (or press its pencil) to edit it, and click a row to
-select it for **Duplicate** or **Delete**.
+select it for **Duplicate** or **Delete**. On the Conventional tab you can also
+[type into the cells](#typing-into-the-channels-table).
 
 On the Conventional and Trunking tabs you can also check several channels or
 talkgroups. **Duplicate** and **Delete** then act on all the checked rows,
@@ -105,6 +106,47 @@ including any the filter is hiding; with none checked they act on the selected
 row. **Delete** asks first and names what it will remove. Several copies go into
 free slots with their hit counts at zero and are left checked, while a single
 copy opens for editing. One **Undo** takes back the whole step.
+
+### Typing into the channels table
+
+The Conventional tab has an **Edit in** switch at the top right, with two choices:
+
+- **Dialog** (the default): double-click a row, or press its pencil, to open the
+  channel in a window with every setting.
+- **Spreadsheet**: click a cell and type to change it right in the table. The
+  window is still there, behind the pencil, for everything the table does not show:
+  scan lists, flags, alarm, backlight, LED and the hit count. Double-clicking a cell
+  edits that cell. The choice is remembered in this browser.
+
+In Spreadsheet mode these columns can be typed into: **Name**, **MHz**, **Mode**,
+**Squelch** and **Delay**. **#**, **Lists** and **Flags** are read-only.
+
+| Keys | What they do |
+|---|---|
+| Arrow keys | Move between cells. **Shift** with up or down selects a block down the column. |
+| Enter, F2, or any character | Start editing the selected cell. A character starts it with that character. |
+| Enter | Save and move down. **Shift**+Enter moves up. |
+| Tab | Save and move right. **Shift**+Tab moves left. |
+| Esc | Cancel the edit and keep what the cell held. |
+| Delete | Empty the selected cells: a name becomes blank, a squelch becomes none, a delay becomes off. A frequency or mode cannot be empty. |
+| Ctrl+D | Fill down: copy the cell above into the selected cell, or the top cell of a block into the rest of it. |
+| Ctrl+C, Ctrl+V | Copy cells and paste them. Pasted text from a spreadsheet fills a block, starting at the selected cell and running right through the editable columns and down the rows. |
+
+Mode, Squelch and Delay offer a list of choices that narrows as you type; **Enter**
+takes the marked choice. You can also type what the list does not hold, such as
+`NAC 293`. Squelch reads the same spellings as the CSV import: `100.0`, `D023`,
+`023`, `293 NAC`, `none`.
+
+Every cell is checked the way the dialog checks it, as you type. A cell the scanner
+cannot take turns red and says why. It stays open until you fix it or press Esc, and
+**Save**, **Write to radio** and the tabs wait meanwhile, as they do for a field in
+a window. A paste or a fill leaves out the cells that cannot be used, applies the
+rest and names the first reason. Each edit, paste or fill is one step for **Undo**,
+and everything goes through the same checks as the dialog, so what the table accepts
+is what a write would carry.
+
+When the table is sorted or filtered, a row stays where the sort puts it, so a row
+can move after you change the cell it is sorted by.
 
 ### Talkgroups
 
@@ -123,8 +165,8 @@ Duplicating a system does not copy its talkgroups.
 
 ### Importing a CSV file
 
-The Conventional tab has an **Import CSV…** button. The Trunking tab has one in its
-top toolbar and one above each system's talkgroups; both open the same dialog. It
+The Conventional tab has **Import CSV…** in its **CSV ▾** menu, next to **Export CSV**.
+The Trunking tab has one in its top toolbar and one above each system's talkgroups; both open the same dialog. It
 reads a file, or rows pasted from a spreadsheet, in any of these layouts:
 
 | Read as | Recognized by its header | What it does |

@@ -16,6 +16,7 @@ package.
 | Task | Web app | Command line | Library |
 |---|---|---|---|
 | Add, edit, duplicate, delete conventional channels | yes | `add`, `duplicate`, `delete`, CSV, JSON | yes |
+| Type into a channel's name, frequency, mode, squelch or delay in the table (Spreadsheet mode), with suggestions, paste and fill down | yes | not applicable (the command line edits a whole file, with `apply` or CSV) | no |
 | Duplicate several channels or talkgroups at once | yes | `duplicate`, any kind | one call per object |
 | Delete several objects at once | channels and talkgroups | `delete`, any kind | one call per object |
 | Channels to and from CSV | yes | `export`, `import` | `csvio`, `csvimport` |

@@ -4,6 +4,7 @@ import { type ComponentChildren, type JSX, createContext } from "preact";
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { draftFor, formatMHz, parseIntIn, parseMHz } from "../lib/numbers";
 import { FIX_FIRST, Validity } from "../lib/validity";
+import { type CellEditor, SheetEditor, type SheetProps } from "./sheet";
 
 /** Handlers return an error message to show under the field, or null/undefined when applied. */
 export type Commit<T> = (value: T) => string | null | undefined | void;
@@ -89,13 +90,53 @@ export function Button(props: {
   "aria-label"?: string;
   /** for a button that shows what is open: true draws it as selected */
   "aria-pressed"?: boolean;
+  "aria-haspopup"?: "menu";
+  "aria-expanded"?: boolean;
 }) {
   const cls = ["btn", props.variant ?? "", props.small ? "small" : "", props.icon && !props.children ? "icon" : "", props.class ?? ""].join(" ").trim();
   return (
-    <button type={props.type ?? "button"} class={cls} onClick={props.onClick} disabled={props.disabled} title={props.title} aria-label={props["aria-label"]} aria-pressed={props["aria-pressed"]}>
+    <button type={props.type ?? "button"} class={cls} onClick={props.onClick} disabled={props.disabled} title={props.title} aria-label={props["aria-label"]} aria-pressed={props["aria-pressed"]} aria-haspopup={props["aria-haspopup"]} aria-expanded={props["aria-expanded"]}>
       {props.icon}
       {props.children}
     </button>
+  );
+}
+
+/** A button that opens a short list of commands, closed by a click elsewhere or Esc. */
+export function MenuButton(props: {
+  label: string;
+  title?: string;
+  small?: boolean;
+  /** The list lines up with the button's right edge, for a button at the right of the page. */
+  right?: boolean;
+  items: ReadonlyArray<{ label: string; hint?: string; onClick: () => void; disabled?: boolean; title?: string }>;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => (document.removeEventListener("mousedown", away), document.removeEventListener("keydown", esc));
+  }, [open]);
+  return (
+    <div class={`menu ${props.right ? "right" : ""}`} ref={ref}>
+      <Button small={props.small} title={props.title} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {props.label} ▾
+      </Button>
+      {open ? (
+        <div class="menu-list" role="menu">
+          {props.items.map((i) => (
+            <button key={i.label} type="button" role="menuitem" disabled={i.disabled} title={i.title} onClick={() => (setOpen(false), i.onClick())}>
+              {i.label}
+              {i.hint ? <small>{i.hint}</small> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -527,10 +568,12 @@ export function Segmented<T extends string>(props: {
   options: ReadonlyArray<{ value: T; label: string }>;
   onChange: (v: T) => void;
   hint?: ComponentChildren;
+  /** The label is shown beside the choices, not above them. */
+  inline?: boolean;
 }) {
   const name = useId();
   return (
-    <div class="field" role="radiogroup" aria-label={props.label}>
+    <div class={`field ${props.inline ? "inline" : ""}`} role="radiogroup" aria-label={props.label}>
       <span class="label">{props.label}</span>
       <div class="segmented">
         {props.options.map((o) => (
@@ -615,7 +658,11 @@ export interface Column<T> {
   num?: boolean;
   title?: (row: T) => string | undefined;
   wrap?: boolean;
+  /** Lets the cell be typed into when the table has `sheet`. */
+  editor?: CellEditor<T>;
 }
+
+type Key = string | number;
 
 export function DataTable<T>(props: {
   rows: T[];
@@ -633,6 +680,8 @@ export function DataTable<T>(props: {
   toolbar?: ComponentChildren;
   /** Label for the screen reader on the edit button. */
   editLabel?: (row: T) => string;
+  /** Spreadsheet-style editing: the columns that have an `editor` can be typed into, and double-click edits a cell. */
+  sheet?: SheetProps<T>;
 }) {
   const [filter, setFilter] = useState("");
   const [sort, setSort] = useState<{ id: string; dir: 1 | -1 } | null>(null);
@@ -654,6 +703,268 @@ export function DataTable<T>(props: {
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.rows, filter, sort]);
+
+  // ---- spreadsheet-style editing
+  const sheet = props.sheet;
+  const editable = useMemo(() => props.columns.filter((c) => c.editor), [props.columns]);
+  const [cell, setCell] = useState<{ key: Key; col: string } | null>(null);
+  const [anchor, setAnchor] = useState<Key | null>(null);
+  const [edit, setEdit] = useState<{ key: Key; col: string; typed: string | null; error: string | null } | null>(null);
+  const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const refocus = useRef(false);
+  const form = useContext(FormContext);
+  const field = useRef({}).current;
+  const bad = !!edit?.error;
+  useLayoutEffect(() => {
+    form?.mark(field, bad);
+    return () => form?.mark(field, false);
+  }, [form, bad]);
+  useLayoutEffect(() => {
+    if (refocus.current && !edit) {
+      refocus.current = false;
+      wrap.current?.focus();
+    }
+  });
+  useEffect(() => {
+    if (!sheet) (setCell(null), setAnchor(null), setEdit(null), setNote(null));
+  }, [!sheet]);
+
+  const at = (key: Key | null | undefined): number => (key == null ? -1 : rows.findIndex((r) => props.rowKey(r) === key));
+  const colOf = (id: string) => editable.findIndex((c) => c.id === id);
+  const here = cell && at(cell.key) >= 0 ? cell : null;
+  const range = here && anchor !== null && at(anchor) >= 0 ? ([Math.min(at(anchor), at(here.key)), Math.max(at(anchor), at(here.key))] as const) : null;
+  const say = (text: string, isBad = false) => setNote({ text, bad: isBad });
+
+  /** Moves the selected cell by rows and columns, staying among the cells that can be edited. */
+  const moveFrom = (key: Key, col: string, dr: number, dc: number, extend = false) => {
+    const r = Math.max(0, Math.min(rows.length - 1, at(key) + dr));
+    const c = Math.max(0, Math.min(editable.length - 1, colOf(col) + dc));
+    const row = rows[r];
+    const target = editable[c];
+    if (!row || !target) return;
+    const k = props.rowKey(row);
+    setCell({ key: k, col: target.id });
+    if (!extend) setAnchor(k);
+  };
+  const startEdit = (typed: string | null) => {
+    if (!here) return;
+    setEdit({ key: here.key, col: here.col, typed, error: null });
+    say("Editing. Enter saves and moves down, Tab saves and moves right, Esc cancels.");
+  };
+  const rowAndEditor = (e: { key: Key; col: string }) => {
+    const row = rows[at(e.key)];
+    const col = props.columns.find((c) => c.id === e.col);
+    return row && col?.editor ? { row, col, editor: col.editor } : null;
+  };
+  /** Ends editing. Returns false when the text was refused, so that the box stays open. */
+  const finishEdit = (how: "commit" | "cancel" | "blur", text: string, dr: number, dc: number): boolean => {
+    if (!edit || !sheet) return true;
+    const found = rowAndEditor(edit);
+    const leave = () => {
+      setEdit(null);
+      if (how !== "blur") refocus.current = true;
+    };
+    if (!found || how === "cancel") {
+      leave();
+      if (how === "cancel") say("Cancelled. Nothing changed.");
+      return true;
+    }
+    if (text === found.editor.initial(found.row)) {
+      leave();
+      if (how !== "blur") moveFrom(edit.key, edit.col, dr, dc);
+      setNote(null);
+      return true;
+    }
+    const why = sheet.check(found.row, edit.col, text) ?? sheet.commit([{ row: found.row, col: edit.col, text }]);
+    if (why) {
+      setEdit({ ...edit, error: why });
+      say(`${why}${/[.!?]$/.test(why) ? "" : "."} Fix it, or press Esc to cancel.`, true);
+      return false;
+    }
+    leave();
+    if (how !== "blur") moveFrom(edit.key, edit.col, dr, dc);
+    say("Saved. Undo takes it back.");
+    return true;
+  };
+  /** Applies several cells' text as one undo step, leaving out those that cannot be used. */
+  const apply = (edits: { row: T; col: string; text: string }[], what: string) => {
+    if (!sheet) return;
+    const ok = edits.filter((e) => !sheet.check(e.row, e.col, e.text));
+    const first = edits.map((e) => sheet.check(e.row, e.col, e.text)).find((x) => x);
+    const why = ok.length ? sheet.commit(ok) : null;
+    if (why) return say(why, true);
+    const left = edits.length - ok.length;
+    say(ok.length ? `${what} ${ok.length} cell${ok.length === 1 ? "" : "s"}.${left ? ` ${left} left out: ${first}` : " Undo takes it back."}` : `Nothing changed. ${first ?? ""}`.trim(), !ok.length && !!first);
+  };
+  const rangeRows = (): T[] => (range ? rows.slice(range[0], range[1] + 1) : here ? [rows[at(here.key)]!] : []);
+  const fillDown = () => {
+    if (!here || !sheet) return;
+    const ed = props.columns.find((c) => c.id === here.col)?.editor;
+    const list = rangeRows();
+    const from = list.length > 1 ? list[0]! : rows[at(here.key) - 1];
+    const to = list.length > 1 ? list.slice(1) : list;
+    if (!ed || !from) return say("There is no cell above to copy from.", true);
+    const text = ed.initial(from);
+    apply(to.map((row) => ({ row, col: here.col, text })), "Filled");
+  };
+  const clearCells = () => {
+    if (!here) return;
+    const ed = props.columns.find((c) => c.id === here.col)?.editor;
+    if (ed?.clearTo === undefined) return say("This cell cannot be empty. Type a new value instead.", true);
+    apply(rangeRows().map((row) => ({ row, col: here.col, text: ed.clearTo! })), "Cleared");
+  };
+  const paste = (text: string) => {
+    if (!here) return;
+    const lines = text.replace(/\r/g, "").split("\n");
+    if (lines[lines.length - 1] === "") lines.pop();
+    const edits: { row: T; col: string; text: string }[] = [];
+    lines.forEach((line, i) =>
+      line.split("\t").forEach((cellText, j) => {
+        const row = rows[at(here.key) + i];
+        const col = editable[colOf(here.col) + j];
+        if (row && col) edits.push({ row, col: col.id, text: cellText });
+      }),
+    );
+    apply(edits, "Pasted");
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!sheet || edit) return;
+    const k = e.key;
+    const mod = e.ctrlKey || e.metaKey;
+    if (!here) {
+      if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Enter", "F2"].includes(k) && rows.length && editable.length) {
+        e.preventDefault();
+        setCell({ key: props.rowKey(rows[0]!), col: editable[0]!.id });
+        setAnchor(props.rowKey(rows[0]!));
+      }
+      return;
+    }
+    if (mod && k.toLowerCase() === "d") return (e.preventDefault(), fillDown());
+    if (k === "ArrowDown" || k === "ArrowUp") return (e.preventDefault(), moveFrom(here.key, here.col, k === "ArrowDown" ? 1 : -1, 0, e.shiftKey));
+    if (k === "ArrowRight" || k === "ArrowLeft") return (e.preventDefault(), moveFrom(here.key, here.col, 0, k === "ArrowRight" ? 1 : -1));
+    if (k === "Enter" || k === "F2") return (e.preventDefault(), startEdit(null));
+    if (k === "Delete" || k === "Backspace") return (e.preventDefault(), clearCells());
+    if (k === "Escape") return (setAnchor(here.key), setNote(null));
+    if (k.length === 1 && !mod && !e.altKey) (e.preventDefault(), startEdit(k));
+  };
+
+  const table = (
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            {props.onEdit ? <th class="actions" scope="col"><span class="sr-only">Edit</span></th> : null}
+            {props.onCheck ? (
+              <th class="actions" scope="col">
+                <input
+                  type="checkbox"
+                  aria-label="Select all shown rows"
+                  disabled={rows.length === 0}
+                  checked={rows.length > 0 && rows.every((r) => props.checked?.has(props.rowKey(r)))}
+                  onChange={(e) => props.onCheck!(rows, e.currentTarget.checked)}
+                />
+              </th>
+            ) : null}
+            {props.columns.map((c) => (
+              <th key={c.id} scope="col" class={c.num ? "num" : ""} aria-sort={sort?.id === c.id ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
+                <button type="button" onClick={() => setSort((s) => (s?.id === c.id ? (s.dir === 1 ? { id: c.id, dir: -1 } : null) : { id: c.id, dir: 1 }))}>
+                  {c.header}
+                  {sort?.id === c.id ? (sort.dir === 1 ? " ▲" : " ▼") : ""}
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td class="empty" colSpan={props.columns.length + 2}>
+                {props.empty}
+              </td>
+            </tr>
+          ) : (
+            rows.map((r, ri) => {
+              const key = props.rowKey(r);
+              return (
+                <tr key={key} class={props.selectedKey === key ? "selected" : ""} aria-selected={props.onSelect ? props.selectedKey === key : undefined} onClick={() => props.onSelect?.(r)} onDblClick={() => props.onEdit?.(r)}>
+                  {props.onEdit ? (
+                    <td class="actions">
+                      <Button small variant="ghost" icon={Icon.edit()} onClick={() => props.onEdit!(r)} aria-label={props.editLabel?.(r) ?? "Edit"} title="Edit" />
+                    </td>
+                  ) : null}
+                  {props.onCheck ? (
+                    <td class="actions" onClick={(e) => e.stopPropagation()}>
+                      <input type="checkbox" aria-label="Select row" checked={!!props.checked?.has(key)} onChange={(e) => props.onCheck!([r], e.currentTarget.checked)} />
+                    </td>
+                  ) : null}
+                  {props.columns.map((c) => {
+                    const typable = !!sheet && !!c.editor;
+                    const current = typable && here?.key === key && here.col === c.id;
+                    const inRange = typable && !current && here?.col === c.id && range !== null && ri >= range[0] && ri <= range[1];
+                    const open = typable && edit?.key === key && edit.col === c.id;
+                    const cls = [c.num ? "num mono" : "", c.wrap ? "wrap" : "", typable ? "sheet" : "", current ? "sheet-cur" : "", inRange ? "sheet-range" : "", open ? `sheet-edit ${edit!.error ? "bad" : ""}` : ""].filter(Boolean).join(" ");
+                    return (
+                      <td
+                        key={c.id}
+                        class={cls}
+                        title={open ? undefined : c.title?.(r)}
+                        onMouseDown={
+                          typable
+                            ? (e) => {
+                                if (!edit) e.preventDefault();
+                                setCell({ key, col: c.id });
+                                if (!e.shiftKey || here?.col !== c.id) setAnchor(key);
+                                setNote(null);
+                                if (!edit) wrap.current?.focus();
+                              }
+                            : undefined
+                        }
+                        onDblClick={
+                          typable
+                            ? (e) => {
+                                e.stopPropagation();
+                                setCell({ key, col: c.id });
+                                setAnchor(key);
+                                setEdit({ key, col: c.id, typed: null, error: null });
+                              }
+                            : undefined
+                        }
+                      >
+                        {open ? (
+                          <SheetEditor
+                            key={`${key}:${c.id}`}
+                            label={`${c.header}, row ${ri + 1}`}
+                            initial={edit!.typed ?? c.editor!.initial(r)}
+                            typed={edit!.typed !== null}
+                            suggestions={c.editor!.suggestions}
+                            num={c.num}
+                            maxLength={c.editor!.maxLength}
+                            error={edit!.error}
+                            onText={(text) => {
+                              const why = sheet!.check(r, c.id, text);
+                              setEdit((x) => (x ? { ...x, error: why } : x));
+                              if (why) say(why, true);
+                              else setNote(null);
+                            }}
+                            onDone={finishEdit}
+                          />
+                        ) : (
+                          c.cell(r)
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <div class="stack" style="display:flex;flex-direction:column;gap:0.6rem">
       <div class="toolbar">
@@ -662,63 +973,37 @@ export function DataTable<T>(props: {
         <span class="grow" />
         {props.toolbar}
       </div>
-      <div class="table-wrap">
-        <table class="data">
-          <thead>
-            <tr>
-              {props.onEdit ? <th class="actions" scope="col"><span class="sr-only">Edit</span></th> : null}
-              {props.onCheck ? (
-                <th class="actions" scope="col">
-                  <input
-                    type="checkbox"
-                    aria-label="Select all shown rows"
-                    disabled={rows.length === 0}
-                    checked={rows.length > 0 && rows.every((r) => props.checked?.has(props.rowKey(r)))}
-                    onChange={(e) => props.onCheck!(rows, e.currentTarget.checked)}
-                  />
-                </th>
-              ) : null}
-              {props.columns.map((c) => (
-                <th key={c.id} scope="col" class={c.num ? "num" : ""} aria-sort={sort?.id === c.id ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
-                  <button type="button" onClick={() => setSort((s) => (s?.id === c.id ? (s.dir === 1 ? { id: c.id, dir: -1 } : null) : { id: c.id, dir: 1 }))}>
-                    {c.header}
-                    {sort?.id === c.id ? (sort.dir === 1 ? " ▲" : " ▼") : ""}
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td class="empty" colSpan={props.columns.length + 2}>
-                  {props.empty}
-                </td>
-              </tr>
-            ) : (
-              rows.map((r) => (
-                <tr key={props.rowKey(r)} class={props.selectedKey === props.rowKey(r) ? "selected" : ""} aria-selected={props.onSelect ? props.selectedKey === props.rowKey(r) : undefined} onClick={() => props.onSelect?.(r)} onDblClick={() => props.onEdit?.(r)}>
-                  {props.onEdit ? (
-                    <td class="actions">
-                      <Button small variant="ghost" icon={Icon.edit()} onClick={() => props.onEdit!(r)} aria-label={props.editLabel?.(r) ?? "Edit"} title="Edit" />
-                    </td>
-                  ) : null}
-                  {props.onCheck ? (
-                    <td class="actions" onClick={(e) => e.stopPropagation()}>
-                      <input type="checkbox" aria-label="Select row" checked={!!props.checked?.has(props.rowKey(r))} onChange={(e) => props.onCheck!([r], e.currentTarget.checked)} />
-                    </td>
-                  ) : null}
-                  {props.columns.map((c) => (
-                    <td key={c.id} class={`${c.num ? "num mono" : ""} ${c.wrap ? "wrap" : ""}`} title={c.title?.(r)}>
-                      {c.cell(r)}
-                    </td>
-                  ))}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      {sheet ? (
+        <>
+          <div
+            ref={wrap}
+            class="sheet-wrap"
+            tabIndex={0}
+            aria-label="Table you can type into. Arrow keys move between cells, Enter or typing edits one, Esc cancels, Ctrl+D fills down."
+            onKeyDown={onKeyDown}
+            onPaste={(e) => {
+              if (edit) return;
+              e.preventDefault();
+              paste(e.clipboardData?.getData("text/plain") ?? "");
+            }}
+            onCopy={(e) => {
+              if (edit || !here) return;
+              const ed = props.columns.find((c) => c.id === here.col)?.editor;
+              if (!ed) return;
+              e.preventDefault();
+              e.clipboardData?.setData("text/plain", rangeRows().map((r) => ed.initial(r)).join("\n"));
+              say(`Copied ${rangeRows().length} cell${rangeRows().length === 1 ? "" : "s"}.`);
+            }}
+          >
+            {table}
+          </div>
+          <p class={`sheet-note small ${note?.bad ? "bad" : ""}`} role={note?.bad ? "alert" : "status"}>
+            {note?.text ?? "Spreadsheet editing: click a cell, then press Enter or start typing. Arrow keys move, Esc cancels, Ctrl+D fills down, and pasting several cells fills a block. The pencil opens the dialog."}
+          </p>
+        </>
+      ) : (
+        table
+      )}
     </div>
   );
 }

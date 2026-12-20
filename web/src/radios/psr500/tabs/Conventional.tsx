@@ -22,9 +22,26 @@ import { CopyFromFile } from "./CopyFromFile";
 import { CsvImport } from "./CsvImport";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
-import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, Modal, Pill, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
+import { applyCell, cellText, checkCell, clearedText, isChannelCell, suggestions, type ChannelCell } from "../lib/sheet";
+import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
+import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, MenuButton, Modal, Pill, Segmented, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
 
 const opts = (names: readonly string[]) => names.map((label, value) => ({ value, label }));
+
+type Row = { n: number; r: Conv };
+
+/** How each column that can be typed into opens, and what it suggests. */
+const editorFor = (col: ChannelCell): CellEditor<Row> => ({
+  initial: (x) => cellText(col, x.r),
+  suggestions: suggestions(col).length ? suggestions(col) : undefined,
+  clearTo: clearedText(col) ?? undefined,
+  maxLength: col === "tag" ? 16 : undefined,
+});
+const EDITORS: Record<ChannelCell, CellEditor<Row>> = { tag: editorFor("tag"), f: editorFor("f"), m: editorFor("m"), sq: editorFor("sq"), d: editorFor("d") };
+const CELL_NAMES: Record<ChannelCell, string> = { tag: "name", f: "frequency", m: "mode", sq: "squelch", d: "delay" };
+
+type EditView = "dialog" | "sheet";
+const VIEW_KEY = "openpsr-channel-editing";
 
 export function Conventional() {
   const img = useImage();
@@ -36,6 +53,8 @@ export function Conventional() {
   const [importing, setImporting] = useState(false);
   const [copying, setCopying] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
+  const [view, setView] = useState<EditView>(() => (localStorage.getItem(VIEW_KEY) === "sheet" ? "sheet" : "dialog"));
+  const chooseView = (v: EditView) => (localStorage.setItem(VIEW_KEY, v), setView(v));
   useEffect(() => setChecked((c) => pruneChecked(c, rows.map((x) => x.n))), [img]);
   const cur = rows.find((x) => x.n === sel);
   /** The checked channels, or the selected row when none are checked. */
@@ -78,6 +97,27 @@ export function Conventional() {
     downloadFile(new TextEncoder().encode(formatCsv(csv)), `${name}-channels.csv`);
     toast(`Exported ${n} channel${n === 1 ? "" : "s"}`);
   };
+  /** Typing into the table: each cell is checked as the dialog would, and a paste or fill is one undo step. */
+  const sheet: SheetProps<Row> | undefined =
+    view === "sheet"
+      ? {
+          check: (x, col, text) => (isChannelCell(col) ? checkCell(x.r, col, text) : "That column is edited in the dialog."),
+          commit: (edits) => {
+            const only = edits.length === 1 ? edits[0]! : null;
+            const label = only && isChannelCell(only.col) ? `Edit ${CELL_NAMES[only.col]} of channel ${only.row.n}` : `Edit ${edits.length} cells`;
+            return change(label, (i) => {
+              const made = new Map<number, Conv>();
+              for (const e of edits) {
+                if (!isChannelCell(e.col)) throw new Error("That column is edited in the dialog.");
+                const res = applyCell(made.get(e.row.n) ?? i.getConventional(e.row.n), e.col, e.text);
+                if (!res.ok) throw new Error(res.error);
+                made.set(e.row.n, res.rec);
+              }
+              for (const [n, rec] of made) i.setConventional(n, rec);
+            });
+          },
+        }
+      : undefined;
   const remove = () => {
     const n = picked.length;
     if (!n) return;
@@ -95,8 +135,22 @@ export function Conventional() {
       <header>
         <div class="grow">
           <h2>Conventional channels</h2>
-          <p>Frequencies you listen to directly. Select a row, or check several, to duplicate or delete them. Double-click or press the pencil to edit.</p>
+          <p>
+            Frequencies you listen to directly. Select a row, or check several, to duplicate or delete them.{" "}
+            {view === "sheet" ? "Click a cell and type to change it here; press the pencil for everything else." : "Double-click or press the pencil to edit."}
+          </p>
         </div>
+        <Segmented
+          label="Edit in"
+          inline
+          value={view}
+          options={[
+            { value: "dialog", label: "Dialog" },
+            { value: "sheet", label: "Spreadsheet" },
+          ]}
+          onChange={chooseView}
+          hint={undefined}
+        />
       </header>
       <DataTable
         rows={rows}
@@ -107,6 +161,7 @@ export function Conventional() {
         checked={checked}
         onCheck={(changed, on) => setChecked((c) => { const next = new Set(c); for (const x of changed) on ? next.add(x.n) : next.delete(x.n); return next; })}
         editLabel={(x) => `Edit channel ${x.n} ${x.r.tag}`}
+        sheet={sheet}
         filterPlaceholder="Filter by name, frequency, mode…"
         empty="This image has no conventional channels. Add one."
         toolbar={
@@ -126,12 +181,16 @@ export function Conventional() {
             <Button small disabled={!canMove(1)} onClick={() => move(1)} title={MOVE_HINT}>
               Move down
             </Button>
-            <Button small disabled={!rows.length} onClick={exportCsv} title="Save the channels (the checked ones, if any) as a CSV file">
-              Export CSV
-            </Button>
-            <Button small onClick={() => setImporting(true)} title="Add, change and delete channels from a CSV file: an OpenPSR export, a RadioReference or CHIRP file, or any table">
-              Import CSV…
-            </Button>
+            <MenuButton
+              small
+              right
+              label="CSV"
+              title="Channels as a CSV file"
+              items={[
+                { label: "Export CSV", hint: "The channels, or the checked ones, as a file", disabled: !rows.length, onClick: exportCsv },
+                { label: "Import CSV…", hint: "An OpenPSR export, a RadioReference or CHIRP file, or any table", onClick: () => setImporting(true) },
+              ]}
+            />
             <Button small onClick={() => setCopying(true)} title="Copy channels from another image file into this one">
               Copy from file…
             </Button>
@@ -139,11 +198,11 @@ export function Conventional() {
         }
         columns={[
           { id: "n", header: "#", num: true, cell: (x) => x.n, sort: (x) => x.n, text: (x) => String(x.n) },
-          { id: "tag", header: "Name", cell: (x) => x.r.tag || <span class="muted">(no name)</span>, text: (x) => x.r.tag },
-          { id: "f", header: "MHz", num: true, cell: (x) => formatMHz(x.r.frequencyHz), sort: (x) => x.r.frequencyHz, title: (x) => `${x.r.frequencyHz} Hz` },
-          { id: "m", header: "Mode", cell: (x) => MODES[x.r.mode] ?? `#${x.r.mode}` },
-          { id: "sq", header: "Squelch", cell: (x) => describeSquelch(x.r) },
-          { id: "d", header: "Delay", cell: (x) => { const d = delaySeconds(x.r); return d === null ? "off" : `${d} s`; } },
+          { id: "tag", header: "Name", cell: (x) => x.r.tag || <span class="muted">(no name)</span>, text: (x) => x.r.tag, editor: EDITORS.tag },
+          { id: "f", header: "MHz", num: true, cell: (x) => formatMHz(x.r.frequencyHz), sort: (x) => x.r.frequencyHz, title: (x) => `${x.r.frequencyHz} Hz`, editor: EDITORS.f },
+          { id: "m", header: "Mode", cell: (x) => MODES[x.r.mode] ?? `#${x.r.mode}`, editor: EDITORS.m },
+          { id: "sq", header: "Squelch", cell: (x) => describeSquelch(x.r), editor: EDITORS.sq },
+          { id: "d", header: "Delay", cell: (x) => { const d = delaySeconds(x.r); return d === null ? "off" : `${d} s`; }, editor: EDITORS.d },
           { id: "l", header: "Lists", cell: (x) => describeLists(x.r) },
           { id: "fl", header: "Flags", cell: (x) => <Flags r={x.r} />, text: (x) => flagText(x.r) },
         ]}
