@@ -16,6 +16,8 @@ export interface CellEditor<T> {
   /** What Delete writes to the cell; omit where a cell cannot be cleared. */
   clearTo?: string;
   maxLength?: number;
+  /** Adjusts the suggestions that fit the typed text, for a cell whose choices cannot all be listed. */
+  refine?: (typed: string, found: readonly Suggestion[]) => Suggestion[];
 }
 
 /** One cell's new text. */
@@ -39,6 +41,7 @@ export interface SheetEditorProps {
   /** Opened by typing a character: the box holds it and the caret follows. Otherwise the whole text is selected. */
   typed: boolean;
   suggestions?: readonly Suggestion[];
+  refine?: (typed: string, found: readonly Suggestion[]) => Suggestion[];
   num?: boolean;
   maxLength?: number;
   error: string | null;
@@ -62,11 +65,12 @@ export function SheetEditor(p: SheetEditorProps) {
   const [hl, setHl] = useState(() => (p.typed ? -1 : all.findIndex((s) => s.value.toLowerCase() === p.initial.toLowerCase())));
   const [open, setOpen] = useState(all.length > 0);
   const [box, setBox] = useState<DOMRect | null>(null);
-  const shown = changed ? matching(all, text) : all;
+  const find = (v: string) => (p.refine ? p.refine(v, matching(all, v)) : matching(all, v));
+  const shown = changed ? find(text) : all;
 
   useLayoutEffect(() => {
     const el = ref.current!;
-    el.focus();
+    el.focus({ preventScroll: true });
     if (p.typed) el.setSelectionRange(el.value.length, el.value.length);
     else el.select();
   }, []);
@@ -87,7 +91,7 @@ export function SheetEditor(p: SheetEditorProps) {
     done.current = p.onDone(how, value, dr, dc) !== false;
   };
   const edit = (v: string) => {
-    const fits = matching(all, v);
+    const fits = find(v);
     setText(v);
     setChanged(true);
     setOpen(all.length > 0);

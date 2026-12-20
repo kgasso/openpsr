@@ -125,9 +125,9 @@ In Spreadsheet mode these columns can be typed into: **Name**, **MHz**, **Mode**
 |---|---|
 | Arrow keys | Move between cells. **Shift** with up or down selects a block down the column. |
 | Enter, F2, or any character | Start editing the selected cell. A character starts it with that character. |
-| Enter | Save and move down. **Shift**+Enter moves up. |
-| Tab | Save and move right. **Shift**+Tab moves left. |
-| Esc | Cancel the edit and keep what the cell held. |
+| Enter | Save and keep editing the cell below. **Shift**+Enter goes up. At the last row the cell stays selected. |
+| Tab | Save and keep editing the next cell to the right; after the last column it continues in the first column of the next row. **Shift**+Tab goes back. When you are only selecting (not editing), Tab moves the selection the same way. |
+| Esc | Cancel the edit and keep what the cell held. The cell stays selected, so the arrow keys carry on from there. |
 | Delete | Empty the selected cells: a name becomes blank, a squelch becomes none, a delay becomes off. A frequency or mode cannot be empty. |
 | Ctrl+D | Fill down: copy the cell above into the selected cell, or the top cell of a block into the rest of it. |
 | Ctrl+C, Ctrl+V | Copy cells and paste them. Pasted text from a spreadsheet fills a block, starting at the selected cell and running right through the editable columns and down the rows. |
@@ -136,6 +136,14 @@ Mode, Squelch and Delay offer a list of choices that narrows as you type; **Ente
 takes the marked choice. You can also type what the list does not hold, such as
 `NAC 293`. Squelch reads the same spellings as the CSV import: `100.0`, `D023`,
 `023`, `293 NAC`, `none`.
+
+A P25 NAC can be any of 4096 values, so the list does not hold them. Type one to
+have it offered: `293`, `F7E` or `NAC 29` each show a **NAC 293 (P25)**, **NAC F7E
+(P25)** or **NAC 029 (P25)** entry, padded to three hex digits, and **Enter** takes
+it. Digits that are also a tone or a code (`023`, `107`) list those first and the NAC
+after them; text that names a NAC (`NAC 293`, `293 NAC`, `$293`, `0x293`) offers only
+the NAC. A NAC is not tied to the mode, as in the dialog; P25 channels are normally
+AUTO.
 
 Every cell is checked the way the dialog checks it, as you type. A cell the scanner
 cannot take turns red and says why. It stays open until you fix it or press Esc, and

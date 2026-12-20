@@ -92,6 +92,32 @@ export function suggestions(col: ChannelCell): readonly Suggestion[] {
   }
 }
 
+/**
+ * A NAC in typed text: one to three hex digits. `named` is true when the text says it is a NAC (NAC 293, 293 NAC,
+ * $293, 0x293); bare digits are also a CTCSS tone or a DCS code, so they stay a possibility among the others.
+ */
+export function parseNacText(typed: string): { hex: string; named: boolean } | null {
+  const t = typed.trim();
+  const named =
+    /^nac\s*(?:\$|0x)?([0-9a-f]{1,3})$/i.exec(t) ?? /^(?:\$|0x)?([0-9a-f]{1,3})\s*nac$/i.exec(t) ?? /^(?:\$|0x)([0-9a-f]{1,3})$/i.exec(t);
+  if (named) return { hex: named[1]!, named: true };
+  const bare = /^([0-9a-f]{1,3})$/i.exec(t);
+  return bare ? { hex: bare[1]!, named: false } : null;
+}
+
+/**
+ * The squelch cell's suggestions once something is typed: a NAC can be any of 4096 values, so it is not listed;
+ * the one the text spells is offered instead, padded to three digits. Text that names a NAC offers only that;
+ * bare digits that could also be a tone or a code come after the tones and codes they match.
+ */
+export function withNac(typed: string, found: readonly Suggestion[]): Suggestion[] {
+  const n = parseNacText(typed);
+  if (!n) return [...found];
+  const hex = n.hex.toUpperCase().padStart(3, "0");
+  const entry = { value: `NAC ${hex}`, label: `NAC ${hex} (P25)` };
+  return n.named ? [entry] : [...found, entry];
+}
+
 const reason = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 /** `rec` with the text applied to one cell, or why the text cannot be used. */

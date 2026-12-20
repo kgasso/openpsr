@@ -723,9 +723,13 @@ export function DataTable<T>(props: {
   useLayoutEffect(() => {
     if (refocus.current && !edit) {
       refocus.current = false;
-      wrap.current?.focus();
+      wrap.current?.focus({ preventScroll: true });
     }
   });
+  // The cell you are on stays in view, scrolling only as far as it takes (the table itself never jumps).
+  useLayoutEffect(() => {
+    wrap.current?.querySelector("td.sheet-edit, td.sheet-cur")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [cell?.key, cell?.col, edit?.key, edit?.col]);
   useEffect(() => {
     if (!sheet) (setCell(null), setAnchor(null), setEdit(null), setNote(null));
   }, [!sheet]);
@@ -736,21 +740,34 @@ export function DataTable<T>(props: {
   const range = here && anchor !== null && at(anchor) >= 0 ? ([Math.min(at(anchor), at(here.key)), Math.max(at(anchor), at(here.key))] as const) : null;
   const say = (text: string, isBad = false) => setNote({ text, bad: isBad });
 
-  /** Moves the selected cell by rows and columns, staying among the cells that can be edited. */
-  const moveFrom = (key: Key, col: string, dr: number, dc: number, extend = false) => {
-    const r = Math.max(0, Math.min(rows.length - 1, at(key) + dr));
-    const c = Math.max(0, Math.min(editable.length - 1, colOf(col) + dc));
+  /**
+   * The cell `dr` rows and `dc` columns away, among the cells that can be edited. With `wrapCols` (Tab), going past
+   * the last column continues in the first column of the next row, and the other way round. Stops at the table's edges.
+   */
+  const targetOf = (key: Key, col: string, dr: number, dc: number, wrapCols = false): { key: Key; col: string } | null => {
+    let r = at(key) + dr;
+    let c = colOf(col) + dc;
+    if (wrapCols) {
+      if (c >= editable.length) (c = 0, r += 1);
+      else if (c < 0) (c = editable.length - 1, r -= 1);
+    }
+    r = Math.max(0, Math.min(rows.length - 1, r));
+    c = Math.max(0, Math.min(editable.length - 1, c));
     const row = rows[r];
     const target = editable[c];
-    if (!row || !target) return;
-    const k = props.rowKey(row);
-    setCell({ key: k, col: target.id });
-    if (!extend) setAnchor(k);
+    return row && target ? { key: props.rowKey(row), col: target.id } : null;
+  };
+  /** Moves the selected cell by rows and columns, staying among the cells that can be edited. */
+  const moveFrom = (key: Key, col: string, dr: number, dc: number, extend = false, wrapCols = false) => {
+    const t = targetOf(key, col, dr, dc, wrapCols);
+    if (!t) return;
+    setCell(t);
+    if (!extend) setAnchor(t.key);
   };
   const startEdit = (typed: string | null) => {
     if (!here) return;
     setEdit({ key: here.key, col: here.col, typed, error: null });
-    say("Editing. Enter saves and moves down, Tab saves and moves right, Esc cancels.");
+    say("Editing. Enter saves and edits the cell below, Tab saves and edits the next cell, Esc cancels.");
   };
   const rowAndEditor = (e: { key: Key; col: string }) => {
     const row = rows[at(e.key)];
@@ -761,7 +778,17 @@ export function DataTable<T>(props: {
   const finishEdit = (how: "commit" | "cancel" | "blur", text: string, dr: number, dc: number): boolean => {
     if (!edit || !sheet) return true;
     const found = rowAndEditor(edit);
+    // Enter and Tab go on to the next cell and keep editing there, so it looks and works like the one just left.
+    // At the edge of the table, where there is no next cell, the cell stays selected instead.
+    const next = how === "commit" && (dr !== 0 || dc !== 0) ? targetOf(edit.key, edit.col, dr, dc, dc !== 0) : null;
+    const moved = !!next && (next.key !== edit.key || next.col !== edit.col);
     const leave = () => {
+      if (moved && next) {
+        setCell(next);
+        setAnchor(next.key);
+        setEdit({ key: next.key, col: next.col, typed: null, error: null });
+        return;
+      }
       setEdit(null);
       if (how !== "blur") refocus.current = true;
     };
@@ -772,7 +799,6 @@ export function DataTable<T>(props: {
     }
     if (text === found.editor.initial(found.row)) {
       leave();
-      if (how !== "blur") moveFrom(edit.key, edit.col, dr, dc);
       setNote(null);
       return true;
     }
@@ -783,7 +809,6 @@ export function DataTable<T>(props: {
       return false;
     }
     leave();
-    if (how !== "blur") moveFrom(edit.key, edit.col, dr, dc);
     say("Saved. Undo takes it back.");
     return true;
   };
@@ -844,6 +869,12 @@ export function DataTable<T>(props: {
     if (mod && k.toLowerCase() === "d") return (e.preventDefault(), fillDown());
     if (k === "ArrowDown" || k === "ArrowUp") return (e.preventDefault(), moveFrom(here.key, here.col, k === "ArrowDown" ? 1 : -1, 0, e.shiftKey));
     if (k === "ArrowRight" || k === "ArrowLeft") return (e.preventDefault(), moveFrom(here.key, here.col, 0, k === "ArrowRight" ? 1 : -1));
+    if (k === "Tab") {
+      // Moves between cells; at the first or last cell it lets the browser carry on, so the table is never a trap.
+      const t = targetOf(here.key, here.col, 0, e.shiftKey ? -1 : 1, true);
+      if (!t || (t.key === here.key && t.col === here.col)) return;
+      return (e.preventDefault(), moveFrom(here.key, here.col, 0, e.shiftKey ? -1 : 1, false, true));
+    }
     if (k === "Enter" || k === "F2") return (e.preventDefault(), startEdit(null));
     if (k === "Delete" || k === "Backspace") return (e.preventDefault(), clearCells());
     if (k === "Escape") return (setAnchor(here.key), setNote(null));
@@ -917,7 +948,7 @@ export function DataTable<T>(props: {
                                 setCell({ key, col: c.id });
                                 if (!e.shiftKey || here?.col !== c.id) setAnchor(key);
                                 setNote(null);
-                                if (!edit) wrap.current?.focus();
+                                if (!edit) wrap.current?.focus({ preventScroll: true });
                               }
                             : undefined
                         }
@@ -939,6 +970,7 @@ export function DataTable<T>(props: {
                             initial={edit!.typed ?? c.editor!.initial(r)}
                             typed={edit!.typed !== null}
                             suggestions={c.editor!.suggestions}
+                            refine={c.editor!.refine}
                             num={c.num}
                             maxLength={c.editor!.maxLength}
                             error={edit!.error}

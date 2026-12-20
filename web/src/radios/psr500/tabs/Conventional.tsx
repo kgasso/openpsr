@@ -22,7 +22,7 @@ import { CopyFromFile } from "./CopyFromFile";
 import { CsvImport } from "./CsvImport";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
-import { applyCell, cellText, checkCell, clearedText, isChannelCell, suggestions, type ChannelCell } from "../lib/sheet";
+import { applyCell, cellText, checkCell, clearedText, isChannelCell, suggestions, withNac, type ChannelCell } from "../lib/sheet";
 import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
 import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, MenuButton, Modal, Pill, Segmented, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
 
@@ -34,6 +34,7 @@ type Row = { n: number; r: Conv };
 const editorFor = (col: ChannelCell): CellEditor<Row> => ({
   initial: (x) => cellText(col, x.r),
   suggestions: suggestions(col).length ? suggestions(col) : undefined,
+  refine: col === "sq" ? withNac : undefined,
   clearTo: clearedText(col) ?? undefined,
   maxLength: col === "tag" ? 16 : undefined,
 });

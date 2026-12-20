@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from "vitest";
 import { defaultConventional } from "@openpsr/core/psr500";
-import { CHANNEL_CELLS, applyCell, cellText, checkCell, clearedText, matching, squelchText, suggestions } from "../src/radios/psr500/lib/sheet";
+import { CHANNEL_CELLS, applyCell, cellText, checkCell, clearedText, matching, parseNacText, squelchText, suggestions, withNac } from "../src/radios/psr500/lib/sheet";
 
 const base = () => ({ ...defaultConventional(), tag: "Test", frequencyHz: 154_280_000 });
 
@@ -107,6 +107,58 @@ describe("suggestions", () => {
     for (const col of ["m", "sq", "d"] as const) {
       for (const s of suggestions(col)) expect(checkCell(base(), col, s.value), `${col} ${s.value}`).toBeNull();
     }
+    for (const typed of ["293", "f7e", "023", "93", "a", "nac 29", "$f7e", "293 nac", "0x293", "FFF", "000"]) {
+      for (const s of withNac(typed, matching(suggestions("sq"), typed))) expect(checkCell(base(), "sq", s.value), `${typed} -> ${s.value}`).toBeNull();
+    }
+  });
+
+  describe("NAC suggestions", () => {
+    const sq = suggestions("sq");
+    const offered = (typed: string) => withNac(typed, matching(sq, typed)).map((s) => s.value);
+
+    it("reads a NAC from the text, named or bare", () => {
+      expect(parseNacText("293")).toEqual({ hex: "293", named: false });
+      expect(parseNacText(" f7e ")).toEqual({ hex: "f7e", named: false });
+      expect(parseNacText("NAC 293")).toEqual({ hex: "293", named: true });
+      expect(parseNacText("nac$f7e")).toEqual({ hex: "f7e", named: true });
+      expect(parseNacText("293 NAC")).toEqual({ hex: "293", named: true });
+      expect(parseNacText("$293")).toEqual({ hex: "293", named: true });
+      expect(parseNacText("0x293")).toEqual({ hex: "293", named: true });
+      for (const t of ["", "nac", "1234", "12g", "d023x", "$", "nac 1234", "146.2"]) expect(parseNacText(t), t).toBeNull();
+    });
+
+    it("offers the NAC the text spells, padded to three digits", () => {
+      expect(offered("293")).toEqual(["NAC 293"]);
+      expect(offered("f7e")).toEqual(["NAC F7E"]);
+      expect(offered("FFF")).toEqual(["NAC FFF"]);
+      expect(offered("93").at(-1)).toBe("NAC 093");
+      expect(withNac("293", []).map((s) => s.label)).toEqual(["NAC 293 (P25)"]);
+    });
+
+    it("lists the tones and codes the digits also match first, and the NAC after them", () => {
+      expect(offered("023")).toEqual(["D023", "NAC 023"]);
+      expect(offered("107")[0]).toBe("107.2");
+      expect(offered("107").at(-1)).toBe("NAC 107");
+    });
+
+    it("offers only the NAC when the text names one", () => {
+      for (const t of ["NAC 29", "$f7e", "293 nac", "0x293"]) expect(offered(t), t).toHaveLength(1);
+      expect(offered("nac 29")).toEqual(["NAC 029"]);
+      expect(offered("$f7e")).toEqual(["NAC F7E"]);
+    });
+
+    it("offers none for text that cannot be a NAC", () => {
+      expect(offered("1234")).toEqual([]);
+      expect(offered("nac")).toEqual([]);
+      expect(offered("146.2")).toEqual(["146.2"]);
+    });
+
+    it("writes the NAC to the record and shows it back the same", () => {
+      const r = apply("sq", "NAC F7E");
+      expect([r.squelchType, r.squelchValue]).toEqual([3, 0xf7e]);
+      expect(cellText("sq", r)).toBe("NAC F7E");
+      expect(apply("sq", "NAC 093").squelchValue).toBe(0x93);
+    });
   });
 });
 
