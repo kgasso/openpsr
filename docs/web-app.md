@@ -114,23 +114,27 @@ The Conventional tab has an **Edit in** switch at the top right, with two choice
 - **Dialog** (the default): double-click a row, or press its pencil, to open the
   channel in a window with every setting.
 - **Spreadsheet**: click a cell and type to change it right in the table. The
-  window is still there, behind the pencil, for everything the table does not show:
-  scan lists, flags, alarm, backlight, LED and the hit count. Double-clicking a cell
-  edits that cell. The choice is remembered in this browser.
+  window is still there, behind the pencil, for what the table does not show: the
+  hit count, and every setting together. Double-clicking a cell edits that cell. The
+  choice is remembered in this browser.
 
-In Spreadsheet mode these columns can be typed into: **Name**, **MHz**, **Mode**,
-**Squelch** and **Delay**. **#**, **Lists** and **Flags** are read-only.
+In Spreadsheet mode these columns can be edited in place: **Name**, **MHz**,
+**Mode**, **Squelch**, **Delay**, **Lists**, **Flags** and **Alert**. **#** is
+read-only. The **Alert** column (alarm, LED and backlight) appears only in
+Spreadsheet mode. Press **Shortcuts** (next to the switch), or **?** in the table,
+for a list of the keys.
 
 | Keys | What they do |
 |---|---|
 | Arrow keys | Move between cells. **Shift** with up or down selects a block down the column. |
-| Enter, F2, or any character | Start editing the selected cell. A character starts it with that character. |
+| Enter, F2, or any character | Start editing the selected cell. A character starts it with that character. In a Lists, Flags or Alert cell, Enter, F2 and **Space** open its editor (see below), and a digit also starts the scan lists with that digit. |
 | Enter | Save and keep editing the cell below. **Shift**+Enter goes up. At the last row the cell stays selected. |
 | Tab | Save and keep editing the next cell to the right; after the last column it continues in the first column of the next row. **Shift**+Tab goes back. When you are only selecting (not editing), Tab moves the selection the same way. |
 | Esc | Cancel the edit and keep what the cell held. The cell stays selected, so the arrow keys carry on from there. |
-| Delete | Empty the selected cells: a name becomes blank, a squelch becomes none, a delay becomes off. A frequency or mode cannot be empty. |
-| Ctrl+D | Fill down: copy the cell above into the selected cell, or the top cell of a block into the rest of it. |
+| Delete | Empty the selected cells: a name becomes blank, a squelch becomes none, a delay becomes off, scan lists become none, flags and alert settings go back to their defaults. A frequency or mode cannot be empty. |
+| Ctrl+D | Fill down: copy the cell above into the selected cell, or the top cell of a block into the rest of it. What is there is replaced, as in a spreadsheet. |
 | Ctrl+C, Ctrl+V | Copy cells and paste them. Pasted text from a spreadsheet fills a block, starting at the selected cell and running right through the editable columns and down the rows. |
+| ? | Show this list of keys. |
 
 Mode, Squelch and Delay offer a list of choices that narrows as you type; **Enter**
 takes the marked choice. You can also type what the list does not hold, such as
@@ -144,6 +148,30 @@ it. Digits that are also a tone or a code (`023`, `107`) list those first and th
 after them; text that names a NAC (`NAC 293`, `293 NAC`, `$293`, `0x293`) offers only
 the NAC. A NAC is not tied to the mode, as in the dialog; P25 channels are normally
 AUTO.
+
+**Lists, Flags and Alert** hold several settings, so they open a small editor under
+the cell instead of a text box: select the cell and press **Space** (or Enter, F2 or
+double-click). **Enter** or **Apply** saves it, **Esc** or **Cancel** drops it, and
+a click elsewhere saves it. The whole editor is one step for **Undo**. Tabbing across
+a row passes these cells by, so it does not open them.
+
+- **Lists** shows the scan lists as ranges, such as `01-20 Fav`, and a long set as its
+  first three groups and a count (`01 03 05 +3`); the full text is the tooltip. The
+  editor has a text box and a checkbox for each of the 20 lists, with the names from
+  the General tab, plus **Fav**, **Sky**, **All** and **None**; the two stay in step.
+  Type `1-5 8 fav` to set exactly those lists, or put a sign in front to change what
+  the channel has: `+7` adds list 7, `-3` takes list 3 out, `-1-4` takes out lists 1
+  to 4. The same text copies, pastes and fills like any other cell.
+- **Flags** shows the flags that are set (`Pri`, `L/O`, `Att`, `Boost`), the first two
+  and a count. Digital AGC and Super Track are on in a new channel, so they show only
+  when off, as `noAGC` and `noSuper`. The editor has a checkbox for each: Priority,
+  Lockout, Attenuator, Audio boost, Digital AGC and Super Track. Pasted text reads
+  the same words (`Pri Att noAGC`; `+pri` and `-att` change what is there).
+- **Alert** shows the alarm, the LED color with a dot in the color the General tab
+  gives that preset, and how many other settings are on (`Alert ● Red +2`). The
+  editor has Alarm type, LED color and Backlight, and the LED latch and LED flash
+  checkboxes. As text it reads `Alert, LED Red, latch, flash, BL On`; whatever the
+  text does not name goes back to its default.
 
 Every cell is checked the way the dialog checks it, as you type. A cell the scanner
 cannot take turns red and says why. It stays open until you fix it or press Esc, and

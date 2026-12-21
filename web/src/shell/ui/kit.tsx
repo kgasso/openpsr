@@ -4,7 +4,7 @@ import { type ComponentChildren, type JSX, createContext } from "preact";
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { draftFor, formatMHz, parseIntIn, parseMHz } from "../lib/numbers";
 import { FIX_FIRST, Validity } from "../lib/validity";
-import { type CellEditor, SheetEditor, type SheetProps } from "./sheet";
+import { type CellEditor, SheetEditor, SheetPopover, type SheetProps } from "./sheet";
 
 /** Handlers return an error message to show under the field, or null/undefined when applied. */
 export type Commit<T> = (value: T) => string | null | undefined | void;
@@ -709,7 +709,7 @@ export function DataTable<T>(props: {
   const editable = useMemo(() => props.columns.filter((c) => c.editor), [props.columns]);
   const [cell, setCell] = useState<{ key: Key; col: string } | null>(null);
   const [anchor, setAnchor] = useState<Key | null>(null);
-  const [edit, setEdit] = useState<{ key: Key; col: string; typed: string | null; error: string | null } | null>(null);
+  const [edit, setEdit] = useState<{ key: Key; col: string; typed: string | null; error: string | null; draft: string } | null>(null);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const refocus = useRef(false);
@@ -764,9 +764,14 @@ export function DataTable<T>(props: {
     setCell(t);
     if (!extend) setAnchor(t.key);
   };
+  /** What a cell's popover opens holding: the character that opened it, or else the cell's own text. */
+  const popoverDraft = (r: T, colId: string, typed: string | null): string => {
+    const ed = props.columns.find((c) => c.id === colId)?.editor;
+    return ed?.popover ? (typed ?? ed.initial(r)) : "";
+  };
   const startEdit = (typed: string | null) => {
-    if (!here) return;
-    setEdit({ key: here.key, col: here.col, typed, error: null });
+    if (!here || at(here.key) < 0) return;
+    setEdit({ key: here.key, col: here.col, typed, error: null, draft: popoverDraft(rows[at(here.key)]!, here.col, typed) });
     say("Editing. Enter saves and edits the cell below, Tab saves and edits the next cell, Esc cancels.");
   };
   const rowAndEditor = (e: { key: Key; col: string }) => {
@@ -786,7 +791,13 @@ export function DataTable<T>(props: {
       if (moved && next) {
         setCell(next);
         setAnchor(next.key);
-        setEdit({ key: next.key, col: next.col, typed: null, error: null });
+        // A cell with a popover is only selected on the way past, so that tabbing across a row does not open it.
+        if (props.columns.find((c) => c.id === next.col)?.editor?.popover) {
+          setEdit(null);
+          refocus.current = true;
+          return;
+        }
+        setEdit({ key: next.key, col: next.col, typed: null, error: null, draft: "" });
         return;
       }
       setEdit(null);
@@ -854,10 +865,19 @@ export function DataTable<T>(props: {
     apply(edits, "Pasted");
   };
 
+  /** The popover's draft changed: checked as it will be saved. */
+  const setDraft = (r: T, colId: string, text: string) => {
+    const why = sheet!.check(r, colId, text);
+    setEdit((x) => (x ? { ...x, draft: text, error: why } : x));
+    if (why) say(why, true);
+    else setNote(null);
+  };
+
   const onKeyDown = (e: KeyboardEvent) => {
     if (!sheet || edit) return;
     const k = e.key;
     const mod = e.ctrlKey || e.metaKey;
+    if (k === "?" && sheet.onHelp) return (e.preventDefault(), sheet.onHelp());
     if (!here) {
       if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Enter", "F2"].includes(k) && rows.length && editable.length) {
         e.preventDefault();
@@ -878,6 +898,13 @@ export function DataTable<T>(props: {
     if (k === "Enter" || k === "F2") return (e.preventDefault(), startEdit(null));
     if (k === "Delete" || k === "Backspace") return (e.preventDefault(), clearCells());
     if (k === "Escape") return (setAnchor(here.key), setNote(null));
+    const ed = props.columns.find((c) => c.id === here.col)?.editor;
+    if (ed?.popover) {
+      // Space opens a popover; a character does too where it can start the draft (the scan lists).
+      if (k === " ") return (e.preventDefault(), startEdit(null));
+      if (ed.typeSeeds && k.length === 1 && !mod && !e.altKey) return (e.preventDefault(), startEdit(k));
+      return;
+    }
     if (k.length === 1 && !mod && !e.altKey) (e.preventDefault(), startEdit(k));
   };
 
@@ -935,7 +962,8 @@ export function DataTable<T>(props: {
                     const current = typable && here?.key === key && here.col === c.id;
                     const inRange = typable && !current && here?.col === c.id && range !== null && ri >= range[0] && ri <= range[1];
                     const open = typable && edit?.key === key && edit.col === c.id;
-                    const cls = [c.num ? "num mono" : "", c.wrap ? "wrap" : "", typable ? "sheet" : "", current ? "sheet-cur" : "", inRange ? "sheet-range" : "", open ? `sheet-edit ${edit!.error ? "bad" : ""}` : ""].filter(Boolean).join(" ");
+                    const popup = !!c.editor?.popover;
+                    const cls = [c.num ? "num mono" : "", c.wrap ? "wrap" : "", typable ? "sheet" : "", current ? "sheet-cur" : "", inRange ? "sheet-range" : "", open && popup ? "sheet-cur" : open ? `sheet-edit ${edit!.error ? "bad" : ""}` : ""].filter(Boolean).join(" ");
                     return (
                       <td
                         key={c.id}
@@ -958,12 +986,19 @@ export function DataTable<T>(props: {
                                 e.stopPropagation();
                                 setCell({ key, col: c.id });
                                 setAnchor(key);
-                                setEdit({ key, col: c.id, typed: null, error: null });
+                                setEdit({ key, col: c.id, typed: null, error: null, draft: popoverDraft(r, c.id, null) });
                               }
                             : undefined
                         }
                       >
-                        {open ? (
+                        {open && c.editor!.popover ? (
+                          <>
+                            {c.cell(r)}
+                            <SheetPopover key={`${key}:${c.id}`} label={`${c.header}, row ${ri + 1}`} error={edit!.error} onDone={(how) => finishEdit(how, edit!.draft, 0, 0)}>
+                              {c.editor!.popover({ row: r, text: edit!.draft, onText: (text) => setDraft(r, c.id, text), error: edit!.error })}
+                            </SheetPopover>
+                          </>
+                        ) : open ? (
                           <SheetEditor
                             key={`${key}:${c.id}`}
                             label={`${c.header}, row ${ri + 1}`}
@@ -1011,7 +1046,7 @@ export function DataTable<T>(props: {
             ref={wrap}
             class="sheet-wrap"
             tabIndex={0}
-            aria-label="Table you can type into. Arrow keys move between cells, Enter or typing edits one, Esc cancels, Ctrl+D fills down."
+            aria-label="Table you can type into. Arrow keys move between cells, Enter or typing edits one, Space opens the editor of a cell with several settings, Esc cancels, Ctrl+D fills down, question mark lists the shortcuts."
             onKeyDown={onKeyDown}
             onPaste={(e) => {
               if (edit) return;
@@ -1030,7 +1065,7 @@ export function DataTable<T>(props: {
             {table}
           </div>
           <p class={`sheet-note small ${note?.bad ? "bad" : ""}`} role={note?.bad ? "alert" : "status"}>
-            {note?.text ?? "Spreadsheet editing: click a cell, then press Enter or start typing. Arrow keys move, Esc cancels, Ctrl+D fills down, and pasting several cells fills a block. The pencil opens the dialog."}
+            {note?.text ?? "Spreadsheet editing: click a cell, then press Enter or start typing. Space opens the Lists, Flags and Alert editors, and ? lists every shortcut. The pencil opens the dialog."}
           </p>
         </>
       ) : (

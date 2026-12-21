@@ -4,11 +4,27 @@
  * that narrows as you type where the cell has them. The table that hosts it (DataTable, in kit.tsx) owns
  * which cell is open, what happens when it is done, and what is shown when the text cannot be used.
  */
-import { useId, useLayoutEffect, useRef, useState } from "preact/hooks";
+import type { ComponentChildren } from "preact";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type Suggestion, matching } from "../lib/suggest";
+
+/** What a cell's popover editor is given. The text is a draft: nothing is saved until `apply`. */
+export interface PopoverProps<T> {
+  row: T;
+  /** The draft, in the same plain text the cell copies and pastes. */
+  text: string;
+  /** Replaces the draft. */
+  onText: (text: string) => void;
+  /** Why the draft cannot be used, or null. */
+  error: string | null;
+}
 
 /** How a cell's editor can be used: what it opens with, and what it suggests. */
 export interface CellEditor<T> {
+  /** For a cell with several settings: a small editor that opens under it in place of the text box. */
+  popover?: (p: PopoverProps<T>) => ComponentChildren;
+  /** With `popover`: typing a character opens it with that text as the draft (otherwise only Enter, F2, Space or a double-click do). */
+  typeSeeds?: boolean;
   /** The text the box opens with. */
   initial: (row: T) => string;
   /** What to suggest while typing; the text may still be anything the cell accepts. Omit for a plain box. */
@@ -33,6 +49,8 @@ export interface SheetProps<T> {
   commit: (edits: SheetEdit<T>[]) => string | null;
   /** Why the text cannot go in the cell, or null when it can. Called as the text is typed. */
   check: (row: T, col: string, text: string) => string | null;
+  /** Called when the ? key asks for the list of keyboard shortcuts. */
+  onHelp?: () => void;
 }
 
 export interface SheetEditorProps {
@@ -153,5 +171,92 @@ export function SheetEditor(p: SheetEditorProps) {
         </ul>
       ) : null}
     </>
+  );
+}
+
+export interface SheetPopoverProps {
+  label: string;
+  /** Why the draft cannot be saved; Enter and a click elsewhere then leave the editor open. */
+  error: string | null;
+  /** `commit` saves the draft, `cancel` drops it, `blur` is a click or Tab elsewhere. Returns false when the draft was refused. */
+  onDone: (how: "commit" | "cancel" | "blur") => boolean | void;
+  children: ComponentChildren;
+}
+
+/**
+ * A small editor under a table cell, for a cell that holds several settings. It lives inside the cell it edits,
+ * is placed from that cell, and closes the way the text box does: Enter saves, Esc drops, clicking elsewhere saves.
+ */
+export function SheetPopover(p: SheetPopoverProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const done = useRef(false);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  // The listeners below are set up once; they read the latest props through this.
+  const latest = useRef(p);
+  latest.current = p;
+  const finish = (how: "commit" | "cancel" | "blur") => {
+    if (done.current) return;
+    done.current = latest.current.onDone(how) !== false;
+  };
+
+  // Focus goes in once it is placed and shown: a hidden element cannot take it.
+  const focused = useRef(false);
+  useLayoutEffect(() => {
+    if (!pos || focused.current) return;
+    focused.current = true;
+    const el = root.current!;
+    el.querySelector<HTMLElement>("input[type=text], input, select, button")?.focus({ preventScroll: true });
+    el.querySelector<HTMLInputElement>("input[type=text]")?.select();
+  }, [pos]);
+  // Where it goes follows the cell; the state changes only when the place does, or this would not settle.
+  useLayoutEffect(() => {
+    const el = root.current!;
+    const cell = el.closest("td")!.getBoundingClientRect();
+    const h = el.offsetHeight;
+    const w = el.offsetWidth;
+    let top = cell.bottom + 4;
+    if (top + h > innerHeight - 8 && cell.top - h - 4 > 8) top = cell.top - h - 4;
+    const left = Math.max(8, Math.min(cell.left, innerWidth - w - 8));
+    setPos((q) => (q && q.left === left && q.top === top ? q : { left, top }));
+  });
+  useEffect(() => {
+    const away = (e: MouseEvent) => {
+      if (root.current && !root.current.contains(e.target as Node) && !latest.current.error) finish("blur");
+    };
+    document.addEventListener("mousedown", away);
+    return () => document.removeEventListener("mousedown", away);
+  }, []);
+
+  return (
+    <div
+      ref={root}
+      class="sheet-pop"
+      role="dialog"
+      aria-label={p.label}
+      style={{ left: `${pos?.left ?? 0}px`, top: `${pos?.top ?? 0}px`, visibility: pos ? "visible" : "hidden" }}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === "Escape") (e.preventDefault(), finish("cancel"));
+        else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) (e.preventDefault(), finish("commit"));
+      }}
+      onFocusOut={(e) => {
+        const to = e.relatedTarget as Node | null;
+        if (to && !root.current?.contains(to) && !latest.current.error) finish("blur");
+      }}
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+      {p.children}
+      <div class="sheet-pop-foot">
+        <span class="muted small grow">
+          <kbd>Enter</kbd> applies, <kbd>Esc</kbd> cancels
+        </span>
+        <button type="button" class="btn small" onClick={() => finish("cancel")}>
+          Cancel
+        </button>
+        <button type="button" class="btn small primary" onClick={() => finish("commit")}>
+          Apply
+        </button>
+      </div>
+    </div>
   );
 }

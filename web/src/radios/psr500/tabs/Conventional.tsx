@@ -5,6 +5,7 @@ import {
   CTCSS_TONES,
   DCS_CODES,
   type Conventional as Conv,
+  LED_COLORS,
   MODES,
   SQUELCH_TYPES,
   defaultConventional,
@@ -22,7 +23,10 @@ import { CopyFromFile } from "./CopyFromFile";
 import { CsvImport } from "./CsvImport";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
-import { applyCell, cellText, checkCell, clearedText, isChannelCell, suggestions, withNac, type ChannelCell } from "../lib/sheet";
+import { AlertPopover, FlagsPopover, ListsPopover } from "../ui/CellPopovers";
+import { SheetShortcuts } from "../ui/SheetShortcuts";
+import { ledOptions, type ColorOption } from "../lib/led";
+import { alertParts, alertText, applyCell, cellText, checkCell, clearedText, flagList, isChannelCell, listsShort, listsText, suggestions, withNac, type ChannelCell } from "../lib/sheet";
 import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
 import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, MenuButton, Modal, Pill, Segmented, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
 
@@ -30,7 +34,7 @@ const opts = (names: readonly string[]) => names.map((label, value) => ({ value,
 
 type Row = { n: number; r: Conv };
 
-/** How each column that can be typed into opens, and what it suggests. */
+/** How each column that can be edited in place opens, and what it suggests. */
 const editorFor = (col: ChannelCell): CellEditor<Row> => ({
   initial: (x) => cellText(col, x.r),
   suggestions: suggestions(col).length ? suggestions(col) : undefined,
@@ -38,8 +42,7 @@ const editorFor = (col: ChannelCell): CellEditor<Row> => ({
   clearTo: clearedText(col) ?? undefined,
   maxLength: col === "tag" ? 16 : undefined,
 });
-const EDITORS: Record<ChannelCell, CellEditor<Row>> = { tag: editorFor("tag"), f: editorFor("f"), m: editorFor("m"), sq: editorFor("sq"), d: editorFor("d") };
-const CELL_NAMES: Record<ChannelCell, string> = { tag: "name", f: "frequency", m: "mode", sq: "squelch", d: "delay" };
+const CELL_NAMES: Record<ChannelCell, string> = { tag: "name", f: "frequency", m: "mode", sq: "squelch", d: "delay", l: "scan lists", fl: "flags", al: "alert settings" };
 
 type EditView = "dialog" | "sheet";
 const VIEW_KEY = "openpsr-channel-editing";
@@ -48,6 +51,9 @@ export function Conventional() {
   const img = useImage();
   const rows = useMemo(() => img.conventionalObjects().map(([n, r]) => ({ n, r })), [img]);
   const lists = img.getGeneral().scanListNames;
+  const ledPresets = img.getGeneral().ledPresets;
+  const led = useMemo(() => ledOptions(ledPresets), [ledPresets.map((x) => x.join(",")).join(";")]);
+  const [help, setHelp] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
   const [dlg, setDlg] = useState<{ kind: "edit" | "add"; n?: number } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
@@ -98,10 +104,22 @@ export function Conventional() {
     downloadFile(new TextEncoder().encode(formatCsv(csv)), `${name}-channels.csv`);
     toast(`Exported ${n} channel${n === 1 ? "" : "s"}`);
   };
+  /** The columns that can be edited in place; the scan lists, flags and alert cells open a small editor. */
+  const editors: Record<ChannelCell, CellEditor<Row>> = {
+    tag: editorFor("tag"),
+    f: editorFor("f"),
+    m: editorFor("m"),
+    sq: editorFor("sq"),
+    d: editorFor("d"),
+    l: { ...editorFor("l"), typeSeeds: true, popover: (p) => <ListsPopover rec={p.row.r} text={p.text} onText={p.onText} error={p.error} names={lists} /> },
+    fl: { ...editorFor("fl"), popover: (p) => <FlagsPopover rec={p.row.r} text={p.text} onText={p.onText} error={p.error} /> },
+    al: { ...editorFor("al"), popover: (p) => <AlertPopover rec={p.row.r} text={p.text} onText={p.onText} error={p.error} led={led} /> },
+  };
   /** Typing into the table: each cell is checked as the dialog would, and a paste or fill is one undo step. */
   const sheet: SheetProps<Row> | undefined =
     view === "sheet"
       ? {
+          onHelp: () => setHelp(true),
           check: (x, col, text) => (isChannelCell(col) ? checkCell(x.r, col, text) : "That column is edited in the dialog."),
           commit: (edits) => {
             const only = edits.length === 1 ? edits[0]! : null;
@@ -152,6 +170,11 @@ export function Conventional() {
           onChange={chooseView}
           hint={undefined}
         />
+        {view === "sheet" ? (
+          <Button small onClick={() => setHelp(true)} title="The keys that work in the table (also the ? key)">
+            Shortcuts <kbd>?</kbd>
+          </Button>
+        ) : null}
       </header>
       <DataTable
         rows={rows}
@@ -199,15 +222,21 @@ export function Conventional() {
         }
         columns={[
           { id: "n", header: "#", num: true, cell: (x) => x.n, sort: (x) => x.n, text: (x) => String(x.n) },
-          { id: "tag", header: "Name", cell: (x) => x.r.tag || <span class="muted">(no name)</span>, text: (x) => x.r.tag, editor: EDITORS.tag },
-          { id: "f", header: "MHz", num: true, cell: (x) => formatMHz(x.r.frequencyHz), sort: (x) => x.r.frequencyHz, title: (x) => `${x.r.frequencyHz} Hz`, editor: EDITORS.f },
-          { id: "m", header: "Mode", cell: (x) => MODES[x.r.mode] ?? `#${x.r.mode}`, editor: EDITORS.m },
-          { id: "sq", header: "Squelch", cell: (x) => describeSquelch(x.r), editor: EDITORS.sq },
-          { id: "d", header: "Delay", cell: (x) => { const d = delaySeconds(x.r); return d === null ? "off" : `${d} s`; }, editor: EDITORS.d },
-          { id: "l", header: "Lists", cell: (x) => describeLists(x.r) },
-          { id: "fl", header: "Flags", cell: (x) => <Flags r={x.r} />, text: (x) => flagText(x.r) },
+          { id: "tag", header: "Name", cell: (x) => x.r.tag || <span class="muted">(no name)</span>, text: (x) => x.r.tag, editor: editors.tag },
+          { id: "f", header: "MHz", num: true, cell: (x) => formatMHz(x.r.frequencyHz), sort: (x) => x.r.frequencyHz, title: (x) => `${x.r.frequencyHz} Hz`, editor: editors.f },
+          { id: "m", header: "Mode", cell: (x) => MODES[x.r.mode] ?? `#${x.r.mode}`, editor: editors.m },
+          { id: "sq", header: "Squelch", cell: (x) => describeSquelch(x.r), editor: editors.sq },
+          { id: "d", header: "Delay", cell: (x) => { const d = delaySeconds(x.r); return d === null ? "off" : `${d} s`; }, editor: editors.d },
+          { id: "l", header: "Lists", cell: (x) => listsShort(x.r), text: (x) => describeLists(x.r), title: (x) => listsText(x.r) || "No scan lists", editor: editors.l },
+          view === "sheet"
+            ? { id: "fl", header: "Flags", cell: (x) => <FlagChips r={x.r} />, text: (x) => flagText(x.r), title: (x) => flagList(x.r).map((f) => f.word).join(", ") || "No flags set", editor: editors.fl }
+            : { id: "fl", header: "Flags", cell: (x) => <Flags r={x.r} />, text: (x) => flagText(x.r) },
+          ...(view === "sheet"
+            ? [{ id: "al", header: "Alert", cell: (x: Row) => <AlertCell r={x.r} led={led} />, text: (x: Row) => alertText(x.r), title: (x: Row) => alertText(x.r, (i) => (led[i]?.custom ? `Custom (preset ${i})` : (LED_COLORS[i] ?? `#${i}`))) || "No alarm, LED or backlight set", editor: editors.al }]
+            : []),
         ]}
       />
+      {help ? <SheetShortcuts onClose={() => setHelp(false)} /> : null}
       {importing ? (
         <CsvImport
           kind="channels"
@@ -284,6 +313,38 @@ export function Conventional() {
 }
 
 const flagText = (r: Conv): string => [r.priority && "priority", r.lockout && "lockout", r.attenuator && "attenuator", r.audioBoost && "boost", !r.digitalAgc && "noagc"].filter(Boolean).join(" ");
+
+/** The flags in a narrow cell: the first two, then how many more. */
+function FlagChips({ r }: { r: Conv }) {
+  const all = flagList(r);
+  return (
+    <span class="chips tight">
+      {all.slice(0, 2).map((f) => (
+        <Pill key={f.word} kind={f.kind || undefined}>
+          {f.word}
+        </Pill>
+      ))}
+      {all.length > 2 ? <span class="muted small">+{all.length - 2}</span> : null}
+    </span>
+  );
+}
+
+/** The alert settings in a narrow cell: the alarm, the LED with its color, and how many other settings are on. */
+function AlertCell({ r, led }: { r: Conv; led: readonly ColorOption[] }) {
+  const a = alertParts(r);
+  return (
+    <span>
+      {a.alarm}
+      {a.led ? (
+        <>
+          <span class="led-dot" style={{ background: led[a.led]?.color }} aria-hidden="true" />
+          {led[a.led]?.custom ? "Custom" : (LED_COLORS[a.led] ?? `#${a.led}`)}
+        </>
+      ) : null}
+      {a.extras.length ? <span class="muted small"> +{a.extras.length}</span> : null}
+    </span>
+  );
+}
 
 function Flags({ r }: { r: Conv }) {
   return (

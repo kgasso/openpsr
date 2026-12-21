@@ -1,7 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from "vitest";
 import { defaultConventional } from "@openpsr/core/psr500";
-import { CHANNEL_CELLS, applyCell, cellText, checkCell, clearedText, matching, parseNacText, squelchText, suggestions, withNac } from "../src/radios/psr500/lib/sheet";
+import {
+  CHANNEL_CELLS,
+  alertParts,
+  alertText,
+  applyCell,
+  cellText,
+  checkCell,
+  clearedText,
+  flagList,
+  flagsText,
+  listsShort,
+  listsText,
+  listsTextFor,
+  matching,
+  parseAlert,
+  parseFlags,
+  parseLists,
+  parseNacText,
+  squelchText,
+  suggestions,
+  withNac,
+} from "../src/radios/psr500/lib/sheet";
 
 const base = () => ({ ...defaultConventional(), tag: "Test", frequencyHz: 154_280_000 });
 
@@ -159,6 +180,172 @@ describe("suggestions", () => {
       expect(cellText("sq", r)).toBe("NAC F7E");
       expect(apply("sq", "NAC 093").squelchValue).toBe(0x93);
     });
+  });
+});
+
+describe("scan lists cell", () => {
+  const withLists = (lists: number[], favorites = false, skywarn = false) => ({ ...base(), scanLists: lists, favorites, skywarn });
+  const read = (text: string, rec = base()) => {
+    const r = applyCell(rec, "l", text);
+    if (!r.ok) throw new Error(r.error);
+    return r.rec;
+  };
+
+  it("writes runs of three or more as ranges, and Fav and Sky last", () => {
+    expect(listsTextFor([1, 2, 3, 4, 5, 8], true, false)).toBe("01-05 08 Fav");
+    expect(listsTextFor([1, 2, 4, 5], false, true)).toBe("01 02 04 05 Sky");
+    expect(listsTextFor([3, 2, 1, 1], false, false)).toBe("01-03");
+    expect(listsTextFor([], false, false)).toBe("");
+    expect(listsText(withLists(Array.from({ length: 20 }, (_, i) => i + 1), true))).toBe("01-20 Fav");
+  });
+
+  it("shows a short form in a narrow cell", () => {
+    expect(listsShort(withLists([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], true))).toBe("01-20 Fav");
+    expect(listsShort(withLists([1, 3, 5, 7, 9, 11]))).toBe("01 03 05 +3");
+    expect(listsShort(withLists([2], false, true))).toBe("02 Sky");
+    expect(listsShort(withLists([]))).toBe("");
+  });
+
+  it("sets the lists from plain text, in any order, with ranges", () => {
+    const r = read("8 1-5 fav", withLists([20]));
+    expect([r.scanLists, r.favorites, r.skywarn]).toEqual([[1, 2, 3, 4, 5, 8], true, false]);
+    expect(read("1,2 3  Sky").scanLists).toEqual([1, 2, 3]);
+    expect(read("").scanLists).toEqual([]);
+    expect(read("none", withLists([4], true)).favorites).toBe(false);
+  });
+
+  it("changes the lists a channel has when an entry has a sign", () => {
+    const rec = withLists([1, 2, 3], true);
+    expect(read("+7", rec).scanLists).toEqual([1, 2, 3, 7]);
+    expect(read("-2", rec).scanLists).toEqual([1, 3]);
+    expect(read("-1-3 +9-10", rec).scanLists).toEqual([9, 10]);
+    const f = read("-fav +sky", rec);
+    expect([f.favorites, f.skywarn, f.scanLists]).toEqual([false, true, [1, 2, 3]]);
+    expect(read("+5 6", rec).scanLists).toEqual([1, 2, 3, 5, 6]);
+  });
+
+  it("says what is wrong with an entry", () => {
+    expect(checkCell(base(), "l", "21")).toMatch(/1 to 20/);
+    expect(checkCell(base(), "l", "0")).toMatch(/1 to 20/);
+    expect(checkCell(base(), "l", "5-2")).toMatch(/backwards/);
+    expect(checkCell(base(), "l", "1 x")).toMatch(/"x" is not a scan list/);
+    expect(checkCell(base(), "l", "1.5")).toMatch(/not a scan list/);
+  });
+
+  it("reads back what it writes, so copy, paste and fill agree", () => {
+    for (const rec of [withLists([]), withLists([1]), withLists([1, 2, 3, 7, 9, 10, 11, 12], true, true), withLists(Array.from({ length: 20 }, (_, i) => i + 1))]) {
+      const text = cellText("l", rec);
+      const back = read(text, withLists([5, 6]));
+      expect([back.scanLists, back.favorites, back.skywarn]).toEqual([rec.scanLists, rec.favorites, rec.skywarn]);
+    }
+    const parsed = parseLists("+3", withLists([1]));
+    expect(parsed).toEqual({ ok: true, lists: [1, 3], favorites: false, skywarn: false });
+  });
+
+  it("is emptied by Delete", () => {
+    expect(clearedText("l")).toBe("");
+    expect(read(clearedText("l")!, withLists([1, 2], true)).scanLists).toEqual([]);
+  });
+});
+
+describe("flags cell", () => {
+  const read = (text: string, rec = base()) => {
+    const r = applyCell(rec, "fl", text);
+    if (!r.ok) throw new Error(r.error);
+    return r.rec;
+  };
+
+  it("shows the flags that are set, and Digital AGC when it is off", () => {
+    expect(flagsText(base())).toBe("");
+    expect(flagsText({ ...base(), priority: true, attenuator: true })).toBe("Pri Att");
+    expect(flagsText({ ...base(), lockout: true, audioBoost: true, digitalAgc: false, superTrack: false, priority: true, attenuator: true })).toBe("Pri L/O Att Boost noAGC noSuper");
+    expect(base().superTrack && base().digitalAgc).toBe(true);
+    expect(flagList({ ...base(), priority: true, lockout: true }).map((f) => f.kind)).toEqual(["accent", "warn"]);
+  });
+
+  it("sets the flags from plain text and leaves the others off, Digital AGC on", () => {
+    const r = read("Pri att super", { ...base(), lockout: true, digitalAgc: false, superTrack: false });
+    expect([r.priority, r.attenuator, r.superTrack, r.lockout, r.digitalAgc]).toEqual([true, true, true, false, true]);
+    expect(read("noagc").digitalAgc).toBe(false);
+    expect(read("NoSuper pri").superTrack).toBe(false);
+    expect(read("pri").superTrack).toBe(true);
+    expect(read("Priority, Lockout, Boost").audioBoost).toBe(true);
+    expect(read("l/o").lockout).toBe(true);
+    expect(read("").priority).toBe(false);
+  });
+
+  it("changes the flags a channel has when an entry has a sign", () => {
+    const rec = { ...base(), priority: true, attenuator: true };
+    const r = read("-pri +boost", rec);
+    expect([r.priority, r.attenuator, r.audioBoost]).toEqual([false, true, true]);
+    expect(read("+noagc", rec).digitalAgc).toBe(false);
+    expect(read("-noagc", { ...rec, digitalAgc: false }).digitalAgc).toBe(true);
+    expect(read("+nosuper", rec).superTrack).toBe(false);
+    expect(read("-super", rec).superTrack).toBe(false);
+  });
+
+  it("refuses a word that is not a flag", () => {
+    expect(checkCell(base(), "fl", "pri turbo")).toMatch(/"turbo" is not a flag/);
+    expect(parseFlags("x", base()).ok).toBe(false);
+  });
+
+  it("reads back what it writes", () => {
+    for (const rec of [base(), { ...base(), priority: true, lockout: true, digitalAgc: false, superTrack: false }, { ...base(), audioBoost: true, attenuator: true }]) {
+      const back = read(cellText("fl", rec), { ...base(), superTrack: false, priority: true });
+      expect([back.priority, back.lockout, back.attenuator, back.audioBoost, back.digitalAgc, back.superTrack]).toEqual([rec.priority, rec.lockout, rec.attenuator, rec.audioBoost, rec.digitalAgc, rec.superTrack]);
+    }
+  });
+});
+
+describe("alert cell", () => {
+  const read = (text: string, rec = base()) => {
+    const r = applyCell(rec, "al", text);
+    if (!r.ok) throw new Error(r.error);
+    return r.rec;
+  };
+  const alerting = { ...base(), alarm: 3, ledColor: 1, ledLatch: true, ledFlash: true, backlight: 1 };
+
+  it("names only what is not at its default", () => {
+    expect(alertText(base())).toBe("");
+    expect(alertText(alerting)).toBe("Alert, LED Red, latch, flash, BL On");
+    expect(alertText({ ...base(), ledColor: 5 })).toBe("LED Blue");
+    expect(alertText({ ...base(), ledColor: 7 }, (i) => `Custom (preset ${i})`)).toBe("LED Custom (preset 7)");
+    expect(alertParts(alerting)).toEqual({ alarm: "Alert", led: 1, extras: ["LED latch", "LED flash", "Backlight On"] });
+    expect(alertParts(base())).toEqual({ alarm: null, led: 0, extras: [] });
+  });
+
+  it("reads the alarm, LED, latch, flash and backlight, in any order and case", () => {
+    const r = read("bl flash, hilo, led yellow, LATCH");
+    expect([r.alarm, r.ledColor, r.ledLatch, r.ledFlash, r.backlight]).toEqual([2, 2, true, false, 2]);
+    expect(read("led 5").ledColor).toBe(5);
+    expect(read("2chirp").alarm).toBe(5);
+    expect(read("led flash").ledFlash).toBe(true);
+  });
+
+  it("puts what is not named back to its default", () => {
+    const r = read("Chirp", alerting);
+    expect([r.alarm, r.ledColor, r.ledLatch, r.ledFlash, r.backlight]).toEqual([1, 0, false, false, 0]);
+    expect(read("", alerting).alarm).toBe(0);
+    expect(read("none", alerting).ledColor).toBe(0);
+  });
+
+  it("says what is wrong with an entry", () => {
+    expect(checkCell(base(), "al", "loud")).toMatch(/"loud" is not an alert setting/);
+    expect(checkCell(base(), "al", "led purple")).toMatch(/not an LED color/);
+    expect(checkCell(base(), "al", "bl dim")).toMatch(/not a backlight setting/);
+    expect(parseAlert("x").ok).toBe(false);
+  });
+
+  it("reads back what it writes", () => {
+    for (const rec of [base(), alerting, { ...base(), alarm: 7, ledColor: 7 }, { ...base(), backlight: 2 }]) {
+      const back = read(cellText("al", rec), { ...base(), alarm: 4, ledFlash: true });
+      expect([back.alarm, back.ledColor, back.ledLatch, back.ledFlash, back.backlight]).toEqual([rec.alarm, rec.ledColor, rec.ledLatch, rec.ledFlash, rec.backlight]);
+    }
+  });
+
+  it("is emptied by Delete", () => {
+    expect(clearedText("al")).toBe("");
+    expect(read(clearedText("al")!, alerting).alarm).toBe(0);
   });
 });
 
