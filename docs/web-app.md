@@ -90,7 +90,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; talkgroups can come from a [CSV file](#importing-a-csv-file), and a system can be made from RadioReference files or copied from another file. |
 | Search | Limit and service searches, which can also be copied from another file, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers, or copy them from another file. |
-| Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once, and a printable sheet of the lists. |
+| Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once, and a printable sheet of the lists; or, as **Scan order**, what the scanner goes through on each list and why it skips the rest ([scan order](#scan-order-what-the-scanner-goes-through)). |
 | Problems | Checks on the current image, including talkgroups that belong to no system, with a one-click fix beside many of them ([fixing a problem](#fixing-a-problem)). Errors stop a write; warnings and notes do not. |
 | V-Scanner | The scanner's saved copies of memory ([V-Scanner folders](#v-scanner-folders)). Needs an image only to write one. |
 | Remote | The scanner's screen and keys over the cable ([remote control](#remote-control)). Needs no image. |
@@ -577,6 +577,37 @@ identical, and the owner reported that the scanner showed what was expected
   from or sets the lists of the checked objects.)
 
 One **Undo** takes back each of these.
+
+### Scan order: what the scanner goes through
+
+The **Scanlist mapping** tab has a **View** switch, **Table** or **Scan order**, and remembers the
+choice. Scan order shows one scan list at a time (choose it in **List**; the choices carry how many
+objects the scanner scans and skips on each): the channels, talkgroups, searches and sweepers on it,
+in the order of their object numbers, which is also the order of the printed sheet. The ones the
+scanner scans are numbered 1, 2, 3 and so on. The ones it skips have no number and say why:
+
+| Reason | Meaning |
+|---|---|
+| Locked out | the object's own lockout is on; **Unlock** takes it off |
+| System locked out | a talkgroup's system is locked out; **Unlock system** takes it off |
+| System has no channels | a talkgroup's system has no control or voice channels (an empty LCN list) |
+| List switched off | the list is not enabled; a banner above the table has **Switch on** |
+| On no scan list | shown on the **On no list** choice: objects on no list at all |
+
+**Show skipped only** narrows the table to the objects that are skipped, and the usual filter box
+still works. Under the table, **Systems the scanner never tries** lists each system with no
+control or voice channels, each one that is locked out, and each with no talkgroup at all (a
+wildcard counts as one), with **Add wildcard talkgroup** or **Unlock system** where that settles it.
+The Problems tab has a **Scan order** button on the rows it fits, which opens this view on the
+right list.
+
+Every fix is one step for **Undo**. A list that is switched off wins over the other reasons on it:
+once it is on, the objects' own lockouts show. Only reasons that follow from the settings are named.
+The scanner's own behavior was checked for one: a system with no talkgroup is never tried (the owner's
+report, 2026-12-21). That a locked-out system or one with no channels is skipped, and that the scan
+order is the object order, follow from what the settings mean and from the reordering the owner
+reported working on a scanner (2026-12-06). The view was checked in the in-app browser with
+made-up data, not on a scanner.
 
 ### Hit counts
 

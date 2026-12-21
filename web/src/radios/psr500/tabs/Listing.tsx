@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { ALARMS, BACKLIGHT, listsText } from "@openpsr/core/psr500";
+import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { formatDelimited } from "@openpsr/core";
 import { formatMHz, pad2, parseIntIn, parseMHz } from "../lib/format";
@@ -31,12 +32,47 @@ import {
 import { change, useImage } from "../../../shell/lib/useStore";
 import { LedSelect } from "../ui/LedSelect";
 import { PrintSheetDialog } from "../ui/PrintSheetDialog";
-import { Button, Check, ConfirmDialog, DataTable, ListsPicker, Modal, Pill, Select, TextInput, toast } from "../../../shell/ui/kit";
+import { Button, Check, ConfirmDialog, DataTable, ListsPicker, Modal, Pill, Segmented, Select, TextInput, toast } from "../../../shell/ui/kit";
+import { ScanOrder } from "./ScanOrder";
 
 const SEARCH = "search";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-export function Listing() {
+/** Where the Problems tab sends you: the Scan order view on one scope, with the list of systems in view when `systems` is set. `n` tells one jump from the next. */
+export interface ScanOrderJump {
+  scope: Scope;
+  systems?: boolean;
+  n: number;
+}
+
+type ListingView = "table" | "order";
+const VIEW_KEY = "openpsr-listing-view";
+
+/** The Scanlist mapping tab: the table of every object, or the Scan order of one list. The choice is remembered. */
+export function Listing(props: { jump?: ScanOrderJump | null }) {
+  const g = useImage().getGeneral();
+  const [view, setViewState] = useState<ListingView>(() => (props.jump ? "order" : localStorage.getItem(VIEW_KEY) === "order" ? "order" : "table"));
+  const [scope, setScope] = useState<Scope>(() => props.jump?.scope ?? (g.defaultScanList >= 1 && g.defaultScanList <= 20 ? String(g.defaultScanList) : "1"));
+  const setView = (v: ListingView) => {
+    localStorage.setItem(VIEW_KEY, v);
+    setViewState(v);
+  };
+  const viewSwitch = (
+    <Segmented<ListingView>
+      label="View"
+      inline
+      value={view}
+      options={[
+        { value: "table", label: "Table" },
+        { value: "order", label: "Scan order" },
+      ]}
+      onChange={setView}
+    />
+  );
+  return view === "order" ? <ScanOrder viewSwitch={viewSwitch} scope={scope} setScope={setScope} focusSystems={props.jump?.systems ? props.jump.n : 0} /> : <ListingTable viewSwitch={viewSwitch} />;
+}
+
+function ListingTable(props: { viewSwitch: ComponentChildren }) {
   const img = useImage();
   const g = img.getGeneral();
   const all = useMemo(() => listObjects(img), [img]);
@@ -99,6 +135,7 @@ export function Listing() {
       </header>
 
       <div class="toolbar">
+        {props.viewSwitch}
         <Select label="Show" value={scope} options={views} onChange={(v) => (setScope(v), null)} />
         {listNumber ? (
           <Check

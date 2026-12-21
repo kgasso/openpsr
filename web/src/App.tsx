@@ -13,7 +13,7 @@ import { store, useStoreVersion } from "./shell/lib/useStore";
 import { Advanced } from "./radios/psr500/tabs/Advanced";
 import { Conventional } from "./radios/psr500/tabs/Conventional";
 import { General } from "./radios/psr500/tabs/General";
-import { Listing } from "./radios/psr500/tabs/Listing";
+import { Listing, type ScanOrderJump } from "./radios/psr500/tabs/Listing";
 import { Problems } from "./radios/psr500/tabs/Problems";
 import { Remote } from "./radios/psr500/tabs/Remote";
 import { ScanLists } from "./radios/psr500/tabs/ScanLists";
@@ -50,6 +50,11 @@ const safeName = (s: string) => s.replace(/\.bin$/i, "").replace(/[^\w.-]+/g, "_
 export function App() {
   const version = useStoreVersion();
   const [tab, setTab] = useState<AppTab>("general");
+  /** a link from the Problems tab into the Scan order view; dropped when you leave the Scanlist mapping tab */
+  const [jump, setJump] = useState<ScanOrderJump | null>(null);
+  useEffect(() => {
+    if (tab !== "listing") setJump(null);
+  }, [tab]);
   const [radioOpen, setRadioOpen] = useState(false);
   const [writeOpen, setWriteOpen] = useState(false);
   const [backupsOpen, setBackupsOpen] = useState(false);
@@ -368,8 +373,17 @@ export function App() {
                   {tab === "trunking" && <Trunking />}
                   {tab === "search" && <Search />}
                   {tab === "sweepers" && <Sweepers />}
-                  {tab === "listing" && <Listing />}
-                  {tab === "problems" && <Problems problems={problems} go={setTab} />}
+                  {tab === "listing" && <Listing jump={jump} />}
+                  {tab === "problems" && (
+                    <Problems
+                      problems={problems}
+                      go={setTab}
+                      goScanOrder={(link) => {
+                        setJump({ ...link, n: Date.now() });
+                        setTab("listing");
+                      }}
+                    />
+                  )}
                 </FormContext.Provider>
               )}
             </section>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useState } from "preact/hooks";
 import { type Fix, type FixArg, applyFix, describeFix, listChoices, systemChoices } from "../lib/fixes";
-import type { FixableProblem, TabId } from "../lib/problems";
+import type { FixableProblem, ScanOrderLink, TabId } from "../lib/problems";
 import { change, store, useImage } from "../../../shell/lib/useStore";
 import { Button, Pill } from "../../../shell/ui/kit";
 
@@ -18,7 +18,7 @@ const AREAS: Record<TabId, string> = {
   problems: "Problems",
 };
 
-export function Problems(props: { problems: FixableProblem[]; go: (t: TabId) => void }) {
+export function Problems(props: { problems: FixableProblem[]; go: (t: TabId) => void; goScanOrder?: (link: ScanOrderLink) => void }) {
   const img = useImage();
   /** the fix whose choice (a system, a list or a typed name) is showing under its row */
   const [open, setOpen] = useState<{ row: number; fix: number } | null>(null);
@@ -151,6 +151,11 @@ export function Problems(props: { problems: FixableProblem[]; go: (t: TabId) => 
                   <Button small variant={fixes.length ? "ghost" : undefined} onClick={() => props.go(p.area)}>
                     Show
                   </Button>
+                  {p.order && props.goScanOrder ? (
+                    <Button small variant="ghost" title="See this on the Scan order view of the Scanlist mapping tab" onClick={() => props.goScanOrder!(p.order!)}>
+                      Scan order
+                    </Button>
+                  ) : null}
                 </span>
                 {open?.row === i && fixes[open.fix] ? choiceRow(i, fixes[open.fix]!) : null}
                 {error?.row === i ? (
