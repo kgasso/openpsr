@@ -40,7 +40,8 @@ import { LedSelect } from "../ui/LedSelect";
 import { ledOptions } from "../lib/led";
 import { alertText, listsShort, listsText } from "../lib/sheet";
 import { applyTgCell, checkTgCell, isTgCell, tgCellText, tgClearedText, tgFlagList, tgSuggestions, type TgCell } from "../lib/tgSheet";
-import { AlertCell, AlertPopover, FlagChips, ListsPopover, TgFlagsPopover } from "../ui/CellPopovers";
+import { applySysCell, checkSysCell, isSysCell, roamApplies, sysCellText, sysClearedText, sysSuggestions, type SysCell } from "../lib/sysSheet";
+import { AlertCell, AlertPopover, FlagChips, LcnPopover, ListsPopover, TgFlagsPopover } from "../ui/CellPopovers";
 import { SheetShortcuts } from "../ui/SheetShortcuts";
 import { useEditView } from "../ui/useEditView";
 import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
@@ -60,6 +61,14 @@ const tgEditorFor = (col: TgCell): CellEditor<TgRow> => ({
   clearTo: tgClearedText(col) ?? undefined,
   maxLength: col === "tag" ? 16 : undefined,
 });
+/** How each systems-table column that can be edited in place opens, and what it suggests. */
+const sysEditorFor = (col: SysCell): CellEditor<{ head: number; sys: TrunkSystem }> => ({
+  initial: (x) => sysCellText(col, x.sys),
+  suggestions: sysSuggestions(col).length ? sysSuggestions(col) : undefined,
+  clearTo: sysClearedText(col) ?? undefined,
+  maxLength: col === "tag" ? 16 : undefined,
+});
+const SYS_CELL_NAMES: Record<SysCell, string> = { tag: "name", dw: "control channel dwell", ms: "multi site mode", rl: "ROAM low threshold", rh: "ROAM high threshold", tb: "trunking tables", lcn: "LCNs", lo: "lockout" };
 const TG_CELL_NAMES: Record<TgCell, string> = { id: "ID", tag: "name", ty: "type", d: "delay", l: "scan lists", fl: "flags", al: "alert settings" };
 
 export function Trunking() {
@@ -95,6 +104,52 @@ export function Trunking() {
   useEffect(() => setOrphanChecked((c) => pruneChecked(c, tgs.filter((t) => !heads.includes(t.tg.systemIndex)).map((t) => t.index))), [img]);
 
   const cur = systems.find((s) => s.head === sel);
+  type SysRow = { head: number; sys: TrunkSystem };
+  const sysSheet: SheetProps<SysRow> | undefined =
+    view === "sheet"
+      ? {
+          onHelp: () => setHelp(true),
+          check: (x, col, text) => (isSysCell(col) ? checkSysCell(x.sys, col, text) : "The system type is changed in the dialog."),
+          commit: (edits) => {
+            const only = edits.length === 1 ? edits[0]! : null;
+            const label = only && isSysCell(only.col) ? `Edit ${SYS_CELL_NAMES[only.col]} of system "${only.row.sys.tag || only.row.head}"` : `Edit ${edits.length} cells`;
+            return change(label, (i) => {
+              const made = new Map<number, TrunkSystem>();
+              for (const e of edits) {
+                if (!isSysCell(e.col)) throw new Error("That column is edited in the dialog.");
+                const res = applySysCell(made.get(e.row.head) ?? i.getTrunkSystem(e.row.head), e.col, e.text);
+                if (!res.ok) throw new Error(res.error);
+                made.set(e.row.head, res.sys);
+              }
+              for (const [head, sys] of made) i.setTrunkSystem(head, sys);
+            });
+          },
+        }
+      : undefined;
+  const sysEditors: Record<SysCell, CellEditor<SysRow>> = {
+    tag: sysEditorFor("tag"),
+    dw: sysEditorFor("dw"),
+    ms: sysEditorFor("ms"),
+    rl: sysEditorFor("rl"),
+    rh: sysEditorFor("rh"),
+    tb: sysEditorFor("tb"),
+    lcn: { ...sysEditorFor("lcn"), popover: (p) => <LcnPopover rec={p.row.sys} text={p.text} onText={p.onText} error={p.error} /> },
+    lo: sysEditorFor("lo"),
+  };
+  /** A setting that does not apply to a system's type shows as n/a, as the dialog greys it out. */
+  const na = (text: string) => (text === "n/a" ? <span class="muted">n/a</span> : text);
+  const sysColumns: Column<SysRow>[] = [
+    { id: "n", header: "#", num: true, cell: (x) => x.head, sort: (x) => x.head, text: (x) => String(x.head) },
+    { id: "tag", header: "Name", cell: (x) => x.sys.tag || <span class="muted">(no name)</span>, text: (x) => x.sys.tag, editor: sysEditors.tag },
+    { id: "ty", header: "Type", cell: (x) => SYSTEM_TYPES[x.sys.systemType] ?? `Type ${x.sys.systemType}`, title: () => "Change the type in the dialog (the pencil)" },
+    { id: "dw", header: "Dwell", num: true, cell: (x) => x.sys.ccDwell, sort: (x) => x.sys.ccDwell, title: () => "Control channel dwell, in units of 100 ms", editor: sysEditors.dw },
+    { id: "ms", header: "Multi site", cell: (x) => na(sysCellText("ms", x.sys)), text: (x) => sysCellText("ms", x.sys), editor: sysEditors.ms },
+    { id: "rl", header: "ROAM low", num: true, cell: (x) => na(sysCellText("rl", x.sys)), text: (x) => sysCellText("rl", x.sys), title: (x) => (roamApplies(x.sys) ? "ROAM threshold low" : "Applies when Multi site mode is ROAM"), editor: sysEditors.rl },
+    { id: "rh", header: "ROAM high", num: true, cell: (x) => na(sysCellText("rh", x.sys)), text: (x) => sysCellText("rh", x.sys), title: (x) => (roamApplies(x.sys) ? "ROAM threshold high" : "Applies when Multi site mode is ROAM"), editor: sysEditors.rh },
+    { id: "tb", header: "Tables", cell: (x) => na(sysCellText("tb", x.sys)), text: (x) => sysCellText("tb", x.sys), editor: sysEditors.tb },
+    { id: "lcn", header: "LCNs", num: true, cell: (x) => `${x.sys.frequenciesHz.filter((f) => f > 0).length}`, sort: (x) => x.sys.frequenciesHz.filter((f) => f > 0).length, text: (x) => sysCellText("lcn", x.sys), title: (x) => sysCellText("lcn", x.sys) || "No LCNs", editor: sysEditors.lcn },
+    { id: "lo", header: "Locked out", cell: (x) => (x.sys.lockout ? "yes" : ""), text: (x) => sysCellText("lo", x.sys), editor: sysEditors.lo },
+  ];
   const mine = tgs.filter((t) => t.tg.systemIndex === sel);
   const orphans = tgs.filter((t) => !heads.includes(t.tg.systemIndex));
   const tgCur = tgDlg?.kind === "edit" ? tgs.find((t) => t.index === tgDlg.index) : undefined;
@@ -322,17 +377,32 @@ export function Trunking() {
       {systems.length === 0 ? (
         <p class="muted">This image has no trunking systems. Add one, or use Import CSV… with a RadioReference system's sites file and talkgroups file to make one with its talkgroups.</p>
       ) : (
-        <div class="split">
-          <div class="sys-list" role="list" aria-label="Trunking systems">
-            {systems.map(({ head, sys }) => (
-              <button key={head} class="sys-item" aria-pressed={sel === head} onClick={() => setSel(head)}>
-                <span class="name">{sys.tag || `System ${head}`}</span>
-                <span class="meta">
-                  {SYSTEM_TYPES[sys.systemType] ?? `Type ${sys.systemType}`} · {tgs.filter((t) => t.tg.systemIndex === head).length} talkgroups
-                </span>
-              </button>
-            ))}
-          </div>
+        <div class={view === "sheet" ? undefined : "split"} style={view === "sheet" ? "display:flex;flex-direction:column;gap:1rem;min-width:0" : undefined}>
+          {view === "sheet" ? (
+            <DataTable
+              rows={systems}
+              sheet={sysSheet}
+              rowKey={(x) => x.head}
+              onEdit={(x) => (setSel(x.head), setSysDlg("edit"))}
+              onSelect={(x) => setSel(x.head)}
+              selectedKey={sel}
+              editLabel={(x) => `Edit system ${x.sys.tag}`}
+              filterPlaceholder="Filter systems…"
+              empty="This image has no trunking systems."
+              columns={sysColumns}
+            />
+          ) : (
+            <div class="sys-list" role="list" aria-label="Trunking systems">
+              {systems.map(({ head, sys }) => (
+                <button key={head} class="sys-item" aria-pressed={sel === head} onClick={() => setSel(head)}>
+                  <span class="name">{sys.tag || `System ${head}`}</span>
+                  <span class="meta">
+                    {SYSTEM_TYPES[sys.systemType] ?? `Type ${sys.systemType}`} · {tgs.filter((t) => t.tg.systemIndex === head).length} talkgroups
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
 
           {cur ? (
             <div style="display:flex;flex-direction:column;gap:0.75rem;min-width:0">

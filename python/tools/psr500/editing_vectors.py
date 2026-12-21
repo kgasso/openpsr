@@ -113,9 +113,18 @@ def problem_cases():
         ("more than three talkgroups with no system are summed up in one line", "good", scene([motorola], [talkgroup, *homeless]),
          [p("warning", "trunking", '4 talkgroups are not assigned to a system: "HOMELESS 1", "HOMELESS 2", '
                                    '"HOMELESS 3" and 1 more. Assign them to a system, or delete them, on the Trunking tab.')]),
-        ("systems holding only a wildcard talkgroup, or none, are not warned about", "good",
-         scene([motorola, edacs], [wildcard]), []),
-        ("a long per-site import with no talkgroups is not warned about", "good", scene(sites, []), []),
+        ("a system with no talkgroup at all is warned about; one holding only a wildcard is not", "good",
+         scene([motorola, edacs], [wildcard]),
+         [p("warning", "trunking", f'System "{edacs["tag"]}" has no talkgroups, so the scanner never tries it. '
+                                   "Add a talkgroup (a wildcard will do).")]),
+        ("a locked out system with no talkgroup is not warned about", "good",
+         scene([motorola, dict(edacs, lockout=True)], [wildcard]), []),
+        ("up to three systems with no talkgroup get a line each", "good", scene(sites[:3], []),
+         [p("warning", "trunking", f'System "SITE {k}" has no talkgroups, so the scanner never tries it. '
+                                   "Add a talkgroup (a wildcard will do).") for k in (1, 2, 3)]),
+        ("more than three systems with no talkgroup are summed up in one line", "good", scene(sites, []),
+         [p("warning", "trunking", '4 systems have no talkgroups, so the scanner never tries them: "SITE 1", "SITE 2", '
+                                   '"SITE 3" and 1 more. Add a talkgroup (a wildcard will do).')]),
         ("searches and sweepers that find nothing", "good", edited(backwards, silent_service, silent_sweeper),
          [p("warning", "search", 'Limit search "BACKWARD" has its low frequency at or above its high frequency, '
                                  "so it searches nothing."),

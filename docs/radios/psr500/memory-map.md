@@ -400,8 +400,12 @@ scan list, "Wildcard Ignores stored Talkgroups" as it was in the memory, on). Ov
 (878 screen samples) the system with the ordinary talkgroup was on the screen 330 times; the empty one and the
 wildcard-only one never. As before, no trunked system was in range, so this says what the scanner
 does before it has a signal. The owner then reported (2026-12-21) that a wildcard talkgroup in a system
-that could be heard worked, so these watches are not a guide to what is scanned; what a system with no
-talkgroup at all does when its signal can be heard is not tried.
+that could be heard worked, so the wildcard-only watch is not a guide to what is scanned.
+
+**A system with no talkgroup at all does nothing with its signal in range** (owner's report, 2026-12-21, model
+not stated). The scanner follows the talkgroups on the scan lists, so a system holding none is never tried;
+the owner's reading, which fits the earlier no-signal watches. A wildcard-only system worked, so a wildcard
+counts as a talkgroup here.
 
 **Talkgroup list commands** (right-click menu), diffed from saves in `research/images/ranges/`:
 - **Renumber Selected Talkgroup Objects**: asks for a first Object ID ("Range 0 to 1851") and moves the

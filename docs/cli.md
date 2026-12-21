@@ -197,7 +197,8 @@ openpsr check new.bin
 This is the same list as the web app's Problems tab. Each line is an `error`,
 `warning` or `info`. Errors are what stop `upload` from writing the file;
 warnings and notes are advice, such as a channel with no frequency, a talkgroup
-on no scan list or a talkgroup that belongs to no system. The command's exit status is 1 when there is an error (or the
+on no scan list, a talkgroup that belongs to no system or a trunking system with no
+talkgroup (the scanner never tries it). The command's exit status is 1 when there is an error (or the
 file cannot be read) and 0 otherwise.
 
 ## Comparing two files

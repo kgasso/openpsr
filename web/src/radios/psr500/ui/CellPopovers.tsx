@@ -9,7 +9,9 @@ import { ALARMS, BACKLIGHT, LED_COLORS, type Conventional as Conv } from "@openp
 import type { ColorOption } from "../lib/led";
 import { FLAG_WORDS, alertParts, alertText, flagsText, listsTextFor, parseAlert, parseFlags, parseLists, type AlertFields, type ListFields } from "../lib/sheet";
 import { TG_FLAG_WORDS, parseTgFlags, tgFlagsText } from "../lib/tgSheet";
-import type { Talkgroup } from "@openpsr/core/psr500";
+import { SEARCH_FLAG_WORDS, activeGroups, groupsText, parseGroups, parseSearchFlags, parseService, searchFlagsText, serviceText } from "../lib/searchSheet";
+import { LCN_SLOTS, parseLcns } from "../lib/sysSheet";
+import { SERVICE_GROUPS, SERVICE_TYPES, type SearchCommon, type ServiceSearch, type Sweeper, type Talkgroup } from "@openpsr/core/psr500";
 import { ColorSelect, Pill, Select } from "../../../shell/ui/kit";
 
 interface Props<R> {
@@ -170,5 +172,162 @@ export function TgFlagsPopover(p: Props<Talkgroup>) {
         </label>
       ))}
     </div>
+  );
+}
+
+/** A search's or sweeper's on/off settings. */
+export function SearchFlagsPopover(p: Props<SearchCommon>) {
+  const parsed = parseSearchFlags(p.text, p.rec);
+  const flags = parsed.ok ? parsed.flags : { priority: p.rec.priority, lockout: p.rec.lockout, attenuator: p.rec.attenuator, scanDown: p.rec.scanDown, zeromatic: p.rec.zeromatic };
+  return (
+    <div class="sheet-pop-body">
+      <h4>Flags</h4>
+      {SEARCH_FLAG_WORDS.map((f) => (
+        <label class="check" key={f.key}>
+          <input type="checkbox" checked={flags[f.key]} onChange={(e) => p.onText(searchFlagsText({ ...flags, [f.key]: e.currentTarget.checked }))} />
+          <span class="text">{f.label}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** The groups of a service or sweeper type as checkboxes, with a text box that reads the same thing. */
+function GroupsBody(p: { title: string; labels: readonly string[]; on: ReadonlySet<number>; text: string; onText: (text: string) => void; error: string | null; emit: (on: number[]) => void; head?: preact.ComponentChildren; note: string }) {
+  const toggle = (n: number, v: boolean) => {
+    const s = new Set(p.on);
+    if (v) s.add(n);
+    else s.delete(n);
+    p.emit([...s].sort((a, b) => a - b));
+  };
+  const all = Array.from({ length: p.labels.length }, (_, i) => i);
+  return (
+    <div class="sheet-pop-body">
+      <h4>{p.title}</h4>
+      {p.head}
+      <input
+        type="text"
+        class={`input mono ${p.error ? "invalid" : ""}`}
+        value={p.text}
+        aria-label={`${p.title}, as text`}
+        aria-invalid={p.error ? true : undefined}
+        spellcheck={false}
+        autocomplete="off"
+        onInput={(e) => p.onText(e.currentTarget.value)}
+      />
+      <p class={`small sheet-pop-note ${p.error ? "bad" : "muted"}`} role={p.error ? "alert" : undefined}>
+        {p.error ?? p.note}
+      </p>
+      <div class="pop-grid" role="group" aria-label={p.title}>
+        {p.labels.map((label, n) => (
+          <label class="check" key={n}>
+            <input type="checkbox" checked={p.on.has(n)} onChange={(e) => toggle(n, e.currentTarget.checked)} />
+            <span class="pop-list">
+              <span class="mono">{n + 1}</span> <span class="muted">{label}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <div class="pop-row">
+        <span class="grow" />
+        <button type="button" class="btn small" onClick={() => p.emit([...all, ...[...p.on].filter((n) => n >= p.labels.length)])}>
+          All
+        </button>
+        <button type="button" class="btn small" onClick={() => p.emit([...p.on].filter((n) => n >= p.labels.length))}>
+          None
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** A system's LCNs as text, in LCN order, with a dash for a position left empty. */
+export function LcnPopover(p: Props<unknown>) {
+  const parsed = parseLcns(p.text);
+  const used = parsed.ok ? parsed.hz.filter((f) => f > 0).length : null;
+  return (
+    <div class="sheet-pop-body">
+      <h4>Control and voice channels (LCN)</h4>
+      <textarea
+        class={`input mono ${p.error ? "invalid" : ""}`}
+        rows={5}
+        value={p.text}
+        aria-label="LCN frequencies in MHz, in order"
+        aria-invalid={p.error ? true : undefined}
+        spellcheck={false}
+        onInput={(e) => p.onText(e.currentTarget.value)}
+      />
+      <p class={`small sheet-pop-note ${p.error ? "bad" : "muted"}`} role={p.error ? "alert" : undefined}>
+        {p.error ?? `${used ?? 0} of ${LCN_SLOTS} filled. MHz in LCN order, a space between; a dash leaves a position empty. Pasting a column works.`}
+      </p>
+    </div>
+  );
+}
+
+/** A limit search's range: one text box, since the low and high frequencies are read together. */
+export function RangePopover(p: Props<unknown>) {
+  return (
+    <div class="sheet-pop-body">
+      <h4>Range</h4>
+      <input
+        type="text"
+        class={`input mono ${p.error ? "invalid" : ""}`}
+        value={p.text}
+        aria-label="Range in MHz, low first"
+        aria-invalid={p.error ? true : undefined}
+        spellcheck={false}
+        autocomplete="off"
+        onInput={(e) => p.onText(e.currentTarget.value)}
+      />
+      <p class={`small sheet-pop-note ${p.error ? "bad" : "muted"}`} role={p.error ? "alert" : undefined}>
+        {p.error ?? "MHz, low first, such as 160.215-161.565."}
+      </p>
+    </div>
+  );
+}
+
+/** A service search's service and groups. Choosing another service turns every group on, as the dialog does. */
+export function ServicePopover(p: Props<ServiceSearch>) {
+  const parsed = parseService(p.text, p.rec);
+  const now = parsed.ok ? parsed : { serviceType: p.rec.serviceType, enabled: p.rec.enabled };
+  const labels = SERVICE_GROUPS[now.serviceType] ?? [];
+  return (
+    <GroupsBody
+      title="Service"
+      labels={labels}
+      on={new Set(now.enabled)}
+      text={p.text}
+      onText={p.onText}
+      error={p.error}
+      emit={(on) => p.onText(serviceText(now.serviceType, on))}
+      note="Type Marine Radio: 1-12 16, or the service alone."
+      head={
+        <Select
+          label="Service type"
+          value={now.serviceType}
+          options={SERVICE_TYPES.map((label, value) => ({ value, label }))}
+          onChange={(v) => (p.onText(serviceText(v, Array.from({ length: 64 }, (_, i) => i))), null)}
+        />
+      }
+    />
+  );
+}
+
+/** A sweeper's groups for its current type. */
+export function SweeperGroupsPopover(p: Props<Sweeper>) {
+  const a = activeGroups(p.rec);
+  const parsed = parseGroups(p.text, a.labels.length, a.on);
+  const on = parsed.ok ? parsed.on : a.on;
+  return (
+    <GroupsBody
+      title={p.rec.sweeperType === 1 ? "Public Safety groups" : "All Bands groups"}
+      labels={a.labels}
+      on={new Set(on)}
+      text={p.text}
+      onText={p.onText}
+      error={p.error}
+      emit={(next) => p.onText(groupsText(next, a.labels.length))}
+      note="Type all, none or numbers such as 1-5 8, or +7 and -3 to change them."
+    />
   );
 }

@@ -134,6 +134,8 @@ table.data { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
   position: fixed; z-index: 40; box-sizing: border-box; width: min(24rem, calc(100vw - 1rem)); max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem); overflow-y: auto;
   padding: 0.75rem 0.85rem; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-modal);
   font-weight: normal; white-space: normal; cursor: auto;
+  /* It opens inside its cell, so it must not take on a number column's right alignment or monospace look. */
+  text-align: left; font-family: var(--font); font-variant-numeric: normal;
 }
 .sheet-pop:focus { outline: none; }
 .sheet-pop-body { display: flex; flex-direction: column; gap: 0.35rem; }

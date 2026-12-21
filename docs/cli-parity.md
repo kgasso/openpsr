@@ -17,6 +17,7 @@ package.
 |---|---|---|---|
 | Add, edit, duplicate, delete conventional channels | yes | `add`, `duplicate`, `delete`, CSV, JSON | yes |
 | Type into a channel's name, frequency, mode, squelch, delay, scan lists, flags or alert settings in the table (Spreadsheet mode), with suggestions, small editors, paste and fill down | yes | not applicable (the command line edits a whole file, with `apply` or CSV) | no |
+| Type into a search's or sweeper's name, range or service, groups, mode, delay, flags, scan lists or alert settings, or into a trunking system's name, dwell, multi site mode, ROAM thresholds, tables, LCNs or lockout, in the table (Spreadsheet mode) | yes | not applicable (the command line edits a whole file, with `apply` or CSV) | no |
 | Type into a talkgroup's ID, name, type, delay, flags, scan lists or alert settings in the table (Spreadsheet mode) | yes | not applicable (the command line edits a whole file, with `apply` or CSV) | no |
 | Show, edit, assign to a system and delete talkgroups that belong to no system | yes (the Unassigned talkgroups table) | `check` reports them; `tg-move` assigns and `delete` removes (by object number) | no |
 | Duplicate several channels or talkgroups at once | yes | `duplicate`, any kind | one call per object |

@@ -97,9 +97,11 @@ Edits change only the copy in your browser until you write it to the scanner.
 
 In the tables, type in the filter box to narrow the rows, click a column heading
 to sort, double-click a row (or press its pencil) to edit it, and click a row to
-select it for **Duplicate** or **Delete**. On the Conventional tab, and for a
-system's talkgroups on the Trunking tab, you can also
-[type into the cells](#typing-into-the-channels-table).
+select it for **Duplicate** or **Delete**. On the Conventional, Search and Sweepers
+tabs, and for the systems and their talkgroups on the Trunking tab, you can also
+[type into the cells](#typing-into-the-channels-table); the Search, Sweepers and
+systems tables are described under [searches, sweepers and
+systems](#searches-sweepers-and-systems-in-a-table).
 
 On the Conventional and Trunking tabs you can also check several channels or
 talkgroups. **Duplicate** and **Delete** then act on all the checked rows,
@@ -237,6 +239,43 @@ be edited in place:
 The hit count, and everything together, are still in the dialog behind the pencil.
 The **Shortcuts** button and the **?** key list the keys here too. Not tried on a
 scanner.
+
+### Searches, sweepers and systems in a table
+
+The Search, Sweepers and Trunking tabs have the same **Edit in** switch, Dialog or
+Spreadsheet, and the one choice is remembered for all of them. In Spreadsheet mode
+click a cell and type, as [described above](#typing-into-the-channels-table): the
+keys, suggestions, paste, fill down and **Undo** work the same way. **Lists**,
+**Flags** and **Alert** work as they do for channels (searches and sweepers have
+Priority, L/O, Att, Down and noZM, and the Alert and Lists columns appear only in
+Spreadsheet mode). Not tried on a scanner.
+
+**Search.** **Name**, **Mode** (AM, FM or AUTO) and **Delay** are typed. The
+**Searches** cell holds a limit search's range as one entry, low frequency first, in
+MHz: `160.215-161.565`. For a service search it holds the service and the groups
+that are on, `Marine Radio: 1-12 16` (the service alone keeps the groups; another
+service turns every group on, as in the dialog), and its small editor has a service
+list and a checkbox for each group. Whether a row is a limit or a service search is
+changed in the dialog, not in the table.
+
+**Sweepers.** **Name**, **Type** (All Bands or Public Safety), **Special** (yes or no)
+and **Delay** are typed. **Groups** holds the groups of the sweeper's current type
+as `all`, `none` or numbers (`1-5 8`, or `+7` and `-3` to change them), with a
+checkbox for each in its small editor; each type keeps its own choices.
+
+**Trunking systems.** In Spreadsheet mode the list of systems becomes a table above
+the talkgroups; click a row to choose the system whose talkgroups are shown. These
+columns can be edited: **Name**, **Dwell** (0 to 200, in units of 100 ms),
+**Multi site** (Off, ROAM or STAT), **ROAM low** and **ROAM high** (0 to 99, only for
+a Motorola or P25 system in ROAM mode), **Tables** (Normal/Default, Splinter or
+Custom, only where the system type has a choice), **LCNs** and **Locked out**. A
+setting the system's type does not have shows as n/a, and typing into it says why
+it does not apply, as the dialog greys it out. The **LCNs** editor holds the
+frequencies in MHz in LCN order, a space between them, with a dash for a position
+left empty (an EDACS or LTR system keeps those positions); pasting a column works.
+The **Type** is read-only in the table, because changing it between Motorola/P25 and
+EDACS/LTR reorganizes the stored data; change it in the dialog, which says so first.
+The options, fleet map and custom tables are in the dialog too.
 
 ### Programming an area from RadioReference
 
@@ -414,14 +453,15 @@ only a few systems: **Talkgroups go in** every system when that fits, and
 otherwise in the first system only (you can choose). If the talkgroups do not fit
 at all, the dialog says where it ran out and nothing is added.
 
-**Systems with few or no talkgroups.** On a PRO-652 (2026-12-17), with no trunked system
-in range, a made-up Motorola system holding one talkgroup came up on the screen while
-scanning, but two identical systems, one holding no talkgroup and one holding only a
-wildcard (Add wildcard on the Trunking tab), never did. The owner then reported
-(2026-12-21) that a wildcard in a system the scanner could hear worked. So that watch,
-made with nothing to hear, is not a guide to what the scanner scans, and the Problems tab
-no longer warns about a system that holds no talkgroup or only a wildcard. What a system
-with no talkgroup at all does when its signal can be heard is not known.
+**Systems with few or no talkgroups.** The scanner follows the talkgroups on the scan
+lists, so a system that holds no talkgroup at all is never tried. The owner reported
+(2026-12-21) that such a system did nothing on a scanner even with its signal in range,
+and that a system holding only a wildcard talkgroup (Add wildcard on the Trunking tab)
+worked when its signal could be heard. The Problems tab warns about each system with no
+talkgroup at all (one line for several), not about one holding only a wildcard. A
+long talkgroup list that is put in the first system only, as the one-system-per-site
+import may do, leaves the other systems empty; give each a talkgroup, or delete them.
+An earlier watch with nothing in range (PRO-652, 2026-12-17) could not tell any of this.
 
 #### Unassigned talkgroups
 
@@ -430,7 +470,8 @@ An image can hold talkgroups that belong to no system, as a read of a scanner ma
 talkgroups** table below the systems, with the same columns, the same Dialog or Spreadsheet
 editing and the same pencil. Check one or more and use **Assign to system…** to make them
 part of a system, or **Delete**; each is one step for **Undo**. The Problems tab lists them
-as a warning, which does not stop a write: the image is as the scanner made it. A talkgroup
+as a warning, which does not stop a write: the image is as the scanner made it. The owner
+reported (2026-12-21) that an image holding one was written to a scanner and worked. A talkgroup
 whose system does not exist at all is different; the Problems tab lists it as an error and
 the Write dialog refuses the image.
 

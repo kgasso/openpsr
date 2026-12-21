@@ -205,8 +205,8 @@ export function SheetPopover(p: SheetPopoverProps) {
     if (!pos || focused.current) return;
     focused.current = true;
     const el = root.current!;
-    el.querySelector<HTMLElement>("input[type=text], input, select, button")?.focus({ preventScroll: true });
-    el.querySelector<HTMLInputElement>("input[type=text]")?.select();
+    el.querySelector<HTMLElement>("input[type=text], textarea, input, select, button")?.focus({ preventScroll: true });
+    el.querySelector<HTMLInputElement | HTMLTextAreaElement>("input[type=text], textarea")?.select();
   }, [pos]);
   // Where it goes follows the cell; the state changes only when the place does, or this would not settle.
   useLayoutEffect(() => {

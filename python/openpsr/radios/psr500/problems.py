@@ -63,21 +63,37 @@ def find_problems(data) -> List[Problem]:
             return None
 
     heads = image.trunk_systems()
+    scannable = []   # systems that could be scanned (a channel list, not locked out)
     for h in heads:
         system = readable(image.get_trunk_system, h)
         if system is None:
             continue
         if not any(f > 0 for f in system.frequencies_hz):
             add("warning", "trunking", f'System "{system.tag}" has no control or voice channels (LCN list is empty).')
+        elif not system.lockout:
+            scannable.append((h, system.tag))
+    with_talkgroup = set()
     unassigned = []   # talkgroups that belong to no system
     for t in image.talkgroups():
         tg = readable(image.get_talkgroup, t)
         if tg is None:
             continue
+        with_talkgroup.add(tg.system_index)
         if tg.system_index == NO_SYSTEM:
             unassigned.append((t, tg.tag))
         if tg.system_index in heads and not tg.scan_lists and not tg.favorites and not tg.skywarn:
             add("info", "trunking", f'Talkgroup "{tg.tag}" is in no scan list, so it will not be scanned.')
+    # The scanner follows the talkgroups on the scan lists, so a system with none is never tried, even with its signal in
+    # range (owner's test on a scanner, 2026-12-21). A wildcard counts as a talkgroup: one in a system that could be heard worked.
+    idle = [tag for h, tag in scannable if h not in with_talkgroup]
+    idle_note = "Add a talkgroup (a wildcard will do)."
+    if 0 < len(idle) <= IDLE_LISTED:
+        for tag in idle:
+            add("warning", "trunking", f'System "{tag}" has no talkgroups, so the scanner never tries it. {idle_note}')
+    elif len(idle) > IDLE_LISTED:
+        names = ", ".join(f'"{tag}"' for tag in idle[:IDLE_LISTED])
+        add("warning", "trunking", f"{len(idle)} systems have no talkgroups, so the scanner never tries them: {names} and "
+                                   f"{len(idle) - IDLE_LISTED} more. {idle_note}")
     # A talkgroup that belongs to no system is well formed (a scanner writes one itself): advice, not a stop.
     if 0 < len(unassigned) <= IDLE_LISTED:
         for index, tag in unassigned:

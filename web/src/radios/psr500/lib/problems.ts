@@ -63,18 +63,33 @@ export function findProblems(bytes: Uint8Array): Problem[] {
     }
     check(o);
   };
+  /** Systems that could be scanned (a channel list, not locked out); the ones holding no talkgroup at all are reported below. */
+  const scannable: { head: number; tag: string }[] = [];
   for (const h of listTrunkSystems(bytes)) {
     readable(() => decodeTrunkSystem(bytes, h), (s) => {
       if (!s.frequenciesHz.some((f) => f > 0)) add("warning", "trunking", `System "${s.tag}" has no control or voice channels (LCN list is empty).`);
+      else if (!s.lockout) scannable.push({ head: h, tag: s.tag });
     });
   }
   const heads = new Set(listTrunkSystems(bytes));
+  const withTalkgroup = new Set<number>();
   const unassigned: { index: number; tag: string }[] = [];
   for (const t of listTalkgroups(bytes)) {
     readable(() => decodeTalkgroup(bytes, t), (tg) => {
+      withTalkgroup.add(tg.systemIndex);
       if (tg.systemIndex === NO_SYSTEM) unassigned.push({ index: t, tag: tg.tag });
       if (heads.has(tg.systemIndex) && tg.scanLists.length === 0 && !tg.favorites && !tg.skywarn) add("info", "trunking", `Talkgroup "${tg.tag}" is in no scan list, so it will not be scanned.`);
     });
+  }
+  // The scanner follows the talkgroups on the scan lists, so a system with none is never tried, even with its signal in range
+  // (owner's test on a scanner, 2026-12-21). A wildcard counts as a talkgroup: one in a system that could be heard worked.
+  const idle = scannable.filter((s) => !withTalkgroup.has(s.head));
+  const idleNote = "Add a talkgroup (a wildcard will do).";
+  if (idle.length > 0 && idle.length <= IDLE_LISTED) {
+    for (const s of idle) add("warning", "trunking", `System "${s.tag}" has no talkgroups, so the scanner never tries it. ${idleNote}`);
+  } else if (idle.length > IDLE_LISTED) {
+    const names = idle.slice(0, IDLE_LISTED).map((s) => `"${s.tag}"`).join(", ");
+    add("warning", "trunking", `${idle.length} systems have no talkgroups, so the scanner never tries them: ${names} and ${idle.length - IDLE_LISTED} more. ${idleNote}`);
   }
   // A talkgroup that belongs to no system is well formed (a scanner writes one itself); it is advice, and does not stop a write.
   if (unassigned.length > 0 && unassigned.length <= IDLE_LISTED) {
