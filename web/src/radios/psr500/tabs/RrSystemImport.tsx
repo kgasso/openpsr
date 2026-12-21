@@ -142,7 +142,7 @@ export function RrSystemImport(props: {
     >
       {error ? <div class="banner error" role="alert">{error}</div> : null}
       <p class="muted small">
-        The system's sites file from RadioReference gives its frequencies. A talkgroups file, if you add one, gives its talkgroups: RadioReference's, an OpenPSR export or any table with a talkgroup ID column. Nothing existing is changed.
+        Choose the system's sites file from RadioReference first; it gives the frequencies. Then add the same system's talkgroups file, which gives its talkgroups (or an OpenPSR export, or any table with a talkgroup ID column). One import makes the whole system, and nothing existing is changed. Frequency lists go in on the Conventional tab.
       </p>
       {sitesSource ? <p class="small">Sites file: {sitesSource.name}</p> : null}
       <CsvSource label={sitesSource ? "Another sites file (CSV)" : "Sites file (CSV)"} onText={(text, nameOf) => (setError(null), setSitesSource({ text, name: nameOf }), setUnchecked(new Set()), setNameEdit(null), setTypeEdit(null), setPerSiteEdit(null), setTalkgroupsToEdit(null))} onError={setError} />
@@ -257,7 +257,7 @@ export function RrSystemImport(props: {
               ) : null}
             </>
           )}
-          <CsvSource label="Talkgroups file (CSV), optional" onText={(text, nameOf) => (setError(null), setTgSource({ text, name: nameOf }))} onError={setError} />
+          <CsvSource label="This system's talkgroups file (CSV), optional" onText={(text, nameOf) => (setError(null), setTgSource({ text, name: nameOf }))} onError={setError} />
           {allTdma ? (
             <div class="banner warn" role="note">
               All {tgModes!.total} talkgroups in this file are TDMA (P25 Phase 2), which this scanner cannot decode.{" "}

@@ -6,7 +6,7 @@ a JSON copy of everything. The [web app](web-app.md) is the easier way to edit b
 hand ([what differs](cli-parity.md)); use the command line for scripting,
 spreadsheets, or where a Web Serial browser is not available.
 
-> **Alpha.** Only the RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
+> **Alpha.** Only the GRE PSR-600 and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
 > the other models are supported but not yet validated. Keep a copy of what was on
 > your scanner before you write to it.
 
@@ -93,8 +93,8 @@ as the file it copies from). Anything else is refused.
 `download` and `vs-download` also take `--force` to overwrite an existing file. Without `-o` the
 file is named after the time.
 
-You do not say which model you have. Only the RadioShack PRO-106, PRO-197, PRO-651
-and PRO-652 have been validated; the other models in the family are supported but not yet validated.
+You do not say which model you have. Only the GRE PSR-600 and RadioShack PRO-106, PRO-197,
+PRO-651 and PRO-652 have been validated; the other models in the family are supported but not yet validated.
 
 ## Reading the scanner
 
@@ -399,6 +399,17 @@ openpsr import mine.bin mine.csv -o new.bin --map Where=frequency_mhz --map What
 ```
 
 ## A system from RadioReference
+
+Programming an area takes one command for the frequency list and one for each trunked
+system, each writing a new file that the next reads:
+
+```powershell
+openpsr import mine.bin county-frequencies.csv -o step1.bin
+openpsr system-import step1.bin trs_sites_736.csv --talkgroups trs_tg_736.csv -o step2.bin
+openpsr check step2.bin
+```
+
+`system-import` is the command used above for one system:
 
 ```powershell
 openpsr system-import mine.bin sites.csv --talkgroups talkgroups.csv -o new.bin

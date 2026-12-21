@@ -305,7 +305,7 @@ export function Trunking() {
         <Button variant="primary" small onClick={() => setSysDlg("add")}>
           Add system
         </Button>
-        <Button small onClick={() => setCsvOpen(true)} title="Add, change and delete talkgroups from a CSV file, or make a system from a RadioReference sites file">
+        <Button small onClick={() => setCsvOpen(true)} title="Make a system from a RadioReference sites file and its talkgroups file, or add, change and delete talkgroups from a CSV file">
           Import CSV…
         </Button>
         <Button small onClick={() => setCopyOpen(true)} title="Copy systems with their talkgroups, or talkgroups, from another image file into this one">
@@ -320,7 +320,7 @@ export function Trunking() {
       </div>
 
       {systems.length === 0 ? (
-        <p class="muted">This image has no trunking systems. Add one.</p>
+        <p class="muted">This image has no trunking systems. Add one, or use Import CSV… with a RadioReference system's sites file and talkgroups file to make one with its talkgroups.</p>
       ) : (
         <div class="split">
           <div class="sys-list" role="list" aria-label="Trunking systems">

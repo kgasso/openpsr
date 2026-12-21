@@ -11,7 +11,7 @@ also see the scanner's screen and press its keys over the cable
 
 **[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, Opera or Firefox on a computer.
 
-> **Status: alpha.** Only the RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
+> **Status: alpha.** Only the GRE PSR-600 and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
 > the other models are supported but not yet validated.
 > The serial protocol and the General, Weather, Advanced, conventional channel,
 > trunking, search and sweeper data are mapped, and the web app edits all of the
@@ -67,8 +67,8 @@ from an **ARC500 `.gr5`** file into an open image
 
 "Unvalidated" means supported but not yet validated: the vendor editor uses one
 memory layout for all ten models, with different factory defaults
-([details](docs/radios/psr500/memory-map.md#models)), but only the PRO-106, PRO-197,
-PRO-651 and PRO-652 have been validated on hardware. You do not choose a model: both tools treat all ten the
+([details](docs/radios/psr500/memory-map.md#models)), but only the PSR-600, PRO-106,
+PRO-197, PRO-651 and PRO-652 have been validated on hardware. You do not choose a model: both tools treat all ten the
 same, and remind you of this before writing.
 
 If you have one of these, please

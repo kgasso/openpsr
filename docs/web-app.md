@@ -5,7 +5,7 @@ browser, and writes it back. It can also show the scanner's screen and press its
 keys ([remote control](#remote-control)). Nothing is uploaded anywhere: your
 programming stays on your computer.
 
-> **Alpha.** Only the RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated
+> **Alpha.** Only the GRE PSR-600 and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated
 > on hardware; the other models are supported but not yet validated. Save your own
 > copy of what was on the scanner before you write to it.
 
@@ -237,6 +237,27 @@ be edited in place:
 The hit count, and everything together, are still in the dialog behind the pencil.
 The **Shortcuts** button and the **?** key list the keys here too. Not tried on a
 scanner.
+
+### Programming an area from RadioReference
+
+Programming an area takes two imports, one on each tab, however many files RadioReference
+gave you:
+
+1. **The frequency list** (a county's conventional frequencies, such as the file
+   Broadcastify's county page offers): on the **Conventional** tab choose **CSV ▾**, then
+   **Import CSV…**, and pick the file. It is read by its header; the dialog shows what
+   each row will do before anything changes, and **Import** adds them as one step.
+2. **Each trunked system** (RadioReference's system page offers a **sites** file, named like
+   `trs_sites_736.csv`, and a **talkgroups** file, `trs_tg_736.csv`): on the **Trunking** tab
+   choose **Import CSV…** in the top toolbar and pick the **sites** file. The **New system from
+   RadioReference files** dialog opens with it; add the same system's **talkgroups** file in
+   that dialog, check the sites, type and name, and press **Add system**. One import makes the
+   system and its talkgroups. Repeat for the next system.
+3. Look at the **Problems** tab, then **Write to radio**.
+
+A file chosen on the wrong tab is not read: the dialog says which tab it belongs on. How
+the sites become systems, and how TDMA and encrypted talkgroups are handled, is
+[below](#a-system-from-radioreference).
 
 ### Importing a CSV file
 
@@ -520,8 +541,8 @@ new in 0.4.0; the owner reported on 2026-12-09 that it works.
 Writing replaces **everything** programmed in the scanner with the image in the
 browser, which is why it is backed up first and shown to you before it is written.
 
-1. Choose **Write to radio**. Only the PRO-106, PRO-197, PRO-651 and PRO-652 have been
-   validated, and the window says so.
+1. Choose **Write to radio**. Only the PSR-600, PRO-106, PRO-197, PRO-651 and PRO-652
+   have been validated, and the window says so.
 2. Leave both safety options on unless you have a reason not to:
    - **Back up the scanner's current memory first** (about 8 seconds). The backup
      is kept in the browser and also downloaded as a file.
@@ -575,7 +596,8 @@ into use, load it on the scanner: FUNC, then the VS key (PROG).
 Opening a folder, editing it and writing it back, writing an opened
 file to a folder, saving a folder to a file and erasing one have been tried on a
 scanner, and a folder written from here loaded there and worked. The owner
-reported on 2026-12-17 that V-Scanner works fully on a PRO-106.
+reported on 2026-12-17 that V-Scanner works fully on a PRO-106, and on 2026-12-21 that it
+worked on a friend's PSR-600.
 
 Press **Read folder list** and choose the port. The scanner should be on its normal
 scan or hold screen. Just after one folder action the scanner takes about 6 seconds
@@ -690,7 +712,8 @@ what the scanner reports about itself.
 The owner reported (2026-12-04) that this tab works well on a PRO-652, and
 (2026-12-06) that every key, every printed function (including the key lock on the
 handheld layout) and the handheld layout work, the last on a PRO-651, and
-(2026-12-17) that this tab and the V-Scanner tab work fully on a PRO-106. Holding a
+(2026-12-17) that this tab and the V-Scanner tab work fully on a PRO-106, and (2026-12-21) that both worked on a friend's
+PSR-600. Holding a
 key down on the scanner is not possible.
 
 ## Installing and offline use
@@ -717,8 +740,8 @@ your own copy next to other sites.
 
 ## Reporting results and problems
 
-Reports are very welcome, especially from models other than the PRO-106, PRO-197,
-PRO-651 and PRO-652. After a read or a write, **Report compatibility…** in that window opens
+Reports are very welcome, especially from models other than the PSR-600, PRO-106,
+PRO-197, PRO-651 and PRO-652. After a read or a write, **Report compatibility…** in that window opens
 GitHub's compatibility report form in a new tab with what the app knows already
 filled in: the version, your operating system and browser, the read window's
 message log, and whether a write verified. Add your scanner's model and firmware,
