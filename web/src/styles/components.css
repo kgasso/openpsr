@@ -135,6 +135,7 @@ table.data { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
   padding: 0.75rem 0.85rem; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-modal);
   font-weight: normal; white-space: normal; cursor: auto;
 }
+.sheet-pop:focus { outline: none; }
 .sheet-pop-body { display: flex; flex-direction: column; gap: 0.35rem; }
 .sheet-pop-body h4 { margin: 0 0 0.2rem; font-size: 0.95rem; }
 .sheet-pop-note { margin: 0; min-height: 1.3em; }

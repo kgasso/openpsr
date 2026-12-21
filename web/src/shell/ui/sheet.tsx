@@ -233,6 +233,9 @@ export function SheetPopover(p: SheetPopoverProps) {
     <div
       ref={root}
       class="sheet-pop"
+      // Focusable, so that a click on its text or a label lands focus on the popover itself; with nothing focusable
+      // inside, focus would go to the table, which reads as leaving the popover and closes it.
+      tabIndex={-1}
       role="dialog"
       aria-label={p.label}
       style={{ left: `${pos?.left ?? 0}px`, top: `${pos?.top ?? 0}px`, visibility: pos ? "visible" : "hidden" }}
