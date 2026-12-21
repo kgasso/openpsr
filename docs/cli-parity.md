@@ -68,6 +68,7 @@ package.
 | Lists what will change (settings, added, removed and changed objects) before the confirmation | yes, when a backup is taken | `upload`, always | `changes.describe_changes` |
 | Refuses an unrecognized or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
 | Warnings and notes about doubtful settings | Problems tab | `check` | `problems.find_problems` |
+| One-click fixes beside a problem (wildcard into an empty system, assign or delete an unassigned talkgroup, a talkgroup onto a list, switch on the default list, delete or name a channel, groups back on) | yes, each one step for Undo | not applicable (`check` lists them; `add`, `tg-move`, `delete` and `apply` make the same changes) | no |
 | A compatibility report with the tool's details filled in | **Report compatibility…** after a read or write: version, system, read log, write result | `report`: version and system; `--status FILE` adds `status` output | `cli.report_url` |
 
 ## V-Scanner folders

@@ -3,7 +3,7 @@ import { validatedNotice } from "@openpsr/core";
 import { imageFromFileBytes, isGr5, toStreamFile } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type StoredSession, clearSession, loadSession, saveSession } from "./shell/backups";
-import { type TabId, findProblems } from "./radios/psr500/lib/problems";
+import { type TabId, findFixableProblems } from "./radios/psr500/lib/problems";
 import { radio } from "./shell/lib/radio";
 import { mayReplaceImage } from "./shell/lib/session";
 import { transferRunning } from "./shell/lib/transfer";
@@ -70,7 +70,7 @@ export function App() {
 
   const loaded = store.loaded;
   const img = store.image;
-  const problems = useMemo(() => (store.bytes ? findProblems(store.bytes) : []), [version]);
+  const problems = useMemo(() => (store.bytes ? findFixableProblems(store.bytes) : []), [version]);
   const counts = useMemo(
     () => ({
       conventional: img ? img.conventionalObjects().length : 0,

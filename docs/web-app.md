@@ -91,7 +91,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Search | Limit and service searches, which can also be copied from another file, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers, or copy them from another file. |
 | Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once, and a printable sheet of the lists. |
-| Problems | Checks on the current image, including talkgroups that belong to no system. Errors stop a write; warnings and notes do not. |
+| Problems | Checks on the current image, including talkgroups that belong to no system, with a one-click fix beside many of them ([fixing a problem](#fixing-a-problem)). Errors stop a write; warnings and notes do not. |
 | V-Scanner | The scanner's saved copies of memory ([V-Scanner folders](#v-scanner-folders)). Needs an image only to write one. |
 | Remote | The scanner's screen and keys over the cable ([remote control](#remote-control)). Needs no image. |
 
@@ -276,6 +276,29 @@ left empty (an EDACS or LTR system keeps those positions); pasting a column work
 The **Type** is read-only in the table, because changing it between Motorola/P25 and
 EDACS/LTR reorganizes the stored data; change it in the dialog, which says so first.
 The options, fleet map and custom tables are in the dialog too.
+
+### Fixing a problem
+
+Many rows on the **Problems** tab have a button beside them that settles the problem in one step.
+Each fix is one step for **Undo**, and the row goes away once the check passes. A line under the tab's
+heading says what the last fix did and has its own **Undo** button. **Show** still opens the tab the
+problem is about.
+
+| Problem | Fix |
+|---|---|
+| A system with no talkgroup | **Add wildcard talkgroup** puts one wildcard talkgroup in the system, on the default scan list (the first list that is switched on when the default is off). **Lock out system** is the quieter alternative. When several systems are in the same state, one **Add a wildcard to each** reaches all of them, also the ones the line does not name. |
+| A talkgroup that belongs to no system | **Assign to system…** lists your systems; **Delete** removes it. With more than three, one button acts on all of them. |
+| A talkgroup in no scan list | **Add to list…** lists the lists that are switched on, then Favorites and Skywarn. |
+| The default scan list is not switched on | **Switch on list N**. |
+| A channel with no frequency | **Delete channel**. |
+| A channel with no name | **Name it…** asks for the name (up to 16 characters); an empty or too long name is refused with the reason and nothing changes. |
+| A sweeper or service search with every group off | **Turn all groups on**. |
+
+A fix is offered only where one action clearly settles the problem. The ones that give something up
+(a delete, a lockout) are drawn quietly. Nothing here is new to the scanner's memory beyond what the
+same edit does on the tab itself; the fixes use the same codecs. They were checked with made-up data in
+the in-app browser and the tests, not on a scanner. The command line has no fixes: `openpsr check` lists
+the same problems, and the editing commands make the same changes.
 
 ### Programming an area from RadioReference
 
