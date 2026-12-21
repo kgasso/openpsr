@@ -216,6 +216,8 @@ export function SheetPopover(p: SheetPopoverProps) {
     const w = el.offsetWidth;
     let top = cell.bottom + 4;
     if (top + h > innerHeight - 8 && cell.top - h - 4 > 8) top = cell.top - h - 4;
+    // With no room on either side (a phone), it covers the cell but stays whole, so Apply and Cancel can be reached.
+    top = Math.max(8, Math.min(top, innerHeight - h - 8));
     const left = Math.max(8, Math.min(cell.left, innerWidth - w - 8));
     setPos((q) => (q && q.left === left && q.top === top ? q : { left, top }));
   });

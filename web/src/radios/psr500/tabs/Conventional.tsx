@@ -23,8 +23,9 @@ import { CopyFromFile } from "./CopyFromFile";
 import { CsvImport } from "./CsvImport";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
-import { AlertPopover, FlagsPopover, ListsPopover } from "../ui/CellPopovers";
+import { AlertCell, AlertPopover, FlagChips, FlagsPopover, ListsPopover } from "../ui/CellPopovers";
 import { SheetShortcuts } from "../ui/SheetShortcuts";
+import { useEditView } from "../ui/useEditView";
 import { ledOptions, type ColorOption } from "../lib/led";
 import { alertParts, alertText, applyCell, cellText, checkCell, clearedText, flagList, isChannelCell, listsShort, listsText, suggestions, withNac, type ChannelCell } from "../lib/sheet";
 import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
@@ -44,9 +45,6 @@ const editorFor = (col: ChannelCell): CellEditor<Row> => ({
 });
 const CELL_NAMES: Record<ChannelCell, string> = { tag: "name", f: "frequency", m: "mode", sq: "squelch", d: "delay", l: "scan lists", fl: "flags", al: "alert settings" };
 
-type EditView = "dialog" | "sheet";
-const VIEW_KEY = "openpsr-channel-editing";
-
 export function Conventional() {
   const img = useImage();
   const rows = useMemo(() => img.conventionalObjects().map(([n, r]) => ({ n, r })), [img]);
@@ -60,8 +58,7 @@ export function Conventional() {
   const [importing, setImporting] = useState(false);
   const [copying, setCopying] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
-  const [view, setView] = useState<EditView>(() => (localStorage.getItem(VIEW_KEY) === "sheet" ? "sheet" : "dialog"));
-  const chooseView = (v: EditView) => (localStorage.setItem(VIEW_KEY, v), setView(v));
+  const [view, chooseView] = useEditView();
   useEffect(() => setChecked((c) => pruneChecked(c, rows.map((x) => x.n))), [img]);
   const cur = rows.find((x) => x.n === sel);
   /** The checked channels, or the selected row when none are checked. */
@@ -229,7 +226,7 @@ export function Conventional() {
           { id: "d", header: "Delay", cell: (x) => { const d = delaySeconds(x.r); return d === null ? "off" : `${d} s`; }, editor: editors.d },
           { id: "l", header: "Lists", cell: (x) => listsShort(x.r), text: (x) => describeLists(x.r), title: (x) => listsText(x.r) || "No scan lists", editor: editors.l },
           view === "sheet"
-            ? { id: "fl", header: "Flags", cell: (x) => <FlagChips r={x.r} />, text: (x) => flagText(x.r), title: (x) => flagList(x.r).map((f) => f.word).join(", ") || "No flags set", editor: editors.fl }
+            ? { id: "fl", header: "Flags", cell: (x) => <FlagChips flags={flagList(x.r)} />, text: (x) => flagText(x.r), title: (x) => flagList(x.r).map((f) => f.word).join(", ") || "No flags set", editor: editors.fl }
             : { id: "fl", header: "Flags", cell: (x) => <Flags r={x.r} />, text: (x) => flagText(x.r) },
           ...(view === "sheet"
             ? [{ id: "al", header: "Alert", cell: (x: Row) => <AlertCell r={x.r} led={led} />, text: (x: Row) => alertText(x.r), title: (x: Row) => alertText(x.r, (i) => (led[i]?.custom ? `Custom (preset ${i})` : (LED_COLORS[i] ?? `#${i}`))) || "No alarm, LED or backlight set", editor: editors.al }]
@@ -314,38 +311,7 @@ export function Conventional() {
 
 const flagText = (r: Conv): string => [r.priority && "priority", r.lockout && "lockout", r.attenuator && "attenuator", r.audioBoost && "boost", !r.digitalAgc && "noagc"].filter(Boolean).join(" ");
 
-/** The flags in a narrow cell: the first two, then how many more. */
-function FlagChips({ r }: { r: Conv }) {
-  const all = flagList(r);
-  return (
-    <span class="chips tight">
-      {all.slice(0, 2).map((f) => (
-        <Pill key={f.word} kind={f.kind || undefined}>
-          {f.word}
-        </Pill>
-      ))}
-      {all.length > 2 ? <span class="muted small">+{all.length - 2}</span> : null}
-    </span>
-  );
-}
-
-/** The alert settings in a narrow cell: the alarm, the LED with its color, and how many other settings are on. */
-function AlertCell({ r, led }: { r: Conv; led: readonly ColorOption[] }) {
-  const a = alertParts(r);
-  return (
-    <span>
-      {a.alarm}
-      {a.led ? (
-        <>
-          <span class="led-dot" style={{ background: led[a.led]?.color }} aria-hidden="true" />
-          {led[a.led]?.custom ? "Custom" : (LED_COLORS[a.led] ?? `#${a.led}`)}
-        </>
-      ) : null}
-      {a.extras.length ? <span class="muted small"> +{a.extras.length}</span> : null}
-    </span>
-  );
-}
-
+/** Every flag as a chip, for the table in Dialog mode. */
 function Flags({ r }: { r: Conv }) {
   return (
     <span class="chips">

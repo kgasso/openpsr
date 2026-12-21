@@ -150,7 +150,6 @@ describe("suggestions", () => {
 
     it("offers the NAC the text spells, padded to three digits", () => {
       expect(offered("293")).toEqual(["NAC 293"]);
-      expect(offered("f7e")).toEqual(["NAC F7E"]);
       expect(offered("FFF")).toEqual(["NAC FFF"]);
       expect(offered("93").at(-1)).toBe("NAC 093");
       expect(withNac("293", []).map((s) => s.label)).toEqual(["NAC 293 (P25)"]);
@@ -165,7 +164,12 @@ describe("suggestions", () => {
     it("offers only the NAC when the text names one", () => {
       for (const t of ["NAC 29", "$f7e", "293 nac", "0x293"]) expect(offered(t), t).toHaveLength(1);
       expect(offered("nac 29")).toEqual(["NAC 029"]);
-      expect(offered("$f7e")).toEqual(["NAC F7E"]);
+    });
+
+    it("offers Search for the wildcard NAC $F7E, which P25 reads as any NAC", () => {
+      for (const t of ["f7e", "F7E", "$f7e", "0xF7E", "nac f7e", "F7E NAC"]) expect(offered(t).at(-1), t).toBe("search");
+      expect(withNac("$f7e", []).map((s) => s.label)).toEqual(["Search (any NAC, $F7E)"]);
+      expect(offered("$f7e")).toEqual(["search"]);
     });
 
     it("offers none for text that cannot be a NAC", () => {
@@ -175,10 +179,33 @@ describe("suggestions", () => {
     });
 
     it("writes the NAC to the record and shows it back the same", () => {
-      const r = apply("sq", "NAC F7E");
-      expect([r.squelchType, r.squelchValue]).toEqual([3, 0xf7e]);
-      expect(cellText("sq", r)).toBe("NAC F7E");
+      const r = apply("sq", "NAC FFF");
+      expect([r.squelchType, r.squelchValue]).toEqual([3, 0xfff]);
+      expect(cellText("sq", r)).toBe("NAC FFF");
       expect(apply("sq", "NAC 093").squelchValue).toBe(0x93);
+    });
+
+    it("reads $293 and 0x293 when pasted", () => {
+      for (const t of ["$293", "0x293", "0X293", "NAC $293", "$293 NAC"]) {
+        const r = apply("sq", t);
+        expect([r.squelchType, r.squelchValue], t).toEqual([3, 0x293]);
+      }
+      expect(apply("sq", "$29").squelchValue).toBe(0x29);
+      expect(applyCell(base(), "sq", "$1000").ok).toBe(false);
+    });
+
+    it("turns the wildcard NAC $F7E into the Search squelch, however it is typed", () => {
+      for (const t of ["NAC F7E", "$F7E", "$f7e", "0xF7E", "F7E NAC", "NAC $F7E"]) {
+        const r = apply("sq", t);
+        expect([r.squelchType, r.squelchValue], t).toEqual([4, 0]);
+      }
+    });
+
+    it("keeps a NAC F7E that is already stored, and copies it in a form that pastes back the same", () => {
+      const stored = { ...base(), squelchType: 3, squelchValue: 0xf7e };
+      expect(cellText("sq", stored)).toBe("nac:F7E");
+      const back = apply("sq", cellText("sq", stored));
+      expect([back.squelchType, back.squelchValue]).toEqual([3, 0xf7e]);
     });
   });
 });

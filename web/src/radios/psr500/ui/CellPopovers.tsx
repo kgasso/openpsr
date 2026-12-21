@@ -1,26 +1,60 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * The small editors that open under the Lists, Flags and Alert cells of the channels table in spreadsheet mode.
- * Each works on a draft in the same plain text the cell copies and pastes; the table saves it when the editor
- * is applied, as one undo step. The text parsing is in `lib/sheet.ts`.
+ * The small editors that open under the Lists, Flags and Alert cells of the channels and talkgroup tables in
+ * spreadsheet mode, and the cells' read-only looks. Each editor works on a draft in the same plain text the cell
+ * copies and pastes; the table saves it when the editor is applied, as one undo step. The text parsing is in
+ * `lib/sheet.ts` (channels, and what both share) and `lib/tgSheet.ts`.
  */
-import { ALARMS, BACKLIGHT, type Conventional as Conv } from "@openpsr/core/psr500";
+import { ALARMS, BACKLIGHT, LED_COLORS, type Conventional as Conv } from "@openpsr/core/psr500";
 import type { ColorOption } from "../lib/led";
-import { FLAG_WORDS, alertText, flagsText, listsTextFor, parseAlert, parseFlags, parseLists } from "../lib/sheet";
-import { ColorSelect, Select } from "../../../shell/ui/kit";
+import { FLAG_WORDS, alertParts, alertText, flagsText, listsTextFor, parseAlert, parseFlags, parseLists, type AlertFields, type ListFields } from "../lib/sheet";
+import { TG_FLAG_WORDS, parseTgFlags, tgFlagsText } from "../lib/tgSheet";
+import type { Talkgroup } from "@openpsr/core/psr500";
+import { ColorSelect, Pill, Select } from "../../../shell/ui/kit";
 
-interface Props {
-  /** The channel as it is now, before the draft. */
-  rec: Conv;
+interface Props<R> {
+  /** The channel or talkgroup as it is now, before the draft. */
+  rec: R;
   text: string;
   onText: (text: string) => void;
   error: string | null;
 }
 
+/** The flags worth showing in a narrow cell: the first two, then how many more there are. */
+export function FlagChips({ flags }: { flags: readonly { word: string; kind: "accent" | "warn" | "" }[] }) {
+  return (
+    <span class="chips tight">
+      {flags.slice(0, 2).map((f) => (
+        <Pill key={f.word} kind={f.kind || undefined}>
+          {f.word}
+        </Pill>
+      ))}
+      {flags.length > 2 ? <span class="muted small">+{flags.length - 2}</span> : null}
+    </span>
+  );
+}
+
+/** The alert settings in a narrow cell: the alarm, the LED with its color, and how many other settings are on. */
+export function AlertCell({ r, led }: { r: AlertFields; led: readonly ColorOption[] }) {
+  const a = alertParts(r);
+  return (
+    <span>
+      {a.alarm}
+      {a.led ? (
+        <>
+          <span class="led-dot" style={{ background: led[a.led]?.color }} aria-hidden="true" />
+          {led[a.led]?.custom ? "Custom" : (LED_COLORS[a.led] ?? `#${a.led}`)}
+        </>
+      ) : null}
+      {a.extras.length ? <span class="muted small"> +{a.extras.length}</span> : null}
+    </span>
+  );
+}
+
 const pad2 = (n: number): string => String(n).padStart(2, "0");
 
 /** The 20 scan lists with their names and Fav and Sky, beside a text box that reads the same thing. */
-export function ListsPopover(p: Props & { names: readonly string[] }) {
+export function ListsPopover(p: Props<ListFields> & { names: readonly string[] }) {
   const parsed = parseLists(p.text, p.rec);
   const now = parsed.ok ? parsed : { lists: p.rec.scanLists, favorites: p.rec.favorites, skywarn: p.rec.skywarn };
   const has = new Set(now.lists);
@@ -79,7 +113,7 @@ export function ListsPopover(p: Props & { names: readonly string[] }) {
 }
 
 /** The channel's on/off settings. */
-export function FlagsPopover(p: Props) {
+export function FlagsPopover(p: Props<Conv>) {
   const parsed = parseFlags(p.text, p.rec);
   const flags = parsed.ok ? parsed.flags : { priority: p.rec.priority, lockout: p.rec.lockout, attenuator: p.rec.attenuator, audioBoost: p.rec.audioBoost, digitalAgc: p.rec.digitalAgc, superTrack: p.rec.superTrack };
   return (
@@ -96,10 +130,10 @@ export function FlagsPopover(p: Props) {
 }
 
 /** Alarm, LED and backlight: a choice each, and the LED's latch and flash. */
-export function AlertPopover(p: Props & { led: readonly ColorOption[] }) {
+export function AlertPopover(p: Props<AlertFields> & { led: readonly ColorOption[] }) {
   const parsed = parseAlert(p.text);
   const a = parsed.ok ? parsed : { alarm: p.rec.alarm, ledColor: p.rec.ledColor, ledLatch: p.rec.ledLatch, ledFlash: p.rec.ledFlash, backlight: p.rec.backlight };
-  const set = (patch: Partial<Conv>): null => {
+  const set = (patch: Partial<AlertFields>): null => {
     p.onText(alertText({ ...p.rec, alarm: a.alarm, ledColor: a.ledColor, ledLatch: a.ledLatch, ledFlash: a.ledFlash, backlight: a.backlight, ...patch }));
     return null;
   };
@@ -118,6 +152,23 @@ export function AlertPopover(p: Props & { led: readonly ColorOption[] }) {
         <input type="checkbox" checked={a.ledFlash} onChange={(e) => set({ ledFlash: e.currentTarget.checked })} />
         <span class="text">LED flash</span>
       </label>
+    </div>
+  );
+}
+
+/** A talkgroup's on/off settings: priority, lockout and audio boost. */
+export function TgFlagsPopover(p: Props<Talkgroup>) {
+  const parsed = parseTgFlags(p.text, p.rec);
+  const flags = parsed.ok ? parsed.flags : { priority: p.rec.priority, lockout: p.rec.lockout, audioBoost: p.rec.audioBoost };
+  return (
+    <div class="sheet-pop-body">
+      <h4>Flags</h4>
+      {TG_FLAG_WORDS.map((f) => (
+        <label class="check" key={f.key}>
+          <input type="checkbox" checked={flags[f.key]} onChange={(e) => p.onText(tgFlagsText({ ...flags, [f.key]: e.currentTarget.checked }))} />
+          <span class="text">{f.label}</span>
+        </label>
+      ))}
     </div>
   );
 }

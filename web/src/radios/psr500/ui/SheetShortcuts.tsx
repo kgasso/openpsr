@@ -3,7 +3,7 @@ import { keyLabel, onMac } from "../../../shell/lib/keys";
 import { Button, Modal } from "../../../shell/ui/kit";
 
 /**
- * The keys of the channels table's spreadsheet mode, grouped by what they do. Each is the keys for most computers
+ * The keys of the channels and talkgroup tables' spreadsheet mode, grouped by what they do. Each is the keys for most computers
  * (`Mod` is Ctrl, `Enter` is Enter), then, where a Mac differs by more than those words, what to show there.
  */
 type Row = [keys: string, what: string, mac?: string];
@@ -48,7 +48,7 @@ export function SheetShortcuts(props: { onClose: () => void }) {
   const mac = onMac();
   return (
     <Modal title="Keyboard shortcuts" size="narrow" onClose={props.onClose} footer={<Button onClick={props.onClose}>Close</Button>}>
-      <p class="muted small">Spreadsheet mode of the channels table. Press ? in the table to open this again.</p>
+      <p class="muted small">Spreadsheet mode of the channels and talkgroup tables. Press ? in the table to open this again.</p>
       {GROUPS.map((g) => (
         <section class="section" key={g.title}>
           <h3>{g.title}</h3>

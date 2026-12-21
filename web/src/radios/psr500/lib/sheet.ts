@@ -36,6 +36,10 @@ export const CHANNEL_CELLS: readonly ChannelCell[] = ["tag", "f", "m", "sq", "d"
 
 export type CellResult = { ok: true; rec: Conventional } | { ok: false; error: string };
 
+/** The scan list fields and the alert fields, which a channel and a talkgroup both have, so one set of cells serves both. */
+export type ListFields = Pick<Conventional, "scanLists" | "favorites" | "skywarn">;
+export type AlertFields = Pick<Conventional, "alarm" | "ledColor" | "ledLatch" | "ledFlash" | "backlight">;
+
 export const isChannelCell = (col: string): col is ChannelCell => (CHANNEL_CELLS as readonly string[]).includes(col);
 
 /** The squelch as text that `looseSquelch` reads back to the same thing. */
@@ -49,13 +53,17 @@ export function squelchText(r: Conventional): string {
     case 2:
       return v === 0 ? "dcs:srch" : v < DCS_CODES.length ? `D${DCS_CODES[v]}` : `dcs:#${v}`;
     case 3:
-      return `NAC ${v.toString(16).toUpperCase().padStart(3, "0")}`;
+      // Typed, "NAC F7E" means any NAC and reads as Search, so a stored F7E is written in the form that keeps it.
+      return v === ANY_NAC ? "nac:F7E" : `NAC ${v.toString(16).toUpperCase().padStart(3, "0")}`;
     case 4:
       return "search";
     default:
       return "none";
   }
 }
+
+/** P25's "any NAC" ($F7E): typed as a NAC it is the scanner's Search squelch instead. */
+const ANY_NAC = 0xf7e;
 
 const pad2 = (n: number): string => String(n).padStart(2, "0");
 
@@ -75,11 +83,11 @@ export function listsTextFor(lists: readonly number[], favorites: boolean, skywa
   return out.join(" ");
 }
 
-export const listsText = (r: Conventional): string => listsTextFor(r.scanLists, r.favorites, r.skywarn);
+export const listsText = (r: ListFields): string => listsTextFor(r.scanLists, r.favorites, r.skywarn);
 
 /** The scan lists for a narrow cell: the first three groups, then how many more there are. */
-export function listsShort(r: Conventional): string {
-  const groups = listsText(r).split(" ").filter(Boolean);
+export function listsShort(r: ListFields): string {
+  const groups = listsTextFor(r.scanLists, r.favorites, r.skywarn).split(" ").filter(Boolean);
   return groups.length > 4 ? `${groups.slice(0, 3).join(" ")} +${groups.length - 3}` : groups.join(" ");
 }
 
@@ -90,7 +98,7 @@ export type ListsResult = { ok: true; lists: number[]; favorites: boolean; skywa
  * to what the channel has now: `+7` adds list 7, `-3` takes list 3 out, `-1-4` takes out lists 1 to 4. Empty
  * text or "none" is no lists at all.
  */
-export function parseLists(text: string, base: Conventional): ListsResult {
+export function parseLists(text: string, base: ListFields): ListsResult {
   const parts = text.trim().split(/[\s,]+/).filter(Boolean);
   if (parts.length === 1 && /^(none|-)$/i.test(parts[0]!)) return { ok: true, lists: [], favorites: false, skywarn: false };
   const change = parts.some((x) => /^[+-]/.test(x));
@@ -177,7 +185,7 @@ export function parseFlags(text: string, base: Conventional): FlagsResult {
 }
 
 /** What a channel's alert settings amount to, for showing them in a narrow cell. */
-export function alertParts(r: Conventional): { alarm: string | null; led: number; extras: string[] } {
+export function alertParts(r: AlertFields): { alarm: string | null; led: number; extras: string[] } {
   return {
     alarm: r.alarm ? (ALARMS[r.alarm] ?? `#${r.alarm}`) : null,
     led: r.ledColor,
@@ -189,7 +197,7 @@ export function alertParts(r: Conventional): { alarm: string | null; led: number
  * The alert settings as text: `Alert, LED Red, latch, flash, BL On`. Only what is not at its default is named.
  * `ledName` words the LED part where the text is for reading and not for copying, such as a tooltip.
  */
-export function alertText(r: Conventional, ledName: (preset: number) => string = (i) => LED_COLORS[i] ?? `#${i}`): string {
+export function alertText(r: AlertFields, ledName: (preset: number) => string = (i) => LED_COLORS[i] ?? `#${i}`): string {
   return [
     r.alarm ? (ALARMS[r.alarm] ?? `#${r.alarm}`) : "",
     r.ledColor ? `LED ${ledName(r.ledColor)}` : "",
@@ -309,7 +317,8 @@ export function withNac(typed: string, found: readonly Suggestion[]): Suggestion
   const n = parseNacText(typed);
   if (!n) return [...found];
   const hex = n.hex.toUpperCase().padStart(3, "0");
-  const entry = { value: `NAC ${hex}`, label: `NAC ${hex} (P25)` };
+  const entry =
+    parseInt(hex, 16) === ANY_NAC ? { value: "search", label: "Search (any NAC, $F7E)" } : { value: `NAC ${hex}`, label: `NAC ${hex} (P25)` };
   return n.named ? [entry] : [...found, entry];
 }
 

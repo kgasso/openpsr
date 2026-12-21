@@ -97,7 +97,8 @@ Edits change only the copy in your browser until you write it to the scanner.
 
 In the tables, type in the filter box to narrow the rows, click a column heading
 to sort, double-click a row (or press its pencil) to edit it, and click a row to
-select it for **Duplicate** or **Delete**. On the Conventional tab you can also
+select it for **Duplicate** or **Delete**. On the Conventional tab, and for a
+system's talkgroups on the Trunking tab, you can also
 [type into the cells](#typing-into-the-channels-table).
 
 On the Conventional and Trunking tabs you can also check several channels or
@@ -109,7 +110,8 @@ copy opens for editing. One **Undo** takes back the whole step.
 
 ### Typing into the channels table
 
-The Conventional tab has an **Edit in** switch at the top right, with two choices:
+The Conventional tab has an **Edit in** switch at the top right, with two choices
+(the talkgroup table has the same switch; see [Talkgroups](#talkgroups)):
 
 - **Dialog** (the default): double-click a row, or press its pencil, to open the
   channel in a window with every setting.
@@ -147,12 +149,19 @@ takes the marked choice. You can also type what the list does not hold, such as
 `023`, `293 NAC`, `none`.
 
 A P25 NAC can be any of 4096 values, so the list does not hold them. Type one to
-have it offered: `293`, `F7E` or `NAC 29` each show a **NAC 293 (P25)**, **NAC F7E
+have it offered: `293`, `FFF` or `NAC 29` each show a **NAC 293 (P25)**, **NAC FFF
 (P25)** or **NAC 029 (P25)** entry, padded to three hex digits, and **Enter** takes
 it. Digits that are also a tone or a code (`023`, `107`) list those first and the NAC
 after them; text that names a NAC (`NAC 293`, `293 NAC`, `$293`, `0x293`) offers only
 the NAC. A NAC is not tied to the mode, as in the dialog; P25 channels are normally
-AUTO.
+AUTO. Pasted text works the same way: `$293`, `0x293`, `NAC 293` and `293 NAC` all
+give NAC 293.
+
+`$F7E` is P25's "any NAC". Typed or pasted as a NAC (`F7E`, `$F7E`, `0xF7E`,
+`NAC F7E`), it becomes the **Search** squelch instead, which the scanner uses to take
+any tone, code or NAC. That is how the program reads it; it has not been tried on a
+scanner. A NAC F7E already stored in a channel is left alone, and copies as `nac:F7E`
+so that it pastes back as a NAC.
 
 **Lists, Flags and Alert** hold several settings, so they open a small editor under
 the cell instead of a text box: select the cell and press **Space** (or Enter, F2 or
@@ -202,7 +211,29 @@ Pick a system, then work on its talkgroups:
 - **Find duplicates** lists talkgroups with the same ID and type and lets you
   delete the extra copies.
 
-Duplicating a system does not copy its talkgroups.
+Duplicating a system does not copy its talkgroups. **CSV ▾**, above the talkgroup
+table, holds **Export CSV** and **Import CSV…**.
+
+The talkgroup table has the same **Edit in** switch as the channels table, with
+Dialog or Spreadsheet, and the one choice is remembered for both. In Spreadsheet mode
+click a cell and type, as [described above](#typing-into-the-channels-table): the
+keys, suggestions, paste, fill down and **Undo** work the same way. These columns can
+be edited in place:
+
+- **ID**: a decimal ID, a hex ID (`0x10F`), or `Wildcard`. On an EDACS system an ID
+  can be typed as agency and fleet-subfleet (`12-034`), and on an LTR system as
+  area-home repeater-user (`1-02-003`), as the dialog's hint and the CSV import do.
+  Typing a number into a wildcard talkgroup makes it an ordinary one.
+- **Name**, up to 16 characters.
+- **Type**: **Talkgroup** or **Private**, from a list that narrows as you type.
+- **Delay**: `off` or 0.5 to 25 seconds in half-second steps, from a list.
+- **Flags**: `Pri`, `L/O` and `Boost`, in the same small editor as for channels (a
+  talkgroup has no attenuator, digital AGC or Super Track). **Lists** and **Alert**
+  work as they do for channels, and **Alert** appears only in Spreadsheet mode.
+
+The hit count, and everything together, are still in the dialog behind the pencil.
+The **Shortcuts** button and the **?** key list the keys here too. Not tried on a
+scanner.
 
 ### Importing a CSV file
 
@@ -262,7 +293,7 @@ How the files are read, apart from OpenPSR exports:
   making the system from its sites file. RadioReference writes "no repeater input"
   as `0.00000`, which is read as none.
 - **Tones**: a CTCSS tone (`146.2`, `146.2 PL`), a DCS code (`023`, `D023N`), a P25
-  NAC in hex (`293 NAC`, `NAC 293`), or none (`CSQ`, blank). A tone the scanner does not have, or an inverted DCS code,
+  NAC in hex (`293 NAC`, `NAC 293`, `$293`, `0x293`; `$F7E`, "any NAC", becomes Search), or none (`CSQ`, blank). A tone the scanner does not have, or an inverted DCS code,
   which the scanners do not support, leaves the channel without a tone, with a note.
 - **CHIRP's tones**: TSQL listens for cToneFreq; DTCS for DtcsCode; Cross for the part
   after the arrow in CrossMode (Tone from cToneFreq, DTCS from RxDtcsCode). The
@@ -300,7 +331,7 @@ the [command line guide](cli.md#editing-channels-in-a-spreadsheet).
 
 #### The OpenPSR talkgroup columns
 
-**Export CSV** on the Trunking tab saves the current system's talkgroups (only the
+**Export CSV**, in the **CSV ▾** menu on the Trunking tab, saves the current system's talkgroups (only the
 checked ones, if any are checked). Importing that file into the same system changes
 those talkgroups; into another system, set the Object column to **(ignore)** to add
 them there as new talkgroups.

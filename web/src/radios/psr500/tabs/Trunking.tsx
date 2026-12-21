@@ -16,6 +16,7 @@ import {
   TRUNKING_TABLES,
   type TrunkSystem,
   defaultTrunkSystem,
+  encodeTalkgroup,
   setFleetBlock,
   p25OffsetsPreset,
   rebanded800Preset,
@@ -36,12 +37,30 @@ import { RrSystemImport } from "./RrSystemImport";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
-import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, Modal, NumberInput, Pill, Section, Select, TextInput, toast, useDraft, SubmitButton } from "../../../shell/ui/kit";
+import { ledOptions } from "../lib/led";
+import { alertText, listsShort, listsText } from "../lib/sheet";
+import { applyTgCell, checkTgCell, isTgCell, tgCellText, tgClearedText, tgFlagList, tgSuggestions, type TgCell } from "../lib/tgSheet";
+import { AlertCell, AlertPopover, FlagChips, ListsPopover, TgFlagsPopover } from "../ui/CellPopovers";
+import { SheetShortcuts } from "../ui/SheetShortcuts";
+import { useEditView } from "../ui/useEditView";
+import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
+import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, MenuButton, Modal, NumberInput, Pill, Section, Segmented, Select, TextInput, toast, useDraft, SubmitButton } from "../../../shell/ui/kit";
 
 const opts = (names: readonly string[]) => names.map((label, value) => ({ value, label }));
 const FLEET_PRESETS = ["Type II", ...Array.from({ length: 16 }, (_, i) => `E1P${i + 1}`), "Custom"];
 const FLEET_BLOCKS = Array.from({ length: FLEET_BLOCK_MAX + 1 }, (_, i) => ({ value: i, label: `S${pad2(i)}` }));
 const family = (t: number) => (t <= 3 ? 0 : 1);
+
+type TgRow = { index: number; tg: Talkgroup };
+
+/** How each talkgroup column that can be edited in place opens, and what it suggests. */
+const tgEditorFor = (col: TgCell): CellEditor<TgRow> => ({
+  initial: (x) => tgCellText(col, x.tg),
+  suggestions: tgSuggestions(col).length ? tgSuggestions(col) : undefined,
+  clearTo: tgClearedText(col) ?? undefined,
+  maxLength: col === "tag" ? 16 : undefined,
+});
+const TG_CELL_NAMES: Record<TgCell, string> = { id: "ID", tag: "name", ty: "type", d: "delay", l: "scan lists", fl: "flags", al: "alert settings" };
 
 export function Trunking() {
   const img = useImage();
@@ -60,6 +79,10 @@ export function Trunking() {
   const [copyOpen, setCopyOpen] = useState(false);
   const [dupOpen, setDupOpen] = useState(false);
   const [, setClipSerial] = useState(0);
+  const [view, chooseView] = useEditView();
+  const [help, setHelp] = useState(false);
+  const ledPresets = img.getGeneral().ledPresets;
+  const led = useMemo(() => ledOptions(ledPresets), [ledPresets.map((x) => x.join(",")).join(";")]);
   useEffect(() => {
     if (sel === null || !heads.includes(sel)) setSel(heads[0] ?? null);
   }, [img]);
@@ -159,6 +182,50 @@ export function Trunking() {
     setTgSel(made[0]!);
     setTgDlg({ kind: "edit", index: made[0]! });
   };
+  /** The columns that can be edited in place; the scan lists, flags and alert cells open a small editor. */
+  const listNames = img.getGeneral().scanListNames;
+  const tgEditors: Record<TgCell, CellEditor<TgRow>> = {
+    id: tgEditorFor("id"),
+    tag: tgEditorFor("tag"),
+    ty: tgEditorFor("ty"),
+    d: tgEditorFor("d"),
+    l: { ...tgEditorFor("l"), typeSeeds: true, popover: (p) => <ListsPopover rec={p.row.tg} text={p.text} onText={p.onText} error={p.error} names={listNames} /> },
+    fl: { ...tgEditorFor("fl"), popover: (p) => <TgFlagsPopover rec={p.row.tg} text={p.text} onText={p.onText} error={p.error} /> },
+    al: { ...tgEditorFor("al"), popover: (p) => <AlertPopover rec={p.row.tg} text={p.text} onText={p.onText} error={p.error} led={led} /> },
+  };
+  /** Typing into the table: each cell is checked as the dialog would, and a paste or fill is one undo step. */
+  const sysType = cur?.sys.systemType ?? 0;
+  const tgSheet: SheetProps<TgRow> | undefined =
+    view === "sheet" && cur
+      ? {
+          onHelp: () => setHelp(true),
+          check: (x, col, text) => {
+            if (!isTgCell(col)) return "That column is edited in the dialog.";
+            const r = applyTgCell(x.tg, col, text, sysType);
+            if (!r.ok) return r.error;
+            try {
+              encodeTalkgroup(r.tg, img.toBytes(), x.index);
+              return null;
+            } catch (e) {
+              return e instanceof Error ? e.message : String(e);
+            }
+          },
+          commit: (edits) => {
+            const only = edits.length === 1 ? edits[0]! : null;
+            const label = only && isTgCell(only.col) ? `Edit ${TG_CELL_NAMES[only.col]} of talkgroup "${only.row.tg.tag || only.row.index}"` : `Edit ${edits.length} cells`;
+            return change(label, (i) => {
+              const made = new Map<number, Talkgroup>();
+              for (const e of edits) {
+                if (!isTgCell(e.col)) throw new Error("That column is edited in the dialog.");
+                const res = applyTgCell(made.get(e.row.index) ?? i.getTalkgroup(e.row.index), e.col, e.text, sysType);
+                if (!res.ok) throw new Error(res.error);
+                made.set(e.row.index, res.tg);
+              }
+              for (const [n, tg] of made) i.setTalkgroup(n, tg);
+            });
+          },
+        }
+      : undefined;
   const delTg = () => {
     const gone = [...picked];
     const n = gone.length;
@@ -228,8 +295,28 @@ export function Trunking() {
                 <Pill>Dwell {cur.sys.ccDwell}</Pill>
                 {cur.sys.lockout ? <Pill kind="warn">Lockout</Pill> : null}
               </div>
+              <div class="toolbar">
+                <span class="grow" />
+                <Segmented
+                  label="Edit in"
+                  inline
+                  value={view}
+                  options={[
+                    { value: "dialog", label: "Dialog" },
+                    { value: "sheet", label: "Spreadsheet" },
+                  ]}
+                  onChange={chooseView}
+                  hint={undefined}
+                />
+                {view === "sheet" ? (
+                  <Button small onClick={() => setHelp(true)} title="The keys that work in the table (also the ? key)">
+                    Shortcuts <kbd>?</kbd>
+                  </Button>
+                ) : null}
+              </div>
               <DataTable
                 rows={mine}
+                sheet={tgSheet}
                 rowKey={(t) => t.index}
                 onEdit={(t) => (setTgSel(t.index), setTgDlg({ kind: "edit", index: t.index }))}
                 onSelect={(t) => setTgSel(t.index)}
@@ -277,35 +364,44 @@ export function Trunking() {
                     <Button small disabled={mine.length < 2} onClick={() => setDupOpen(true)} title="Find talkgroups in this system with the same ID and type">
                       Find duplicates…
                     </Button>
-                    <Button small disabled={!mine.length} onClick={exportCsv} title="Save this system's talkgroups (the checked ones, if any) as a CSV file">
-                      Export CSV
-                    </Button>
-                    <Button small onClick={() => setCsvOpen(true)} title="Add, change and delete this system's talkgroups from a CSV file">
-                      Import CSV…
-                    </Button>
+                    <MenuButton
+                      small
+                      right
+                      label="CSV"
+                      title="This system's talkgroups as a CSV file"
+                      items={[
+                        { label: "Export CSV", hint: "This system's talkgroups, or the checked ones, as a file", disabled: !mine.length, onClick: exportCsv },
+                        { label: "Import CSV…", hint: "Add, change and delete this system's talkgroups from a file", onClick: () => setCsvOpen(true) },
+                      ]}
+                    />
                   </>
                 }
                 editLabel={(t) => `Edit talkgroup ${t.tg.tag}`}
                 filterPlaceholder="Filter talkgroups…"
                 empty="This system has no talkgroups."
                 columns={[
-                  { id: "id", header: "ID", num: true, cell: (t) => talkgroupIdText(cur.sys.systemType, t.tg.talkgroupId, t.tg.wildcard), sort: (t) => (t.tg.wildcard ? -1 : t.tg.talkgroupId), text: (t) => talkgroupIdText(cur.sys.systemType, t.tg.talkgroupId, t.tg.wildcard) },
-                  { id: "tag", header: "Name", cell: (t) => t.tg.tag || <span class="muted">(no name)</span>, text: (t) => t.tg.tag },
-                  { id: "ty", header: "Type", cell: (t) => (t.tg.objectType === TG_OBJECT_PRIVATE ? "Private" : t.tg.objectType === TG_OBJECT_TALKGROUP ? "Talkgroup" : `#${t.tg.objectType}`) },
-                  { id: "d", header: "Delay", cell: (t) => (t.tg.delayEnabled ? formatDelay(t.tg.delayTenths) : "off"), sort: (t) => (t.tg.delayEnabled ? t.tg.delayTenths : -1) },
-                  {
-                    id: "fl",
-                    header: "Flags",
-                    cell: (t) => (
-                      <span class="chips">
-                        {t.tg.priority ? <Pill kind="accent">Pri</Pill> : null}
-                        {t.tg.lockout ? <Pill kind="warn">L/O</Pill> : null}
-                        {t.tg.audioBoost ? <Pill>Boost</Pill> : null}
-                      </span>
-                    ),
-                    text: (t) => [t.tg.priority && "priority", t.tg.lockout && "lockout"].filter(Boolean).join(" "),
-                  },
-                  { id: "l", header: "Lists", cell: (t) => t.tg.scanLists.map(pad2).join(",") + (t.tg.favorites ? " Fav" : "") + (t.tg.skywarn ? " Sky" : "") || "none", text: (t) => t.tg.scanLists.join(" ") },
+                  { id: "id", header: "ID", num: true, cell: (t) => talkgroupIdText(cur.sys.systemType, t.tg.talkgroupId, t.tg.wildcard), sort: (t) => (t.tg.wildcard ? -1 : t.tg.talkgroupId), text: (t) => talkgroupIdText(cur.sys.systemType, t.tg.talkgroupId, t.tg.wildcard), editor: tgEditors.id },
+                  { id: "tag", header: "Name", cell: (t) => t.tg.tag || <span class="muted">(no name)</span>, text: (t) => t.tg.tag, editor: tgEditors.tag },
+                  { id: "ty", header: "Type", cell: (t) => (t.tg.objectType === TG_OBJECT_PRIVATE ? "Private" : t.tg.objectType === TG_OBJECT_TALKGROUP ? "Talkgroup" : `#${t.tg.objectType}`), editor: tgEditors.ty },
+                  { id: "d", header: "Delay", cell: (t) => (t.tg.delayEnabled ? formatDelay(t.tg.delayTenths) : "off"), sort: (t) => (t.tg.delayEnabled ? t.tg.delayTenths : -1), editor: tgEditors.d },
+                  view === "sheet"
+                    ? { id: "fl", header: "Flags", cell: (t: TgRow) => <FlagChips flags={tgFlagList(t.tg)} />, text: (t: TgRow) => tgFlagList(t.tg).map((f) => f.word).join(" "), title: (t: TgRow) => tgFlagList(t.tg).map((f) => f.word).join(", ") || "No flags set", editor: tgEditors.fl }
+                    : {
+                        id: "fl",
+                        header: "Flags",
+                        cell: (t: TgRow) => (
+                          <span class="chips">
+                            {t.tg.priority ? <Pill kind="accent">Pri</Pill> : null}
+                            {t.tg.lockout ? <Pill kind="warn">L/O</Pill> : null}
+                            {t.tg.audioBoost ? <Pill>Boost</Pill> : null}
+                          </span>
+                        ),
+                        text: (t: TgRow) => [t.tg.priority && "priority", t.tg.lockout && "lockout"].filter(Boolean).join(" "),
+                      },
+                  { id: "l", header: "Lists", cell: (t) => listsShort(t.tg), text: (t) => t.tg.scanLists.join(" "), title: (t) => listsText(t.tg) || "No scan lists", editor: tgEditors.l },
+                  ...(view === "sheet"
+                    ? [{ id: "al", header: "Alert", cell: (t: TgRow) => <AlertCell r={t.tg} led={led} />, text: (t: TgRow) => tgCellText("al", t.tg), title: (t: TgRow) => alertText(t.tg, (i) => (led[i]?.custom ? `Custom (preset ${i})` : (LED_COLORS[i] ?? `#${i}`))) || "No alarm, LED or backlight set", editor: tgEditors.al }]
+                    : []),
                 ]}
               />
             </div>
@@ -319,6 +415,7 @@ export function Trunking() {
         </div>
       ) : null}
 
+      {help ? <SheetShortcuts onClose={() => setHelp(false)} /> : null}
       {sysDlg === "edit" && cur ? (
         <SystemDialog
           title={`System: ${cur.sys.tag || cur.head}`}
