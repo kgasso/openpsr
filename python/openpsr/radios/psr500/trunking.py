@@ -459,6 +459,10 @@ def encode_trunk_system(cfg: TrunkSystem, image, head: int) -> bytes:
 
 _G_LISTS, _G_TAG, _G_FLAGS, _G_ALERT, _G_DELAY, _G_SYSTEM, _G_ID = 1, 4, 0x15, 0x16, 0x17, 0x1A, 0x1C
 
+# The system index of a talkgroup that belongs to no system: the scanner writes it for a talkgroup ID added from its
+# front panel (a wildcard named "ID: Wildcard"). It is not an object, so no system has it.
+NO_SYSTEM = 0xFFFF
+
 
 def _talkgroup_bytes(image, index: int) -> bytes:
     _need(image)

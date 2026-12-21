@@ -197,7 +197,7 @@ openpsr check new.bin
 This is the same list as the web app's Problems tab. Each line is an `error`,
 `warning` or `info`. Errors are what stop `upload` from writing the file;
 warnings and notes are advice, such as a channel with no frequency, a talkgroup
-on no scan list or a trunking system with no ordinary talkgroup (the scanner skips it). The command's exit status is 1 when there is an error (or the
+on no scan list or a talkgroup that belongs to no system. The command's exit status is 1 when there is an error (or the
 file cannot be read) and 0 otherwise.
 
 ## Comparing two files
@@ -472,7 +472,8 @@ What happens:
 
 1. The file is checked. An unrecognized size or header is refused, and so is an
    image holding something broken: a talkgroup whose system does not exist, or a
-   system, search or sweeper that cannot be decoded. The scanner is not contacted.
+   system, search or sweeper that cannot be decoded. (A talkgroup that belongs to no
+   system is only a warning in `check`; `tg-move` assigns it and `delete` removes it.) The scanner is not contacted.
 2. The scanner's current memory is saved to `backups/` (change the folder with
    `--backup-dir`). If that fails, nothing is written.
 3. It [lists what will change](#what-will-change), shows how many bytes differ,

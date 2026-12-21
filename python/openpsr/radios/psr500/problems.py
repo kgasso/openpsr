@@ -13,9 +13,10 @@ from .formatting import fixed
 from .general import general_checksum_ok
 from .image import Image, validate
 from .search import SERVICE_GROUPS
+from .trunking import NO_SYSTEM
 
 
-# Up to this many systems without a talkgroup get a line each; more are summed up in one.
+# Up to this many talkgroups with no system get a line each; more are summed up in one.
 IDLE_LISTED = 3
 
 
@@ -62,34 +63,31 @@ def find_problems(data) -> List[Problem]:
             return None
 
     heads = image.trunk_systems()
-    scannable = []   # systems that could be scanned (a channel list, not locked out)
     for h in heads:
         system = readable(image.get_trunk_system, h)
         if system is None:
             continue
         if not any(f > 0 for f in system.frequencies_hz):
             add("warning", "trunking", f'System "{system.tag}" has no control or voice channels (LCN list is empty).')
-        elif not system.lockout:
-            scannable.append((h, system.tag))
-    with_talkgroup = set()
+    unassigned = []   # talkgroups that belong to no system
     for t in image.talkgroups():
         tg = readable(image.get_talkgroup, t)
         if tg is None:
             continue
-        if not tg.wildcard:
-            with_talkgroup.add(tg.system_index)
+        if tg.system_index == NO_SYSTEM:
+            unassigned.append((t, tg.tag))
         if tg.system_index in heads and not tg.scan_lists and not tg.favorites and not tg.skywarn:
             add("info", "trunking", f'Talkgroup "{tg.tag}" is in no scan list, so it will not be scanned.')
-    # On a PRO-652 a system holding no talkgroup, or only a wildcard, never came up while scanning.
-    idle = [tag for h, tag in scannable if h not in with_talkgroup]
-    wildcard_note = "A wildcard alone does not help."
-    if 0 < len(idle) <= IDLE_LISTED:
-        for tag in idle:
-            add("warning", "trunking", f'System "{tag}" has no ordinary talkgroup, so the scanner skips it. {wildcard_note}')
-    elif len(idle) > IDLE_LISTED:
-        names = ", ".join(f'"{tag}"' for tag in idle[:IDLE_LISTED])
-        add("warning", "trunking", f"{len(idle)} systems have no ordinary talkgroup, so the scanner skips them: "
-                                   f"{names} and {len(idle) - IDLE_LISTED} more. {wildcard_note}")
+    # A talkgroup that belongs to no system is well formed (a scanner writes one itself): advice, not a stop.
+    if 0 < len(unassigned) <= IDLE_LISTED:
+        for index, tag in unassigned:
+            add("warning", "trunking", f'Talkgroup "{tag}" (object {index}) is not assigned to a system. '
+                                       "Assign it to a system, or delete it, on the Trunking tab.")
+    elif len(unassigned) > IDLE_LISTED:
+        names = ", ".join(f'"{tag}"' for _, tag in unassigned[:IDLE_LISTED])
+        add("warning", "trunking", f"{len(unassigned)} talkgroups are not assigned to a system: {names} and "
+                                   f"{len(unassigned) - IDLE_LISTED} more. Assign them to a system, or delete them, "
+                                   "on the Trunking tab.")
     for h in image.search_objects():
         search = readable(image.get_search_object, h)
         if search is None:

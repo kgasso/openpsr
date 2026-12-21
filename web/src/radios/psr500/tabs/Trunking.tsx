@@ -44,7 +44,7 @@ import { AlertCell, AlertPopover, FlagChips, ListsPopover, TgFlagsPopover } from
 import { SheetShortcuts } from "../ui/SheetShortcuts";
 import { useEditView } from "../ui/useEditView";
 import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
-import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, MenuButton, Modal, NumberInput, Pill, Section, Segmented, Select, TextInput, toast, useDraft, SubmitButton } from "../../../shell/ui/kit";
+import { type Column, Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, MenuButton, Modal, NumberInput, Pill, Section, Segmented, Select, TextInput, toast, useDraft, SubmitButton } from "../../../shell/ui/kit";
 
 const opts = (names: readonly string[]) => names.map((label, value) => ({ value, label }));
 const FLEET_PRESETS = ["Type II", ...Array.from({ length: 16 }, (_, i) => `E1P${i + 1}`), "Custom"];
@@ -81,6 +81,10 @@ export function Trunking() {
   const [, setClipSerial] = useState(0);
   const [view, chooseView] = useEditView();
   const [help, setHelp] = useState(false);
+  const [orphanSel, setOrphanSel] = useState<number | null>(null);
+  const [orphanChecked, setOrphanChecked] = useState<ReadonlySet<number>>(new Set());
+  const [assigning, setAssigning] = useState(false);
+  const [orphanDelete, setOrphanDelete] = useState(false);
   const ledPresets = img.getGeneral().ledPresets;
   const led = useMemo(() => ledOptions(ledPresets), [ledPresets.map((x) => x.join(",")).join(";")]);
   useEffect(() => {
@@ -88,6 +92,7 @@ export function Trunking() {
   }, [img]);
   useEffect(() => setChecked(new Set()), [sel]);
   useEffect(() => setChecked((c) => pruneChecked(c, tgs.map((t) => t.index))), [img]);
+  useEffect(() => setOrphanChecked((c) => pruneChecked(c, tgs.filter((t) => !heads.includes(t.tg.systemIndex)).map((t) => t.index))), [img]);
 
   const cur = systems.find((s) => s.head === sel);
   const mine = tgs.filter((t) => t.tg.systemIndex === sel);
@@ -194,9 +199,33 @@ export function Trunking() {
     al: { ...tgEditorFor("al"), popover: (p) => <AlertPopover rec={p.row.tg} text={p.text} onText={p.onText} error={p.error} led={led} /> },
   };
   /** Typing into the table: each cell is checked as the dialog would, and a paste or fill is one undo step. */
-  const sysType = cur?.sys.systemType ?? 0;
-  const tgSheet: SheetProps<TgRow> | undefined =
-    view === "sheet" && cur
+  /** The talkgroup table's columns; `sysType` decides how an ID is shown. */
+  const tgColumns = (sysType: number): Column<TgRow>[] => [
+      { id: "id", header: "ID", num: true, cell: (t) => talkgroupIdText(sysType, t.tg.talkgroupId, t.tg.wildcard), sort: (t) => (t.tg.wildcard ? -1 : t.tg.talkgroupId), text: (t) => talkgroupIdText(sysType, t.tg.talkgroupId, t.tg.wildcard), editor: tgEditors.id },
+      { id: "tag", header: "Name", cell: (t) => t.tg.tag || <span class="muted">(no name)</span>, text: (t) => t.tg.tag, editor: tgEditors.tag },
+      { id: "ty", header: "Type", cell: (t) => (t.tg.objectType === TG_OBJECT_PRIVATE ? "Private" : t.tg.objectType === TG_OBJECT_TALKGROUP ? "Talkgroup" : `#${t.tg.objectType}`), editor: tgEditors.ty },
+      { id: "d", header: "Delay", cell: (t) => (t.tg.delayEnabled ? formatDelay(t.tg.delayTenths) : "off"), sort: (t) => (t.tg.delayEnabled ? t.tg.delayTenths : -1), editor: tgEditors.d },
+      view === "sheet"
+        ? { id: "fl", header: "Flags", cell: (t: TgRow) => <FlagChips flags={tgFlagList(t.tg)} />, text: (t: TgRow) => tgFlagList(t.tg).map((f) => f.word).join(" "), title: (t: TgRow) => tgFlagList(t.tg).map((f) => f.word).join(", ") || "No flags set", editor: tgEditors.fl }
+        : {
+            id: "fl",
+            header: "Flags",
+            cell: (t: TgRow) => (
+              <span class="chips">
+                {t.tg.priority ? <Pill kind="accent">Pri</Pill> : null}
+                {t.tg.lockout ? <Pill kind="warn">L/O</Pill> : null}
+                {t.tg.audioBoost ? <Pill>Boost</Pill> : null}
+              </span>
+            ),
+            text: (t: TgRow) => [t.tg.priority && "priority", t.tg.lockout && "lockout"].filter(Boolean).join(" "),
+          },
+      { id: "l", header: "Lists", cell: (t) => listsShort(t.tg), text: (t) => t.tg.scanLists.join(" "), title: (t) => listsText(t.tg) || "No scan lists", editor: tgEditors.l },
+      ...(view === "sheet"
+        ? [{ id: "al", header: "Alert", cell: (t: TgRow) => <AlertCell r={t.tg} led={led} />, text: (t: TgRow) => tgCellText("al", t.tg), title: (t: TgRow) => alertText(t.tg, (i) => (led[i]?.custom ? `Custom (preset ${i})` : (LED_COLORS[i] ?? `#${i}`))) || "No alarm, LED or backlight set", editor: tgEditors.al }]
+        : []),
+  ];
+  const sheetFor = (sysType: number): SheetProps<TgRow> | undefined =>
+    view === "sheet"
       ? {
           onHelp: () => setHelp(true),
           check: (x, col, text) => {
@@ -226,6 +255,31 @@ export function Trunking() {
           },
         }
       : undefined;
+  const tgSheet = cur ? sheetFor(cur.sys.systemType) : undefined;
+  /** The checked unassigned talkgroups, or the clicked row when none are checked. */
+  const orphanPicked = pickRows(orphans.map((t) => t.index), orphanChecked, orphanSel);
+  const assignOrphans = (target: number) => {
+    const n = orphanPicked.length;
+    const name = systems.find((s) => s.head === target)?.sys.tag || `System ${target}`;
+    const err = change(`Assign ${n} talkgroup${n === 1 ? "" : "s"} to "${name}"`, (i) => i.moveTalkgroups(orphanPicked, target));
+    if (err) return err;
+    setOrphanChecked(new Set());
+    setOrphanSel(null);
+    setSel(target);
+    toast(`Assigned ${n} talkgroup${n === 1 ? "" : "s"} to "${name}". Undo takes ${n === 1 ? "it" : "them"} back.`);
+    return null;
+  };
+  const delOrphans = () => {
+    const gone = [...orphanPicked];
+    const n = gone.length;
+    if (!n) return;
+    const err = change(`Delete ${n} unassigned talkgroup${n === 1 ? "" : "s"}`, (i) => gone.forEach((x) => i.deleteTalkgroup(x)));
+    setOrphanDelete(false);
+    if (err) return toast(err, "error");
+    setOrphanChecked(new Set());
+    setOrphanSel(null);
+    toast(`Deleted ${n} unassigned talkgroup${n === 1 ? "" : "s"}. Undo brings ${n === 1 ? "it" : "them"} back.`);
+  };
   const delTg = () => {
     const gone = [...picked];
     const n = gone.length;
@@ -379,30 +433,7 @@ export function Trunking() {
                 editLabel={(t) => `Edit talkgroup ${t.tg.tag}`}
                 filterPlaceholder="Filter talkgroups…"
                 empty="This system has no talkgroups."
-                columns={[
-                  { id: "id", header: "ID", num: true, cell: (t) => talkgroupIdText(cur.sys.systemType, t.tg.talkgroupId, t.tg.wildcard), sort: (t) => (t.tg.wildcard ? -1 : t.tg.talkgroupId), text: (t) => talkgroupIdText(cur.sys.systemType, t.tg.talkgroupId, t.tg.wildcard), editor: tgEditors.id },
-                  { id: "tag", header: "Name", cell: (t) => t.tg.tag || <span class="muted">(no name)</span>, text: (t) => t.tg.tag, editor: tgEditors.tag },
-                  { id: "ty", header: "Type", cell: (t) => (t.tg.objectType === TG_OBJECT_PRIVATE ? "Private" : t.tg.objectType === TG_OBJECT_TALKGROUP ? "Talkgroup" : `#${t.tg.objectType}`), editor: tgEditors.ty },
-                  { id: "d", header: "Delay", cell: (t) => (t.tg.delayEnabled ? formatDelay(t.tg.delayTenths) : "off"), sort: (t) => (t.tg.delayEnabled ? t.tg.delayTenths : -1), editor: tgEditors.d },
-                  view === "sheet"
-                    ? { id: "fl", header: "Flags", cell: (t: TgRow) => <FlagChips flags={tgFlagList(t.tg)} />, text: (t: TgRow) => tgFlagList(t.tg).map((f) => f.word).join(" "), title: (t: TgRow) => tgFlagList(t.tg).map((f) => f.word).join(", ") || "No flags set", editor: tgEditors.fl }
-                    : {
-                        id: "fl",
-                        header: "Flags",
-                        cell: (t: TgRow) => (
-                          <span class="chips">
-                            {t.tg.priority ? <Pill kind="accent">Pri</Pill> : null}
-                            {t.tg.lockout ? <Pill kind="warn">L/O</Pill> : null}
-                            {t.tg.audioBoost ? <Pill>Boost</Pill> : null}
-                          </span>
-                        ),
-                        text: (t: TgRow) => [t.tg.priority && "priority", t.tg.lockout && "lockout"].filter(Boolean).join(" "),
-                      },
-                  { id: "l", header: "Lists", cell: (t) => listsShort(t.tg), text: (t) => t.tg.scanLists.join(" "), title: (t) => listsText(t.tg) || "No scan lists", editor: tgEditors.l },
-                  ...(view === "sheet"
-                    ? [{ id: "al", header: "Alert", cell: (t: TgRow) => <AlertCell r={t.tg} led={led} />, text: (t: TgRow) => tgCellText("al", t.tg), title: (t: TgRow) => alertText(t.tg, (i) => (led[i]?.custom ? `Custom (preset ${i})` : (LED_COLORS[i] ?? `#${i}`))) || "No alarm, LED or backlight set", editor: tgEditors.al }]
-                    : []),
-                ]}
+                columns={tgColumns(cur.sys.systemType)}
               />
             </div>
           ) : null}
@@ -410,9 +441,36 @@ export function Trunking() {
       )}
 
       {orphans.length ? (
-        <div class="banner warn" role="alert">
-          {orphans.length} talkgroup(s) belong to a system that is not in this image. They are left untouched; see Problems.
-        </div>
+        <section class="section" aria-label="Unassigned talkgroups" style="margin-top:1rem">
+          <h3>Unassigned talkgroups ({orphans.length})</h3>
+          <p class="muted">
+            These talkgroups belong to no system in this image. Assign them to a system, edit them, or delete them.
+          </p>
+          <DataTable
+            rows={orphans}
+            sheet={sheetFor(3)}
+            rowKey={(t) => t.index}
+            onEdit={(t) => (setOrphanSel(t.index), setTgDlg({ kind: "edit", index: t.index }))}
+            onSelect={(t) => setOrphanSel(t.index)}
+            selectedKey={orphanSel}
+            checked={orphanChecked}
+            onCheck={(rows, on) => setOrphanChecked((c) => { const n = new Set(c); for (const r of rows) on ? n.add(r.index) : n.delete(r.index); return n; })}
+            toolbar={
+              <>
+                <Button variant="primary" small disabled={!orphanPicked.length || !systems.length} onClick={() => setAssigning(true)} title={systems.length ? "Make the checked talkgroups, or the selected one, part of a system" : "Add a system first"}>
+                  Assign to system…
+                </Button>
+                <Button small variant="danger" disabled={!orphanPicked.length} onClick={() => setOrphanDelete(true)} title="Delete the checked talkgroups, or the selected one">
+                  Delete
+                </Button>
+              </>
+            }
+            editLabel={(t) => `Edit talkgroup ${t.tg.tag}`}
+            filterPlaceholder="Filter unassigned talkgroups…"
+            empty="No unassigned talkgroups."
+            columns={tgColumns(3)}
+          />
+        </section>
       ) : null}
 
       {help ? <SheetShortcuts onClose={() => setHelp(false)} /> : null}
@@ -466,12 +524,12 @@ export function Trunking() {
           }}
         />
       ) : null}
-      {tgDlg?.kind === "edit" && tgCur && cur ? (
+      {tgDlg?.kind === "edit" && tgCur ? (
         <TalkgroupDialog
           title={`Talkgroup: ${tgCur.tg.tag || tgCur.index}`}
           tg={tgCur.tg}
           hits={img.hitCount(tgCur.index)}
-          type={cur.sys.systemType}
+          type={systems.find((x) => x.head === tgCur.tg.systemIndex)?.sys.systemType ?? 3}
           listNames={img.getGeneral().scanListNames}
           onClose={() => setTgDlg(null)}
           onSave={(d, clearHits) => {
@@ -543,6 +601,20 @@ export function Trunking() {
             return err;
           }}
         />
+      ) : null}
+      {assigning && orphanPicked.length ? (
+        <TargetSystemDialog
+          verb="assign"
+          count={orphanPicked.length}
+          systems={systems.map((x) => ({ value: x.head, label: `${x.sys.tag || `System ${x.head}`} (${SYSTEM_TYPES[x.sys.systemType] ?? `Type ${x.sys.systemType}`})` }))}
+          onClose={() => setAssigning(false)}
+          onDo={assignOrphans}
+        />
+      ) : null}
+      {orphanDelete && orphanPicked.length ? (
+        <ConfirmDialog title={orphanPicked.length === 1 ? "Delete talkgroup?" : `Delete ${orphanPicked.length} talkgroups?`} confirmLabel="Delete" danger onClose={() => setOrphanDelete(false)} onConfirm={delOrphans}>
+          <p>Delete {orphanPicked.length === 1 ? "this unassigned talkgroup" : `these ${orphanPicked.length} unassigned talkgroups`}? Undo brings {orphanPicked.length === 1 ? "it" : "them"} back.</p>
+        </ConfirmDialog>
       ) : null}
       {cmd === "renumber" ? (
         <RenumberDialog
@@ -794,7 +866,7 @@ function CustomTables(props: { rows: CustomTable[]; onChange: (rows: CustomTable
 
 // ----------------------------------------------------------------- talkgroup
 
-function TargetSystemDialog(props: { verb: "copy" | "move"; count: number; systems: { value: number; label: string }[]; onClose: () => void; onDo: (target: number) => string | null }) {
+function TargetSystemDialog(props: { verb: "copy" | "move" | "assign"; count: number; systems: { value: number; label: string }[]; onClose: () => void; onDo: (target: number) => string | null }) {
   const [target, setTarget] = useState(props.systems[0]?.value ?? 0);
   const [error, setError] = useState<string | null>(null);
   const copy = props.verb === "copy";
@@ -805,14 +877,14 @@ function TargetSystemDialog(props: { verb: "copy" | "move"; count: number; syste
   };
   return (
     <Modal
-      title={`${copy ? "Copy" : "Move"} ${props.count} talkgroup${props.count === 1 ? "" : "s"}`}
+      title={`${copy ? "Copy" : props.verb === "assign" ? "Assign" : "Move"} ${props.count} talkgroup${props.count === 1 ? "" : "s"}`}
       size="narrow"
       onClose={props.onClose}
       footer={
         <>
           <Button onClick={props.onClose}>Cancel</Button>
           <Button variant="primary" onClick={run}>
-            {copy ? "Copy" : "Move"}
+            {copy ? "Copy" : props.verb === "assign" ? "Assign" : "Move"}
           </Button>
         </>
       }

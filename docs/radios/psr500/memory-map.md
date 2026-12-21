@@ -319,7 +319,7 @@ diff):
 | +0x16 | Alert, as conventional (alarm 0-7, `0x08` latch, bits 4-6 LED color, `0x80` flash) |
 | +0x17 | Delay, 0.1 s units |
 | +0x18 | Hit count, LE16 (assumed as conventional) |
-| +0x1A | **Index of the system object (its head), LE16** (1841 = `31 07`) |
+| +0x1A | **Index of the system object (its head), LE16** (1841 = `31 07`). `FF FF` means no system: the scanner wrote it (2026-12-21) for a talkgroup ID added from the front panel, a wildcard named `ID: Wildcard` placed in a scan list. OpenPSR calls it `NO_SYSTEM` and keeps it until the talkgroup is assigned or deleted |
 | +0x1C | **Talkgroup / radio ID, LE16** (1234 = `D2 04`, 4321 = `E1 10`; EDACS and LTR display formats are described under Talkgroup IDs). `+0x1E` is `00` for every real ID; a **wildcard** talkgroup stores `FF FF FF 00` here (see Wildcards) |
 
 ### Trunking system (one logical record over the chain)
@@ -386,20 +386,22 @@ writes `FF FF FF`, clearing it writes the given ID and `00` at `+0x1E`, and chan
 `addTalkgroup` with tag `WILDCARD` and `wildcard` set gives the editor's bytes (vector "add a wildcard talkgroup");
 the web editor's "Add wildcard" button does the same.
 
-**A system with no talkgroups is not scanned** (PRO-652, 2026-12-17, read-only watching of the screen
+**A system with no talkgroups did not show with no signal in range** (PRO-652, 2026-12-17, read-only watching of the screen
 after a verified write; the original memory was written back and read identical). Two made-up Motorola
 800/900 systems, same control channels, one holding one talkgroup in an enabled scan list and one holding
 none, were added to a memory with no trunking systems. Over 150 s of scanning, 18 of 438 screen
 samples showed the system with the talkgroup (its name on the fourth line while the scanner looked for a
 control channel) and none showed the empty one; an earlier 90 s watch agreed.
 
-**A wildcard alone does not make a system scanned** (same scanner, same day, a fresh read as the backup,
+**A system holding only a wildcard did not show either** (same scanner, same day, a fresh read as the backup,
 the same routine). Three made-up Motorola 800/900 systems with the same control channels: one holding an
 ordinary talkgroup, one holding none, one holding only a wildcard talkgroup (`FF FF FF`, in the enabled
 scan list, "Wildcard Ignores stored Talkgroups" as it was in the memory, on). Over two 150 s watches
 (878 screen samples) the system with the ordinary talkgroup was on the screen 330 times; the empty one and the
 wildcard-only one never. As before, no trunked system was in range, so this says what the scanner
-does before it has a signal; what a wildcard does for a system it can hear is not tried.
+does before it has a signal. The owner then reported (2026-12-21) that a wildcard talkgroup in a system
+that could be heard worked, so these watches are not a guide to what is scanned; what a system with no
+talkgroup at all does when its signal can be heard is not tried.
 
 **Talkgroup list commands** (right-click menu), diffed from saves in `research/images/ranges/`:
 - **Renumber Selected Talkgroup Objects**: asks for a first Object ID ("Range 0 to 1851") and moves the

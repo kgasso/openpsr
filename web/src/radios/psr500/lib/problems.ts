@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /** Image checks shown on the Problems tab. Pure: bytes in, list out. */
 import {
+  NO_SYSTEM,
   ScannerImage,
   SERVICE_GROUPS,
   decodeSearchObject,
@@ -25,7 +26,7 @@ export interface Problem {
   message: string;
 }
 
-/** Up to this many systems without a talkgroup get a line each; more are summed up in one. */
+/** Up to this many talkgroups with no system get a line each; more are summed up in one. */
 const IDLE_LISTED = 3;
 
 export function findProblems(bytes: Uint8Array): Problem[] {
@@ -62,30 +63,25 @@ export function findProblems(bytes: Uint8Array): Problem[] {
     }
     check(o);
   };
-  /** Systems that could be scanned (a channel list, not locked out); the ones holding no ordinary talkgroup are reported below. */
-  const scannable: { head: number; tag: string }[] = [];
   for (const h of listTrunkSystems(bytes)) {
     readable(() => decodeTrunkSystem(bytes, h), (s) => {
       if (!s.frequenciesHz.some((f) => f > 0)) add("warning", "trunking", `System "${s.tag}" has no control or voice channels (LCN list is empty).`);
-      else if (!s.lockout) scannable.push({ head: h, tag: s.tag });
     });
   }
   const heads = new Set(listTrunkSystems(bytes));
-  const withTalkgroup = new Set<number>();
+  const unassigned: { index: number; tag: string }[] = [];
   for (const t of listTalkgroups(bytes)) {
     readable(() => decodeTalkgroup(bytes, t), (tg) => {
-      if (!tg.wildcard) withTalkgroup.add(tg.systemIndex);
+      if (tg.systemIndex === NO_SYSTEM) unassigned.push({ index: t, tag: tg.tag });
       if (heads.has(tg.systemIndex) && tg.scanLists.length === 0 && !tg.favorites && !tg.skywarn) add("info", "trunking", `Talkgroup "${tg.tag}" is in no scan list, so it will not be scanned.`);
     });
   }
-  // On a PRO-652 a system holding no talkgroup, or only a wildcard, never came up while scanning (docs/radios/psr500/memory-map.md).
-  const idle = scannable.filter((s) => !withTalkgroup.has(s.head));
-  const wildcardNote = "A wildcard alone does not help.";
-  if (idle.length > 0 && idle.length <= IDLE_LISTED) {
-    for (const s of idle) add("warning", "trunking", `System "${s.tag}" has no ordinary talkgroup, so the scanner skips it. ${wildcardNote}`);
-  } else if (idle.length > IDLE_LISTED) {
-    const names = idle.slice(0, IDLE_LISTED).map((s) => `"${s.tag}"`).join(", ");
-    add("warning", "trunking", `${idle.length} systems have no ordinary talkgroup, so the scanner skips them: ${names} and ${idle.length - IDLE_LISTED} more. ${wildcardNote}`);
+  // A talkgroup that belongs to no system is well formed (a scanner writes one itself); it is advice, and does not stop a write.
+  if (unassigned.length > 0 && unassigned.length <= IDLE_LISTED) {
+    for (const u of unassigned) add("warning", "trunking", `Talkgroup "${u.tag}" (object ${u.index}) is not assigned to a system. Assign it to a system, or delete it, on the Trunking tab.`);
+  } else if (unassigned.length > IDLE_LISTED) {
+    const names = unassigned.slice(0, IDLE_LISTED).map((u) => `"${u.tag}"`).join(", ");
+    add("warning", "trunking", `${unassigned.length} talkgroups are not assigned to a system: ${names} and ${unassigned.length - IDLE_LISTED} more. Assign them to a system, or delete them, on the Trunking tab.`);
   }
   for (const h of listSearchObjects(bytes)) {
     readable(() => decodeSearchObject(bytes, h), (o) => {

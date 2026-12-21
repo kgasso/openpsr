@@ -91,7 +91,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Search | Limit and service searches, which can also be copied from another file, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers, or copy them from another file. |
 | Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once, and a printable sheet of the lists. |
-| Problems | Checks on the current image, including trunking systems that hold no ordinary talkgroup, which the scanner skips. Errors stop a write; warnings and notes do not. |
+| Problems | Checks on the current image, including talkgroups that belong to no system. Errors stop a write; warnings and notes do not. |
 | V-Scanner | The scanner's saved copies of memory ([V-Scanner folders](#v-scanner-folders)). Needs an image only to write one. |
 | Remote | The scanner's screen and keys over the cable ([remote control](#remote-control)). Needs no image. |
 
@@ -109,6 +109,8 @@ free slots with their hit counts at zero and are left checked, while a single
 copy opens for editing. One **Undo** takes back the whole step.
 
 ### Typing into the channels table
+
+![The channels table in Spreadsheet mode, with the scan lists editor open under a cell](images/spreadsheet.png)
 
 The Conventional tab has an **Edit in** switch at the top right, with two choices
 (the talkgroup table has the same switch; see [Talkgroups](#talkgroups)):
@@ -159,8 +161,9 @@ give NAC 293.
 
 `$F7E` is P25's "any NAC". Typed or pasted as a NAC (`F7E`, `$F7E`, `0xF7E`,
 `NAC F7E`), it becomes the **Search** squelch instead, which the scanner uses to take
-any tone, code or NAC. That is how the program reads it; it has not been tried on a
-scanner. A NAC F7E already stored in a channel is left alone, and copies as `nac:F7E`
+any tone, code or NAC. The owner reported on 2026-12-21 that a channel entered this way,
+written to a scanner, searched on that memory slot, as a P25 channel (Auto mode) should.
+A NAC F7E already stored in a channel is left alone, and copies as `nac:F7E`
 so that it pastes back as a NAC.
 
 **Lists, Flags and Alert** hold several settings, so they open a small editor under
@@ -390,19 +393,25 @@ only a few systems: **Talkgroups go in** every system when that fits, and
 otherwise in the first system only (you can choose). If the talkgroups do not fit
 at all, the dialog says where it ran out and nothing is added.
 
-**A system with no talkgroups is not scanned.** On a PRO-652 (2026-12-17), of two
-made-up Motorola systems that were identical apart from one talkgroup, only the one
-with the talkgroup came up on the screen while scanning; the empty one never did. So
-a system that receives no talkgroups here will be skipped by the scanner. A wildcard
-talkgroup (Add wildcard on the Trunking tab) did not change that: a third system that held
-only a wildcard in an enabled scan list never came up either, while a system with an
-ordinary talkgroup did (same scanner and day, two more watches of 150 s). Give each system
-you want scanned at least one ordinary talkgroup. Both checks were made with no trunked
-system in range, so what a wildcard does for a system the scanner can hear is not known.
-The Problems tab warns about each such system (a system that is not locked out and has
-channels, but holds no ordinary talkgroup); with more than three it sums them up in one
-line, so a long per-site import does not bury the other notes. It is advice and does not stop
-a write.
+**Systems with few or no talkgroups.** On a PRO-652 (2026-12-17), with no trunked system
+in range, a made-up Motorola system holding one talkgroup came up on the screen while
+scanning, but two identical systems, one holding no talkgroup and one holding only a
+wildcard (Add wildcard on the Trunking tab), never did. The owner then reported
+(2026-12-21) that a wildcard in a system the scanner could hear worked. So that watch,
+made with nothing to hear, is not a guide to what the scanner scans, and the Problems tab
+no longer warns about a system that holds no talkgroup or only a wildcard. What a system
+with no talkgroup at all does when its signal can be heard is not known.
+
+#### Unassigned talkgroups
+
+An image can hold talkgroups that belong to no system, as a read of a scanner may bring
+(one made at its front panel did). Such talkgroups appear in their own **Unassigned
+talkgroups** table below the systems, with the same columns, the same Dialog or Spreadsheet
+editing and the same pencil. Check one or more and use **Assign to system…** to make them
+part of a system, or **Delete**; each is one step for **Undo**. The Problems tab lists them
+as a warning, which does not stop a write: the image is as the scanner made it. A talkgroup
+whose system does not exist at all is different; the Problems tab lists it as an error and
+the Write dialog refuses the image.
 
 **EDACS and LTR number their channels by position** (LCN), so the file's order is
 kept as the LCN order, a blank (`0.000000`) leaves that LCN empty, and a frequency
