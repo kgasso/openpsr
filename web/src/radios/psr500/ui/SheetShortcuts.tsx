@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { keyLabel, onMac } from "../../../shell/lib/keys";
 import { Button, Modal } from "../../../shell/ui/kit";
 
-/** The keys of the channels table's spreadsheet mode, grouped by what they do. */
-const GROUPS: { title: string; keys: [string, string][] }[] = [
+/**
+ * The keys of the channels table's spreadsheet mode, grouped by what they do. Each is the keys for most computers
+ * (`Mod` is Ctrl, `Enter` is Enter), then, where a Mac differs by more than those words, what to show there.
+ */
+type Row = [keys: string, what: string, mac?: string];
+const GROUPS: { title: string; keys: Row[] }[] = [
   {
     title: "Moving",
     keys: [
@@ -14,20 +19,20 @@ const GROUPS: { title: string; keys: [string, string][] }[] = [
   {
     title: "Editing",
     keys: [
-      ["Enter, F2, double-click", "Edit the cell"],
+      ["Enter, F2, double-click", "Edit the cell", "Enter, Fn+F2, double-click"],
       ["Any character", "Start editing with that character (a number starts the scan lists)"],
       ["Space", "Open the editor of a Lists, Flags or Alert cell"],
       ["Enter, Tab", "Save, then edit the cell below or beside it (Shift reverses the direction)"],
       ["Esc", "Cancel the edit; the cell stays selected"],
-      ["Delete, Backspace", "Empty the cell (or set it to its default)"],
+      ["Delete, Backspace", "Empty the cell (or set it to its default)", "delete, Fn+delete"],
     ],
   },
   {
     title: "Blocks",
     keys: [
-      ["Ctrl+C, Ctrl+V", "Copy and paste cells, also to and from a spreadsheet"],
-      ["Ctrl+D", "Fill down: copy the cell above (or the first selected cell) over the rest, replacing what is there"],
-      ["Ctrl+Z, Ctrl+Y", "Undo and redo; each edit, paste or fill is one step"],
+      ["Mod+C, Mod+V", "Copy and paste cells, also to and from a spreadsheet"],
+      ["Mod+D", "Fill down: copy the cell above (or the first selected cell) over the rest, replacing what is there"],
+      ["Mod+Z, Mod+Y", "Undo and redo; each edit, paste or fill is one step", "Mod+Z, Shift+Mod+Z"],
     ],
   },
   {
@@ -40,6 +45,7 @@ const GROUPS: { title: string; keys: [string, string][] }[] = [
 ];
 
 export function SheetShortcuts(props: { onClose: () => void }) {
+  const mac = onMac();
   return (
     <Modal title="Keyboard shortcuts" size="narrow" onClose={props.onClose} footer={<Button onClick={props.onClose}>Close</Button>}>
       <p class="muted small">Spreadsheet mode of the channels table. Press ? in the table to open this again.</p>
@@ -48,10 +54,10 @@ export function SheetShortcuts(props: { onClose: () => void }) {
           <h3>{g.title}</h3>
           <table class="keys">
             <tbody>
-              {g.keys.map(([k, what]) => (
+              {g.keys.map(([k, what, macKeys]) => (
                 <tr key={k}>
                   <th scope="row">
-                    <kbd>{k}</kbd>
+                    <kbd>{keyLabel(mac && macKeys ? macKeys : k, mac)}</kbd>
                   </th>
                   <td>{what}</td>
                 </tr>

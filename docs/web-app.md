@@ -124,6 +124,11 @@ read-only. The **Alert** column (alarm, LED and backlight) appears only in
 Spreadsheet mode. Press **Shortcuts** (next to the switch), or **?** in the table,
 for a list of the keys.
 
+On a Mac, **Ctrl** below is **Command** (Ctrl works too), **Enter** is **Return**,
+**Delete** is the **delete** key, and redo is also **Shift+Command+Z**. The shortcuts
+list in the app (the **Shortcuts** button, or **?** in the table) shows the names for
+your computer.
+
 | Keys | What they do |
 |---|---|
 | Arrow keys | Move between cells. **Shift** with up or down selects a block down the column. |

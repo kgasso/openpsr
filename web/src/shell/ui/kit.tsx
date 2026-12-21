@@ -4,6 +4,7 @@ import { type ComponentChildren, type JSX, createContext } from "preact";
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { draftFor, formatMHz, parseIntIn, parseMHz } from "../lib/numbers";
 import { FIX_FIRST, Validity } from "../lib/validity";
+import { onMac } from "../lib/keys";
 import { type CellEditor, SheetEditor, SheetPopover, type SheetProps } from "./sheet";
 
 /** Handlers return an error message to show under the field, or null/undefined when applied. */
@@ -1046,7 +1047,7 @@ export function DataTable<T>(props: {
             ref={wrap}
             class="sheet-wrap"
             tabIndex={0}
-            aria-label="Table you can type into. Arrow keys move between cells, Enter or typing edits one, Space opens the editor of a cell with several settings, Esc cancels, Ctrl+D fills down, question mark lists the shortcuts."
+            aria-label={`Table you can type into. Arrow keys move between cells, Enter or typing edits one, Space opens the editor of a cell with several settings, Esc cancels, ${onMac() ? "Command" : "Ctrl"}+D fills down, question mark lists the shortcuts.`}
             onKeyDown={onKeyDown}
             onPaste={(e) => {
               if (edit) return;
