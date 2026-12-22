@@ -3,7 +3,7 @@
 What changed in each release of OpenPSR, for people who use it. Downloads and
 full notes are on the [releases page](https://github.com/kgasso/openpsr/releases).
 
-## 0.6.0 (beta) - not yet released
+## 0.6.0 (beta) - 2026-12-22
 
 OpenPSR is now **beta**.
 
