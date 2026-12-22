@@ -28,6 +28,12 @@ function joinWords(parts: readonly string[]): string {
   return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
 
+/** Joins the brands. A brand with two models already holds an "and", so the next brand gets a comma before its own: "GRE PSR-500 and PSR-600, and RadioShack PRO-106 and PRO-651". */
+function joinBrands(parts: readonly string[]): string {
+  if (parts.length === 2 && parts[0]!.includes(" and ")) return `${parts[0]}, and ${parts[1]}`;
+  return joinWords(parts);
+}
+
 /**
  * Names the models for a sentence, one brand at a time: ["RadioShack PRO-651", "RadioShack PRO-652"]
  * becomes "RadioShack PRO-651 and PRO-652".
@@ -42,7 +48,7 @@ export function describeModels(models: readonly string[]): string {
     if (group) group.names.push(name);
     else brands.push({ brand, names: [name] });
   }
-  return joinWords(brands.map((g) => `${g.brand ? `${g.brand} ` : ""}${joinWords(g.names)}`));
+  return joinBrands(brands.map((g) => `${g.brand ? `${g.brand} ` : ""}${joinWords(g.names)}`));
 }
 
 /** "RadioShack PRO-651 and PRO-652 have been validated" ("has" for one model): the notice shown before a write. */

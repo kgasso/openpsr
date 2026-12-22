@@ -11,7 +11,7 @@ also see the scanner's screen and press its keys over the cable
 
 **[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, Opera or Firefox on a computer.
 
-> **Status: alpha.** Only the GRE PSR-600 and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
+> **Status: alpha.** Only the GRE PSR-500 and PSR-600, and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
 > the other models are supported but not yet validated.
 > The serial protocol and the General, Weather, Advanced, conventional channel,
 > trunking, search and sweeper data are mapped, and the web app edits all of the
@@ -56,19 +56,26 @@ from an **ARC500 `.gr5`** file into an open image
 
 ## Compatibility
 
-| Model | Status |
+| Status | Models |
 |---|---|
-| GRE PSR-500, PSR-500C, PSR-600, PSR-600C | Unvalidated |
-| RadioShack PRO-106 | **Validated** (a full test with the web app and the command line tool, reported by the owner on 2026-12-17) |
-| RadioShack PRO-197 | **Validated** (read and write, [reported by a user](https://github.com/kgasso/openpsr/issues/11) on 2026-12-16) |
-| RadioShack PRO-651 | **Validated** (a full test, reported by the owner on 2026-12-06) |
-| RadioShack PRO-652 | **Validated** (all protocol and memory-map work so far) |
-| Whistler WS1040, WS1065 | Unvalidated |
+| **Validated on hardware** | GRE PSR-500 and PSR-600; RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 |
+| Supported, not yet validated | GRE PSR-500C and PSR-600C; Whistler WS1040 and WS1065 |
 
-"Unvalidated" means supported but not yet validated: the vendor editor uses one
-memory layout for all ten models, with different factory defaults
-([details](docs/radios/psr500/memory-map.md#models)), but only the PSR-600, PRO-106,
-PRO-197, PRO-651 and PRO-652 have been validated on hardware. You do not choose a model: both tools treat all ten the
+<details>
+<summary>What was tried on each validated model</summary>
+
+- **GRE PSR-500 and PSR-600:** a full test of both with the web app, Remote control and V-Scanner, every feature working (reported by the owner on 2026-12-21).
+- **RadioShack PRO-106:** a full test with the web app and the command line tool, Remote control and V-Scanner included (reported by the owner on 2026-12-17).
+- **RadioShack PRO-197:** read and write, [reported by a user](https://github.com/kgasso/openpsr/issues/11) on 2026-12-16.
+- **RadioShack PRO-651:** a full test (reported by the owner on 2026-12-06).
+- **RadioShack PRO-652:** all the protocol and memory-map work so far.
+
+</details>
+
+"Supported, not yet validated" means the vendor editor uses one memory layout for
+all ten models, with different factory defaults
+([details](docs/radios/psr500/memory-map.md#models)), but only the six models above
+have been validated on hardware. You do not choose a model: both tools treat all ten the
 same, and remind you of this before writing.
 
 If you have one of these, please

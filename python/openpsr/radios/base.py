@@ -20,6 +20,14 @@ def _join_words(parts: List[str]) -> str:
     return ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
+def _join_brands(parts: List[str]) -> str:
+    """A brand with two models already holds an "and", so the next brand gets a comma before its own:
+    "GRE PSR-500 and PSR-600, and RadioShack PRO-106 and PRO-651"."""
+    if len(parts) == 2 and " and " in parts[0]:
+        return f"{parts[0]}, and {parts[1]}"
+    return _join_words(parts)
+
+
 def describe_models(models: Tuple[str, ...]) -> str:
     """Name the models for a sentence, one brand at a time: ("RadioShack PRO-651",
     "RadioShack PRO-652") becomes "RadioShack PRO-651 and PRO-652"."""
@@ -34,7 +42,7 @@ def describe_models(models: Tuple[str, ...]) -> str:
                 break
         else:
             brands.append((brand, [name]))
-    return _join_words([(f"{b} " if b else "") + _join_words(names) for b, names in brands])
+    return _join_brands([(f"{b} " if b else "") + _join_words(names) for b, names in brands])
 
 
 def validated_notice(models: Tuple[str, ...]) -> str:
