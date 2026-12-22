@@ -15,6 +15,7 @@ import {
 } from "@openpsr/core/psr500";
 import { formatCsv } from "@openpsr/core";
 import { useEffect, useMemo, useState } from "preact/hooks";
+import type { GoTarget } from "../lib/goto";
 import { DELAY_TENTHS, formatDelay, formatMHz, hex } from "../lib/format";
 import { channelCsvFor, duplicateMany, nameList, pickRows, pruneChecked } from "../lib/selection";
 import { change, store, useImage } from "../../../shell/lib/useStore";
@@ -45,7 +46,7 @@ const editorFor = (col: ChannelCell): CellEditor<Row> => ({
 });
 const CELL_NAMES: Record<ChannelCell, string> = { tag: "name", f: "frequency", m: "mode", sq: "squelch", d: "delay", l: "scan lists", fl: "flags", al: "alert settings" };
 
-export function Conventional() {
+export function Conventional(props: { target?: GoTarget | null }) {
   const img = useImage();
   const rows = useMemo(() => img.conventionalObjects().map(([n, r]) => ({ n, r })), [img]);
   const lists = img.getGeneral().scanListNames;
@@ -53,6 +54,10 @@ export function Conventional() {
   const led = useMemo(() => ledOptions(ledPresets), [ledPresets.map((x) => x.join(",")).join(";")]);
   const [help, setHelp] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
+  const target = props.target?.kind === "channel" ? props.target : null;
+  useEffect(() => {
+    if (target) setSel(target.index);
+  }, [target?.n]);
   const [dlg, setDlg] = useState<{ kind: "edit" | "add"; n?: number } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -179,6 +184,7 @@ export function Conventional() {
         onEdit={(x) => (setSel(x.n), setDlg({ kind: "edit", n: x.n }))}
         onSelect={(x) => setSel(x.n)}
         selectedKey={sel}
+        reveal={target ? { key: target.index, n: target.n } : undefined}
         checked={checked}
         onCheck={(changed, on) => setChecked((c) => { const next = new Set(c); for (const x of changed) on ? next.add(x.n) : next.delete(x.n); return next; })}
         editLabel={(x) => `Edit channel ${x.n} ${x.r.tag}`}

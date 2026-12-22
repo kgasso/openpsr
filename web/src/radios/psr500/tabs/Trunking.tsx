@@ -25,6 +25,7 @@ import {
   talkgroupExportRows,
 } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useState } from "preact/hooks";
+import type { GoTarget } from "../lib/goto";
 import { DELAY_TENTHS, edacsAfs, formatDelay, formatMHz, ltrParts, pad2, parseIntIn, parseMHz, talkgroupIdText } from "../lib/format";
 import { clipText, getClip, setClip } from "../lib/clipboard";
 import { duplicateMany, nameList, pickRows, pruneChecked } from "../lib/selection";
@@ -71,7 +72,7 @@ const sysEditorFor = (col: SysCell): CellEditor<{ head: number; sys: TrunkSystem
 const SYS_CELL_NAMES: Record<SysCell, string> = { tag: "name", dw: "control channel dwell", ms: "multi site mode", rl: "ROAM low threshold", rh: "ROAM high threshold", tb: "trunking tables", lcn: "LCNs", lo: "lockout" };
 const TG_CELL_NAMES: Record<TgCell, string> = { id: "ID", tag: "name", ty: "type", d: "delay", l: "scan lists", fl: "flags", al: "alert settings" };
 
-export function Trunking() {
+export function Trunking(props: { target?: GoTarget | null }) {
   const img = useImage();
   const heads = img.trunkSystems();
   const systems = useMemo(() => heads.map((h) => ({ head: h, sys: img.getTrunkSystem(h) })), [img]);
@@ -100,6 +101,21 @@ export function Trunking() {
     if (sel === null || !heads.includes(sel)) setSel(heads[0] ?? null);
   }, [img]);
   useEffect(() => setChecked(new Set()), [sel]);
+  /** A jump from the Go to box: to a system, or to a talkgroup in its system or among the unassigned ones. */
+  const target = props.target?.kind === "system" || props.target?.kind === "talkgroup" ? props.target : null;
+  const toSystem = target?.kind === "system" ? { key: target.index, n: target.n } : undefined;
+  const toTalkgroup = target?.kind === "talkgroup" && target.system !== undefined ? { key: target.index, n: target.n } : undefined;
+  const toOrphan = target?.kind === "talkgroup" && target.system === undefined ? { key: target.index, n: target.n } : undefined;
+  useEffect(() => {
+    if (!target) return;
+    if (target.kind === "system") {
+      setSel(target.index);
+      document.querySelector(`.sys-item[data-key="${target.index}"]`)?.scrollIntoView({ block: "center" });
+    } else if (target.system !== undefined) {
+      setSel(target.system);
+      setTgSel(target.index);
+    } else setOrphanSel(target.index);
+  }, [target?.n]);
   useEffect(() => setChecked((c) => pruneChecked(c, tgs.map((t) => t.index))), [img]);
   useEffect(() => setOrphanChecked((c) => pruneChecked(c, tgs.filter((t) => !heads.includes(t.tg.systemIndex)).map((t) => t.index))), [img]);
 
@@ -386,6 +402,7 @@ export function Trunking() {
               onEdit={(x) => (setSel(x.head), setSysDlg("edit"))}
               onSelect={(x) => setSel(x.head)}
               selectedKey={sel}
+              reveal={toSystem}
               editLabel={(x) => `Edit system ${x.sys.tag}`}
               filterPlaceholder="Filter systems…"
               empty="This image has no trunking systems."
@@ -394,7 +411,7 @@ export function Trunking() {
           ) : (
             <div class="sys-list" role="list" aria-label="Trunking systems">
               {systems.map(({ head, sys }) => (
-                <button key={head} class="sys-item" aria-pressed={sel === head} onClick={() => setSel(head)}>
+                <button key={head} data-key={head} class="sys-item" aria-pressed={sel === head} onClick={() => setSel(head)}>
                   <span class="name">{sys.tag || `System ${head}`}</span>
                   <span class="meta">
                     {SYSTEM_TYPES[sys.systemType] ?? `Type ${sys.systemType}`} · {tgs.filter((t) => t.tg.systemIndex === head).length} talkgroups
@@ -445,6 +462,7 @@ export function Trunking() {
                 onEdit={(t) => (setTgSel(t.index), setTgDlg({ kind: "edit", index: t.index }))}
                 onSelect={(t) => setTgSel(t.index)}
                 selectedKey={tgSel}
+                reveal={toTalkgroup}
                 checked={checked}
                 onCheck={(rows, on) => setChecked((c) => { const n = new Set(c); for (const r of rows) on ? n.add(r.index) : n.delete(r.index); return n; })}
                 toolbar={
@@ -523,6 +541,7 @@ export function Trunking() {
             onEdit={(t) => (setOrphanSel(t.index), setTgDlg({ kind: "edit", index: t.index }))}
             onSelect={(t) => setOrphanSel(t.index)}
             selectedKey={orphanSel}
+            reveal={toOrphan}
             checked={orphanChecked}
             onCheck={(rows, on) => setOrphanChecked((c) => { const n = new Set(c); for (const r of rows) on ? n.add(r.index) : n.delete(r.index); return n; })}
             toolbar={

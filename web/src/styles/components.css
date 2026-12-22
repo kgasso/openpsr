@@ -240,6 +240,9 @@ ul.plain li .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: elli
 .sys-item:hover { background: var(--surface-2); }
 .sys-item[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .sys-item .name { font-weight: 600; }
+.goto-list { display: flex; flex-direction: column; gap: 2px; max-height: 18rem; overflow-y: auto; margin-top: 0.5rem; }
+.goto-item { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; text-align: left; padding: 0.4rem 0.6rem; border: 1px solid transparent; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.goto-item[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .sys-item .meta { font-size: 0.8rem; color: var(--muted); }
 .lcn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0.4rem 0.8rem; }
 .lcn-grid .lcn { display: flex; align-items: center; gap: 0.4rem; }

@@ -12,7 +12,8 @@ import {
   defaultLimitSearch,
   defaultServiceSearch,
 } from "@openpsr/core/psr500";
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import type { GoTarget } from "../lib/goto";
 import { formatMHz, parseMHz } from "../lib/format";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { HitCount } from "../ui/HitCount";
@@ -43,7 +44,7 @@ function describe(o: SearchObject): string {
   return `${name} (${o.enabled.filter((n) => n < total).length} of ${total} on)`;
 }
 
-export function Search() {
+export function Search(props: { target?: GoTarget | null }) {
   const img = useImage();
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
@@ -62,6 +63,10 @@ export function Search() {
   const [view, chooseView] = useEditView();
   const [help, setHelp] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
+  const target = props.target?.kind === "search" ? props.target : null;
+  useEffect(() => {
+    if (target) setSel(target.index);
+  }, [target?.n]);
   const [dlg, setDlg] = useState<{ kind: "edit" | "add"; type?: "limit" | "service"; h?: number } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const cur = rows.find((x) => x.h === sel);
@@ -160,6 +165,7 @@ export function Search() {
         onEdit={(x) => (setSel(x.h), setDlg({ kind: "edit", h: x.h }))}
         onSelect={(x) => setSel(x.h)}
         selectedKey={sel}
+        reveal={target ? { key: target.index, n: target.n } : undefined}
         editLabel={(x) => `Edit search ${x.h} ${x.o.tag}`}
         sheet={sheet}
         filterPlaceholder="Filter by name, range, service…"

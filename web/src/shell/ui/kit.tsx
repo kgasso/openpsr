@@ -673,6 +673,8 @@ export function DataTable<T>(props: {
   filterPlaceholder?: string;
   empty: string;
   selectedKey?: string | number | null;
+  /** Scrolls to a row when `n` changes, clearing the filter if it hides the row (the Go to box). */
+  reveal?: { key: string | number; n: number };
   /** Clicking a row selects it (for Duplicate and Delete). */
   onSelect?: (row: T) => void;
   /** Optional checkbox column for acting on several rows; `onCheck` gets the rows that changed. */
@@ -704,6 +706,19 @@ export function DataTable<T>(props: {
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.rows, filter, sort]);
+
+  const body = useRef<HTMLTableSectionElement>(null);
+  const revealed = useRef(0);
+  useEffect(() => {
+    const r = props.reveal;
+    if (!r || revealed.current === r.n) return;
+    if (!rows.some((x) => props.rowKey(x) === r.key)) {
+      if (filter) setFilter("");
+      return;
+    }
+    revealed.current = r.n;
+    body.current?.querySelector(`tr[data-key="${r.key}"]`)?.scrollIntoView({ block: "center" });
+  }, [props.reveal?.n, rows]);
 
   // ---- spreadsheet-style editing
   const sheet = props.sheet;
@@ -936,7 +951,7 @@ export function DataTable<T>(props: {
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody ref={body}>
           {rows.length === 0 ? (
             <tr>
               <td class="empty" colSpan={props.columns.length + 2}>
@@ -947,7 +962,7 @@ export function DataTable<T>(props: {
             rows.map((r, ri) => {
               const key = props.rowKey(r);
               return (
-                <tr key={key} class={props.selectedKey === key ? "selected" : ""} aria-selected={props.onSelect ? props.selectedKey === key : undefined} onClick={() => props.onSelect?.(r)} onDblClick={() => props.onEdit?.(r)}>
+                <tr key={key} data-key={key} class={props.selectedKey === key ? "selected" : ""} aria-selected={props.onSelect ? props.selectedKey === key : undefined} onClick={() => props.onSelect?.(r)} onDblClick={() => props.onEdit?.(r)}>
                   {props.onEdit ? (
                     <td class="actions">
                       <Button small variant="ghost" icon={Icon.edit()} onClick={() => props.onEdit!(r)} aria-label={props.editLabel?.(r) ?? "Edit"} title="Edit" />

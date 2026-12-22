@@ -4,6 +4,9 @@ import { imageFromFileBytes, isGr5, toStreamFile } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type StoredSession, clearSession, loadSession, saveSession } from "./shell/backups";
 import { type TabId, findFixableProblems } from "./radios/psr500/lib/problems";
+import type { GoHit, GoTarget } from "./radios/psr500/lib/goto";
+import { GoToDialog } from "./radios/psr500/ui/GoToDialog";
+import { keyLabel, onMac } from "./shell/lib/keys";
 import { radio } from "./shell/lib/radio";
 import { mayReplaceImage } from "./shell/lib/session";
 import { transferRunning } from "./shell/lib/transfer";
@@ -54,6 +57,12 @@ export function App() {
   const [jump, setJump] = useState<ScanOrderJump | null>(null);
   useEffect(() => {
     if (tab !== "listing") setJump(null);
+  }, [tab]);
+  const [goOpen, setGoOpen] = useState(false);
+  /** the row the Go to box asked for; dropped when you leave its tab */
+  const [target, setTarget] = useState<GoTarget | null>(null);
+  useEffect(() => {
+    if (target && tab !== target.tab) setTarget(null);
   }, [tab]);
   const [radioOpen, setRadioOpen] = useState(false);
   const [writeOpen, setWriteOpen] = useState(false);
@@ -112,6 +121,17 @@ export function App() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
+  // Ctrl/Cmd+K opens Go to, from text fields too, unless another dialog is open.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "k" || !store.loaded) return;
+      e.preventDefault();
+      if (!document.querySelector(".scrim")) setGoOpen(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   // Close the open menu or the save menu on outside click.
   useEffect(() => {
     if (!menu) return;
@@ -144,6 +164,16 @@ export function App() {
     if (!tabForm.ok) return toast(FIX_FIRST, "error");
     if (tab === "vscanner" && transferRunning()) return toast("Wait for the folder transfer to finish.", "error");
     setTab(next);
+  }
+
+  function goToHit(hit: GoHit) {
+    setGoOpen(false);
+    if (hit.tab !== tab) {
+      if (!tabForm.ok) return toast(FIX_FIRST, "error");
+      if (tab === "vscanner" && transferRunning()) return toast("Wait for the folder transfer to finish.", "error");
+    }
+    setTarget({ ...hit, n: Date.now() });
+    setTab(hit.tab);
   }
 
   function saveAs(kind: "image" | "stream") {
@@ -206,6 +236,11 @@ export function App() {
             </Button>
           ) : null}
           <InstallButton />
+          {loaded ? (
+            <Button small variant="ghost" onClick={() => setGoOpen(true)} title="Find a channel, talkgroup, system, search or sweeper">
+              Go to… <kbd class="label-long">{keyLabel("Mod+K", onMac())}</kbd>
+            </Button>
+          ) : null}
           <span class="pill warn" title={`Only the ${validatedNotice(radio.validatedOn)}`}>
             Alpha
           </span>
@@ -369,10 +404,10 @@ export function App() {
                   {tab === "scanlists" && <ScanLists />}
                   {tab === "weather" && <Weather />}
                   {tab === "advanced" && <Advanced />}
-                  {tab === "conventional" && <Conventional />}
-                  {tab === "trunking" && <Trunking />}
-                  {tab === "search" && <Search />}
-                  {tab === "sweepers" && <Sweepers />}
+                  {tab === "conventional" && <Conventional target={target} />}
+                  {tab === "trunking" && <Trunking target={target} />}
+                  {tab === "search" && <Search target={target} />}
+                  {tab === "sweepers" && <Sweepers target={target} />}
                   {tab === "listing" && <Listing jump={jump} />}
                   {tab === "problems" && (
                     <Problems
@@ -436,6 +471,7 @@ export function App() {
       {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} review={(before, after) => <ChangeList before={before} after={after} />} /> : null}
       {radioOpen ? <RadioDialog onClose={() => setRadioOpen(false)} onLoaded={() => (setTab("general"), setRestore(null))} /> : null}
       {compareOpen && store.bytes ? <CompareDialog current={store.bytes} currentName={store.label} onClose={() => setCompareOpen(false)} /> : null}
+      {goOpen && img ? <GoToDialog img={img} onPick={goToHit} onClose={() => setGoOpen(false)} /> : null}
       {backupsOpen ? <BackupsDialog onClose={() => setBackupsOpen(false)} onOpened={() => (setBackupsOpen(false), setTab("general"))} /> : null}
       {updateState === "applying" || (updateState === "ready" && !updateLater) ? <UpdateNotice state={updateState} onLater={() => setUpdateLater(true)} /> : null}
       <Toasts />

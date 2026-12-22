@@ -8,7 +8,8 @@ import {
   type Sweeper,
   defaultSweeper,
 } from "@openpsr/core/psr500";
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import type { GoTarget } from "../lib/goto";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { HitCount } from "../ui/HitCount";
 import { AlertCell, AlertPopover, FlagChips, ListsPopover, SearchFlagsPopover, SweeperGroupsPopover } from "../ui/CellPopovers";
@@ -32,7 +33,7 @@ const active = (s: Sweeper) => (s.sweeperType === 1 ? { on: s.publicSafety, labe
 
 const CELL_NAMES: Record<SweepCell, string> = { tag: "name", t: "type", g: "groups", s: "special setting", d: "delay", fl: "flags", l: "scan lists", al: "alert settings" };
 
-export function Sweepers() {
+export function Sweepers(props: { target?: GoTarget | null }) {
   const img = useImage();
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
@@ -51,6 +52,10 @@ export function Sweepers() {
   const [view, chooseView] = useEditView();
   const [help, setHelp] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
+  const target = props.target?.kind === "sweeper" ? props.target : null;
+  useEffect(() => {
+    if (target) setSel(target.index);
+  }, [target?.n]);
   const [dlg, setDlg] = useState<{ kind: "edit" | "add"; h?: number } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const cur = rows.find((x) => x.h === sel);
@@ -147,6 +152,7 @@ export function Sweepers() {
         onEdit={(x) => (setSel(x.h), setDlg({ kind: "edit", h: x.h }))}
         onSelect={(x) => setSel(x.h)}
         selectedKey={sel}
+        reveal={target ? { key: target.index, n: target.n } : undefined}
         editLabel={(x) => `Edit sweeper ${x.h} ${x.o.tag}`}
         sheet={sheet}
         filterPlaceholder="Filter by name or type…"

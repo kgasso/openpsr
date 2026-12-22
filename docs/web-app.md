@@ -110,6 +110,19 @@ row. **Delete** asks first and names what it will remove. Several copies go into
 free slots with their hit counts at zero and are left checked, while a single
 copy opens for editing. One **Undo** takes back the whole step.
 
+### Go to
+
+With an image open, press **Ctrl+K** (Command+K on a Mac), or click **Go to…** at
+the top of the page. Type any of these:
+
+- part of a name;
+- a frequency in MHz, such as `460` or `155.475`. It finds channels and trunking
+  systems that use it, and limit searches whose range holds it;
+- a talkgroup ID, as a number or as the system shows it (`01-020` for EDACS).
+
+Arrow keys choose a match and **Enter** opens its tab with that row selected.
+**Esc** closes the box.
+
 ### Typing into the channels table
 
 ![The channels table in Spreadsheet mode, with the scan lists editor open under a cell](images/spreadsheet.png)
