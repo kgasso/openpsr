@@ -112,6 +112,7 @@ Before a pull request:
   Tests that need private scanner images skip without them.
 - Codec rule changed: update the generator, regenerate and commit the vectors.
 - Web or CLI behavior changed: update docs/web-app.md, docs/cli.md and docs/cli-parity.md.
+- A change a user would notice: add a line to CHANGELOG.md, under the release being worked on.
 - New source files start with the SPDX license line. Python must stay 3.9 compatible.
 - Say what was tried on a scanner (model, firmware, tool), or that nothing was.
   Never write "validated" or "confirmed" for something that was not tried.

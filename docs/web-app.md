@@ -5,7 +5,7 @@ browser, and writes it back. It can also show the scanner's screen and press its
 keys ([remote control](#remote-control)). Nothing is uploaded anywhere: your
 programming stays on your computer.
 
-> **Alpha.** Only the GRE PSR-500 and PSR-600, and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated
+> **Beta.** Only the GRE PSR-500 and PSR-600, and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated
 > on hardware; the other models are supported but not yet validated. Save your own
 > copy of what was on the scanner before you write to it.
 

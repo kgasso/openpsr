@@ -242,7 +242,7 @@ export function App() {
             </Button>
           ) : null}
           <span class="pill warn" title={`Only the ${validatedNotice(radio.validatedOn)}`}>
-            Alpha
+            Beta
           </span>
           <Button variant="ghost" icon={theme === "dark" ? Icon.sun() : Icon.moon()} onClick={toggleTheme} aria-label="Switch light and dark" title="Switch light and dark" />
         </div>
@@ -252,7 +252,7 @@ export function App() {
         {!hidePre ? (
           <div class="banner warn" role="note">
             <div class="body">
-              <strong>Alpha.</strong> Only some models have been validated. Keep a backup of your configuration before making changes!
+              <strong>Beta.</strong> Only some models have been validated. Keep a backup of your configuration before making changes!
             </div>
             <button class="close" aria-label="Dismiss" onClick={() => (localStorage.setItem(NOTICE_KEY, "1"), setHidePre(true))}>
               ×

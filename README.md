@@ -11,7 +11,7 @@ also see the scanner's screen and press its keys over the cable
 
 **[Open the web app](https://kgasso.github.io/openpsr/)** in Chrome, Edge, Opera or Firefox on a computer.
 
-> **Status: alpha.** Only the GRE PSR-500 and PSR-600, and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
+> **Status: beta.** Only the GRE PSR-500 and PSR-600, and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
 > the other models are supported but not yet validated.
 > The serial protocol and the General, Weather, Advanced, conventional channel,
 > trunking, search and sweeper data are mapped, and the web app edits all of the
@@ -20,7 +20,8 @@ also see the scanner's screen and press its keys over the cable
 > delete objects and write them to the scanner. Writes read back identically and
 > the scanners behaved correctly. A PRO-106 was tested in full with the web app and
 > the command line tool, and on a PRO-197 a user reported a read and a verified
-> write with the web app. Keep your own backup.
+> write with the web app. Keep your own backup. What changed in each release is
+> in the [changelog](CHANGELOG.md).
 
 ![The OpenPSR web app showing made-up trunking data](docs/images/trunking.png)
 
