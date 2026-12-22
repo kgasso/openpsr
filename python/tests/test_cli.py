@@ -314,6 +314,10 @@ def test_system_import_per_site_ltr_and_edacs(image_file, tmp_path, capsys):
     assert 'system' in capsys.readouterr().out
     image = Image.load(out)
     assert image.get_trunk_system(image.trunk_systems()[-1]).frequencies_hz[:2] == [856_262_500, 857_262_500]
+    # the site number may be written with its leading zeros, as the file and the listing have it
+    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "--site", "2.001", "-o", str(out)]) == 0
+    image = Image.load(out)
+    assert image.get_trunk_system(image.trunk_systems()[-1]).frequencies_hz[0] == 851_275_000
 
 
 def test_system_import_says_when_a_system_looks_like_phase_2(image_file, tmp_path, capsys):

@@ -491,7 +491,8 @@ def _system_import(a, image: Image) -> None:
         wanted = {w.strip() for w in a.site}
         sites = [x for x in read.sites
                  if x.site_dec.lstrip("0") in {w.lstrip("0") for w in wanted}
-                 or f"{x.rfss}.{x.site_dec.lstrip('0')}" in {w.replace(".0", ".", 1) if "." in w else w for w in wanted}]
+                 or f"{x.rfss}.{x.site_dec.lstrip('0')}" in
+                 {f"{r}.{s.lstrip('0')}" for r, dot, s in (w.partition(".") for w in wanted) if dot}]
         if not sites:
             raise Refused(f"no site numbered {', '.join(sorted(wanted))} in that file")
     if not sites:
