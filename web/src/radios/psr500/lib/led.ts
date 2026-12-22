@@ -18,6 +18,8 @@ export interface ColorOption {
   value: number;
   label: string;
   color: string;
+  /** The preset has been changed from its factory color, so its factory name no longer fits. */
+  custom?: boolean;
 }
 
 /**
@@ -31,6 +33,7 @@ export function ledOptions(presets: ReadonlyArray<ArrayLike<number>>): ColorOpti
       value,
       label: isDefaultPreset(rgb, value) ? `${value} ${name}` : `${value} Preset (custom)`,
       color: rgbCss(rgb),
+      custom: !isDefaultPreset(rgb, value),
     };
   });
 }

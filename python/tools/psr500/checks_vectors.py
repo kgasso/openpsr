@@ -50,6 +50,7 @@ def checks():
              [("general", "Image check: header 00 00 does not match the PSR-500-family signature 01 05")],
              header=b"\x00\x00"),
         case("talkgroup whose system does not exist", {5: 0x1FFF}, {5: talkgroup("LOST", 1500)}, [ORPHAN]),
+        case("talkgroup that belongs to no system is not a fault", {5: 0x1FFF}, {5: talkgroup("LOST", 0xFFFF)}, []),
         case("system of one object", {10: 0x2FFF}, {10: kind_byte(2)}, [SHORT]),
         case("system linking past the last object", {10: 0x2F6C}, {10: kind_byte(2)},
              [("trunking", "System at object 10: system 10: link to object 1900 is out of range")]),

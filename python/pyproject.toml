@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openpsr"
-version = "0.5.2"
+version = "0.6.0"
 description = "Python reference implementation and CLI for OpenPSR (GRE PSR-500-family scanners)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Kameron Gasso" }]
 keywords = ["scanner", "radio", "psr-500", "pro-652", "programming"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: End Users/Desktop",
     "Topic :: Communications :: Ham Radio",

@@ -6,7 +6,7 @@ a JSON copy of everything. The [web app](web-app.md) is the easier way to edit b
 hand ([what differs](cli-parity.md)); use the command line for scripting,
 spreadsheets, or where a Web Serial browser is not available.
 
-> **Alpha.** Only the RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
+> **Beta.** Only the GRE PSR-500 and PSR-600, and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated on hardware;
 > the other models are supported but not yet validated. Keep a copy of what was on
 > your scanner before you write to it.
 
@@ -58,6 +58,7 @@ modified.
 | `openpsr list mine.bin` | Lists the conventional channels |
 | `openpsr trunking mine.bin` | Shows trunking systems and talkgroups |
 | `openpsr search mine.bin` | Shows searches, sweepers and the lockout list |
+| `openpsr diff old.bin new.bin` | Shows what differs between two image files |
 | `openpsr general mine.bin` | Shows the general settings, scan list names and Quick Text |
 | `openpsr advanced mine.bin` | Shows the weather and advanced settings |
 | `openpsr check mine.bin` | Lists [faults and doubtful settings](#checking-a-file) |
@@ -92,8 +93,8 @@ as the file it copies from). Anything else is refused.
 `download` and `vs-download` also take `--force` to overwrite an existing file. Without `-o` the
 file is named after the time.
 
-You do not say which model you have. Only the RadioShack PRO-106, PRO-197, PRO-651
-and PRO-652 have been validated; the other models in the family are supported but not yet validated.
+You do not say which model you have. Only the GRE PSR-500 and PSR-600, and RadioShack PRO-106,
+PRO-197, PRO-651 and PRO-652 have been validated; the other models in the family are supported but not yet validated.
 
 ## Reading the scanner
 
@@ -196,8 +197,26 @@ openpsr check new.bin
 This is the same list as the web app's Problems tab. Each line is an `error`,
 `warning` or `info`. Errors are what stop `upload` from writing the file;
 warnings and notes are advice, such as a channel with no frequency, a talkgroup
-on no scan list or a trunking system with no ordinary talkgroup (the scanner skips it). The command's exit status is 1 when there is an error (or the
+on no scan list, a talkgroup that belongs to no system or a trunking system with no
+talkgroup (the scanner never tries it). The command's exit status is 1 when there is an error (or the
 file cannot be read) and 0 otherwise.
+
+## Comparing two files
+
+```powershell
+openpsr diff backup.bin mine.bin
+```
+
+This lists what differs from the first file to the second, in the same words as
+the list `upload` prints before a write: settings that changed, channels,
+trunking systems, talkgroups, searches and sweepers that were added, removed,
+moved or changed, lockouts, and how many hit counts differ. The number of
+differing bytes comes first. Bytes the app does not interpret are compared too, so
+that number can be larger than what is listed. Swap the two files to read it the
+other way (what was added becomes removed). The exit status is 0 when the files
+were compared; add `--exit-code` to get 1 when they differ, as `git diff
+--exit-code` does. An ARC500 `.gr5` holds no settings, so `diff` refuses it; see
+what one holds with `list`, `trunking` or `search`.
 
 ## Editing channels in a spreadsheet
 
@@ -319,8 +338,10 @@ openpsr copy-from mine.bin other.gr5 --channels all --systems all -o new.bin
 Only its channels, trunking systems, talkgroups, searches and sweepers are read,
 never its settings. ARC500 does not save everything, so check what you copy
 ([what can be lost](web-app.md#arc500-gr5-files)); the command says so each time
-and lists any line it had to leave out. `list` and `trunking` do not open a `.gr5`, so
-use `all`, then `delete` what you do not want.
+and lists any line it had to leave out. To see what a `.gr5` holds before you copy,
+run `list`, `trunking` or `search` on it: each reads the file into an empty image,
+says it is an ARC500 file and shows the same listing as for an image. Other commands
+(`check`, `export` and the rest) still need an image.
 
 ## Talkgroups in a spreadsheet
 
@@ -379,6 +400,17 @@ openpsr import mine.bin mine.csv -o new.bin --map Where=frequency_mhz --map What
 ```
 
 ## A system from RadioReference
+
+Programming an area takes one command for the frequency list and one for each trunked
+system, each writing a new file that the next reads:
+
+```powershell
+openpsr import mine.bin county-frequencies.csv -o step1.bin
+openpsr system-import step1.bin trs_sites_736.csv --talkgroups trs_tg_736.csv -o step2.bin
+openpsr check step2.bin
+```
+
+`system-import` is the command used above for one system:
 
 ```powershell
 openpsr system-import mine.bin sites.csv --talkgroups talkgroups.csv -o new.bin
@@ -452,7 +484,8 @@ What happens:
 
 1. The file is checked. An unrecognized size or header is refused, and so is an
    image holding something broken: a talkgroup whose system does not exist, or a
-   system, search or sweeper that cannot be decoded. The scanner is not contacted.
+   system, search or sweeper that cannot be decoded. (A talkgroup that belongs to no
+   system is only a warning in `check`; `tg-move` assigns it and `delete` removes it.) The scanner is not contacted.
 2. The scanner's current memory is saved to `backups/` (change the folder with
    `--backup-dir`). If that fails, nothing is written.
 3. It [lists what will change](#what-will-change), shows how many bytes differ,

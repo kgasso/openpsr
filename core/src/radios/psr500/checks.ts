@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * Faults that make an image one that must not be written to a scanner: it is not recognized, or it
- * holds an object that cannot be decoded or a talkgroup with no system. Doubtful but well-formed
- * settings are not faults. Both implementations report the same faults (vectors: checks.json).
+ * holds an object that cannot be decoded or a talkgroup whose system does not exist. Doubtful but
+ * well-formed settings are not faults; a talkgroup that belongs to no system (`NO_SYSTEM`, which a
+ * scanner writes itself) is one of those, and the Problems tab warns about it. Both implementations report the same faults (vectors: checks.json).
  */
 import { validateImage } from "./image";
 import { decodeSearchObject, decodeSweeper, listSearchObjects, listSweepers } from "./search";
-import { decodeTalkgroup, decodeTrunkSystem, listTalkgroups, listTrunkSystems } from "./trunking";
+import { NO_SYSTEM, decodeTalkgroup, decodeTrunkSystem, listTalkgroups, listTrunkSystems } from "./trunking";
 
 export type FaultArea = "general" | "trunking" | "search" | "sweepers";
 
@@ -31,7 +32,7 @@ export function imageFaults(data: Uint8Array): ImageFault[] {
   for (const t of listTalkgroups(data)) {
     decoding("trunking", `Talkgroup at object ${t}`, () => {
       const tg = decodeTalkgroup(data, t);
-      if (!heads.has(tg.systemIndex)) {
+      if (!heads.has(tg.systemIndex) && tg.systemIndex !== NO_SYSTEM) {
         out.push({ area: "trunking", message: `Talkgroup "${tg.tag}" (object ${t}) belongs to system ${tg.systemIndex}, which does not exist.` });
       }
     });

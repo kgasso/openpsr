@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {
+  LED_COLORS,
   LOCKOUT_CAPACITY,
   type LimitSearch,
   SEARCH_MODES,
@@ -11,12 +12,20 @@ import {
   defaultLimitSearch,
   defaultServiceSearch,
 } from "@openpsr/core/psr500";
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import type { GoTarget } from "../lib/goto";
 import { formatMHz, parseMHz } from "../lib/format";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { HitCount } from "../ui/HitCount";
+import { AlertCell, AlertPopover, FlagChips, ListsPopover, RangePopover, SearchFlagsPopover, ServicePopover } from "../ui/CellPopovers";
+import { SheetShortcuts } from "../ui/SheetShortcuts";
+import { useEditView } from "../ui/useEditView";
+import { ledOptions } from "../lib/led";
+import { alertText, listsShort, listsText } from "../lib/sheet";
+import { applySearchCell, checkSearchCell, isSearchCell, searchCellText, searchClearedText, searchFlagList, searchSuggestions, type SearchCell } from "../lib/searchSheet";
+import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
 import { CopyFromFileButton } from "./CopyFromFile";
-import { Button, ConfirmDialog, DataTable, Field, MHzInput, Modal, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
+import { Button, ConfirmDialog, DataTable, Field, MHzInput, Modal, Segmented, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
 import { CommonSections, Flags, GroupChecks, delayText, flagText, opts } from "./searchCommon";
 
 interface Row {
@@ -25,6 +34,7 @@ interface Row {
 }
 
 const kindName = (o: SearchObject) => (o.type === "limit" ? "Limit" : "Service");
+const CELL_NAMES: Record<SearchCell, string> = { tag: "name", r: "range or service", m: "mode", d: "delay", fl: "flags", l: "scan lists", al: "alert settings" };
 
 function describe(o: SearchObject): string {
   if (o.type === "limit") return `${formatMHz(o.lowHz)} to ${formatMHz(o.highHz)} MHz`;
@@ -34,7 +44,7 @@ function describe(o: SearchObject): string {
   return `${name} (${o.enabled.filter((n) => n < total).length} of ${total} on)`;
 }
 
-export function Search() {
+export function Search(props: { target?: GoTarget | null }) {
   const img = useImage();
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
@@ -48,7 +58,15 @@ export function Search() {
     return out;
   }, [img]);
   const lists = img.getGeneral().scanListNames;
+  const ledPresets = img.getGeneral().ledPresets;
+  const led = useMemo(() => ledOptions(ledPresets), [ledPresets.map((x) => x.join(",")).join(";")]);
+  const [view, chooseView] = useEditView();
+  const [help, setHelp] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
+  const target = props.target?.kind === "search" ? props.target : null;
+  useEffect(() => {
+    if (target) setSel(target.index);
+  }, [target?.n]);
   const [dlg, setDlg] = useState<{ kind: "edit" | "add"; type?: "limit" | "service"; h?: number } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const cur = rows.find((x) => x.h === sel);
@@ -72,13 +90,74 @@ export function Search() {
     setSel(null);
   };
 
+  const editorFor = (col: SearchCell): CellEditor<Row> => ({
+    initial: (x) => searchCellText(col, x.o),
+    suggestions: searchSuggestions(col).length ? searchSuggestions(col) : undefined,
+    clearTo: searchClearedText(col) ?? undefined,
+    maxLength: col === "tag" ? 16 : undefined,
+  });
+  /** The columns that can be edited in place; the range or service, scan lists, flags and alert cells open a small editor. */
+  const editors: Record<SearchCell, CellEditor<Row>> = {
+    tag: editorFor("tag"),
+    r: {
+      ...editorFor("r"),
+      popover: (p) => (p.row.o.type === "service" ? <ServicePopover rec={p.row.o} text={p.text} onText={p.onText} error={p.error} /> : <RangePopover rec={p.row.o} text={p.text} onText={p.onText} error={p.error} />),
+    },
+    m: editorFor("m"),
+    d: editorFor("d"),
+    l: { ...editorFor("l"), typeSeeds: true, popover: (p) => <ListsPopover rec={p.row.o} text={p.text} onText={p.onText} error={p.error} names={lists} /> },
+    fl: { ...editorFor("fl"), popover: (p) => <SearchFlagsPopover rec={p.row.o} text={p.text} onText={p.onText} error={p.error} /> },
+    al: { ...editorFor("al"), popover: (p) => <AlertPopover rec={p.row.o} text={p.text} onText={p.onText} error={p.error} led={led} /> },
+  };
+  /** Typing into the table: each cell is checked as the dialog would, and a paste or fill is one undo step. */
+  const sheet: SheetProps<Row> | undefined =
+    view === "sheet"
+      ? {
+          onHelp: () => setHelp(true),
+          check: (x, col, text) => (isSearchCell(col) ? checkSearchCell(x.o, col, text) : "That column is edited in the dialog."),
+          commit: (edits) => {
+            const only = edits.length === 1 ? edits[0]! : null;
+            const label = only && isSearchCell(only.col) ? `Edit ${CELL_NAMES[only.col]} of search ${only.row.h}` : `Edit ${edits.length} cells`;
+            return change(label, (i) => {
+              const made = new Map<number, SearchObject>();
+              for (const e of edits) {
+                if (!isSearchCell(e.col)) throw new Error("That column is edited in the dialog.");
+                const res = applySearchCell(made.get(e.row.h) ?? i.getSearchObject(e.row.h), e.col, e.text);
+                if (!res.ok) throw new Error(res.error);
+                made.set(e.row.h, res.obj);
+              }
+              for (const [h, o] of made) i.setSearchObject(h, o);
+            });
+          },
+        }
+      : undefined;
+
   return (
     <>
       <header>
         <div class="grow">
           <h2>Search</h2>
-          <p>Limit searches sweep a frequency range; service searches sweep a service such as Public Safety or Marine. Select a row to duplicate or delete it, double-click or press the pencil to edit.</p>
+          <p>
+            Limit searches sweep a frequency range; service searches sweep a service such as Public Safety or Marine. Select a row to duplicate or delete it.{" "}
+            {view === "sheet" ? "Click a cell and type to change it here; press the pencil for everything else." : "Double-click or press the pencil to edit."}
+          </p>
         </div>
+        <Segmented
+          label="Edit in"
+          inline
+          value={view}
+          options={[
+            { value: "dialog", label: "Dialog" },
+            { value: "sheet", label: "Spreadsheet" },
+          ]}
+          onChange={chooseView}
+          hint={undefined}
+        />
+        {view === "sheet" ? (
+          <Button small onClick={() => setHelp(true)} title="The keys that work in the table (also the ? key)">
+            Shortcuts <kbd>?</kbd>
+          </Button>
+        ) : null}
       </header>
       <DataTable
         rows={rows}
@@ -86,7 +165,9 @@ export function Search() {
         onEdit={(x) => (setSel(x.h), setDlg({ kind: "edit", h: x.h }))}
         onSelect={(x) => setSel(x.h)}
         selectedKey={sel}
+        reveal={target ? { key: target.index, n: target.n } : undefined}
         editLabel={(x) => `Edit search ${x.h} ${x.o.tag}`}
+        sheet={sheet}
         filterPlaceholder="Filter by name, range, service…"
         empty="This image has no search objects. Add one."
         toolbar={
@@ -108,14 +189,23 @@ export function Search() {
         }
         columns={[
           { id: "n", header: "#", num: true, cell: (x) => x.h, sort: (x) => x.h, text: (x) => String(x.h) },
-          { id: "tag", header: "Name", cell: (x) => x.o.tag || <span class="muted">(no name)</span>, text: (x) => x.o.tag },
+          { id: "tag", header: "Name", cell: (x) => x.o.tag || <span class="muted">(no name)</span>, text: (x) => x.o.tag, editor: editors.tag },
           { id: "k", header: "Type", cell: (x) => kindName(x.o) },
-          { id: "r", header: "Searches", cell: (x) => describe(x.o), sort: (x) => (x.o.type === "limit" ? x.o.lowHz : -1) },
-          { id: "m", header: "Mode", cell: (x) => SEARCH_MODES[x.o.mode] ?? `#${x.o.mode}` },
-          { id: "d", header: "Delay", cell: (x) => delayText(x.o) },
-          { id: "fl", header: "Flags", cell: (x) => <Flags r={x.o} />, text: (x) => flagText(x.o) },
+          { id: "r", header: "Searches", cell: (x) => describe(x.o), sort: (x) => (x.o.type === "limit" ? x.o.lowHz : -1), editor: editors.r },
+          { id: "m", header: "Mode", cell: (x) => SEARCH_MODES[x.o.mode] ?? `#${x.o.mode}`, editor: editors.m },
+          { id: "d", header: "Delay", cell: (x) => delayText(x.o), editor: editors.d },
+          view === "sheet"
+            ? { id: "fl", header: "Flags", cell: (x) => <FlagChips flags={searchFlagList(x.o)} />, text: (x) => flagText(x.o), title: (x) => searchFlagList(x.o).map((f) => f.word).join(", ") || "No flags set", editor: editors.fl }
+            : { id: "fl", header: "Flags", cell: (x) => <Flags r={x.o} />, text: (x) => flagText(x.o) },
+          ...(view === "sheet"
+            ? [
+                { id: "l", header: "Lists", cell: (x: Row) => listsShort(x.o), text: (x: Row) => searchCellText("l", x.o), title: (x: Row) => listsText(x.o) || "No scan lists", editor: editors.l },
+                { id: "al", header: "Alert", cell: (x: Row) => <AlertCell r={x.o} led={led} />, text: (x: Row) => alertText(x.o), title: (x: Row) => alertText(x.o, (i) => (led[i]?.custom ? `Custom (preset ${i})` : (LED_COLORS[i] ?? `#${i}`))), editor: editors.al },
+              ]
+            : []),
         ]}
       />
+      {help ? <SheetShortcuts onClose={() => setHelp(false)} /> : null}
       {dlg?.kind === "add" ? (
         <SearchDialog
           title={dlg.type === "limit" ? "New limit search" : "New service search"}

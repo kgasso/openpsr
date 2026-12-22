@@ -255,10 +255,14 @@ def loose_squelch(text: str, warnings: List[str]) -> str:
     raw = text.strip()
     if re.fullmatch(r"(?i)none|search|(ctcss|dcs|nac):.+", raw):
         return raw.lower()
-    # a P25 NAC, in hex, named as one: 293 NAC, NAC 293, NAC $F7E
-    nac = re.fullmatch(r"NAC\s*\$?(?:0X)?([0-9A-F]{1,3})|\$?(?:0X)?([0-9A-F]{1,3})\s*NAC", raw.upper())
+    # a P25 NAC, in hex, named as one: 293 NAC, NAC 293, NAC $293, $293, 0x293. $F7E is P25's "any NAC", which
+    # the scanner's Search squelch covers; "nac:f7e" (what the CSV export writes) still means that stored NAC.
+    nac = re.fullmatch(
+        r"NAC\s*\$?(?:0X)?([0-9A-F]{1,3})|\$?(?:0X)?([0-9A-F]{1,3})\s*NAC|(?:\$|0X)([0-9A-F]{1,3})", raw.upper()
+    )
     if nac:
-        return f"nac:{(nac.group(1) or nac.group(2)).lower()}"
+        hexa = nac.group(1) or nac.group(2) or nac.group(3)
+        return "search" if int(hexa, 16) == 0xF7E else f"nac:{hexa.lower()}"
     t = re.sub(r"\b(PL|CTCSS|DPL|DCS|TONE)\b", " ", raw.upper()).strip()
     if t in ("", "CSQ", "NONE", "OFF"):
         return "none"

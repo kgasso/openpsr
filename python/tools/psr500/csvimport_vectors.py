@@ -39,7 +39,10 @@ FREQUENCIES = [
 SQUELCH = [
     ("146.2", "ctcss:146.2", 0), ("146.2 PL", "ctcss:146.2", 0), ("D023N", "dcs:023", 0), ("023", "dcs:023", 0),
     ("CSQ", "none", 0), ("", "none", 0), ("ctcss:88.5", "ctcss:88.5", 0), ("NAC:293", "nac:293", 0),
-    ("107 NAC", "nac:107", 0), ("NAC 293", "nac:293", 0), ("NAC $F7E", "nac:f7e", 0), ("0x293 nac", "nac:293", 0),
+    ("107 NAC", "nac:107", 0), ("NAC 293", "nac:293", 0), ("0x293 nac", "nac:293", 0),
+    ("$293", "nac:293", 0), ("0x293", "nac:293", 0), ("$29", "nac:29", 0), ("NAC $293", "nac:293", 0), ("0X1A", "nac:1a", 0),
+    ("NAC $F7E", "search", 0), ("$f7e", "search", 0), ("0xF7E", "search", 0), ("NAC F7E", "search", 0), ("F7E NAC", "search", 0),
+    ("nac:f7e", "nac:f7e", 0), ("NAC:F7E", "nac:f7e", 0), ("$1000", "none", 1),
     ("99.9", "none", 1), ("D023I", "none", 1), ("D999", "none", 1), ("what", "none", 1), ("NAC 1000", "none", 1),
 ]
 

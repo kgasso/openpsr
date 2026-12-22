@@ -71,6 +71,7 @@ submit:
 - A codec rule change comes with an updated generator and regenerated vectors.
 - A change in behavior comes with updated user guides, including
   [docs/cli-parity.md](docs/cli-parity.md) when either tool gains a feature.
+- A change a user would notice gets a line in [CHANGELOG.md](CHANGELOG.md).
 - New source files start with the SPDX license line, and Python code stays
   compatible with 3.9.
 - Say what you tried on a scanner (model, firmware, tool), or that you tried

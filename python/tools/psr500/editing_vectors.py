@@ -68,6 +68,7 @@ def problem_cases():
     unlisted = dict(talkgroup, index=5, tag="UNHEARD", scanLists=[], systemIndex=edacs["head"])
     favorite = dict(talkgroup, index=6, tag="FAVORITE", scanLists=[], favorites=True, systemIndex=edacs["head"])
     orphan = dict(talkgroup, index=7, tag="LOST", scanLists=[], systemIndex=1500)
+    homeless = [dict(talkgroup, index=7 + n, tag=f"HOMELESS {n + 1}", scanLists=[1], systemIndex=0xFFFF) for n in range(4)]
     wildcard = TRUNK_SCENE["talkgroups"][2]   # a wildcard in the first system
     # edacs-sized systems with a channel list and no talkgroups; chains of four objects each
     sites = [dict(edacs, head=1801 + k, chain=[1801 + k, 10 + 3 * k, 11 + 3 * k, 12 + 3 * k], tag=f"SITE {k + 1}")
@@ -106,19 +107,24 @@ def problem_cases():
           p("info", "trunking", 'Talkgroup "UNHEARD" is in no scan list, so it will not be scanned.')]),
         ("a talkgroup without its system is an error only", "good", scene([motorola], [talkgroup, orphan]),
          [p("error", "trunking", 'Talkgroup "LOST" (object 7) belongs to system 1500, which does not exist.')]),
-        ("systems with no ordinary talkgroup: none, or only a wildcard", "good", scene([motorola, edacs], [wildcard]),
-         [p("warning", "trunking", 'System "TSYS B" has no ordinary talkgroup, so the scanner skips it. '
-                                   "A wildcard alone does not help."),
-          p("warning", "trunking", 'System "TSYS A" has no ordinary talkgroup, so the scanner skips it. '
-                                   "A wildcard alone does not help.")]),
-        ("a locked out system and a system with an ordinary talkgroup are not reported", "good",
-         scene([dict(motorola, lockout=True), edacs], [dict(talkgroup, index=5, systemIndex=edacs["head"])]), []),
-        ("three systems without a talkgroup get a line each", "good", scene(sites[:3], []),
-         [p("warning", "trunking", f'System "SITE {n}" has no ordinary talkgroup, so the scanner skips it. '
-                                   "A wildcard alone does not help.") for n in (1, 2, 3)]),
-        ("more than three are summed up in one line", "good", scene(sites, []),
-         [p("warning", "trunking", '4 systems have no ordinary talkgroup, so the scanner skips them: "SITE 1", '
-                                   '"SITE 2", "SITE 3" and 1 more. A wildcard alone does not help.')]),
+        ("a talkgroup that belongs to no system is a warning, not an error", "good", scene([motorola], [talkgroup, homeless[0]]),
+         [p("warning", "trunking", 'Talkgroup "HOMELESS 1" (object 7) is not assigned to a system. '
+                                   "Assign it to a system, or delete it, on the Trunking tab.")]),
+        ("more than three talkgroups with no system are summed up in one line", "good", scene([motorola], [talkgroup, *homeless]),
+         [p("warning", "trunking", '4 talkgroups are not assigned to a system: "HOMELESS 1", "HOMELESS 2", '
+                                   '"HOMELESS 3" and 1 more. Assign them to a system, or delete them, on the Trunking tab.')]),
+        ("a system with no talkgroup at all is warned about; one holding only a wildcard is not", "good",
+         scene([motorola, edacs], [wildcard]),
+         [p("warning", "trunking", f'System "{edacs["tag"]}" has no talkgroups, so the scanner never tries it. '
+                                   "Add a talkgroup (a wildcard will do).")]),
+        ("a locked out system with no talkgroup is not warned about", "good",
+         scene([motorola, dict(edacs, lockout=True)], [wildcard]), []),
+        ("up to three systems with no talkgroup get a line each", "good", scene(sites[:3], []),
+         [p("warning", "trunking", f'System "SITE {k}" has no talkgroups, so the scanner never tries it. '
+                                   "Add a talkgroup (a wildcard will do).") for k in (1, 2, 3)]),
+        ("more than three systems with no talkgroup are summed up in one line", "good", scene(sites, []),
+         [p("warning", "trunking", '4 systems have no talkgroups, so the scanner never tries them: "SITE 1", "SITE 2", '
+                                   '"SITE 3" and 1 more. Add a talkgroup (a wildcard will do).')]),
         ("searches and sweepers that find nothing", "good", edited(backwards, silent_service, silent_sweeper),
          [p("warning", "search", 'Limit search "BACKWARD" has its low frequency at or above its high frequency, '
                                  "so it searches nothing."),

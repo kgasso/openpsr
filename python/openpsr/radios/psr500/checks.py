@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Faults that make an image one that must not be written to a scanner: it is not
-recognized, or it holds an object that cannot be decoded or a talkgroup with no
-system. Doubtful but well-formed settings are not faults. Both implementations
-report the same faults (vectors: checks.json).
+recognized, or it holds an object that cannot be decoded or a talkgroup whose system
+does not exist. Doubtful but well-formed settings are not faults; a talkgroup that
+belongs to no system (NO_SYSTEM, which a scanner writes itself) is one of those, and
+the Problems list warns about it. Both implementations report the same faults
+(vectors: checks.json).
 """
 from __future__ import annotations
 
@@ -11,7 +13,7 @@ from typing import List
 
 from .image import validate
 from .search import decode_search_object, decode_sweeper, list_search_objects, list_sweepers
-from .trunking import decode_talkgroup, decode_trunk_system, list_talkgroups, list_trunk_systems
+from .trunking import NO_SYSTEM, decode_talkgroup, decode_trunk_system, list_talkgroups, list_trunk_systems
 
 
 @dataclass(frozen=True)
@@ -38,7 +40,7 @@ def image_faults(data) -> List[ImageFault]:
         decoding("trunking", f"System at object {h}", lambda: decode_trunk_system(data, h))
     for t in list_talkgroups(data):
         tg = decoding("trunking", f"Talkgroup at object {t}", lambda: decode_talkgroup(data, t))
-        if tg is not None and tg.system_index not in heads:
+        if tg is not None and tg.system_index not in heads and tg.system_index != NO_SYSTEM:
             out.append(ImageFault("trunking", f'Talkgroup "{tg.tag}" (object {t}) belongs to system '
                                               f"{tg.system_index}, which does not exist."))
     for h in list_search_objects(data):

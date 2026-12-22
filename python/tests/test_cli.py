@@ -140,20 +140,21 @@ def test_upload_says_what_has_been_validated_before_asking(image_file, tmp_path,
         return "n"
     monkeypatch.setattr("builtins.input", reply)
     assert cli.main(["upload", "COM1", str(image_file), "--backup-dir", str(tmp_path / "b")]) == 1
-    assert "only the RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated" in asked[0]
+    assert "only the GRE PSR-500 and PSR-600, and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated" in asked[0]
     assert "1 bytes will change" in asked[0] and not wrote
     assert [p.name.startswith("openpsr_backup_2") for p in (tmp_path / "b").iterdir()] == [True]
 
 
 def test_validated_models_are_named_one_brand_at_a_time():
     from openpsr.radios.base import describe_models, validated_notice
-    assert PSR500.validated_on == ("RadioShack PRO-106", "RadioShack PRO-197", "RadioShack PRO-651", "RadioShack PRO-652")
+    assert PSR500.validated_on == ("GRE PSR-500", "GRE PSR-600", "RadioShack PRO-106", "RadioShack PRO-197", "RadioShack PRO-651", "RadioShack PRO-652")
     assert describe_models(("RadioShack PRO-652",)) == "RadioShack PRO-652"
-    assert describe_models(PSR500.validated_on) == "RadioShack PRO-106, PRO-197, PRO-651 and PRO-652"
+    assert describe_models(PSR500.validated_on) == "GRE PSR-500 and PSR-600, and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652"
+    assert describe_models(("GRE PSR-500", "GRE PSR-600", "RadioShack PRO-106")) == "GRE PSR-500 and PSR-600, and RadioShack PRO-106"
     assert describe_models(("RadioShack PRO-651", "GRE PSR-500", "RadioShack PRO-652", "Whistler WS1040")) == \
         "RadioShack PRO-651 and PRO-652, GRE PSR-500 and Whistler WS1040"
     assert validated_notice(("RadioShack PRO-652",)) == "RadioShack PRO-652 has been validated"
-    assert validated_notice(PSR500.validated_on) == "RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated"
+    assert validated_notice(PSR500.validated_on) == "GRE PSR-500 and PSR-600, and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated"
 
 
 def test_import_counts_changed_bytes_of_the_image_inside_a_stream_file(image_file, tmp_path, capsys):
@@ -313,6 +314,10 @@ def test_system_import_per_site_ltr_and_edacs(image_file, tmp_path, capsys):
     assert 'system' in capsys.readouterr().out
     image = Image.load(out)
     assert image.get_trunk_system(image.trunk_systems()[-1]).frequencies_hz[:2] == [856_262_500, 857_262_500]
+    # the site number may be written with its leading zeros, as the file and the listing have it
+    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "--site", "2.001", "-o", str(out)]) == 0
+    image = Image.load(out)
+    assert image.get_trunk_system(image.trunk_systems()[-1]).frequencies_hz[0] == 851_275_000
 
 
 def test_system_import_says_when_a_system_looks_like_phase_2(image_file, tmp_path, capsys):

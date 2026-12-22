@@ -16,6 +16,10 @@ package.
 | Task | Web app | Command line | Library |
 |---|---|---|---|
 | Add, edit, duplicate, delete conventional channels | yes | `add`, `duplicate`, `delete`, CSV, JSON | yes |
+| Type into a channel's name, frequency, mode, squelch, delay, scan lists, flags or alert settings in the table (Spreadsheet mode), with suggestions, small editors, paste and fill down | yes | not applicable (the command line edits a whole file, with `apply` or CSV) | no |
+| Type into a search's or sweeper's name, range or service, groups, mode, delay, flags, scan lists or alert settings, or into a trunking system's name, dwell, multi site mode, ROAM thresholds, tables, LCNs or lockout, in the table (Spreadsheet mode) | yes | not applicable (the command line edits a whole file, with `apply` or CSV) | no |
+| Type into a talkgroup's ID, name, type, delay, flags, scan lists or alert settings in the table (Spreadsheet mode) | yes | not applicable (the command line edits a whole file, with `apply` or CSV) | no |
+| Show, edit, assign to a system and delete talkgroups that belong to no system | yes (the Unassigned talkgroups table) | `check` reports them; `tg-move` assigns and `delete` removes (by object number) | no |
 | Duplicate several channels or talkgroups at once | yes | `duplicate`, any kind | one call per object |
 | Delete several objects at once | channels and talkgroups | `delete`, any kind | one call per object |
 | Channels to and from CSV | yes | `export`, `import` | `csvio`, `csvimport` |
@@ -32,6 +36,8 @@ package.
 | Copy, move, renumber talkgroups | yes | `tg-copy`, `tg-move`, `tg-renumber` | yes |
 | Copy channels, systems with their talkgroups, talkgroups, searches or sweepers from a second image file | yes, Copy from file | `copy-from` | `objects.transfer_objects` |
 | Copy from an ARC500 `.gr5` file | yes, Copy from file | `copy-from` | `gr5.read_gr5` |
+| Compare two image files (settings, objects, hit counts) | yes, Compare | `diff` | `changes.describe_changes` |
+| See what an ARC500 `.gr5` file holds | yes, in Copy from file's list | `list`, `trunking`, `search` | `gr5.read_gr5` |
 | Move a channel or talkgroup up or down in object order | yes | `move` | `Image.move_object` |
 | Copy, move or swap whole scan lists | yes, Scanlist mapping | `scanlist` | `scanlists` |
 | Cut and paste talkgroups between images | yes | `copy-from --talkgroups`, then `delete` to cut | `objects.paste_talkgroups` |
@@ -62,6 +68,9 @@ package.
 | Lists what will change (settings, added, removed and changed objects) before the confirmation | yes, when a backup is taken | `upload`, always | `changes.describe_changes` |
 | Refuses an unrecognized or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
 | Warnings and notes about doubtful settings | Problems tab | `check` | `problems.find_problems` |
+| Go to: jump to an object by name, frequency or talkgroup ID | yes (Ctrl+K) | no (`show` lists objects; search the output) | no |
+| Scan order of a scan list: what is scanned, in order, and why each skipped object is skipped (lockout, system locked out or without channels, list off, on no list), with fixes | yes (Scanlist mapping, View: Scan order) | no (`show` lists the objects of a list, `check` reports the problems) | no |
+| One-click fixes beside a problem (wildcard into an empty system, assign or delete an unassigned talkgroup, a talkgroup onto a list, switch on the default list, delete or name a channel, groups back on) | yes, each one step for Undo | not applicable (`check` lists them; `add`, `tg-move`, `delete` and `apply` make the same changes) | no |
 | A compatibility report with the tool's details filled in | **Report compatibility…** after a read or write: version, system, read log, write result | `report`: version and system; `--status FILE` adds `status` output | `cli.report_url` |
 
 ## V-Scanner folders

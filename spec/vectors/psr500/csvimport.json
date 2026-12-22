@@ -680,14 +680,74 @@
    "warnings": 0
   },
   {
+   "text": "0x293 nac",
+   "result": "nac:293",
+   "warnings": 0
+  },
+  {
+   "text": "$293",
+   "result": "nac:293",
+   "warnings": 0
+  },
+  {
+   "text": "0x293",
+   "result": "nac:293",
+   "warnings": 0
+  },
+  {
+   "text": "$29",
+   "result": "nac:29",
+   "warnings": 0
+  },
+  {
+   "text": "NAC $293",
+   "result": "nac:293",
+   "warnings": 0
+  },
+  {
+   "text": "0X1A",
+   "result": "nac:1a",
+   "warnings": 0
+  },
+  {
    "text": "NAC $F7E",
+   "result": "search",
+   "warnings": 0
+  },
+  {
+   "text": "$f7e",
+   "result": "search",
+   "warnings": 0
+  },
+  {
+   "text": "0xF7E",
+   "result": "search",
+   "warnings": 0
+  },
+  {
+   "text": "NAC F7E",
+   "result": "search",
+   "warnings": 0
+  },
+  {
+   "text": "F7E NAC",
+   "result": "search",
+   "warnings": 0
+  },
+  {
+   "text": "nac:f7e",
    "result": "nac:f7e",
    "warnings": 0
   },
   {
-   "text": "0x293 nac",
-   "result": "nac:293",
+   "text": "NAC:F7E",
+   "result": "nac:f7e",
    "warnings": 0
+  },
+  {
+   "text": "$1000",
+   "result": "none",
+   "warnings": 1
   },
   {
    "text": "99.9",

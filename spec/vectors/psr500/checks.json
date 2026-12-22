@@ -85,6 +85,17 @@
    ]
   },
   {
+   "name": "talkgroup that belongs to no system is not a fault",
+   "header": "0105",
+   "table": {
+    "5": "ff1f"
+   },
+   "objects": {
+    "5": "010000004c4f5354202020202020202020202020000000000000ffff00000000"
+   },
+   "faults": []
+  },
+  {
    "name": "system of one object",
    "header": "0105",
    "table": {

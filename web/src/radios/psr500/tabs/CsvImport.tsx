@@ -21,6 +21,7 @@ import { useMemo, useState } from "preact/hooks";
 import { Button, Check, Modal, Pill, Select } from "../../../shell/ui/kit";
 import { browserStore, saveMapping, savedMapping } from "../lib/csvMappings";
 import { formatMHz, talkgroupIdText } from "../lib/format";
+import { misplacedFile } from "../lib/importHints";
 
 const IGNORE = "";
 const SHOWN = 200;
@@ -74,6 +75,8 @@ export function CsvImport(props: {
     const parsed = parseCsv(text);
     if (parsed.length === 0) return setError("There are no rows in that.");
     if (kind === "talkgroups" && props.onSites && isRrSitesFile(parsed[0]!)) return props.onSites({ text, name });
+    const elsewhere = misplacedFile(kind, parsed);
+    if (elsewhere) return setError(elsewhere);
     const start = startSettings(kind, parsed);
     const saved = start.format === "custom" ? savedMapping(store, kind, parsed[0]!) : null;
     setSource({ text, name });
@@ -169,8 +172,8 @@ export function CsvImport(props: {
       {error ? <div class="banner error" role="alert">{error}</div> : null}
       <p class="muted small">
         {kind === "channels"
-          ? "Reads OpenPSR's own exports, RadioReference frequency files and CHIRP exports by themselves, and any other table once you say which column is which. A row with an object number changes or deletes that channel; other rows add channels."
-          : "Reads OpenPSR's own exports and RadioReference talkgroup files by themselves, and any other table once you say which column is which. A row with an object number changes or deletes that talkgroup; other rows add talkgroups. A RadioReference sites file makes a new system."}
+          ? "Reads OpenPSR's own exports, RadioReference frequency files and CHIRP exports by themselves, and any other table once you say which column is which. A row with an object number changes or deletes that channel; other rows add channels. Trunking systems and their talkgroups are imported on the Trunking tab."
+          : "Reads OpenPSR's own exports and RadioReference talkgroup files by themselves, and any other table once you say which column is which. A row with an object number changes or deletes that talkgroup; other rows add talkgroups. A RadioReference sites file makes a new system, with its talkgroups file. Frequency lists go in on the Conventional tab."}
       </p>
       <label class="field">
         <span class="label">CSV file</span>

@@ -319,7 +319,8 @@ describe("LED color presets", () => {
     expect(ledOptions(factory)[1]!.color).toBe("#ff0000");
     const custom = factory.map((p, i) => (i === 3 ? [10, 20, 30] : p));
     expect(presetsAreDefault(custom)).toBe(false);
-    expect(ledOptions(custom)[3]).toEqual({ value: 3, label: "3 Preset (custom)", color: "#0a141e" });
+    expect(ledOptions(custom)[3]).toEqual({ value: 3, label: "3 Preset (custom)", color: "#0a141e", custom: true });
+    expect(ledOptions(custom).map((o) => o.custom)).toEqual([false, false, false, true, false, false, false, false]);
     expect(rgbCss([1, 2, 3])).toBe("#010203");
   });
 

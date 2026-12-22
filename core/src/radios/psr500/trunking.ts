@@ -570,6 +570,12 @@ const G_FLAGS = 0x15;
 const G_ALERT = 0x16;
 const G_DELAY = 0x17;
 const G_SYSTEM = 0x1a;
+
+/**
+ * The system index of a talkgroup that belongs to no system: the scanner writes it for a talkgroup ID added from its
+ * front panel (a wildcard named "ID: Wildcard"; seen 2026-12-21). It is not an object, so no system has it.
+ */
+export const NO_SYSTEM = 0xffff;
 const G_ID = 0x1c;
 
 function talkgroupBytes(image: Uint8Array, index: number): Uint8Array {

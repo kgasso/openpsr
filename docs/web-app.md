@@ -5,7 +5,7 @@ browser, and writes it back. It can also show the scanner's screen and press its
 keys ([remote control](#remote-control)). Nothing is uploaded anywhere: your
 programming stays on your computer.
 
-> **Alpha.** Only the RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated
+> **Beta.** Only the GRE PSR-500 and PSR-600, and RadioShack PRO-106, PRO-197, PRO-651 and PRO-652 have been validated
 > on hardware; the other models are supported but not yet validated. Save your own
 > copy of what was on the scanner before you write to it.
 
@@ -31,7 +31,7 @@ programming stays on your computer.
 
 ## Files
 
-**Open file** (or drag a file onto the page) accepts:
+**Open ▾**, then **Open file…** (or drag a file onto the page) accepts:
 
 - a plain memory image, 65,408 bytes (`.bin` or `.img`);
 - a PSREdit500 `.bin`, 67,452 bytes.
@@ -46,6 +46,23 @@ then bring its channels, systems and searches in with
 
 An image holds the scanner's whole memory. Treat your saved files as private if
 your programming is.
+
+### Comparing two files
+
+**Open ▾**, then **Compare with another file…** lists what differs between the image you
+are editing and another file. Choose a file, or one of the copies kept from a read
+(the same ones **Recent downloads…** lists). The list is the one the Write dialog shows before a write:
+settings that changed, channels, trunking systems, talkgroups, searches and sweepers
+that were added, removed, moved or changed, lockouts, and how many hit counts differ,
+with the number of differing bytes first. Nothing is changed or written.
+
+A comparison reads from one image to the other. By default it goes from the other
+file to your image, so a channel you added since a backup shows as *added*. **From
+this image to the other file** reads it the other way, which is what writing the other
+file over this image would do. Bytes the app does not interpret are compared too, so
+the byte count can be larger than what is listed. An ARC500 `.gr5` holds no settings
+and is refused (use [Copy from file](#copying-from-another-file) to see what it holds).
+The command line version is `openpsr diff`.
 
 ## Editing
 
@@ -73,14 +90,18 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; talkgroups can come from a [CSV file](#importing-a-csv-file), and a system can be made from RadioReference files or copied from another file. |
 | Search | Limit and service searches, which can also be copied from another file, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers, or copy them from another file. |
-| Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once, and a printable sheet of the lists. |
-| Problems | Checks on the current image, including trunking systems that hold no ordinary talkgroup, which the scanner skips. Errors stop a write; warnings and notes do not. |
+| Scanlist mapping | Everything scannable in one table, by list, with search and changes to several objects at once, and a printable sheet of the lists; or, as **Scan order**, what the scanner goes through on each list and why it skips the rest ([scan order](#scan-order-what-the-scanner-goes-through)). |
+| Problems | Checks on the current image, including talkgroups that belong to no system, with a one-click fix beside many of them ([fixing a problem](#fixing-a-problem)). Errors stop a write; warnings and notes do not. |
 | V-Scanner | The scanner's saved copies of memory ([V-Scanner folders](#v-scanner-folders)). Needs an image only to write one. |
 | Remote | The scanner's screen and keys over the cable ([remote control](#remote-control)). Needs no image. |
 
 In the tables, type in the filter box to narrow the rows, click a column heading
 to sort, double-click a row (or press its pencil) to edit it, and click a row to
-select it for **Duplicate** or **Delete**.
+select it for **Duplicate** or **Delete**. On the Conventional, Search and Sweepers
+tabs, and for the systems and their talkgroups on the Trunking tab, you can also
+[type into the cells](#typing-into-the-channels-table); the Search, Sweepers and
+systems tables are described under [searches, sweepers and
+systems](#searches-sweepers-and-systems-in-a-table).
 
 On the Conventional and Trunking tabs you can also check several channels or
 talkgroups. **Duplicate** and **Delete** then act on all the checked rows,
@@ -88,6 +109,112 @@ including any the filter is hiding; with none checked they act on the selected
 row. **Delete** asks first and names what it will remove. Several copies go into
 free slots with their hit counts at zero and are left checked, while a single
 copy opens for editing. One **Undo** takes back the whole step.
+
+### Go to
+
+With an image open, press **Ctrl+K** (Command+K on a Mac), or click **Go to…** at
+the top of the page. Type any of these:
+
+- part of a name;
+- a frequency in MHz, such as `460` or `155.475`. It finds channels and trunking
+  systems that use it, and limit searches whose range holds it;
+- a talkgroup ID, as a number or as the system shows it (`01-020` for EDACS).
+
+Arrow keys choose a match and **Enter** opens its tab with that row selected.
+**Esc** closes the box.
+
+### Typing into the channels table
+
+![The channels table in Spreadsheet mode, with the scan lists editor open under a cell](images/spreadsheet.png)
+
+The Conventional tab has an **Edit in** switch at the top right, with two choices
+(the talkgroup table has the same switch; see [Talkgroups](#talkgroups)):
+
+- **Dialog** (the default): double-click a row, or press its pencil, to open the
+  channel in a window with every setting.
+- **Spreadsheet**: click a cell and type to change it right in the table. The
+  window is still there, behind the pencil, for what the table does not show: the
+  hit count, and every setting together. Double-clicking a cell edits that cell. The
+  choice is remembered in this browser.
+
+In Spreadsheet mode these columns can be edited in place: **Name**, **MHz**,
+**Mode**, **Squelch**, **Delay**, **Lists**, **Flags** and **Alert**. **#** is
+read-only. The **Alert** column (alarm, LED and backlight) appears only in
+Spreadsheet mode. Press **Shortcuts** (next to the switch), or **?** in the table,
+for a list of the keys.
+
+On a Mac, **Ctrl** below is **Command** (Ctrl works too), **Enter** is **Return**,
+**Delete** is the **delete** key, and redo is also **Shift+Command+Z**. The shortcuts
+list in the app (the **Shortcuts** button, or **?** in the table) shows the names for
+your computer.
+
+| Keys | What they do |
+|---|---|
+| Arrow keys | Move between cells. **Shift** with up or down selects a block down the column. |
+| Enter, F2, or any character | Start editing the selected cell. A character starts it with that character. In a Lists, Flags or Alert cell, Enter, F2 and **Space** open its editor (see below), and a digit also starts the scan lists with that digit. |
+| Enter | Save and keep editing the cell below. **Shift**+Enter goes up. At the last row the cell stays selected. |
+| Tab | Save and keep editing the next cell to the right; after the last column it continues in the first column of the next row. **Shift**+Tab goes back. When you are only selecting (not editing), Tab moves the selection the same way. |
+| Esc | Cancel the edit and keep what the cell held. The cell stays selected, so the arrow keys carry on from there. |
+| Delete | Empty the selected cells: a name becomes blank, a squelch becomes none, a delay becomes off, scan lists become none, flags and alert settings go back to their defaults. A frequency or mode cannot be empty. |
+| Ctrl+D | Fill down: copy the cell above into the selected cell, or the top cell of a block into the rest of it. What is there is replaced, as in a spreadsheet. |
+| Ctrl+C, Ctrl+V | Copy cells and paste them. Pasted text from a spreadsheet fills a block, starting at the selected cell and running right through the editable columns and down the rows. |
+| ? | Show this list of keys. |
+
+Mode, Squelch and Delay offer a list of choices that narrows as you type; **Enter**
+takes the marked choice. You can also type what the list does not hold, such as
+`NAC 293`. Squelch reads the same spellings as the CSV import: `100.0`, `D023`,
+`023`, `293 NAC`, `none`.
+
+A P25 NAC can be any of 4096 values, so the list does not hold them. Type one to
+have it offered: `293`, `FFF` or `NAC 29` each show a **NAC 293 (P25)**, **NAC FFF
+(P25)** or **NAC 029 (P25)** entry, padded to three hex digits, and **Enter** takes
+it. Digits that are also a tone or a code (`023`, `107`) list those first and the NAC
+after them; text that names a NAC (`NAC 293`, `293 NAC`, `$293`, `0x293`) offers only
+the NAC. A NAC is not tied to the mode, as in the dialog; P25 channels are normally
+AUTO. Pasted text works the same way: `$293`, `0x293`, `NAC 293` and `293 NAC` all
+give NAC 293.
+
+`$F7E` is P25's "any NAC". Typed or pasted as a NAC (`F7E`, `$F7E`, `0xF7E`,
+`NAC F7E`), it becomes the **Search** squelch instead, which the scanner uses to take
+any tone, code or NAC. The owner reported on 2026-12-21 that a channel entered this way,
+written to a scanner, searched on that memory slot, as a P25 channel (Auto mode) should.
+A NAC F7E already stored in a channel is left alone, and copies as `nac:F7E`
+so that it pastes back as a NAC.
+
+**Lists, Flags and Alert** hold several settings, so they open a small editor under
+the cell instead of a text box: select the cell and press **Space** (or Enter, F2 or
+double-click). **Enter** or **Apply** saves it, **Esc** or **Cancel** drops it, and
+a click elsewhere saves it. The whole editor is one step for **Undo**. Tabbing across
+a row passes these cells by, so it does not open them.
+
+- **Lists** shows the scan lists as ranges, such as `01-20 Fav`, and a long set as its
+  first three groups and a count (`01 03 05 +3`); the full text is the tooltip. The
+  editor has a text box and a checkbox for each of the 20 lists, with the names from
+  the General tab, plus **Fav**, **Sky**, **All** and **None**; the two stay in step.
+  Type `1-5 8 fav` to set exactly those lists, or put a sign in front to change what
+  the channel has: `+7` adds list 7, `-3` takes list 3 out, `-1-4` takes out lists 1
+  to 4. The same text copies, pastes and fills like any other cell.
+- **Flags** shows the flags that are set (`Pri`, `L/O`, `Att`, `Boost`), the first two
+  and a count. Digital AGC and Super Track are on in a new channel, so they show only
+  when off, as `noAGC` and `noSuper`. The editor has a checkbox for each: Priority,
+  Lockout, Attenuator, Audio boost, Digital AGC and Super Track. Pasted text reads
+  the same words (`Pri Att noAGC`; `+pri` and `-att` change what is there).
+- **Alert** shows the alarm, the LED color with a dot in the color the General tab
+  gives that preset, and how many other settings are on (`Alert ● Red +2`). The
+  editor has Alarm type, LED color and Backlight, and the LED latch and LED flash
+  checkboxes. As text it reads `Alert, LED Red, latch, flash, BL On`; whatever the
+  text does not name goes back to its default.
+
+Every cell is checked the way the dialog checks it, as you type. A cell the scanner
+cannot take turns red and says why. It stays open until you fix it or press Esc, and
+**Save**, **Write to radio** and the tabs wait meanwhile, as they do for a field in
+a window. A paste or a fill leaves out the cells that cannot be used, applies the
+rest and names the first reason. Each edit, paste or fill is one step for **Undo**,
+and everything goes through the same checks as the dialog, so what the table accepts
+is what a write would carry.
+
+When the table is sorted or filtered, a row stays where the sort puts it, so a row
+can move after you change the cell it is sorted by.
 
 ### Talkgroups
 
@@ -102,12 +229,115 @@ Pick a system, then work on its talkgroups:
 - **Find duplicates** lists talkgroups with the same ID and type and lets you
   delete the extra copies.
 
-Duplicating a system does not copy its talkgroups.
+Duplicating a system does not copy its talkgroups. **CSV ▾**, above the talkgroup
+table, holds **Export CSV** and **Import CSV…**.
+
+The talkgroup table has the same **Edit in** switch as the channels table, with
+Dialog or Spreadsheet, and the one choice is remembered for both. In Spreadsheet mode
+click a cell and type, as [described above](#typing-into-the-channels-table): the
+keys, suggestions, paste, fill down and **Undo** work the same way. These columns can
+be edited in place:
+
+- **ID**: a decimal ID, a hex ID (`0x10F`), or `Wildcard`. On an EDACS system an ID
+  can be typed as agency and fleet-subfleet (`12-034`), and on an LTR system as
+  area-home repeater-user (`1-02-003`), as the dialog's hint and the CSV import do.
+  Typing a number into a wildcard talkgroup makes it an ordinary one.
+- **Name**, up to 16 characters.
+- **Type**: **Talkgroup** or **Private**, from a list that narrows as you type.
+- **Delay**: `off` or 0.5 to 25 seconds in half-second steps, from a list.
+- **Flags**: `Pri`, `L/O` and `Boost`, in the same small editor as for channels (a
+  talkgroup has no attenuator, digital AGC or Super Track). **Lists** and **Alert**
+  work as they do for channels, and **Alert** appears only in Spreadsheet mode.
+
+The hit count, and everything together, are still in the dialog behind the pencil.
+The **Shortcuts** button and the **?** key list the keys here too. Not tried on a
+scanner.
+
+### Searches, sweepers and systems in a table
+
+The Search, Sweepers and Trunking tabs have the same **Edit in** switch, Dialog or
+Spreadsheet, and the one choice is remembered for all of them. In Spreadsheet mode
+click a cell and type, as [described above](#typing-into-the-channels-table): the
+keys, suggestions, paste, fill down and **Undo** work the same way. **Lists**,
+**Flags** and **Alert** work as they do for channels (searches and sweepers have
+Priority, L/O, Att, Down and noZM, and the Alert and Lists columns appear only in
+Spreadsheet mode). Not tried on a scanner.
+
+**Search.** **Name**, **Mode** (AM, FM or AUTO) and **Delay** are typed. The
+**Searches** cell holds a limit search's range as one entry, low frequency first, in
+MHz: `160.215-161.565`. For a service search it holds the service and the groups
+that are on, `Marine Radio: 1-12 16` (the service alone keeps the groups; another
+service turns every group on, as in the dialog), and its small editor has a service
+list and a checkbox for each group. Whether a row is a limit or a service search is
+changed in the dialog, not in the table.
+
+**Sweepers.** **Name**, **Type** (All Bands or Public Safety), **Special** (yes or no)
+and **Delay** are typed. **Groups** holds the groups of the sweeper's current type
+as `all`, `none` or numbers (`1-5 8`, or `+7` and `-3` to change them), with a
+checkbox for each in its small editor; each type keeps its own choices.
+
+**Trunking systems.** In Spreadsheet mode the list of systems becomes a table above
+the talkgroups; click a row to choose the system whose talkgroups are shown. These
+columns can be edited: **Name**, **Dwell** (0 to 200, in units of 100 ms),
+**Multi site** (Off, ROAM or STAT), **ROAM low** and **ROAM high** (0 to 99, only for
+a Motorola or P25 system in ROAM mode), **Tables** (Normal/Default, Splinter or
+Custom, only where the system type has a choice), **LCNs** and **Locked out**. A
+setting the system's type does not have shows as n/a, and typing into it says why
+it does not apply, as the dialog greys it out. The **LCNs** editor holds the
+frequencies in MHz in LCN order, a space between them, with a dash for a position
+left empty (an EDACS or LTR system keeps those positions); pasting a column works.
+The **Type** is read-only in the table, because changing it between Motorola/P25 and
+EDACS/LTR reorganizes the stored data; change it in the dialog, which says so first.
+The options, fleet map and custom tables are in the dialog too.
+
+### Fixing a problem
+
+Many rows on the **Problems** tab have a button beside them that settles the problem in one step.
+Each fix is one step for **Undo**, and the row goes away once the check passes. A line under the tab's
+heading says what the last fix did and has its own **Undo** button. **Show** still opens the tab the
+problem is about.
+
+| Problem | Fix |
+|---|---|
+| A system with no talkgroup | **Add wildcard talkgroup** puts one wildcard talkgroup in the system, on the default scan list (the first list that is switched on when the default is off). **Lock out system** is the quieter alternative. When several systems are in the same state, one **Add a wildcard to each** reaches all of them, also the ones the line does not name. |
+| A talkgroup that belongs to no system | **Assign to system…** lists your systems; **Delete** removes it. With more than three, one button acts on all of them. |
+| A talkgroup in no scan list | **Add to list…** lists the lists that are switched on, then Favorites and Skywarn. |
+| The default scan list is not switched on | **Switch on list N**. |
+| A channel with no frequency | **Delete channel**. |
+| A channel with no name | **Name it…** asks for the name (up to 16 characters); an empty or too long name is refused with the reason and nothing changes. |
+| A sweeper or service search with every group off | **Turn all groups on**. |
+
+A fix is offered only where one action clearly settles the problem. The ones that give something up
+(a delete, a lockout) are drawn quietly. Nothing here is new to the scanner's memory beyond what the
+same edit does on the tab itself; the fixes use the same codecs. They were checked with made-up data in
+the in-app browser and the tests, not on a scanner. The command line has no fixes: `openpsr check` lists
+the same problems, and the editing commands make the same changes.
+
+### Programming an area from RadioReference
+
+Programming an area takes two imports, one on each tab, however many files RadioReference
+gave you:
+
+1. **The frequency list** (a county's conventional frequencies, such as the file
+   Broadcastify's county page offers): on the **Conventional** tab choose **CSV ▾**, then
+   **Import CSV…**, and pick the file. It is read by its header; the dialog shows what
+   each row will do before anything changes, and **Import** adds them as one step.
+2. **Each trunked system** (RadioReference's system page offers a **sites** file, named like
+   `trs_sites_736.csv`, and a **talkgroups** file, `trs_tg_736.csv`): on the **Trunking** tab
+   choose **Import CSV…** in the top toolbar and pick the **sites** file. The **New system from
+   RadioReference files** dialog opens with it; add the same system's **talkgroups** file in
+   that dialog, check the sites, type and name, and press **Add system**. One import makes the
+   system and its talkgroups. Repeat for the next system.
+3. Look at the **Problems** tab, then **Write to radio**.
+
+A file chosen on the wrong tab is not read: the dialog says which tab it belongs on. How
+the sites become systems, and how TDMA and encrypted talkgroups are handled, is
+[below](#a-system-from-radioreference).
 
 ### Importing a CSV file
 
-The Conventional tab has an **Import CSV…** button. The Trunking tab has one in its
-top toolbar and one above each system's talkgroups; both open the same dialog. It
+The Conventional tab has **Import CSV…** in its **CSV ▾** menu, next to **Export CSV**.
+The Trunking tab has one in its top toolbar and one above each system's talkgroups; both open the same dialog. It
 reads a file, or rows pasted from a spreadsheet, in any of these layouts:
 
 | Read as | Recognized by its header | What it does |
@@ -162,7 +392,7 @@ How the files are read, apart from OpenPSR exports:
   making the system from its sites file. RadioReference writes "no repeater input"
   as `0.00000`, which is read as none.
 - **Tones**: a CTCSS tone (`146.2`, `146.2 PL`), a DCS code (`023`, `D023N`), a P25
-  NAC in hex (`293 NAC`, `NAC 293`), or none (`CSQ`, blank). A tone the scanner does not have, or an inverted DCS code,
+  NAC in hex (`293 NAC`, `NAC 293`, `$293`, `0x293`; `$F7E`, "any NAC", becomes Search), or none (`CSQ`, blank). A tone the scanner does not have, or an inverted DCS code,
   which the scanners do not support, leaves the channel without a tone, with a note.
 - **CHIRP's tones**: TSQL listens for cToneFreq; DTCS for DtcsCode; Cross for the part
   after the arrow in CrossMode (Tone from cToneFreq, DTCS from RxDtcsCode). The
@@ -200,7 +430,7 @@ the [command line guide](cli.md#editing-channels-in-a-spreadsheet).
 
 #### The OpenPSR talkgroup columns
 
-**Export CSV** on the Trunking tab saves the current system's talkgroups (only the
+**Export CSV**, in the **CSV ▾** menu on the Trunking tab, saves the current system's talkgroups (only the
 checked ones, if any are checked). Importing that file into the same system changes
 those talkgroups; into another system, set the Object column to **(ignore)** to add
 them there as new talkgroups.
@@ -259,19 +489,27 @@ only a few systems: **Talkgroups go in** every system when that fits, and
 otherwise in the first system only (you can choose). If the talkgroups do not fit
 at all, the dialog says where it ran out and nothing is added.
 
-**A system with no talkgroups is not scanned.** On a PRO-652 (2026-12-17), of two
-made-up Motorola systems that were identical apart from one talkgroup, only the one
-with the talkgroup came up on the screen while scanning; the empty one never did. So
-a system that receives no talkgroups here will be skipped by the scanner. A wildcard
-talkgroup (Add wildcard on the Trunking tab) did not change that: a third system that held
-only a wildcard in an enabled scan list never came up either, while a system with an
-ordinary talkgroup did (same scanner and day, two more watches of 150 s). Give each system
-you want scanned at least one ordinary talkgroup. Both checks were made with no trunked
-system in range, so what a wildcard does for a system the scanner can hear is not known.
-The Problems tab warns about each such system (a system that is not locked out and has
-channels, but holds no ordinary talkgroup); with more than three it sums them up in one
-line, so a long per-site import does not bury the other notes. It is advice and does not stop
-a write.
+**Systems with few or no talkgroups.** The scanner follows the talkgroups on the scan
+lists, so a system that holds no talkgroup at all is never tried. The owner reported
+(2026-12-21) that such a system did nothing on a scanner even with its signal in range,
+and that a system holding only a wildcard talkgroup (Add wildcard on the Trunking tab)
+worked when its signal could be heard. The Problems tab warns about each system with no
+talkgroup at all (one line for several), not about one holding only a wildcard. A
+long talkgroup list that is put in the first system only, as the one-system-per-site
+import may do, leaves the other systems empty; give each a talkgroup, or delete them.
+An earlier watch with nothing in range (PRO-652, 2026-12-17) could not tell any of this.
+
+#### Unassigned talkgroups
+
+An image can hold talkgroups that belong to no system, as a read of a scanner may bring
+(one made at its front panel did). Such talkgroups appear in their own **Unassigned
+talkgroups** table below the systems, with the same columns, the same Dialog or Spreadsheet
+editing and the same pencil. Check one or more and use **Assign to system…** to make them
+part of a system, or **Delete**; each is one step for **Undo**. The Problems tab lists them
+as a warning, which does not stop a write: the image is as the scanner made it. The owner
+reported (2026-12-21) that an image holding one was written to a scanner and worked. A talkgroup
+whose system does not exist at all is different; the Problems tab lists it as an error and
+the Write dialog refuses the image.
 
 **EDACS and LTR number their channels by position** (LCN), so the file's order is
 kept as the LCN order, a blank (`0.000000`) leaves that LCN empty, and a frequency
@@ -353,6 +591,37 @@ identical, and the owner reported that the scanner showed what was expected
 
 One **Undo** takes back each of these.
 
+### Scan order: what the scanner goes through
+
+The **Scanlist mapping** tab has a **View** switch, **Table** or **Scan order**, and remembers the
+choice. Scan order shows one scan list at a time (choose it in **List**; the choices carry how many
+objects the scanner scans and skips on each): the channels, talkgroups, searches and sweepers on it,
+in the order of their object numbers, which is also the order of the printed sheet. The ones the
+scanner scans are numbered 1, 2, 3 and so on. The ones it skips have no number and say why:
+
+| Reason | Meaning |
+|---|---|
+| Locked out | the object's own lockout is on; **Unlock** takes it off |
+| System locked out | a talkgroup's system is locked out; **Unlock system** takes it off |
+| System has no channels | a talkgroup's system has no control or voice channels (an empty LCN list) |
+| List switched off | the list is not enabled; a banner above the table has **Switch on** |
+| On no scan list | shown on the **On no list** choice: objects on no list at all |
+
+**Show skipped only** narrows the table to the objects that are skipped, and the usual filter box
+still works. Under the table, **Systems the scanner never tries** lists each system with no
+control or voice channels, each one that is locked out, and each with no talkgroup at all (a
+wildcard counts as one), with **Add wildcard talkgroup** or **Unlock system** where that settles it.
+The Problems tab has a **Scan order** button on the rows it fits, which opens this view on the
+right list.
+
+Every fix is one step for **Undo**. A list that is switched off wins over the other reasons on it:
+once it is on, the objects' own lockouts show. Only reasons that follow from the settings are named.
+The scanner's own behavior was checked for one: a system with no talkgroup is never tried (the owner's
+report, 2026-12-21). That a locked-out system or one with no channels is skipped, and that the scan
+order is the object order, follow from what the settings mean and from the reordering the owner
+reported working on a scanner (2026-12-06). The view was checked in the in-app browser with
+made-up data, not on a scanner.
+
 ### Hit counts
 
 The scanner counts how often each object has been active, if the option is on.
@@ -378,17 +647,18 @@ new in 0.4.0; the owner reported on 2026-12-09 that it works.
 ## Writing to the scanner
 
 Writing replaces **everything** programmed in the scanner with the image in the
-browser.
+browser, which is why it is backed up first and shown to you before it is written.
 
-1. Choose **Write to radio**. Only the PRO-106, PRO-197, PRO-651 and PRO-652 have been
-   validated, and the window says so.
+1. Choose **Write to radio**. Only the PSR-500, PSR-600, PRO-106, PRO-197, PRO-651 and PRO-652
+   have been validated, and the window says so.
 2. Leave both safety options on unless you have a reason not to:
    - **Back up the scanner's current memory first** (about 8 seconds). The backup
      is kept in the browser and also downloaded as a file.
    - **Read the scanner back afterward to check it** (about 8 seconds). The
      scanner does not acknowledge a write, so this is the only proof that it kept
      the data.
-3. Check the box saying you understand, then **Choose port and write**.
+3. Choose **Choose port and write**. (If you turned the backup off, the window also asks
+   you to tick that you understand there is no backup of what is on the scanner.)
 4. With a backup, the app shows how many bytes differ and what will change, then
    waits for you to confirm. The list says which settings change (old value to
    new), which channels, talkgroups, trunking systems, search objects and sweepers
@@ -415,9 +685,10 @@ command line refuses the same ones).
 
 ### Getting your old programming back
 
-- Open **Recent downloads**, choose the entry called *scanner backup before
-  write …*, **Open** it, then **Write to radio**.
-- Or **Open file** on the backup file that was downloaded, then write it.
+- Choose **Open ▾**, then **Recent downloads…**, choose the entry called *scanner
+  backup before write …*, **Open** it, then **Write to radio**.
+- Or **Open ▾**, then **Open file…** on the backup file that was downloaded, then
+  write it.
 
 **Recent downloads** keeps the 20 newest reads and backups. It lives in the
 browser's storage, which can be cleared, so files you save yourself are the only
@@ -433,7 +704,8 @@ into use, load it on the scanner: FUNC, then the VS key (PROG).
 Opening a folder, editing it and writing it back, writing an opened
 file to a folder, saving a folder to a file and erasing one have been tried on a
 scanner, and a folder written from here loaded there and worked. The owner
-reported on 2026-12-17 that V-Scanner works fully on a PRO-106.
+reported on 2026-12-17 that V-Scanner works fully on a PRO-106, and on 2026-12-21 that it
+worked on a PSR-500 and a PSR-600.
 
 Press **Read folder list** and choose the port. The scanner should be on its normal
 scan or hold screen. Just after one folder action the scanner takes about 6 seconds
@@ -548,7 +820,8 @@ what the scanner reports about itself.
 The owner reported (2026-12-04) that this tab works well on a PRO-652, and
 (2026-12-06) that every key, every printed function (including the key lock on the
 handheld layout) and the handheld layout work, the last on a PRO-651, and
-(2026-12-17) that this tab and the V-Scanner tab work fully on a PRO-106. Holding a
+(2026-12-17) that this tab and the V-Scanner tab work fully on a PRO-106, and (2026-12-21) that both worked on a PSR-500
+and a PSR-600. Holding a
 key down on the scanner is not possible.
 
 ## Installing and offline use
@@ -575,8 +848,8 @@ your own copy next to other sites.
 
 ## Reporting results and problems
 
-Reports are very welcome, especially from models other than the PRO-106, PRO-197,
-PRO-651 and PRO-652. After a read or a write, **Report compatibility…** in that window opens
+Reports are very welcome, especially from models other than the PSR-500, PSR-600, PRO-106,
+PRO-197, PRO-651 and PRO-652. After a read or a write, **Report compatibility…** in that window opens
 GitHub's compatibility report form in a new tab with what the app knows already
 filled in: the version, your operating system and browser, the read window's
 message log, and whether a write verified. Add your scanner's model and firmware,

@@ -83,7 +83,7 @@ that changes a byte in `0x0000..0x06FA` **must recompute it**, or the scanner
 | 0x0058-0x006F | Battery voltage thresholds | 12 x LE16 counts, three groups of four in the order NiMH, Alkaline, NiCad; within a group: Icon Off, Icon On, Blink Off, Blink On. Voltage = counts x ~0.008904 V (511 = 4.55 V). Defaults: NiMH 511/502/497/484, Alkaline 471/462/444/430, NiCad 502/493/480/466. The screen shows them read-only | structural (values match the on-screen table) |
 | 0x0070 | Quick Text 1..0 | 10 x (16 chars + `00`), stride 17 | structural |
 | 0x011A | LED color presets 0-7 | 8 x (R, G, B), stride 3; default black, red, yellow, green, aqua, blue, magenta, white at 00/FF | confirmed (two changed presets showed on the scanner's LED) |
-| 0x0132 | Scan lists 1-20 | 20 x (16-char name, `00`, enable byte), stride 18; enable byte `01` = checked in EN | confirmed (enable byte of list 2 at 0x0155) |
+| 0x0132 | Scan lists 1-20 | 20 x (16-char name, `00`, enable byte), stride 18; enable byte `01` = checked in EN | confirmed (enable byte of list 2 at 0x0155 from an editor save; lists 2, 5 and 7 by switching them on a PRO-652's keys, 2026-12-21: only their enable bytes and the checksum changed, and the change survived a power cycle) |
 | 0x029A | Default scan list | 0 = none, 1-20, 21 Favorites, 22 Skywarn | confirmed |
 | 0x029B-0x0588 | Search/Sweeper lockout frequencies | a packed, ascending list of 3-byte LE entries in 625 Hz units (150.000 MHz = `80 A9 03`); unused space is zero and a zero entry ends the list. The editor sorts on add and compacts on delete. 750 bytes = 250 entries (capacity validated on a PRO-652). **Inside the checksummed area, so the checksum must be refreshed** | confirmed (add 4, delete 1) |
 | 0x0589-0x0598 | ZeroMatic ranges | 8 x LE16. 5K ranges: In Low 0x589, In High 0x58B, Out Low 0x58D, Out High 0x58F. Other ranges: In Low 0x591, In High 0x593, Out Low 0x595, Out High 0x597. Each box takes 0-1023 (1023 stored `FF 03`; 1024 is refused and the box falls back to its default; `research/loose/34_zm`). PSREdit500's default file and its Reload Defaults button give 252, 552, 210, 594 and 210, 594, 174, 633; downloads from the validated PRO-652 hold the values 252, 527, 210, 594 and 210, 558, 174, 633 | confirmed |
@@ -319,7 +319,7 @@ diff):
 | +0x16 | Alert, as conventional (alarm 0-7, `0x08` latch, bits 4-6 LED color, `0x80` flash) |
 | +0x17 | Delay, 0.1 s units |
 | +0x18 | Hit count, LE16 (assumed as conventional) |
-| +0x1A | **Index of the system object (its head), LE16** (1841 = `31 07`) |
+| +0x1A | **Index of the system object (its head), LE16** (1841 = `31 07`). `FF FF` means no system: the scanner wrote it (2026-12-21) for a talkgroup ID added from the front panel, a wildcard named `ID: Wildcard` placed in a scan list. OpenPSR calls it `NO_SYSTEM` and keeps it until the talkgroup is assigned or deleted |
 | +0x1C | **Talkgroup / radio ID, LE16** (1234 = `D2 04`, 4321 = `E1 10`; EDACS and LTR display formats are described under Talkgroup IDs). `+0x1E` is `00` for every real ID; a **wildcard** talkgroup stores `FF FF FF 00` here (see Wildcards) |
 
 ### Trunking system (one logical record over the chain)
@@ -386,20 +386,26 @@ writes `FF FF FF`, clearing it writes the given ID and `00` at `+0x1E`, and chan
 `addTalkgroup` with tag `WILDCARD` and `wildcard` set gives the editor's bytes (vector "add a wildcard talkgroup");
 the web editor's "Add wildcard" button does the same.
 
-**A system with no talkgroups is not scanned** (PRO-652, 2026-12-17, read-only watching of the screen
+**A system with no talkgroups did not show with no signal in range** (PRO-652, 2026-12-17, read-only watching of the screen
 after a verified write; the original memory was written back and read identical). Two made-up Motorola
 800/900 systems, same control channels, one holding one talkgroup in an enabled scan list and one holding
 none, were added to a memory with no trunking systems. Over 150 s of scanning, 18 of 438 screen
 samples showed the system with the talkgroup (its name on the fourth line while the scanner looked for a
 control channel) and none showed the empty one; an earlier 90 s watch agreed.
 
-**A wildcard alone does not make a system scanned** (same scanner, same day, a fresh read as the backup,
+**A system holding only a wildcard did not show either** (same scanner, same day, a fresh read as the backup,
 the same routine). Three made-up Motorola 800/900 systems with the same control channels: one holding an
 ordinary talkgroup, one holding none, one holding only a wildcard talkgroup (`FF FF FF`, in the enabled
 scan list, "Wildcard Ignores stored Talkgroups" as it was in the memory, on). Over two 150 s watches
 (878 screen samples) the system with the ordinary talkgroup was on the screen 330 times; the empty one and the
 wildcard-only one never. As before, no trunked system was in range, so this says what the scanner
-does before it has a signal; what a wildcard does for a system it can hear is not tried.
+does before it has a signal. The owner then reported (2026-12-21) that a wildcard talkgroup in a system
+that could be heard worked, so the wildcard-only watch is not a guide to what is scanned.
+
+**A system with no talkgroup at all does nothing with its signal in range** (owner's report, 2026-12-21, model
+not stated). The scanner follows the talkgroups on the scan lists, so a system holding none is never tried;
+the owner's reading, which fits the earlier no-signal watches. A wildcard-only system worked, so a wildcard
+counts as a talkgroup here.
 
 **Talkgroup list commands** (right-click menu), diffed from saves in `research/images/ranges/`:
 - **Renumber Selected Talkgroup Objects**: asks for a first Object ID ("Range 0 to 1851") and moves the

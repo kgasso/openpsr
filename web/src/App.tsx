@@ -3,7 +3,10 @@ import { validatedNotice } from "@openpsr/core";
 import { imageFromFileBytes, isGr5, toStreamFile } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type StoredSession, clearSession, loadSession, saveSession } from "./shell/backups";
-import { type TabId, findProblems } from "./radios/psr500/lib/problems";
+import { type TabId, findFixableProblems } from "./radios/psr500/lib/problems";
+import type { GoHit, GoTarget } from "./radios/psr500/lib/goto";
+import { GoToDialog } from "./radios/psr500/ui/GoToDialog";
+import { keyLabel, onMac } from "./shell/lib/keys";
 import { radio } from "./shell/lib/radio";
 import { mayReplaceImage } from "./shell/lib/session";
 import { transferRunning } from "./shell/lib/transfer";
@@ -13,7 +16,7 @@ import { store, useStoreVersion } from "./shell/lib/useStore";
 import { Advanced } from "./radios/psr500/tabs/Advanced";
 import { Conventional } from "./radios/psr500/tabs/Conventional";
 import { General } from "./radios/psr500/tabs/General";
-import { Listing } from "./radios/psr500/tabs/Listing";
+import { Listing, type ScanOrderJump } from "./radios/psr500/tabs/Listing";
 import { Problems } from "./radios/psr500/tabs/Problems";
 import { Remote } from "./radios/psr500/tabs/Remote";
 import { ScanLists } from "./radios/psr500/tabs/ScanLists";
@@ -24,6 +27,7 @@ import { VScanner } from "./radios/psr500/tabs/VScanner";
 import { Weather } from "./radios/psr500/tabs/Weather";
 import { CompatibleScanners } from "./radios/psr500/ui/CompatibleScanners";
 import { BackupsDialog } from "./shell/ui/BackupsDialog";
+import { CompareDialog } from "./radios/psr500/ui/CompareDialog";
 import { InstallButton } from "./shell/ui/InstallButton";
 import { RadioDialog } from "./shell/ui/RadioDialog";
 import { UpdateNotice, useUpdateState } from "./shell/ui/UpdateNotice";
@@ -49,10 +53,22 @@ const safeName = (s: string) => s.replace(/\.bin$/i, "").replace(/[^\w.-]+/g, "_
 export function App() {
   const version = useStoreVersion();
   const [tab, setTab] = useState<AppTab>("general");
+  /** a link from the Problems tab into the Scan order view; dropped when you leave the Scanlist mapping tab */
+  const [jump, setJump] = useState<ScanOrderJump | null>(null);
+  useEffect(() => {
+    if (tab !== "listing") setJump(null);
+  }, [tab]);
+  const [goOpen, setGoOpen] = useState(false);
+  /** the row the Go to box asked for; dropped when you leave its tab */
+  const [target, setTarget] = useState<GoTarget | null>(null);
+  useEffect(() => {
+    if (target && tab !== target.tab) setTarget(null);
+  }, [tab]);
   const [radioOpen, setRadioOpen] = useState(false);
   const [writeOpen, setWriteOpen] = useState(false);
   const [backupsOpen, setBackupsOpen] = useState(false);
-  const [saveOpen, setSaveOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [menu, setMenu] = useState<"open" | "save" | null>(null);
   const [restore, setRestore] = useState<StoredSession | null>(null);
   const [hidePre, setHidePre] = useState(() => localStorage.getItem(NOTICE_KEY) === "1");
   const [dragging, setDragging] = useState(false);
@@ -60,6 +76,7 @@ export function App() {
   const updateState = useUpdateState();
   const [updateLater, setUpdateLater] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const openMenu = useRef<HTMLDivElement>(null);
   const saveMenu = useRef<HTMLDivElement>(null);
   // The fields of the open tab. While one holds an unusable entry, saving, writing and leaving the tab wait.
   const tabForm = useMemo(() => new Validity(), []);
@@ -67,7 +84,7 @@ export function App() {
 
   const loaded = store.loaded;
   const img = store.image;
-  const problems = useMemo(() => (store.bytes ? findProblems(store.bytes) : []), [version]);
+  const problems = useMemo(() => (store.bytes ? findFixableProblems(store.bytes) : []), [version]);
   const counts = useMemo(
     () => ({
       conventional: img ? img.conventionalObjects().length : 0,
@@ -104,13 +121,25 @@ export function App() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // Close the save menu on outside click.
+  // Ctrl/Cmd+K opens Go to, from text fields too, unless another dialog is open.
   useEffect(() => {
-    if (!saveOpen) return;
-    const off = (e: MouseEvent) => !saveMenu.current?.contains(e.target as Node) && setSaveOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "k" || !store.loaded) return;
+      e.preventDefault();
+      if (!document.querySelector(".scrim")) setGoOpen(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Close the open menu or the save menu on outside click.
+  useEffect(() => {
+    if (!menu) return;
+    const ref = menu === "open" ? openMenu : saveMenu;
+    const off = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setMenu(null);
     document.addEventListener("mousedown", off);
     return () => document.removeEventListener("mousedown", off);
-  }, [saveOpen]);
+  }, [menu]);
 
   async function openFile(f: File | undefined) {
     if (!f) return;
@@ -137,13 +166,23 @@ export function App() {
     setTab(next);
   }
 
+  function goToHit(hit: GoHit) {
+    setGoOpen(false);
+    if (hit.tab !== tab) {
+      if (!tabForm.ok) return toast(FIX_FIRST, "error");
+      if (tab === "vscanner" && transferRunning()) return toast("Wait for the folder transfer to finish.", "error");
+    }
+    setTarget({ ...hit, n: Date.now() });
+    setTab(hit.tab);
+  }
+
   function saveAs(kind: "image" | "stream") {
     const b = store.bytes;
     if (!b || !tabForm.ok) return;
     const base = safeName(store.label);
     downloadFile(kind === "stream" ? toStreamFile(b) : b, `${base}${kind === "stream" ? "_psredit" : ""}.bin`);
     store.markSaved();
-    setSaveOpen(false);
+    setMenu(null);
   }
 
   const tabs: Array<{ id: AppTab; label: string; badge?: number; kind?: "warn" | "error" }> = !loaded
@@ -197,8 +236,13 @@ export function App() {
             </Button>
           ) : null}
           <InstallButton />
+          {loaded ? (
+            <Button small variant="ghost" onClick={() => setGoOpen(true)} title="Find a channel, talkgroup, system, search or sweeper">
+              Go to… <kbd class="label-long">{keyLabel("Mod+K", onMac())}</kbd>
+            </Button>
+          ) : null}
           <span class="pill warn" title={`Only the ${validatedNotice(radio.validatedOn)}`}>
-            Alpha
+            Beta
           </span>
           <Button variant="ghost" icon={theme === "dark" ? Icon.sun() : Icon.moon()} onClick={toggleTheme} aria-label="Switch light and dark" title="Switch light and dark" />
         </div>
@@ -208,7 +252,7 @@ export function App() {
         {!hidePre ? (
           <div class="banner warn" role="note">
             <div class="body">
-              <strong>Alpha.</strong> Only the {validatedNotice(radio.validatedOn)}. You can read from a scanner, edit a copy here and write it back. Keep a backup of your configuration before making changes!
+              <strong>Beta.</strong> Only some models have been validated. Keep a backup of your configuration before making changes!
             </div>
             <button class="close" aria-label="Dismiss" onClick={() => (localStorage.setItem(NOTICE_KEY, "1"), setHidePre(true))}>
               ×
@@ -219,14 +263,32 @@ export function App() {
         <section class="card command-bar" aria-label="File and radio commands">
           <div class="command-row">
             <input ref={fileInput} type="file" accept=".bin,.img" hidden onChange={(e) => (void openFile(e.currentTarget.files?.[0]), (e.currentTarget.value = ""))} />
-            <Button icon={Icon.open()} onClick={() => fileInput.current?.click()}>
-              Open file
-            </Button>
+            <div class="menu" ref={openMenu}>
+              <Button icon={Icon.open()} onClick={() => setMenu((m) => (m === "open" ? null : "open"))}>
+                Open ▾
+              </Button>
+              {menu === "open" ? (
+                <div class="menu-list" role="menu">
+                  <button role="menuitem" onClick={() => (setMenu(null), fileInput.current?.click())}>
+                    Open file…
+                    <small>An image or a PSREdit500 file (or drag one onto the page)</small>
+                  </button>
+                  <button role="menuitem" onClick={() => (setMenu(null), setBackupsOpen(true))}>
+                    Recent downloads…
+                    <small>Copies kept in this browser from your reads</small>
+                  </button>
+                  <button role="menuitem" disabled={!loaded || invalid} title={invalid ? FIX_FIRST : loaded ? undefined : "Open an image first"} onClick={() => (setMenu(null), setCompareOpen(true))}>
+                    Compare with another file…
+                    <small>See what differs from this image</small>
+                  </button>
+                </div>
+              ) : null}
+            </div>
             <div class="menu" ref={saveMenu}>
-              <Button icon={Icon.save()} disabled={!loaded || invalid} title={invalid ? FIX_FIRST : undefined} onClick={() => setSaveOpen((o) => !o)}>
+              <Button icon={Icon.save()} disabled={!loaded || invalid} title={invalid ? FIX_FIRST : undefined} onClick={() => setMenu((m) => (m === "save" ? null : "save"))}>
                 Save ▾
               </Button>
-              {saveOpen && !invalid ? (
+              {menu === "save" && !invalid ? (
                 <div class="menu-list" role="menu">
                   <button role="menuitem" onClick={() => saveAs("image")}>
                     Image file (.bin)
@@ -258,9 +320,6 @@ export function App() {
             </Button>
             <Button icon={Icon.redo()} disabled={!store.canRedo} onClick={() => store.redo()} title={store.redoLabel ? `Redo: ${store.redoLabel}` : "Nothing to redo"}>
               Redo
-            </Button>
-            <Button variant="ghost" onClick={() => setBackupsOpen(true)}>
-              Recent downloads
             </Button>
             <span class={`status ${store.dirty || invalid ? "dirty" : ""}`} aria-live="polite">
               <span class="dot" />
@@ -345,12 +404,21 @@ export function App() {
                   {tab === "scanlists" && <ScanLists />}
                   {tab === "weather" && <Weather />}
                   {tab === "advanced" && <Advanced />}
-                  {tab === "conventional" && <Conventional />}
-                  {tab === "trunking" && <Trunking />}
-                  {tab === "search" && <Search />}
-                  {tab === "sweepers" && <Sweepers />}
-                  {tab === "listing" && <Listing />}
-                  {tab === "problems" && <Problems problems={problems} go={setTab} />}
+                  {tab === "conventional" && <Conventional target={target} />}
+                  {tab === "trunking" && <Trunking target={target} />}
+                  {tab === "search" && <Search target={target} />}
+                  {tab === "sweepers" && <Sweepers target={target} />}
+                  {tab === "listing" && <Listing jump={jump} />}
+                  {tab === "problems" && (
+                    <Problems
+                      problems={problems}
+                      go={setTab}
+                      goScanOrder={(link) => {
+                        setJump({ ...link, n: Date.now() });
+                        setTab("listing");
+                      }}
+                    />
+                  )}
                 </FormContext.Provider>
               )}
             </section>
@@ -402,6 +470,8 @@ export function App() {
 
       {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} review={(before, after) => <ChangeList before={before} after={after} />} /> : null}
       {radioOpen ? <RadioDialog onClose={() => setRadioOpen(false)} onLoaded={() => (setTab("general"), setRestore(null))} /> : null}
+      {compareOpen && store.bytes ? <CompareDialog current={store.bytes} currentName={store.label} onClose={() => setCompareOpen(false)} /> : null}
+      {goOpen && img ? <GoToDialog img={img} onPick={goToHit} onClose={() => setGoOpen(false)} /> : null}
       {backupsOpen ? <BackupsDialog onClose={() => setBackupsOpen(false)} onOpened={() => (setBackupsOpen(false), setTab("general"))} /> : null}
       {updateState === "applying" || (updateState === "ready" && !updateLater) ? <UpdateNotice state={updateState} onLater={() => setUpdateLater(true)} /> : null}
       <Toasts />

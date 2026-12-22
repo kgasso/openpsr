@@ -233,15 +233,19 @@ function dcsText(code: string, inverted: boolean, warnings: string[]): string {
 
 /**
  * A tone cell as squelch text: the channel CSV's own forms, CTCSS tones (146.2, 146.2 PL), DCS codes
- * (023, D023N, 023I), P25 NACs in hex (293 NAC, NAC 293), or blank, CSQ and none for no tone. What the scanner cannot use becomes no tone,
+ * (023, D023N, 023I), P25 NACs in hex (293 NAC, NAC 293, $293, 0x293; $F7E, "any NAC", reads as Search), or blank, CSQ and none for no tone. What the scanner cannot use becomes no tone,
  * with a warning.
  */
 export function looseSquelch(text: string, warnings: string[]): string {
   const raw = text.trim();
   if (/^(none|search|(ctcss|dcs|nac):.+)$/i.test(raw)) return raw.toLowerCase();
-  // a P25 NAC, in hex, named as one: 293 NAC, NAC 293, NAC $F7E
-  const nac = /^(?:NAC\s*\$?(?:0X)?([0-9A-F]{1,3})|\$?(?:0X)?([0-9A-F]{1,3})\s*NAC)$/.exec(raw.toUpperCase());
-  if (nac) return `nac:${(nac[1] ?? nac[2])!.toLowerCase()}`;
+  // a P25 NAC, in hex, named as one: 293 NAC, NAC 293, NAC $293, $293, 0x293. $F7E is P25's "any NAC", which the
+  // scanner's Search squelch covers; `nac:f7e` (the form the CSV export writes) still means that stored NAC.
+  const nac = /^(?:NAC\s*\$?(?:0X)?([0-9A-F]{1,3})|\$?(?:0X)?([0-9A-F]{1,3})\s*NAC|(?:\$|0X)([0-9A-F]{1,3}))$/.exec(raw.toUpperCase());
+  if (nac) {
+    const hex = (nac[1] ?? nac[2] ?? nac[3])!;
+    return parseInt(hex, 16) === 0xf7e ? "search" : `nac:${hex.toLowerCase()}`;
+  }
   const t = raw.toUpperCase().replace(/\b(PL|CTCSS|DPL|DCS|TONE)\b/g, " ").trim();
   if (t === "" || t === "CSQ" || t === "NONE" || t === "OFF") return "none";
   const first = t.split(/\s+/)[0]!;
