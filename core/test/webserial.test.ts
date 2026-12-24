@@ -46,6 +46,16 @@ describe("openWebSerial", () => {
     expect(log.closed).toBe(true);
   });
 
+  it("closes the port again when it cannot be set up, so that the next try can open it", async () => {
+    const noSignals = fakePort();
+    noSignals.port.setSignals = () => Promise.reject(new Error("Failed to set control signals."));
+    await expect(openWebSerial(noSignals.port, PSR500.serial)).rejects.toThrow("control signals");
+    expect(noSignals.log.closed).toBe(true);
+    const noStreams = fakePort();
+    await expect(openWebSerial({ ...noStreams.port, readable: null }, PSR500.serial)).rejects.toThrow("no streams");
+    expect(noStreams.log.closed).toBe(true);
+  });
+
   it("talks the protocol through a real stream pair", async () => {
     const { port, log } = fakePort();
     const link = await openWebSerial(port, PSR500.serial);

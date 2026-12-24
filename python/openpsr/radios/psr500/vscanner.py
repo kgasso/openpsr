@@ -13,11 +13,11 @@ the same way.
 from __future__ import annotations
 
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from typing import Callable, Iterator, List, Optional, Tuple
 
-from ...link import Progress, TransportError
+from ...link import Progress, TransportError, WriteInterruptedError
 from ...upload import UploadRefused
 from .checks import write_blockers
 from .image import HEADER_MAGIC, ImageError, validate
@@ -220,11 +220,13 @@ def leave(s) -> None:
 
 @contextmanager
 def session(s) -> Iterator[None]:
-    enter(s)
     try:
+        enter(s)  # inside: a scanner whose answers were lost may have entered all the same
         yield
     finally:
-        leave(s)
+        # What happened to the work matters more than a link that failed while leaving.
+        with suppress(OSError):
+            leave(s)
 
 
 def read_range(s, folder: int, address: int, length: int, progress: Optional[Progress] = None) -> bytes:
@@ -295,11 +297,16 @@ def write_folder(s, folder: int, data: bytes, progress: Optional[Progress] = Non
         raise TransportError("the scanner did not accept the write; nothing was written")
     packet = data_frame(data)
     s.reset_input_buffer()
-    for at in range(0, len(packet), CHUNK):
-        _send(s, packet[at:at + CHUNK])
-        if progress:
-            progress(min(at + CHUNK, len(packet)), len(packet))
-    if _receive(s, 1, packet, STORE_WAIT_S, STORE_WAIT_S) != bytes([ACK]):
+    try:
+        for at in range(0, len(packet), CHUNK):
+            _send(s, packet[at:at + CHUNK])
+            if progress:
+                progress(min(at + CHUNK, len(packet)), len(packet))
+        reply = _receive(s, 1, packet, STORE_WAIT_S, STORE_WAIT_S)
+    except OSError as e:
+        raise WriteInterruptedError(f"the link failed while writing folder {folder} ({e}); "
+                                    "the folder may be incomplete") from e
+    if reply != bytes([ACK]):
         raise TransportError(f"folder {folder} was not acknowledged and may be incomplete")
 
 
@@ -367,7 +374,7 @@ def safe_write_folder(s, folder: int, image: bytes, name: str, *,
         phase("verify")
         try:
             after = read_range(s, folder, 0, FOLDER_SIZE)
-        except TransportError as e:
+        except (TransportError, OSError) as e:
             return FolderResult("unverified", f"Written, but the read-back failed ({e}).", replaced)
     if after == data:
         return FolderResult("verified", "Verify OK: the folder matches what was sent.", replaced)
@@ -398,7 +405,7 @@ def safe_erase_folder(s, folder: int, *,
         phase("verify")
         try:
             after = parse_header(read_range(s, folder, 0, HEADER_SIZE))
-        except TransportError as e:
+        except (TransportError, OSError) as e:
             return FolderResult("unverified", f"Erased, but the folder could not be read back ({e}).", header.name)
     if after is None:
         return FolderResult("verified", "Erased.", header.name)

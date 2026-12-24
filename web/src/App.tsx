@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { validatedNotice } from "@openpsr/core";
+import { getPref, setPref } from "./shell/lib/prefs";
 import { imageFromFileBytes, isGr5, toStreamFile } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type StoredSession, clearSession, loadSession, saveSession } from "./shell/backups";
@@ -8,7 +9,7 @@ import type { GoHit, GoTarget } from "./radios/psr500/lib/goto";
 import { GoToDialog } from "./radios/psr500/ui/GoToDialog";
 import { keyLabel, onMac } from "./shell/lib/keys";
 import { radio } from "./shell/lib/radio";
-import { mayReplaceImage } from "./shell/lib/session";
+import { askBeforeLeaving, mayReplaceImage } from "./shell/lib/session";
 import { transferRunning } from "./shell/lib/transfer";
 import { FIX_FIRST, Validity } from "./shell/lib/validity";
 import { downloadFile } from "./shell/lib/write";
@@ -50,6 +51,9 @@ type AppTab = TabId | "vscanner" | "remote";
 
 const safeName = (s: string) => s.replace(/\.bin$/i, "").replace(/[^\w.-]+/g, "_") || "scanner";
 
+/** A dialog is in front of the page: commands for the page behind it wait. */
+const dialogOpen = () => document.querySelector(".scrim") !== null;
+
 export function App() {
   const version = useStoreVersion();
   const [tab, setTab] = useState<AppTab>("general");
@@ -70,7 +74,7 @@ export function App() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [menu, setMenu] = useState<"open" | "save" | null>(null);
   const [restore, setRestore] = useState<StoredSession | null>(null);
-  const [hidePre, setHidePre] = useState(() => localStorage.getItem(NOTICE_KEY) === "1");
+  const [hidePre, setHidePre] = useState(() => getPref(NOTICE_KEY) === "1");
   const [dragging, setDragging] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const updateState = useUpdateState();
@@ -100,20 +104,33 @@ export function App() {
     loadSession().then((s) => s && !store.loaded && setRestore(s), () => {});
   }, []);
 
+  // The store version the autosave last kept, for the question asked when the page is left.
+  const keptVersion = useRef(-1);
+  useEffect(() => {
+    const onLeave = (e: BeforeUnloadEvent) => {
+      if (!askBeforeLeaving({ transferring: transferRunning(), dirty: store.loaded && store.dirty, kept: keptVersion.current === store.version })) return;
+      e.preventDefault();
+      e.returnValue = true; // older browsers want this too
+    };
+    window.addEventListener("beforeunload", onLeave);
+    return () => window.removeEventListener("beforeunload", onLeave);
+  }, []);
+
   // Keep the working copy in this browser so a reload or crash loses nothing.
   useEffect(() => {
     if (!store.bytes) return;
     const t = setTimeout(() => {
-      saveSession({ label: store.label, dirty: store.dirty, bytes: store.bytes!.slice().buffer }).catch(() => {});
+      const saving = store.version;
+      saveSession({ label: store.label, dirty: store.dirty, bytes: store.bytes!.slice().buffer }).then(() => void (keptVersion.current = saving), () => {});
     }, 800);
     return () => clearTimeout(t);
   }, [version]);
 
-  // Ctrl/Cmd+Z and Ctrl+Y outside text fields.
+  // Ctrl/Cmd+Z and Ctrl+Y outside text fields, and not behind an open dialog, which holds its own copy of what it edits.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || !(e.ctrlKey || e.metaKey)) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || !(e.ctrlKey || e.metaKey) || dialogOpen()) return;
       if (e.key.toLowerCase() === "z" && !e.shiftKey) (e.preventDefault(), store.undo());
       else if (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey)) (e.preventDefault(), store.redo());
     };
@@ -126,7 +143,7 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "k" || !store.loaded) return;
       e.preventDefault();
-      if (!document.querySelector(".scrim")) setGoOpen(true);
+      if (!dialogOpen()) setGoOpen(true);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -218,6 +235,7 @@ export function App() {
       onDrop={(e) => {
         e.preventDefault();
         setDragging(false);
+        if (dialogOpen()) return toast("Close the dialog first, then drop the file.", "error");
         void openFile(e.dataTransfer?.files?.[0]);
       }}
     >
@@ -254,7 +272,7 @@ export function App() {
             <div class="body">
               <strong>Beta.</strong> Only some models have been validated. Keep a backup of your configuration before making changes!
             </div>
-            <button class="close" aria-label="Dismiss" onClick={() => (localStorage.setItem(NOTICE_KEY, "1"), setHidePre(true))}>
+            <button class="close" aria-label="Dismiss" onClick={() => (setPref(NOTICE_KEY, "1"), setHidePre(true))}>
               ×
             </button>
           </div>

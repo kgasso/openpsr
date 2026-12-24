@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass
 from typing import Callable, Optional
 
-from .link import TransportError
+from .link import TransportError, WriteInterruptedError
 from .radios.base import RadioDefinition
 
 SETTLE_S = 1.0  # pause between the backup read (or the question) and the write
@@ -29,6 +29,7 @@ class UploadResult:
     # "unchanged": already matches, nothing written    "canceled": declined, nothing written
     # "verified": written and read back identical      "mismatch": written, read-back differs
     # "unverified": written, but not read back
+    # "incomplete": the link failed partway through the write
     status: str
     changed_bytes: Optional[int]  # None when the backup was skipped, so the old memory was never read
     message: str
@@ -53,7 +54,7 @@ def safe_upload(radio: RadioDefinition, s, image: bytes, *,
     and must keep it somewhere durable; if it raises, nothing is written. It is
     required unless `skip_backup` is true, which has to be the user's explicit
     choice. `confirm(changed_bytes)` may return False to cancel. A TransportError
-    from the backup read or the write is passed on.
+    from the backup read, or from a write that never began, is passed on.
     """
     image = bytes(image)
     problems = radio.write_blockers(image)
@@ -77,18 +78,24 @@ def safe_upload(radio: RadioDefinition, s, image: bytes, *,
     time.sleep(SETTLE_S)
 
     phase("write")
-    radio.write_image(s, image, gap=radio.upload_gap_s if gap is None else gap, progress=progress)
+    try:
+        radio.write_image(s, image, gap=radio.upload_gap_s if gap is None else gap, progress=progress)
+    except WriteInterruptedError as e:
+        restore = "" if skip_backup else " or write the backup back"
+        return UploadResult("incomplete", changed, f"The write did not finish: {e}. The scanner's memory may be "
+                                                   "incomplete. Check the cable, then write the image again"
+                                                   f"{restore}.")
 
     if not verify:
         return UploadResult("unverified", changed, "Written, but not read back (verification was turned off), "
                                                    "so nothing confirms the scanner kept it.")
     phase("verify")
-    if not radio.wait_for_scanner(s):
-        return UploadResult("unverified", changed, "Written, but the scanner is not answering yet. "
-                                                   "Download again later and compare.")
     try:
+        if not radio.wait_for_scanner(s):
+            return UploadResult("unverified", changed, "Written, but the scanner is not answering yet. "
+                                                       "Download again later and compare.")
         after = radio.read_image(s)
-    except TransportError as e:
+    except (TransportError, OSError) as e:
         return UploadResult("unverified", changed, f"Written, but the read-back failed ({e}). "
                                                    "Download and compare by hand.")
     differ = _count_diff(after, image)

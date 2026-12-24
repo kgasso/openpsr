@@ -17,6 +17,10 @@ class TransportError(RuntimeError):
     """Raised when the scanner does not behave as the protocol expects."""
 
 
+class WriteInterruptedError(TransportError):
+    """The link failed after a write had begun, so the scanner may hold only part of what was sent."""
+
+
 @dataclass(frozen=True)
 class SerialSettings:
     baudrate: int

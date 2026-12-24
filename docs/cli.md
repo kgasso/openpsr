@@ -93,6 +93,9 @@ as the file it copies from). Anything else is refused.
 `download` and `vs-download` also take `--force` to overwrite an existing file. Without `-o` the
 file is named after the time.
 
+If the link fails or you press Ctrl+C partway through `upload`, the scanner may hold only part of the
+image. The command says so and names the backup it took: write the image again, or write the backup back.
+
 You do not say which model you have. Only the GRE PSR-500 and PSR-600, and RadioShack PRO-106,
 PRO-197, PRO-651 and PRO-652 have been validated; the other models in the family are supported but not yet validated.
 
@@ -283,6 +286,9 @@ factory-default memory they are 0 off, 1 red, 2 yellow, 3 green, 4 aqua, 5 blue,
 6 magenta and 7 white; `openpsr general mine.bin` shows what yours are.
 
 ## Adding, deleting and copying
+
+Every command that writes a file with `-o` refuses a file that already exists, unless you pass
+`--force`, and never writes over the image it reads.
 
 Objects are named by their number, as `list`, `trunking` and `search` show them.
 A trunking system, search or sweeper goes by its first object's number.

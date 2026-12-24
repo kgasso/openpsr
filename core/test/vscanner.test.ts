@@ -211,6 +211,35 @@ describe("V-Scanner over the serial link", () => {
     expect(t.inMode).toBe(false);
   });
 
+  it("keeps the outcome of the work when leaving fails, and leaves after giving up on entering", async () => {
+    const failsToLeave = () => {
+      const s = new FakeVScanner({ 0: folder("ZERO") });
+      const write = s.write.bind(s);
+      s.write = async (d) => {
+        if (toHex(d) === toHex(folderLeaveFrame())) throw new Error("The device has been lost.");
+        await write(d);
+      };
+      return s;
+    };
+    expect(await inFolderMode(failsToLeave(), io(), async () => "done")).toBe("done");
+    await expect(inFolderMode(failsToLeave(), io(), () => Promise.reject(new Error("folder 3 may be incomplete")))).rejects.toThrow("folder 3 may be incomplete");
+    const deaf = new FakeVScanner();
+    deaf.missEnters = 1000;
+    await expect(inFolderMode(deaf, io(), async () => "done")).rejects.toThrow(/did not answer/);
+    expect(toHex(deaf.log.at(-1)!)).toBe(toHex(folderLeaveFrame()));
+  });
+
+  it("says the folder may be incomplete when the link fails while writing it", async () => {
+    const s = new FakeVScanner();
+    const write = s.write.bind(s);
+    let sent = 0;
+    s.write = async (d) => {
+      if (d.length === 128 && ++sent > 10) throw new Error("The device has been lost.");
+      await write(d);
+    };
+    await expect(safeWriteFolder(s, 3, image(), "NEW", { ...io(), skipBackup: true })).rejects.toThrow(/folder 3 .*may be incomplete/);
+  });
+
   it("keeps trying while the scanner is not yet answering", async () => {
     const s = new FakeVScanner();
     s.missEnters = 6; // about what a real one needs just after leaving folder mode

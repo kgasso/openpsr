@@ -52,6 +52,14 @@ def _load(path: str) -> Image:
         raise Refused(f"{path}: {e}") from None
 
 
+def check_out(out: str, source: str, force: bool) -> None:
+    """Refuses an output file that is the image being read, or that is already there (unless `force`)."""
+    if Path(out).resolve() == Path(source).resolve():
+        raise Refused("refusing to overwrite the input image; choose a different --out")
+    if Path(out).exists() and not force:
+        raise Refused(f"{out} already exists; choose another --out or pass --force")
+
+
 def _save(a, image: Image, original: bytes) -> None:
     changed = sum(x != y for x, y in zip(original, image.data))
     (image.save_stream if a.stream else image.save)(a.out)
@@ -62,8 +70,7 @@ def _edit(change):
     """A command that changes a copy of the image `a.file` and writes it to `a.out`."""
     def run(a) -> int:
         try:
-            if Path(a.out).resolve() == Path(a.file).resolve():
-                raise Refused("refusing to overwrite the input image; choose a different --out")
+            check_out(a.out, a.file, a.force)
             image = _load(a.file)
             original = image.tobytes()
             change(a, image)
@@ -357,6 +364,8 @@ def _convert(a, image: Image) -> None:
 
 
 def _tg_export(a, image: Image) -> None:
+    if a.out:
+        check_out(a.out, a.file, a.force)
     text = tgcsv.export_talkgroups_csv(image, a.system)
     if a.out:
         Path(a.out).write_bytes(text.encode("utf-8"))
@@ -550,6 +559,8 @@ def _system_import(a, image: Image) -> None:
 
 
 def _dump(a, image: Image) -> None:
+    if a.out:
+        check_out(a.out, a.file, a.force)
     text = json.dumps(config.dump(image), indent=1)
     if a.out:
         Path(a.out).write_text(text + "\n", encoding="utf-8")
@@ -582,8 +593,12 @@ def register(sub) -> None:
         output(p, required=True)
         return p
 
+    def forcing(p):
+        p.add_argument("--force", action="store_true", help="overwrite an existing --out file (never the input)")
+
     def output(p, required):
         p.add_argument("-o", "--out", required=required, help="new image to write")
+        forcing(p)
         p.add_argument("--psredit", dest="stream", action="store_true",
                        help="write a PSREdit500-compatible .bin instead of a plain image")
 
@@ -643,6 +658,8 @@ def register(sub) -> None:
     p = command("tg-export", "write one system's talkgroups to CSV", _read(_tg_export))
     p.add_argument("system", type=int)
     p.add_argument("-o", "--out", help="CSV file (default: stdout)")
+    forcing(p)
+
     def csv_options(p, kind):
         p.add_argument("--format", default="auto", choices=["auto"] + [f for f, _ in csvimport.FORMATS],
                        help="how to read the file (default: worked out from its header)")
@@ -699,5 +716,6 @@ def register(sub) -> None:
     p.add_argument("--skip-tdma", action="store_true", help=argparse.SUPPRESS)  # the default; older scripts pass it
     p = command("dump", "write every setting and object as JSON", _read(_dump))
     p.add_argument("-o", "--out", help="JSON file (default: stdout)")
+    forcing(p)
     p = editing("apply", "apply an edited JSON dump to an image", _apply)
     p.add_argument("json")

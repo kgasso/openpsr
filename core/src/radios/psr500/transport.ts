@@ -3,7 +3,7 @@
  * Serial transport for GRE PSR-500-family scanners (docs/radios/psr500/protocol.md).
  */
 import { concat, toHex } from "../../shared/bytes";
-import { type Progress, type SerialLink, type Timing, TransportError, withTiming } from "../../shared/link";
+import { type Progress, type SerialLink, type Timing, TransportError, WriteInterruptedError, withTiming } from "../../shared/link";
 
 export const STX = 0x02;
 export const ETX = 0x03;
@@ -305,7 +305,11 @@ export async function writeImage(
   }
   for (let n = 0; n < blocks.length; n++) {
     const t0 = t.now();
-    await link.write(blocks[n]!);
+    try {
+      await link.write(blocks[n]!);
+    } catch (e) {
+      throw new WriteInterruptedError(`the link failed at block ${n + 1} of ${blocks.length} (${(e as Error).message})`);
+    }
     const rest = t.uploadGapMs - (t.now() - t0);
     if (rest > 0) await t.sleep(rest);
     opts.onProgress?.(n + 1, blocks.length);

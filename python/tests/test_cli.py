@@ -202,6 +202,18 @@ def test_upload_writes_and_reports(image_file, tmp_path, monkeypatch, capsys, ex
     assert [p.read_bytes() for p in folder.iterdir()] == [bytes(current)]
 
 
+def test_ctrl_c_during_a_write_names_the_backup(image_file, tmp_path, monkeypatch, capsys):
+    def interrupted(s, image, gap=None, progress=None):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(cli, "RADIO", dataclasses.replace(
+        PSR500, read_image=lambda s, progress=None: b"\x01\x05" + bytes(transport.IMAGE_SIZE - 2), write_image=interrupted))
+    monkeypatch.setattr(cli, "open_port", lambda *a, **k: _Port())
+    folder = tmp_path / "b"
+    assert cli.main(["upload", "COM1", str(image_file), "-y", "--backup-dir", str(folder)]) == 130
+    out = capsys.readouterr().out
+    assert "may be incomplete" in out and str(next(folder.iterdir())) in out
+
+
 CHIRP_SAMPLE = (
     "Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,RxDtcsCode,CrossMode,"
     "Mode,TStep,Skip,Power,Comment,URCALL,RPT1CALL,RPT2CALL,DVCODE\n"
@@ -229,11 +241,11 @@ def test_import_maps_columns_by_hand(image_file, tmp_path, capsys):
     sheet.write_text("Where,What,Other\n155.3400,MED ONE,153.0000\n", encoding="utf-8")
     assert cli.main(["import", str(image_file), str(sheet), "-o", str(out)]) == 0   # guessed from the values
     assert "columns 1=frequency_mhz 2=tag" in capsys.readouterr().out
-    assert cli.main(["import", str(image_file), str(sheet), "-o", str(out), "--map", "Other=frequency_mhz",
+    assert cli.main(["import", str(image_file), str(sheet), "-o", str(out), "--force", "--map", "Other=frequency_mhz",
                      "--map", "1=ignore"]) == 0
     assert "1 channel(s) added" in capsys.readouterr().out
     assert any(r.tag == "MED ONE" and r.frequency_hz == 153_000_000 for _, r in Image.load(out).conventional_objects())
-    assert cli.main(["import", str(image_file), str(sheet), "-o", str(out), "--map", "Where=colour"]) == 1
+    assert cli.main(["import", str(image_file), str(sheet), "-o", str(out), "--force", "--map", "Where=colour"]) == 1
     assert "unknown field 'colour'" in capsys.readouterr().out
 
 
@@ -251,7 +263,7 @@ def test_system_import_from_sites_and_talkgroups(image_file, tmp_path, capsys):
     image = Image.load(out)
     head = image.trunk_systems()[-1]
     assert image.get_trunk_system(head).frequencies_hz[:3] == [851_012_500, 852_012_500, 851_512_500]
-    assert cli.main(["system-import", str(image_file), str(sites), "-o", str(out), "--type", "EDACS Standard"]) == 1
+    assert cli.main(["system-import", str(image_file), str(sites), "-o", str(out), "--force", "--type", "EDACS Standard"]) == 1
     assert "choose one site" in capsys.readouterr().out
 
 
@@ -279,7 +291,7 @@ def test_tdma_talkgroups_are_left_out_unless_asked(image_file, tmp_path, capsys)
     assert cli.main(["system-import", str(image_file), str(sites), "--talkgroups", str(tgs), "-o", str(out)]) == 0
     assert "1 talkgroup(s) added, 1 left out as encrypted or TDMA" in capsys.readouterr().out
     assert cli.main(["system-import", str(image_file), str(sites), "--talkgroups", str(tgs), "-o", str(out),
-                     "--keep-tdma"]) == 0
+                     "--force", "--keep-tdma"]) == 0
     assert "2 talkgroup(s) added, 0 left out" in capsys.readouterr().out
     head = Image.load(out).trunk_systems()[-1]
     assert cli.main(["tg-import", str(out), str(head), str(tgs), "-o", str(tmp_path / "again.bin"), "--keep-repeats",
@@ -305,17 +317,17 @@ def test_system_import_per_site_ltr_and_edacs(image_file, tmp_path, capsys):
     ids = sorted(image.get_talkgroup(i).talkgroup_id for i in image.talkgroups() if image.get_talkgroup(i).system_index == head)
     assert ids == [(0 << 13) | (1 << 8) | 50, (0 << 13) | (19 << 8) | 1]
     # EDACS: several sites need --per-site, and a region picks among sites with the same number
-    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "-o", str(out)]) == 1
+    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "-o", str(out), "--force"]) == 1
     assert "--per-site" in capsys.readouterr().out
-    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "--per-site", "-o", str(out)]) == 0
+    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "--per-site", "-o", str(out), "--force"]) == 0
     said = capsys.readouterr().out
     assert "2 system(s) made" in said and "Example Pe 2.001" in said and "Example Pe 3.001" in said
-    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "--site", "3.1", "-o", str(out)]) == 0
+    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "--site", "3.1", "-o", str(out), "--force"]) == 0
     assert 'system' in capsys.readouterr().out
     image = Image.load(out)
     assert image.get_trunk_system(image.trunk_systems()[-1]).frequencies_hz[:2] == [856_262_500, 857_262_500]
     # the site number may be written with its leading zeros, as the file and the listing have it
-    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "--site", "2.001", "-o", str(out)]) == 0
+    assert cli.main(["system-import", str(image_file), str(edacs), "--type", "EDACS Standard", "--site", "2.001", "-o", str(out), "--force"]) == 0
     image = Image.load(out)
     assert image.get_trunk_system(image.trunk_systems()[-1]).frequencies_hz[0] == 851_275_000
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from "vitest";
-import { mayReplaceImage } from "../src/shell/lib/session";
+import { askBeforeLeaving, mayReplaceImage } from "../src/shell/lib/session";
 
 const none = { loaded: false, dirty: false };
 const stored = (dirty: boolean) => async () => ({ label: "old.bin", dirty });
@@ -9,6 +9,15 @@ function asker(answer: boolean) {
   const asked: string[] = [];
   return { asked, ask: (q: string) => (asked.push(q), answer) };
 }
+
+describe("askBeforeLeaving", () => {
+  it("asks during a transfer and for changes the autosave has not kept", () => {
+    expect(askBeforeLeaving({ transferring: true, dirty: false, kept: true })).toBe(true);
+    expect(askBeforeLeaving({ transferring: false, dirty: true, kept: false })).toBe(true);
+    expect(askBeforeLeaving({ transferring: false, dirty: true, kept: true })).toBe(false);
+    expect(askBeforeLeaving({ transferring: false, dirty: false, kept: false })).toBe(false);
+  });
+});
 
 describe("mayReplaceImage", () => {
   it("asks before replacing an unrestored session with unsaved changes, and obeys the answer", async () => {

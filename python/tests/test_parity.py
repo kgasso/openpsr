@@ -8,6 +8,7 @@ import pytest
 
 from conftest import ROOT
 from openpsr import cli
+from openpsr.csvtext import CsvTextError, parse_csv
 from openpsr.radios.psr500 import config, rules, tgcsv
 from openpsr.radios.psr500.csvio import CsvError, export_csv, import_csv
 from openpsr.radios.psr500.image import Image
@@ -297,6 +298,12 @@ def test_csv_import_vectors():
         image[:len(header)] = header
         return image
 
+    for c in v["csvText"]:
+        if c["rows"] is None:
+            with pytest.raises(CsvTextError):
+                parse_csv(c["text"])
+        else:
+            assert parse_csv(c["text"]) == c["rows"], c["text"]
     for c in v["frequencies"]:
         assert ci.loose_frequency(c["text"])[0] == c["hz"], c
     for c in v["squelch"]:

@@ -13,7 +13,7 @@ from __future__ import annotations
 import time
 from typing import Optional, Tuple
 
-from ...link import Progress, TransportError
+from ...link import Progress, TransportError, WriteInterruptedError
 
 STX, ETX = 0x02, 0x03
 
@@ -235,8 +235,11 @@ def write_image(s, image: bytes, gap: float = DEFAULT_UPLOAD_GAP_S,
             "nothing was written")
     for n, blk in enumerate(blocks):
         t0 = time.time()
-        s.write(blk)
-        s.flush()
+        try:
+            s.write(blk)
+            s.flush()
+        except OSError as e:  # pyserial's errors are OSErrors
+            raise WriteInterruptedError(f"the link failed at block {n + 1} of {len(blocks)} ({e})") from e
         rest = gap - (time.time() - t0)
         if rest > 0:
             time.sleep(rest)

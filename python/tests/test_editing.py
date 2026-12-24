@@ -109,7 +109,7 @@ def test_duplicate_writes_nothing_if_one_object_is_missing(mine, tmp_path, capsy
 
 def exported(mine, tmp_path, *extra):
     out = tmp_path / "ch.csv"
-    assert cli.main(["export", str(mine), "-o", str(out), *extra]) == 0
+    assert cli.main(["export", str(mine), "-o", str(out), "--force", *extra]) == 0
     return [line.split(",")[0] for line in out.read_text(encoding="utf-8").splitlines()[1:]]
 
 
@@ -128,6 +128,25 @@ def test_export_refuses_a_bad_choice_and_keeps_the_old_file(mine, tmp_path, caps
     out.write_text("keep me", encoding="utf-8")
     assert cli.main(["export", str(mine), "-o", str(out), *extra]) == 1
     assert out.read_text(encoding="utf-8") == "keep me" and said in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("command", [["export"], ["dump"], ["tg-export", "SYSTEM"], ["convert"], ["welcome", "left"],
+                                     ["duplicate", "0"]], ids=lambda c: c[0])
+def test_an_output_file_is_only_replaced_with_force_and_never_the_input(mine, tmp_path, capsys, command):
+    image = Image.load(mine)
+    head = image.add_trunk_system(TrunkSystem(tag="TEST SYSTEM", system_type=4))
+    source, out = tmp_path / "source.bin", tmp_path / "there.out"
+    image.save(source)
+    before = source.read_bytes()
+    out.write_text("keep me", encoding="utf-8")
+    line = [command[0], str(source), *(str(head) if w == "SYSTEM" else w for w in command[1:])]
+    assert cli.main([*line, "-o", str(out)]) == 1
+    assert "already exists; choose another --out or pass --force" in capsys.readouterr().out
+    assert out.read_text(encoding="utf-8") == "keep me"
+    assert cli.main([*line, "-o", str(source), "--force"]) == 1
+    assert "refusing to overwrite the input image" in capsys.readouterr().out and source.read_bytes() == before
+    assert cli.main([*line, "-o", str(out), "--force"]) == 0
+    assert out.read_bytes() != b"keep me"
 
 
 def test_move(mine, tmp_path, capsys):

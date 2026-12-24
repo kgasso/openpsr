@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { type SerialLink, type WebSerialLike, type WebSerialPortLike, openWebSerial } from "@openpsr/core";
+import { getPref, setPref } from "../../../shell/lib/prefs";
 import {
   FOLDER_COUNT, FOLDER_NAME_LENGTH, FOLDER_WRITER_BYTE, type FolderHeader, type FolderResult,
   imageFromFolder, inFolderMode, listFolders, readAllFolders, readFolder, safeEraseFolder, safeWriteFolder,
@@ -124,7 +125,7 @@ export function VScanner(props: { onOpened: () => void }) {
       if (content === null) return setHeader(folder, null);
       const { name, image } = imageFromFolder(content);
       const label = folderLabel(folder, name);
-      await saveImage(label, image, { radio: radio.id }).catch(() => toast("Could not keep a local copy (browser storage unavailable).", "error"));
+      await saveImage(label, image, { radio: radio.id, kind: "read" }).catch(() => toast("Could not keep a local copy (browser storage unavailable).", "error"));
       store.load(image, label);
       store.markSaved();
       toast(`Opened folder ${pad2(folder)}. The scanner's memory has not changed.`);
@@ -280,7 +281,7 @@ function SaveAllDialog(props: { withLink: WithLink; onClose: () => void }) {
           sink = made.sink;
           where = `${parent.name} / ${made.name}`;
         } else {
-          sink = { save: (_file, image, label) => saveImage(label, image, { radio: radio.id }) };
+          sink = { save: (_file, image, label) => saveImage(label, image, { radio: radio.id, kind: "folder" }) };
           where = "this browser (Recent downloads)";
         }
         const io = { timing: t.timing };
@@ -390,7 +391,7 @@ const PHASE_TEXT = {
   verify: "Reading the folder back to check it…",
 } as const;
 
-const remembered = (key: string) => localStorage.getItem(key) !== "0";
+const remembered = (key: string) => getPref(key) !== "0";
 
 /** Write the open image to a folder, or erase a folder: choices, progress and the result. */
 function FolderDialog(props: {
@@ -436,7 +437,7 @@ function FolderDialog(props: {
           ...(backup
             ? {
                 onBackup: (content: Uint8Array) =>
-                  keepFolderBackup(content, props.folder, { save: (label, copy) => saveImage(label, copy, { radio: radio.id }), download: downloadFile, log }),
+                  keepFolderBackup(content, props.folder, { save: (label, copy) => saveImage(label, copy, { radio: radio.id, kind: "backup" }), download: downloadFile, log }),
               }
             : { skipBackup: true }),
         };
@@ -467,7 +468,7 @@ function FolderDialog(props: {
         checked={value}
         onChange={(e) => {
           set(e.currentTarget.checked);
-          localStorage.setItem(key, e.currentTarget.checked ? "1" : "0");
+          setPref(key, e.currentTarget.checked ? "1" : "0");
         }}
       />
       <span class="text">

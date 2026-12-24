@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from "vitest";
+import { CsvTextError } from "../src";
 import {
   CTCSS_TONES,
   DCS_CODES,
@@ -271,6 +272,10 @@ describe("csv import vectors", () => {
     expect(changes).toEqual(c.changes);
   };
 
+  it.each(V.csvText as any[])("CSV text $text", (c) => {
+    if (c.rows) expect(parseCsv(c.text)).toEqual(c.rows);
+    else expect(() => parseCsv(c.text)).toThrow(CsvTextError);
+  });
   it.each(V.frequencies as any[])("frequency $text", (c) => expect(looseFrequency(c.text).hz ?? null).toBe(c.hz));
   it.each(V.squelch as any[])("squelch $text", (c) => {
     const w: string[] = [];

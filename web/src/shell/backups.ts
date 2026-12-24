@@ -7,7 +7,13 @@
 const DB = "openpsr";
 const STORE = "images";
 const SESSION = "session";
-const KEEP = 20;
+
+/**
+ * What a copy is: a read, the backup taken before a write, or one of "Save all folders". Each kind has its own
+ * limit, so a lot of one never pushes out another. A "Save all folders" run is up to 21 copies, so three fit.
+ */
+export type CopyKind = "read" | "backup" | "folder";
+export const KEEP: Readonly<Record<CopyKind, number>> = { read: 20, backup: 20, folder: 63 };
 
 export interface StoredImage {
   id: number;
@@ -16,10 +22,23 @@ export interface StoredImage {
   bytes: ArrayBuffer;
   /** radio type it was read from; absent on the oldest copies (all PSR-500 family) */
   radio?: string;
+  /** absent on copies kept before 0.6.1 */
+  kind?: CopyKind;
 }
 
 export interface ImageSource {
   radio: string;
+  kind: CopyKind;
+}
+
+/** A copy's kind; for one kept before 0.6.1, worked out from its label. */
+export const copyKind = (r: Pick<StoredImage, "kind" | "label">): CopyKind =>
+  r.kind ?? (/^scanner backup before write |^folder \d\d backup \d{4}-/.test(r.label) ? "backup" : /^folder \d\d /.test(r.label) ? "folder" : "read");
+
+/** The copies past their kind's limit, from a list with the newest first. */
+export function pastLimit<T extends Pick<StoredImage, "kind" | "label">>(newestFirst: readonly T[]): T[] {
+  const count: Record<CopyKind, number> = { read: 0, backup: 0, folder: 0 };
+  return newestFirst.filter((r) => ++count[copyKind(r)] > KEEP[copyKind(r)]);
 }
 
 function open(): Promise<IDBDatabase> {
@@ -49,10 +68,10 @@ export async function saveImage(label: string, bytes: Uint8Array, source: ImageS
   const copy = bytes.slice().buffer;
   tx.objectStore(STORE).add({ savedAt: Date.now(), label, bytes: copy, ...source });
   await done(tx);
-  const all = await listImages();
-  if (all.length > KEEP) {
+  const old = pastLimit(await listImages());
+  if (old.length) {
     const tx2 = db.transaction(STORE, "readwrite");
-    all.slice(KEEP).forEach((r) => tx2.objectStore(STORE).delete(r.id));
+    old.forEach((r) => tx2.objectStore(STORE).delete(r.id));
     await done(tx2);
   }
   db.close();
@@ -67,7 +86,7 @@ export async function listImages(): Promise<StoredImage[]> {
     req.onerror = () => reject(req.error);
   });
   db.close();
-  return rows.sort((a, b) => b.savedAt - a.savedAt);
+  return rows.sort((a, b) => b.savedAt - a.savedAt || b.id - a.id);
 }
 
 export async function deleteImage(id: number): Promise<void> {

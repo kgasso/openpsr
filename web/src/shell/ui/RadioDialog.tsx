@@ -55,7 +55,7 @@ export function RadioDialog(props: { onClose: () => void; onLoaded: () => void }
       log("The scanner answered. Downloading its memory (about 8 seconds)…", "ok");
       const bytes = await radio.readImage(link, { timing: transfer.timing, onProgress: (d, t) => setProgress({ done: d, total: t }) });
       const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 19);
-      await saveImage(`download ${stamp}`, bytes, { radio: radio.id }).catch(() => log("Could not keep a local backup copy (browser storage unavailable).", "err"));
+      await saveImage(`download ${stamp}`, bytes, { radio: radio.id, kind: "read" }).catch(() => log("Could not keep a local backup copy (browser storage unavailable).", "err"));
       store.load(bytes, `download ${stamp}`);
       store.markSaved();
       log(`Done: ${bytes.length} bytes. A copy is kept in this browser.`, "ok");

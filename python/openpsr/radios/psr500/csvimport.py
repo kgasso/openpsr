@@ -428,7 +428,6 @@ def plan_channel_csv(data: bytes, rows: Sequence[Sequence[str]], s: ImportSettin
     first = 2 if s.header else 1
     out = ImportPlan()
     seen: set = set()
-    have = {_squelch_key(c) for _, c in work.conventional_objects()}
     adds = []
     for i, raw in enumerate(rows[1:] if s.header else rows):
         if _blank(raw):
@@ -518,6 +517,8 @@ def plan_channel_csv(data: bytes, rows: Sequence[Sequence[str]], s: ImportSettin
             csv["scan_lists"] = str(s.scan_list) if s.scan_list else "-"
         adds.append((row, csv, inp if s.inputs else None))
 
+    # after the file's own changes and deletions, so that a deleted channel can be added again
+    have = {_squelch_key(c) for _, c in work.conventional_objects()}
     for row, csv, inp in adds:
         try:
             rec = apply_row(default_conventional(), csv)
@@ -585,8 +586,6 @@ def plan_talkgroup_csv(data: bytes, system: int, rows: Sequence[Sequence[str]], 
     first = 2 if s.header else 1
     out = ImportPlan()
     mine = {i for i in work.talkgroups() if work.get_talkgroup(i).system_index == system}
-    ids = {work.get_talkgroup(i).talkgroup_id for i in mine if not work.get_talkgroup(i).wildcard}
-    wildcard = any(work.get_talkgroup(i).wildcard for i in mine)
     seen: set = set()
     # RadioReference writes an LTR talkgroup as one decimal number with area, home repeater and user run
     # together (1050 is home repeater 1, user 50; 19001 is home repeater 19, user 1); the scanner's own
@@ -641,6 +640,15 @@ def plan_talkgroup_csv(data: bytes, system: int, rows: Sequence[Sequence[str]], 
             row.action = "bad"
             row.errors = row.errors + ["a new talkgroup needs an ID"]
             continue
+        if s.scan_list is not None and "scan_lists" not in patch:
+            patch.update(scan_lists=[s.scan_list] if s.scan_list else [], favorites=False, skywarn=False)
+        adds.append((row, patch))
+
+    # after the file's own changes and deletions, so that a deleted talkgroup can be added again
+    here = [t for t in map(work.get_talkgroup, work.talkgroups()) if t.system_index == system]
+    ids = {t.talkgroup_id for t in here if not t.wildcard}
+    wildcard = any(t.wildcard for t in here)
+    for row, patch in adds:
         if s.skip_repeats:
             if patch["wildcard"]:
                 if wildcard:
@@ -654,11 +662,6 @@ def plan_talkgroup_csv(data: bytes, system: int, rows: Sequence[Sequence[str]], 
                     row.reason = f"this system already has ID {patch['talkgroup_id']}, or an earlier row adds it"
                     continue
                 ids.add(patch["talkgroup_id"])
-        if s.scan_list is not None and "scan_lists" not in patch:
-            patch.update(scan_lists=[s.scan_list] if s.scan_list else [], favorites=False, skywarn=False)
-        adds.append((row, patch))
-
-    for row, patch in adds:
         try:
             base = work.default_talkgroup(system)
             made = work.add_talkgroup(dataclasses.replace(base, **patch, system_index=system))

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { type SerialLink, type WebSerialLike, openWebSerial } from "@openpsr/core";
+import { getPref, setPref } from "../../../shell/lib/prefs";
 import { type KeyName, describeIcons, lightState } from "@openpsr/core/psr500";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { radio } from "../../../shell/lib/radio";
@@ -27,7 +28,7 @@ const NOT_CONNECTED: ScreenView = {
 };
 
 const stored = <T extends string>(key: string, values: readonly T[]): T | null => {
-  const v = localStorage.getItem(key);
+  const v = getPref(key);
   return values.includes(v as T) ? (v as T) : null;
 };
 
@@ -138,7 +139,7 @@ export function Remote(props: { suspended: boolean }) {
   useEffect(() => {
     if (!status) return;
     const found: Panel = status.desktop ? "desktop" : "handheld";
-    localStorage.setItem(DETECTED_PREF, found);
+    setPref(DETECTED_PREF, found);
     setDetected(found);
   }, [status?.desktop]);
 
@@ -205,7 +206,7 @@ export function Remote(props: { suspended: boolean }) {
             { value: "desktop", label: "Desktop" },
             { value: "handheld", label: "Handheld" },
           ]}
-          onChange={(v) => (localStorage.setItem(CHOICE_PREF, v), setChoice(v))}
+          onChange={(v) => (setPref(CHOICE_PREF, v), setChoice(v))}
         />
         <p class={`remote-state ${phase === "on" && !stale ? "on" : ""}`}>{state}</p>
       </div>

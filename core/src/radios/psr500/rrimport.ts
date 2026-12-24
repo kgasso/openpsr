@@ -15,7 +15,7 @@
  * - Trunking talkgroups: `Decimal,Hex,Alpha Tag,Mode,Description,Tag,Category`, with cells quoted. Read by
  *   the CSV import; its Mode column can leave out encrypted or TDMA talkgroups.
  */
-import { parseCsv } from "../../shared/csv";
+import { CsvTextError, parseCsv } from "../../shared/csv";
 import { FREQ_STEP_HZ } from "./conventional";
 import { planTalkgroupCsv, startSettings } from "./csvimport";
 import { ScannerImage } from "./image";
@@ -74,7 +74,14 @@ export const isRrSitesFile = (header: readonly string[]): boolean => column(head
 
 /** Reads a RadioReference trunking sites file. */
 export function readRrSites(text: string): RrSitesRead {
-  const [header = [], ...data] = parseCsv(text);
+  let rows: string[][];
+  try {
+    rows = parseCsv(text);
+  } catch (e) {
+    if (e instanceof CsvTextError) return { sites: [], problems: [e.message], ignored: 0 };
+    throw e;
+  }
+  const [header = [], ...data] = rows;
   const freq = column(header, ["frequencies", "frequency"]);
   if (!isRrSitesFile(header)) {
     return { sites: [], problems: ["This is not a RadioReference sites file: it needs Site Dec and Frequencies columns."], ignored: 0 };

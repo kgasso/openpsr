@@ -8,6 +8,13 @@
  */
 
 /**
+ * Whether closing or reloading the page now needs the browser's "Leave site?" question: a transfer is running
+ * (a write cut short leaves the scanner half written), or there are unsaved changes that the autosave has not
+ * kept. Changes that are kept are offered again the next time the app opens, so they need no question.
+ */
+export const askBeforeLeaving = (now: { transferring: boolean; dirty: boolean; kept: boolean }): boolean => now.transferring || (now.dirty && !now.kept);
+
+/**
  * Call before loading an image from anywhere but the stored session. Asks first
  * when this would throw away unsaved changes. True: go ahead.
  */

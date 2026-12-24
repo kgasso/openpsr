@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass, field
 from typing import List, Optional, Sequence
 
-from ...csvtext import parse_csv
+from ...csvtext import CsvTextError, parse_csv
 from .conventional import FREQ_STEP_HZ
 from .csvimport import plan_talkgroup_csv, start_settings
 from .image import Image
@@ -73,7 +73,10 @@ class SitesRead:
 
 
 def read_sites(text: str) -> SitesRead:
-    rows = parse_csv(text)
+    try:
+        rows = parse_csv(text)
+    except CsvTextError as e:
+        return SitesRead([], [str(e)], 0)
     header, data = (rows[0], rows[1:]) if rows else ([], [])
     freq = _column(header, ("frequencies", "frequency"))
     if not is_sites_file(header):

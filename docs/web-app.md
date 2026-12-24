@@ -77,7 +77,8 @@ Edits change only the copy in your browser until you write it to the scanner.
   fit: correct it, or use **Undo**.
 - The status line says **Unsaved changes** until you save to a file.
 - The app keeps a working copy in the browser. After a reload or a crash it
-  offers to **Restore** it.
+  offers to **Restore** it. If you close or reload the page while a transfer is
+  running, or before the last change is kept, the browser asks first.
 - Bytes the app does not understand are written back exactly as they were read.
 
 | Tab | What you can do there |
@@ -682,6 +683,7 @@ command line refuses the same ones).
 | Scanner already matches | There was nothing to change, so nothing was written. |
 | Written, but not verified | You turned the read-back off, or it could not be done. Read the scanner and compare before relying on it. |
 | Read back differently | The scanner does not hold what was sent. Put your backup back. |
+| The write did not finish | The cable came loose or the port was lost partway, so the scanner may hold only part of the image. Check the cable, then **Write again**, or put your backup back. |
 
 ### Getting your old programming back
 
@@ -690,7 +692,8 @@ command line refuses the same ones).
 - Or **Open ▾**, then **Open file…** on the backup file that was downloaded, then
   write it.
 
-**Recent downloads** keeps the 20 newest reads and backups. It lives in the
+**Recent downloads** keeps the 20 newest reads, the 20 newest backups and the 63
+newest copies from **Save all folders…** (three full runs). It lives in the
 browser's storage, which can be cleared, so files you save yourself are the only
 copy you can count on.
 

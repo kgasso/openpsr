@@ -54,3 +54,11 @@ export class TransportError extends Error {
     this.name = "TransportError";
   }
 }
+
+/** The link failed after a write had begun, so the scanner may hold only part of what was sent. */
+export class WriteInterruptedError extends TransportError {
+  constructor(message: string) {
+    super(message);
+    this.name = "WriteInterruptedError";
+  }
+}

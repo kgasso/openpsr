@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /** Small, dependency-free UI kit. Fields report codec errors back to the user instead of throwing. */
 import { type ComponentChildren, type JSX, createContext } from "preact";
+import { getPref, setPref } from "../lib/prefs";
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { draftFor, formatMHz, parseIntIn, parseMHz } from "../lib/numbers";
 import { FIX_FIRST, Validity } from "../lib/validity";
@@ -1094,12 +1095,12 @@ export function DataTable<T>(props: {
 // ------------------------------------------------------------------ misc
 
 export function useTheme(): [string, () => void] {
-  const [mode, setMode] = useState<string>(() => localStorage.getItem("openpsr-theme") ?? "auto");
+  const [mode, setMode] = useState<string>(() => getPref("openpsr-theme") ?? "auto");
   useEffect(() => {
     const root = document.documentElement;
     if (mode === "auto") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", mode);
-    localStorage.setItem("openpsr-theme", mode);
+    setPref("openpsr-theme", mode);
   }, [mode]);
   const dark = mode === "dark" || (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   return [dark ? "dark" : "light", () => setMode(dark ? "light" : "dark")];

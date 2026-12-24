@@ -1,13 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """CSV text as both implementations read it: quoted cells, doubled quotes, CRLF or
 LF, a leading byte-order mark, blank lines dropped, and the delimiter (comma,
-semicolon or tab) guessed from the first line.
+semicolon or tab) guessed from the first line. A quote mark only opens a quoted
+cell at the cell's start; anywhere else it is an ordinary character (Tower 5" mast).
 """
 from __future__ import annotations
 
-import csv
-import io
 from typing import List
+
+
+class CsvTextError(ValueError):
+    """The text cannot be split into rows without guessing."""
 
 
 def guess_delimiter(text: str) -> str:
@@ -26,8 +29,44 @@ def guess_delimiter(text: str) -> str:
 def parse_csv(text: str) -> List[List[str]]:
     if text.startswith("\ufeff"):
         text = text[1:]
-    rows = csv.reader(io.StringIO(text, newline=""), delimiter=guess_delimiter(text))
-    return [row for row in rows if any(cell != "" for cell in row)]
+    delimiter = guess_delimiter(text)
+    rows: List[List[str]] = []
+    row: List[str] = []
+    cell: List[str] = []
+    quoted = False
+    line, opened_on = 1, 0
+    i, end = 0, len(text)
+    while i < end:
+        ch = text[i]
+        following = text[i + 1] if i + 1 < end else ""
+        newline = ch == "\n" or (ch == "\r" and following != "\n")
+        if newline:
+            line += 1
+        if quoted:
+            if ch != '"':
+                cell.append(ch)
+            elif following == '"':
+                cell.append('"')
+                i += 1
+            else:
+                quoted = False
+        elif ch == '"' and not cell:
+            quoted = True
+            opened_on = line
+        elif ch == delimiter:
+            row.append("".join(cell))
+            cell = []
+        elif newline:
+            rows.append(row + ["".join(cell)])
+            row, cell = [], []
+        elif ch != "\r":  # the first half of CRLF
+            cell.append(ch)
+        i += 1
+    if quoted:
+        raise CsvTextError(f"The quote mark that starts a cell on line {opened_on} is never closed, so the rows "
+                           "after it cannot be told apart. Close it or remove it.")
+    rows.append(row + ["".join(cell)])
+    return [r for r in rows if any(c != "" for c in r)]
 
 
 def format_delimited(rows, delimiter: str = ",") -> str:

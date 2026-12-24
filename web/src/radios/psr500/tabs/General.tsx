@@ -11,6 +11,7 @@ import {
   SOUND_MODES,
 } from "@openpsr/core/psr500";
 import { useState } from "preact/hooks";
+import { getPref, setPref } from "../../../shell/lib/prefs";
 import { change, useImage } from "../../../shell/lib/useStore";
 import { presetsAreDefault } from "../lib/led";
 import { ALIGNS, type Align, alignAll, alignLine, detectAlign, lineContent } from "../lib/welcome";
@@ -51,13 +52,13 @@ export function General() {
   // The scanner keeps no alignment setting (only padded text), so it is worked out from the padding;
   // `alignPref` only decides when the text fits more than one (empty lines, 16-character lines).
   const [alignPref, setAlignPref] = useState<Align>(() => {
-    const saved = localStorage.getItem(ALIGN_PREF);
+    const saved = getPref(ALIGN_PREF);
     return (ALIGNS as readonly string[]).includes(saved ?? "") ? (saved as Align) : "center";
   });
   const align = detectAlign(g.welcome, alignPref);
   const setAlignment = (a: Align) => {
     setAlignPref(a);
-    localStorage.setItem(ALIGN_PREF, a);
+    setPref(ALIGN_PREF, a);
     if (a !== align) edit(`welcome alignment (${a})`, (c) => ({ ...c, welcome: alignAll(c.welcome, a) }));
   };
   const volts = (n: number) => `${((n * 4.55) / 511).toFixed(2)} V`;
