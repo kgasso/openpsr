@@ -137,6 +137,26 @@ export function Conventional(props: { target?: GoTarget | null }) {
               for (const [n, rec] of made) i.setConventional(n, rec);
             });
           },
+          newRows: {
+            blank: () => ({ n: -1, r: defaultConventional() }),
+            what: () => "channel",
+            add: (row, edits) => {
+              let made = -1;
+              const error = change("Add channel", (i) => {
+                let rec = row.r;
+                for (const e of edits) {
+                  if (!isChannelCell(e.col)) throw new Error("That column is edited in the dialog.");
+                  const res = applyCell(rec, e.col, e.text);
+                  if (!res.ok) throw new Error(res.error);
+                  rec = res.rec;
+                }
+                made = i.addConventional(rec);
+              });
+              if (error) return { error };
+              setSel(made);
+              return { key: made };
+            },
+          },
         }
       : undefined;
   const remove = () => {
@@ -226,7 +246,7 @@ export function Conventional(props: { target?: GoTarget | null }) {
         columns={[
           { id: "n", header: "#", num: true, cell: (x) => x.n, sort: (x) => x.n, text: (x) => String(x.n) },
           { id: "tag", header: "Name", cell: (x) => x.r.tag || <span class="muted">(no name)</span>, text: (x) => x.r.tag, editor: editors.tag },
-          { id: "f", header: "MHz", num: true, cell: (x) => formatMHz(x.r.frequencyHz), sort: (x) => x.r.frequencyHz, title: (x) => `${x.r.frequencyHz} Hz`, editor: editors.f },
+          { id: "f", header: "MHz", num: true, cell: (x) => (view === "sheet" && !x.r.frequencyHz ? "" : formatMHz(x.r.frequencyHz)), sort: (x) => x.r.frequencyHz, title: (x) => `${x.r.frequencyHz} Hz`, editor: editors.f },
           { id: "m", header: "Mode", cell: (x) => MODES[x.r.mode] ?? `#${x.r.mode}`, editor: editors.m },
           { id: "sq", header: "Squelch", cell: (x) => describeSquelch(x.r), editor: editors.sq },
           { id: "d", header: "Delay", cell: (x) => { const d = delaySeconds(x.r); return d === null ? "off" : `${d} s`; }, editor: editors.d },

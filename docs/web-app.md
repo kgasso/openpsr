@@ -153,13 +153,29 @@ your computer.
 |---|---|
 | Arrow keys | Move between cells. **Shift** with up or down selects a block down the column. |
 | Enter, F2, or any character | Start editing the selected cell. A character starts it with that character. In a Lists, Flags or Alert cell, Enter, F2 and **Space** open its editor (see below), and a digit also starts the scan lists with that digit. |
-| Enter | Save and keep editing the cell below. **Shift**+Enter goes up. At the last row the cell stays selected. |
+| Enter | Save and keep editing the cell below. **Shift**+Enter goes up. On the bottom row it starts a new one (see below). |
 | Tab | Save and keep editing the next cell to the right; after the last column it continues in the first column of the next row. **Shift**+Tab goes back. When you are only selecting (not editing), Tab moves the selection the same way. |
 | Esc | Cancel the edit and keep what the cell held. The cell stays selected, so the arrow keys carry on from there. |
 | Delete | Empty the selected cells: a name becomes blank, a squelch becomes none, a delay becomes off, scan lists become none, flags and alert settings go back to their defaults. A frequency or mode cannot be empty. |
 | Ctrl+D | Fill down: copy the cell above into the selected cell, or the top cell of a block into the rest of it. What is there is replaced, as in a spreadsheet. |
 | Ctrl+C, Ctrl+V | Copy cells and paste them. Pasted text from a spreadsheet fills a block, starting at the selected cell and running right through the editable columns and down the rows. |
 | ? | Show this list of keys. |
+
+**Enter on the bottom row starts a new, blank row.** It works for channels,
+talkgroups, searches (a limit or a service search, like the row above it) and
+sweepers. The new row opens in the column you began typing in, so you can enter a
+column of frequencies, or fill one row with **Tab** and press **Enter** for the next.
+
+- Nothing is added to the image until you type a value. **Esc**, or **Enter** with
+  nothing typed, leaves the new row out.
+- Once you do, the other settings start as they do with **Add channel**. A channel
+  with no frequency yet shows an empty MHz cell, and the Problems tab lists it.
+- The object goes into the first free slot, as it does with **Add channel**. If
+  there are gaps in the numbers, the row moves up to its place when it is added.
+- In an empty table, click it and press **Enter** for the first row.
+
+New trunking systems are still made with **Add system**, because the type has
+to be chosen first. The Unassigned talkgroups table takes no new rows.
 
 Mode, Squelch and Delay offer a list of choices that narrows as you type; **Enter**
 takes the marked choice. You can also type what the list does not hold, such as

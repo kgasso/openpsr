@@ -43,6 +43,19 @@ export interface SheetEdit<T> {
   text: string;
 }
 
+/**
+ * How Enter on the bottom row starts another entry. The new row is blank and is only on the screen: `add` makes the
+ * object when its first cell gets a value, so a row that is left blank leaves nothing behind.
+ */
+export interface NewRows<T> {
+  /** A row with the settings a new object starts with. `like` is the row it follows, if there is one. */
+  blank: (like: T | null) => T;
+  /** What the row would be, in words: "channel". */
+  what: (row: T) => string;
+  /** Adds the object with these cells filled in, as one undo step. Returns its row key, or why it was refused. */
+  add: (row: T, edits: SheetEdit<T>[]) => { key: string | number } | { error: string };
+}
+
 /** What a table needs to let its cells be typed into. */
 export interface SheetProps<T> {
   /** Applies the edits as one undo step. Returns why they were refused, or null when they were applied. */
@@ -51,6 +64,8 @@ export interface SheetProps<T> {
   check: (row: T, col: string, text: string) => string | null;
   /** Called when the ? key asks for the list of keyboard shortcuts. */
   onHelp?: () => void;
+  /** Lets Enter on the bottom row start a new one; omit for a table whose rows are made another way. */
+  newRows?: NewRows<T>;
 }
 
 export interface SheetEditorProps {
@@ -178,8 +193,11 @@ export interface SheetPopoverProps {
   label: string;
   /** Why the draft cannot be saved; Enter and a click elsewhere then leave the editor open. */
   error: string | null;
-  /** `commit` saves the draft, `cancel` drops it, `blur` is a click or Tab elsewhere. Returns false when the draft was refused. */
-  onDone: (how: "commit" | "cancel" | "blur") => boolean | void;
+  /**
+   * `commit` saves the draft, `cancel` drops it, `blur` is a click or Tab elsewhere. `enter` says the Enter key did it,
+   * not the Apply button. Returns false when the draft was refused.
+   */
+  onDone: (how: "commit" | "cancel" | "blur", enter: boolean) => boolean | void;
   children: ComponentChildren;
 }
 
@@ -194,9 +212,9 @@ export function SheetPopover(p: SheetPopoverProps) {
   // The listeners below are set up once; they read the latest props through this.
   const latest = useRef(p);
   latest.current = p;
-  const finish = (how: "commit" | "cancel" | "blur") => {
+  const finish = (how: "commit" | "cancel" | "blur", enter = false) => {
     if (done.current) return;
-    done.current = latest.current.onDone(how) !== false;
+    done.current = latest.current.onDone(how, enter) !== false;
   };
 
   // Focus goes in once it is placed and shown: a hidden element cannot take it.
@@ -242,7 +260,7 @@ export function SheetPopover(p: SheetPopoverProps) {
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === "Escape") (e.preventDefault(), finish("cancel"));
-        else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) (e.preventDefault(), finish("commit"));
+        else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) (e.preventDefault(), finish("commit", !e.shiftKey));
       }}
       onFocusOut={(e) => {
         const to = e.relatedTarget as Node | null;

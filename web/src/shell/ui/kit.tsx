@@ -751,7 +751,19 @@ export function DataTable<T>(props: {
     if (!sheet) (setCell(null), setAnchor(null), setEdit(null), setNote(null));
   }, [!sheet]);
 
-  const at = (key: Key | null | undefined): number => (key == null ? -1 : rows.findIndex((r) => props.rowKey(r) === key));
+  // The blank row that Enter on the bottom row starts. It is there only while the cell in use is one of its own,
+  // and is not in the data until a cell of it gets a value.
+  const newRows = sheet?.newRows;
+  const [blank, setBlank] = useState<{ row: T; key: Key; from: { key: Key; col: string } | null; n: number } | null>(null);
+  const drafting = blank && newRows && (cell?.key === blank.key || edit?.key === blank.key) ? blank : null;
+  const all = drafting ? [...rows, drafting.row] : rows;
+  const isBlank = (r: T | undefined): boolean => !!drafting && r === drafting.row;
+  /** The row last made from a blank one: Enter goes on to another new row from it, wherever it was put. */
+  const made = useRef<Key | null>(null);
+  /** The column last chosen other than by Tab; a new row starts there, as Enter after Tab does in a spreadsheet. */
+  const runCol = useRef<string | null>(null);
+
+  const at = (key: Key | null | undefined): number => (key == null ? -1 : all.findIndex((r) => props.rowKey(r) === key));
   const colOf = (id: string) => editable.findIndex((c) => c.id === id);
   const here = cell && at(cell.key) >= 0 ? cell : null;
   const range = here && anchor !== null && at(anchor) >= 0 ? ([Math.min(at(anchor), at(here.key)), Math.max(at(anchor), at(here.key))] as const) : null;
@@ -768,9 +780,9 @@ export function DataTable<T>(props: {
       if (c >= editable.length) (c = 0, r += 1);
       else if (c < 0) (c = editable.length - 1, r -= 1);
     }
-    r = Math.max(0, Math.min(rows.length - 1, r));
+    r = Math.max(0, Math.min(all.length - 1, r));
     c = Math.max(0, Math.min(editable.length - 1, c));
-    const row = rows[r];
+    const row = all[r];
     const target = editable[c];
     return row && target ? { key: props.rowKey(row), col: target.id } : null;
   };
@@ -778,6 +790,7 @@ export function DataTable<T>(props: {
   const moveFrom = (key: Key, col: string, dr: number, dc: number, extend = false, wrapCols = false) => {
     const t = targetOf(key, col, dr, dc, wrapCols);
     if (!t) return;
+    if (!wrapCols) runCol.current = t.col;
     setCell(t);
     if (!extend) setAnchor(t.key);
   };
@@ -788,13 +801,59 @@ export function DataTable<T>(props: {
   };
   const startEdit = (typed: string | null) => {
     if (!here || at(here.key) < 0) return;
-    setEdit({ key: here.key, col: here.col, typed, error: null, draft: popoverDraft(rows[at(here.key)]!, here.col, typed) });
+    if (here.key !== drafting?.key && here.key !== made.current) made.current = null;
+    setEdit({ key: here.key, col: here.col, typed, error: null, draft: popoverDraft(all[at(here.key)]!, here.col, typed) });
     say("Editing. Enter saves and edits the cell below, Tab saves and edits the next cell, Esc cancels.");
   };
   const rowAndEditor = (e: { key: Key; col: string }) => {
-    const row = rows[at(e.key)];
+    const row = all[at(e.key)];
     const col = props.columns.find((c) => c.id === e.col);
     return row && col?.editor ? { row, col, editor: col.editor } : null;
+  };
+  /** Whether Enter on this row starts a new one: it is the bottom row, or was itself just added. */
+  const startsNew = (key: Key): boolean => !!newRows && (key === drafting?.key || key === made.current || at(key) === rows.length - 1);
+  /** Opens a blank row under the table, in the column the typing began in. */
+  const openBlank = (from: { key: Key; col: string } | null): boolean => {
+    if (!newRows) return false;
+    const typable = (id: string | null | undefined) => editable.find((c) => c.id === id && !c.editor!.popover)?.id;
+    const col = typable(runCol.current) ?? typable(from?.col) ?? editable.find((c) => !c.editor!.popover)?.id;
+    if (!col) return false;
+    let row: T;
+    try {
+      row = newRows.blank(from ? (all[at(from.key)] ?? rows[rows.length - 1] ?? null) : null);
+    } catch (e) {
+      // Such as no room left for another object: the cell just left stays selected.
+      if (from) (setCell(from), setAnchor(from.key));
+      setEdit(null);
+      refocus.current = true;
+      say(e instanceof Error ? e.message : String(e), true);
+      return false;
+    }
+    const key = props.rowKey(row);
+    setBlank({ row, key, from, n: (blank?.n ?? 0) + 1 });
+    setCell({ key, col });
+    setAnchor(key);
+    setEdit({ key, col, typed: null, error: null, draft: "" });
+    runCol.current = col;
+    say(`New ${newRows.what(row)}. It is added once you type something; Esc leaves it out.`);
+    return true;
+  };
+  /** Goes back from a blank row that was not used; a click that already chose another cell keeps it. */
+  const closeBlank = () => {
+    if (!drafting) return;
+    const { key, from } = drafting;
+    setEdit(null);
+    setCell((c) => (c?.key === key ? from : c));
+    setAnchor((a) => (a === key ? (from?.key ?? null) : a));
+  };
+  /** Makes the blank row an object with these cells filled in. Returns why not, or null; `made` then holds its key. */
+  const addBlank = (edits: { row: T; col: string; text: string }[]): string | null => {
+    const res = newRows!.add(drafting!.row, edits);
+    if ("error" in res) return res.error;
+    made.current = res.key;
+    // A filter would hide the row that was just typed.
+    if (filter) setFilter("");
+    return null;
   };
   /** Ends editing. Returns false when the text was refused, so that the box stays open. */
   const finishEdit = (how: "commit" | "cancel" | "blur", text: string, dr: number, dc: number): boolean => {
@@ -804,8 +863,12 @@ export function DataTable<T>(props: {
     // At the edge of the table, where there is no next cell, the cell stays selected instead.
     const next = how === "commit" && (dr !== 0 || dc !== 0) ? targetOf(edit.key, edit.col, dr, dc, dc !== 0) : null;
     const moved = !!next && (next.key !== edit.key || next.col !== edit.col);
+    const onBlank = !!drafting && edit.key === drafting.key;
+    const goesNew = how === "commit" && dr === 1 && dc === 0 && startsNew(edit.key);
     const leave = () => {
+      if (goesNew) return void openBlank({ key: edit.key, col: edit.col });
       if (moved && next) {
+        if (dr !== 0) runCol.current = next.col;
         setCell(next);
         setAnchor(next.key);
         // A cell with a popover is only selected on the way past, so that tabbing across a row does not open it.
@@ -820,6 +883,48 @@ export function DataTable<T>(props: {
       setEdit(null);
       if (how !== "blur") refocus.current = true;
     };
+    if (onBlank && found) {
+      const popup = !!found.editor.popover;
+      const nothing = popup ? text === found.editor.initial(found.row) : !text.trim();
+      if (how === "cancel" || nothing) {
+        // Tab goes on through the blank row, and a cell with a small editor stays selected; otherwise it goes away.
+        if (how === "commit" && dc !== 0 && next?.key === edit.key) leave();
+        else if (popup && how !== "blur") {
+          setEdit(null);
+          refocus.current = true;
+          say(`Nothing changed, so no ${newRows!.what(found.row)} was added yet.`);
+        }
+        else {
+          closeBlank();
+          if (how !== "blur") refocus.current = true;
+          say(`No ${newRows!.what(found.row)} was added.`);
+        }
+        return true;
+      }
+      const no = sheet.check(found.row, edit.col, text) ?? addBlank([{ row: found.row, col: edit.col, text }]);
+      if (no) {
+        setEdit({ ...edit, error: no });
+        say(`${no}${/[.!?]$/.test(no) ? "" : "."} Fix it, or press Esc to cancel.`, true);
+        return false;
+      }
+      // It is a row of its own now, under its own key.
+      const key = made.current!;
+      const what = newRows!.what(found.row);
+      if (goesNew) {
+        if (openBlank({ key, col: edit.col })) say(`Added the ${what}. This is another new one; Esc leaves it out.`);
+        return true;
+      }
+      const to = next && next.key !== edit.key ? next : { key, col: next?.col ?? edit.col };
+      setCell((c) => (how === "blur" && c?.key !== edit.key ? c : to));
+      setAnchor((a) => (how === "blur" && a !== edit.key ? a : to.key));
+      if (moved && !props.columns.find((c) => c.id === to.col)?.editor?.popover) setEdit({ key: to.key, col: to.col, typed: null, error: null, draft: "" });
+      else {
+        setEdit(null);
+        if (how !== "blur") refocus.current = true;
+      }
+      say(`Added the ${what}. Undo takes it back.`);
+      return true;
+    }
     if (!found || how === "cancel") {
       leave();
       if (how === "cancel") say("Cancelled. Nothing changed.");
@@ -827,7 +932,7 @@ export function DataTable<T>(props: {
     }
     if (text === found.editor.initial(found.row)) {
       leave();
-      setNote(null);
+      if (!goesNew) setNote(null);
       return true;
     }
     const why = sheet.check(found.row, edit.col, text) ?? sheet.commit([{ row: found.row, col: edit.col, text }]);
@@ -837,7 +942,7 @@ export function DataTable<T>(props: {
       return false;
     }
     leave();
-    say("Saved. Undo takes it back.");
+    if (!goesNew) say("Saved. Undo takes it back.");
     return true;
   };
   /** Applies several cells' text as one undo step, leaving out those that cannot be used. */
@@ -845,24 +950,26 @@ export function DataTable<T>(props: {
     if (!sheet) return;
     const ok = edits.filter((e) => !sheet.check(e.row, e.col, e.text));
     const first = edits.map((e) => sheet.check(e.row, e.col, e.text)).find((x) => x);
-    const why = ok.length ? sheet.commit(ok) : null;
+    const adding = ok.some((e) => isBlank(e.row));
+    const why = !ok.length ? null : adding ? addBlank(ok) : sheet.commit(ok);
     if (why) return say(why, true);
+    if (adding && here) (setCell({ key: made.current!, col: here.col }), setAnchor(made.current));
     const left = edits.length - ok.length;
     say(ok.length ? `${what} ${ok.length} cell${ok.length === 1 ? "" : "s"}.${left ? ` ${left} left out: ${first}` : " Undo takes it back."}` : `Nothing changed. ${first ?? ""}`.trim(), !ok.length && !!first);
   };
-  const rangeRows = (): T[] => (range ? rows.slice(range[0], range[1] + 1) : here ? [rows[at(here.key)]!] : []);
+  const rangeRows = (): T[] => (range ? all.slice(range[0], range[1] + 1) : here ? [all[at(here.key)]!] : []);
   const fillDown = () => {
     if (!here || !sheet) return;
     const ed = props.columns.find((c) => c.id === here.col)?.editor;
     const list = rangeRows();
-    const from = list.length > 1 ? list[0]! : rows[at(here.key) - 1];
+    const from = list.length > 1 ? list[0]! : all[at(here.key) - 1];
     const to = list.length > 1 ? list.slice(1) : list;
     if (!ed || !from) return say("There is no cell above to copy from.", true);
     const text = ed.initial(from);
     apply(to.map((row) => ({ row, col: here.col, text })), "Filled");
   };
   const clearCells = () => {
-    if (!here) return;
+    if (!here || here.key === drafting?.key) return;
     const ed = props.columns.find((c) => c.id === here.col)?.editor;
     if (ed?.clearTo === undefined) return say("This cell cannot be empty. Type a new value instead.", true);
     apply(rangeRows().map((row) => ({ row, col: here.col, text: ed.clearTo! })), "Cleared");
@@ -874,7 +981,7 @@ export function DataTable<T>(props: {
     const edits: { row: T; col: string; text: string }[] = [];
     lines.forEach((line, i) =>
       line.split("\t").forEach((cellText, j) => {
-        const row = rows[at(here.key) + i];
+        const row = all[at(here.key) + i];
         const col = editable[colOf(here.col) + j];
         if (row && col) edits.push({ row, col: col.id, text: cellText });
       }),
@@ -896,8 +1003,10 @@ export function DataTable<T>(props: {
     const mod = e.ctrlKey || e.metaKey;
     if (k === "?" && sheet.onHelp) return (e.preventDefault(), sheet.onHelp());
     if (!here) {
+      if (k === "Enter" && !props.rows.length && newRows) return (e.preventDefault(), void openBlank(null));
       if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Enter", "F2"].includes(k) && rows.length && editable.length) {
         e.preventDefault();
+        runCol.current = editable[0]!.id;
         setCell({ key: props.rowKey(rows[0]!), col: editable[0]!.id });
         setAnchor(props.rowKey(rows[0]!));
       }
@@ -914,7 +1023,7 @@ export function DataTable<T>(props: {
     }
     if (k === "Enter" || k === "F2") return (e.preventDefault(), startEdit(null));
     if (k === "Delete" || k === "Backspace") return (e.preventDefault(), clearCells());
-    if (k === "Escape") return (setAnchor(here.key), setNote(null));
+    if (k === "Escape") return drafting ? closeBlank() : (setAnchor(here.key), setNote(null));
     const ed = props.columns.find((c) => c.id === here.col)?.editor;
     if (ed?.popover) {
       // Space opens a popover; a character does too where it can start the draft (the scan lists).
@@ -953,23 +1062,36 @@ export function DataTable<T>(props: {
           </tr>
         </thead>
         <tbody ref={body}>
-          {rows.length === 0 ? (
+          {all.length === 0 ? (
             <tr>
               <td class="empty" colSpan={props.columns.length + 2}>
                 {props.empty}
               </td>
             </tr>
           ) : (
-            rows.map((r, ri) => {
+            all.map((r, ri) => {
               const key = props.rowKey(r);
+              const fresh = isBlank(r);
+              // Each blank row gets its own key, so that the box of the last one is not taken over by the next.
+              const id = fresh ? `new-${drafting!.n}` : key;
+              const rowName = fresh ? "new row" : `row ${ri + 1}`;
               return (
-                <tr key={key} data-key={key} class={props.selectedKey === key ? "selected" : ""} aria-selected={props.onSelect ? props.selectedKey === key : undefined} onClick={() => props.onSelect?.(r)} onDblClick={() => props.onEdit?.(r)}>
+                <tr
+                  key={id}
+                  data-key={fresh ? undefined : key}
+                  class={fresh ? "sheet-new" : props.selectedKey === key ? "selected" : ""}
+                  aria-selected={props.onSelect && !fresh ? props.selectedKey === key : undefined}
+                  onClick={fresh ? undefined : () => props.onSelect?.(r)}
+                  onDblClick={fresh ? undefined : () => props.onEdit?.(r)}
+                >
                   {props.onEdit ? (
                     <td class="actions">
-                      <Button small variant="ghost" icon={Icon.edit()} onClick={() => props.onEdit!(r)} aria-label={props.editLabel?.(r) ?? "Edit"} title="Edit" />
+                      {fresh ? null : <Button small variant="ghost" icon={Icon.edit()} onClick={() => props.onEdit!(r)} aria-label={props.editLabel?.(r) ?? "Edit"} title="Edit" />}
                     </td>
                   ) : null}
-                  {props.onCheck ? (
+                  {props.onCheck && fresh ? (
+                    <td class="actions" />
+                  ) : props.onCheck ? (
                     <td class="actions" onClick={(e) => e.stopPropagation()}>
                       <input type="checkbox" aria-label="Select row" checked={!!props.checked?.has(key)} onChange={(e) => props.onCheck!([r], e.currentTarget.checked)} />
                     </td>
@@ -985,11 +1107,12 @@ export function DataTable<T>(props: {
                       <td
                         key={c.id}
                         class={cls}
-                        title={open ? undefined : c.title?.(r)}
+                        title={open || fresh ? undefined : c.title?.(r)}
                         onMouseDown={
                           typable
                             ? (e) => {
                                 if (!edit) e.preventDefault();
+                                runCol.current = c.id;
                                 setCell({ key, col: c.id });
                                 if (!e.shiftKey || here?.col !== c.id) setAnchor(key);
                                 setNote(null);
@@ -1003,6 +1126,7 @@ export function DataTable<T>(props: {
                                 e.stopPropagation();
                                 setCell({ key, col: c.id });
                                 setAnchor(key);
+                                if (!fresh && key !== made.current) made.current = null;
                                 setEdit({ key, col: c.id, typed: null, error: null, draft: popoverDraft(r, c.id, null) });
                               }
                             : undefined
@@ -1010,16 +1134,16 @@ export function DataTable<T>(props: {
                       >
                         {open && c.editor!.popover ? (
                           <>
-                            {c.cell(r)}
-                            <SheetPopover key={`${key}:${c.id}`} label={`${c.header}, row ${ri + 1}`} error={edit!.error} onDone={(how) => finishEdit(how, edit!.draft, 0, 0)}>
+                            {fresh ? null : c.cell(r)}
+                            <SheetPopover key={`${id}:${c.id}`} label={`${c.header}, ${rowName}`} error={edit!.error} onDone={(how, enter) => finishEdit(how, edit!.draft, enter && startsNew(key) ? 1 : 0, 0)}>
                               {c.editor!.popover({ row: r, text: edit!.draft, onText: (text) => setDraft(r, c.id, text), error: edit!.error })}
                             </SheetPopover>
                           </>
                         ) : open ? (
                           <SheetEditor
-                            key={`${key}:${c.id}`}
-                            label={`${c.header}, row ${ri + 1}`}
-                            initial={edit!.typed ?? c.editor!.initial(r)}
+                            key={`${id}:${c.id}`}
+                            label={`${c.header}, ${rowName}`}
+                            initial={edit!.typed ?? (fresh ? "" : c.editor!.initial(r))}
                             typed={edit!.typed !== null}
                             suggestions={c.editor!.suggestions}
                             refine={c.editor!.refine}
@@ -1027,14 +1151,14 @@ export function DataTable<T>(props: {
                             maxLength={c.editor!.maxLength}
                             error={edit!.error}
                             onText={(text) => {
-                              const why = sheet!.check(r, c.id, text);
+                              const why = fresh && !text.trim() ? null : sheet!.check(r, c.id, text);
                               setEdit((x) => (x ? { ...x, error: why } : x));
                               if (why) say(why, true);
                               else setNote(null);
                             }}
                             onDone={finishEdit}
                           />
-                        ) : (
+                        ) : fresh ? null : (
                           c.cell(r)
                         )}
                       </td>

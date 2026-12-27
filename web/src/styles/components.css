@@ -115,6 +115,7 @@ table.data { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
 .sheet-wrap { outline: none; }
 .sheet-wrap:focus-visible .table-wrap { outline: 2px solid var(--focus); outline-offset: 2px; }
 .data td.sheet { cursor: cell; }
+.data tr.sheet-new td:empty::after { content: "\00a0"; }
 .data td.sheet-cur { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft); }
 .data td.sheet-range { background: var(--accent-soft); }
 .data td.sheet-edit { padding: 0; position: relative; outline: 2px solid var(--accent); outline-offset: -2px; background: var(--surface); }

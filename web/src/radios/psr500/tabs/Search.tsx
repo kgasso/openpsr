@@ -129,6 +129,27 @@ export function Search(props: { target?: GoTarget | null }) {
               for (const [h, o] of made) i.setSearchObject(h, o);
             });
           },
+          newRows: {
+            // The same kind of search as the row it follows; the name is left for the user to type.
+            blank: (like) => ({ h: -1, o: { ...(like?.o.type === "service" ? defaultServiceSearch() : defaultLimitSearch()), tag: "" } }),
+            what: (row) => (row.o.type === "service" ? "service search" : "limit search"),
+            add: (row, edits) => {
+              let made = -1;
+              const error = change("Add search", (i) => {
+                let obj = row.o;
+                for (const e of edits) {
+                  if (!isSearchCell(e.col)) throw new Error("That column is edited in the dialog.");
+                  const res = applySearchCell(obj, e.col, e.text);
+                  if (!res.ok) throw new Error(res.error);
+                  obj = res.obj;
+                }
+                made = i.addSearchObject(obj);
+              });
+              if (error) return { error };
+              setSel(made);
+              return { key: made };
+            },
+          },
         }
       : undefined;
 

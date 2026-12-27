@@ -5,6 +5,11 @@ full notes are on the [releases page](https://github.com/kgasso/openpsr/releases
 
 ## 0.6.1 (beta) - not yet released
 
+### Added
+
+- Spreadsheet editing: **Enter** on the bottom row starts a new, blank row for
+  channels, talkgroups, searches and sweepers. It is added once you type in it.
+
 ### Changed
 
 - The command line no longer replaces an existing file without asking: every

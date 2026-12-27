@@ -383,3 +383,13 @@ function applyCellFields() {
   if (!b.ok) throw new Error(b.error);
   return { squelchType: b.rec.squelchType, squelchValue: b.rec.squelchValue, delayEnabled: b.rec.delayEnabled, delayTenths: b.rec.delayTenths };
 }
+
+describe("a row started with Enter", () => {
+  it("has an empty frequency cell until one is typed", () => {
+    const fresh = defaultConventional();
+    expect(cellText("tag", fresh)).toBe("");
+    expect(cellText("f", fresh)).toBe("");
+    const r = applyCell(fresh, "f", "155.475");
+    expect(r.ok && cellText("f", r.rec)).toBe("155.475");
+  });
+});
