@@ -73,6 +73,7 @@ modified.
 | `openpsr scanlist` | Copies, moves or swaps whole scan lists |
 | `openpsr welcome` | Aligns the welcome text |
 | `openpsr clear-hits` | Resets hit counts |
+| `openpsr repair-checksum` | Makes a [wrong settings checksum](#checking-a-file) match the settings |
 | `openpsr preset` | Gives a system a preset custom trunking table |
 | `openpsr dump` / `apply` | Every setting and object [as JSON](#editing-everything-else-as-json) |
 | `openpsr convert` | Rewrites a file in the other format |
@@ -200,9 +201,24 @@ openpsr check new.bin
 This is the same list as the web app's Problems tab. Each line is an `error`,
 `warning` or `info`. Errors are what stop `upload` from writing the file;
 warnings and notes are advice, such as a channel with no frequency, a talkgroup
-on no scan list, a talkgroup that belongs to no system or a trunking system with no
-talkgroup (the scanner never tries it). The command's exit status is 1 when there is an error (or the
+on no scan list, a talkgroup that belongs to no system, a trunking system with no
+talkgroup (the scanner never tries it) or a delay, squelch or backlight value that is
+not a known setting. The command's exit status is 1 when there is an error (or the
 file cannot be read) and 0 otherwise.
+
+A wrong settings checksum is an error too. It means that a setting was changed by something
+other than an editor, such as a damaged file or a write that was cut short, and it cannot say
+which one. Use an undamaged backup if you have one. Otherwise look the settings over with
+`openpsr general`, `openpsr advanced` and `openpsr search`, then make the checksum match them:
+
+```powershell
+openpsr repair-checksum damaged.bin -o repaired.bin
+```
+
+Commands that read an image still work on one with errors, so you can get your data out. `dump`,
+`convert` and the editing commands then add a note that the image cannot be written to a scanner,
+and `export` and `tg-export` add one when a value they exported is not a known setting. The notes
+go to standard error, so they never end up in the output.
 
 ## Comparing two files
 
@@ -473,6 +489,10 @@ The file holds `general` (including scan list names and Quick Text), `advanced`
   allows, unless you set one.
 - Custom fleet map blocks are written exactly as given. Sizes S12 to S14 cover
   2, 4 or 8 blocks, so give the whole group the same code.
+- Delay times, squelch types and codes, backlight, control channel dwell and ROAM
+  thresholds take only values the web app offers: `delay_tenths` is 5 to 250 in
+  steps of 5, for example. An odd value the image already holds stays as it is
+  until you change it.
 - If anything is refused, nothing is written.
 
 An unedited dump applied back changes nothing. It holds your programming, so
@@ -489,8 +509,8 @@ openpsr upload COM3 new.bin
 What happens:
 
 1. The file is checked. An unrecognized size or header is refused, and so is an
-   image holding something broken: a talkgroup whose system does not exist, or a
-   system, search or sweeper that cannot be decoded. (A talkgroup that belongs to no
+   image holding something broken: a wrong settings checksum, a talkgroup whose system
+   does not exist, or a system, search or sweeper that cannot be decoded. (A talkgroup that belongs to no
    system is only a warning in `check`; `tg-move` assigns it and `delete` removes it.) The scanner is not contacted.
 2. The scanner's current memory is saved to `backups/` (change the folder with
    `--backup-dir`). If that fails, nothing is written.

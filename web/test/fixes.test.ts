@@ -9,6 +9,7 @@ function blank(): Uint8Array {
   const b = new Uint8Array(65408);
   b[0] = 0x01;
   b[1] = 0x05;
+  b[0x6fb] = b[0x6fc] = 0xff; // the settings checksum: 5 minus the sum of the bytes before it, 6
   b.fill(0xff, 0x980, 0x1800); // all objects free
   return b;
 }
@@ -258,6 +259,18 @@ describe("fixes on the Problems tab", () => {
     applyFix(img, on!.action);
     expect(findProblems(img.toBytes()).filter((p) => /turned off/.test(p.message))).toEqual([]);
     expect(img.getSearchObject(head)).toMatchObject({ type: "service" });
+  });
+
+  it("repair the settings checksum without touching a setting", () => {
+    const bytes = scene().toBytes();
+    bytes[0x0a]! ^= 0x01;
+    const [repair] = fixesOf(bytes, /checksum is wrong/);
+    expect(repair!.label).toBe("Repair checksum");
+    const img = new ScannerImage(bytes);
+    expect(describeFix(img, repair!.action)).toBe("Repair the settings checksum");
+    applyFix(img, repair!.action);
+    expect(findProblems(img.toBytes()).filter((p) => p.severity === "error")).toEqual([]);
+    expect(img.getGeneral()).toEqual(new ScannerImage(bytes).getGeneral());
   });
 
   it("describe each fix in words for the Undo list", () => {

@@ -127,7 +127,7 @@ def test_tag_edit_and_untouched_padding():
 
 
 @pytest.mark.parametrize("change", [
-    {"tag": "X" * 17}, {"tag": "café"}, {"frequency_hz": 146_520_001},
+    {"tag": "X" * 17}, {"tag": "café"}, {"tag": "A\tB"}, {"tag": "A\x7f"}, {"frequency_hz": 146_520_001},
     {"mode": 4}, {"scan_lists": frozenset({21})}, {"scan_lists": frozenset({0})},
     {"led_color": 8}, {"delay_tenths": 256}, {"backlight": 4},
 ])

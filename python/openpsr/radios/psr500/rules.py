@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Editing rules for trunking systems and talkgroups: which settings apply to a
-system type, how the Motorola custom fleet map blocks move together, the preset
-custom tables and the duplicate check. They are about what an editor does, not how
+"""Editing rules: which settings apply to a system type, how the Motorola custom
+fleet map blocks move together, the preset custom tables, the duplicate check, and
+stored values that no editor offers. They are about what an editor does, not how
 bytes are stored, so the codecs do not apply them by themselves. Both
 implementations follow them (vectors: rules.json).
 
@@ -14,7 +14,30 @@ from __future__ import annotations
 import dataclasses
 from typing import Dict, Iterable, List, Sequence, Tuple
 
+from .conventional import BACKLIGHT, CTCSS_TONES, DCS_CODES, DELAY_TENTHS, SQUELCH_TYPES
 from .trunking import CUSTOM_TABLE_COUNT, Talkgroup, TrunkSystem
+
+
+def odd_values(o) -> List[str]:
+    """The delay, squelch and backlight values of a channel, talkgroup, search or sweeper that are no
+    known setting, in words. The codecs keep such values as they are; no editor offers them, and a CSV
+    import refuses most of them."""
+    out: List[str] = []
+    # With the delay off its time does nothing; the talkgroup CSV carries it all the same.
+    if (o.delay_enabled or hasattr(o, "talkgroup_id")) and o.delay_tenths not in DELAY_TENTHS:
+        out.append(f"delay {o.delay_tenths / 10:g} s")
+    kind, value = getattr(o, "squelch_type", 0), getattr(o, "squelch_value", 0)
+    if kind >= len(SQUELCH_TYPES):
+        out.append(f"squelch type {kind}")
+    elif kind == 1 and value >= len(CTCSS_TONES):
+        out.append(f"CTCSS #{value}")
+    elif kind == 2 and value >= len(DCS_CODES):
+        out.append(f"DCS #{value}")
+    elif kind == 3 and value > 0xFFF:
+        out.append(f"NAC {value:X}")
+    if o.backlight >= len(BACKLIGHT):
+        out.append(f"backlight {o.backlight}")
+    return out
 
 
 @dataclasses.dataclass(frozen=True)

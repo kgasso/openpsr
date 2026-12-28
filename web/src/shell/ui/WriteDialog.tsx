@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { type SerialLink, type UploadResult, type WebSerialLike, type WebSerialPortLike, openWebSerial, safeUpload, validatedNotice } from "@openpsr/core";
+import { type SerialLink, type UploadResult, type WebSerialLike, openWebSerial, safeUpload, validatedNotice } from "@openpsr/core";
 import { getPref, setPref } from "../lib/prefs";
 import type { ComponentChildren } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { saveImage } from "../backups";
+import { choosePort } from "../lib/port";
 import { radio } from "../lib/radio";
 import { beginTransfer } from "../lib/transfer";
 import { store } from "../lib/useStore";
@@ -70,7 +71,12 @@ export function WriteDialog(props: {
     setStartedWithout(!backup);
     setPhase("connecting");
     try {
-      const port: WebSerialPortLike = await serial.requestPort();
+      const port = await choosePort(serial);
+      if (!port) {
+        log("No port was chosen. Nothing was written.", "err");
+        setPhase("idle");
+        return;
+      }
       link = await openWebSerial(port, radio.serial, { sleep: transfer.sleep });
       log("Serial port open (115200 8N1).");
       if (!(await radio.isResponding(link, transfer.timing))) {
@@ -113,8 +119,7 @@ export function WriteDialog(props: {
       log(res.message, res.status === "verified" || res.status === "unchanged" || res.status === "canceled" ? "ok" : res.status === "unverified" ? "" : "err");
       setPhase("finished");
     } catch (e) {
-      const msg = (e as Error).message;
-      log(/No port selected|NotFound|cancel/i.test(msg) ? "No port was chosen. Nothing was written." : `Failed: ${msg}`, "err");
+      log(`Failed: ${(e as Error).message}`, "err");
       setPhase("idle");
     } finally {
       transfer.end();

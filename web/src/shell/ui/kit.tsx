@@ -44,7 +44,7 @@ export const Icon = {
 
 // ------------------------------------------------------------------ toasts
 
-type Toast = { id: number; text: string; kind: "info" | "error" };
+type Toast = { id: number; text: string; kind: "info" | "warn" | "error" };
 let toasts: Toast[] = [];
 let nextToast = 1;
 const toastListeners = new Set<() => void>();
@@ -56,7 +56,7 @@ export function toast(text: string, kind: Toast["kind"] = "info"): void {
   setTimeout(() => {
     toasts = toasts.filter((x) => x.id !== t.id);
     toastListeners.forEach((l) => l());
-  }, kind === "error" ? 7000 : 3500);
+  }, kind === "info" ? 3500 : kind === "warn" ? 10000 : 7000);
 }
 
 export function Toasts() {
@@ -69,7 +69,7 @@ export function Toasts() {
   return (
     <div class="toasts" role="status" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} class={`toast ${t.kind === "error" ? "error" : ""}`}>
+        <div key={t.id} class={`toast ${t.kind === "info" ? "" : t.kind}`}>
           {t.text}
         </div>
       ))}
@@ -927,7 +927,7 @@ export function DataTable<T>(props: {
     }
     if (!found || how === "cancel") {
       leave();
-      if (how === "cancel") say("Cancelled. Nothing changed.");
+      if (how === "cancel") say("Canceled. Nothing changed.");
       return true;
     }
     if (text === found.editor.initial(found.row)) {

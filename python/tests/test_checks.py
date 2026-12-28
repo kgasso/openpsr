@@ -6,7 +6,8 @@ import pytest
 
 from conftest import ROOT
 from openpsr.link import TransportError
-from openpsr.radios.psr500.checks import image_faults
+from openpsr.radios.psr500.checks import CHECKSUM_FAULT, image_faults
+from openpsr.radios.psr500.image import Image
 from openpsr.radios.psr500.radio import PSR500
 from openpsr.upload import UploadRefused, safe_upload
 from openpsr import upload
@@ -19,6 +20,7 @@ def image_of(case):
     image = bytearray(scene_image({int(i): int.from_bytes(bytes.fromhex(h), "little") for i, h in case["table"].items()},
                                   {int(i): bytes.fromhex(h) for i, h in case["objects"].items()}))
     image[:2] = bytes.fromhex(case["header"])
+    image[0x6FB:0x6FD] = bytes.fromhex(case["checksum"])
     return bytes(image)
 
 
@@ -26,6 +28,16 @@ def image_of(case):
 def test_fault_vectors(case):
     assert [dataclasses.asdict(f) for f in image_faults(image_of(case))] == case["faults"]
     assert len(PSR500.write_blockers(image_of(case))) == len(case["faults"])
+
+
+def test_repairing_the_checksum_changes_only_its_two_bytes_and_lets_the_image_be_written():
+    damaged = bytearray(build_image())
+    damaged[0x0A] ^= 0x01
+    assert PSR500.write_blockers(damaged) == [CHECKSUM_FAULT]
+    image = Image(damaged)
+    image.repair_checksum()
+    assert PSR500.write_blockers(image.data) == []
+    assert [i for i, (x, y) in enumerate(zip(damaged, image.data)) if x != y] in ([0x6FB], [0x6FB, 0x6FC])
 
 
 # ------------------------------------------------------------------ safe_upload

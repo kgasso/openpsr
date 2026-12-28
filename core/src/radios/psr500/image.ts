@@ -64,6 +64,7 @@ import {
   type GeneralConfig,
   decodeGeneral,
   encodeGeneral,
+  repairChecksum,
 } from "./general";
 import {
   BLOCK_LEN,
@@ -210,6 +211,11 @@ export class ScannerImage {
   /** Write settings back, preserving unmapped bytes; fixes the checksum. */
   setGeneral(cfg: GeneralConfig): void {
     this.data.set(encodeGeneral(cfg, this.data));
+  }
+
+  /** Make the settings checksum match the settings as they are (see `imageFaults`). */
+  repairChecksum(): void {
+    repairChecksum(this.data);
   }
 
   // Adding, duplicating and deleting objects. Each changes this image in place and returns the

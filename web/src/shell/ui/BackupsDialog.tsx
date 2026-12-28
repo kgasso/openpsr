@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, useState } from "preact/hooks";
-import { type StoredImage, deleteImage, listImages, loadSession } from "../backups";
+import { type StoredImage, deleteImage, listImages } from "../backups";
 import { mayReplaceImage } from "../lib/session";
 import { store } from "../lib/useStore";
 import { Button, Modal, toast } from "./kit";
@@ -26,8 +26,8 @@ export function BackupsDialog(props: { onClose: () => void; onOpened: () => void
               </span>
               <Button
                 small
-                onClick={async () => {
-                  if (!(await mayReplaceImage(store, loadSession, confirm))) return;
+                onClick={() => {
+                  if (!mayReplaceImage(store, confirm)) return;
                   try {
                     store.load(new Uint8Array(r.bytes), r.label);
                     props.onOpened();

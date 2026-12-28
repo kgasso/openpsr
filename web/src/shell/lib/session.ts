@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * Guard for unsaved work when another image is about to be loaded. It is either
- * in the open image, or in a previous session that has not been restored: that
- * one exists only in browser storage, and the autosave of whatever image is
- * loaded next replaces it. Storage and the prompt are passed in so this is
- * unit-testable.
+ * Rules for unsaved work: when to ask before it is lost, and which autosaved copies are offered again. Each open
+ * tab autosaves to a slot of its own (`shell/backups.ts`), so tabs never replace each other's copy. DOM-free.
  */
 
 /**
@@ -15,17 +12,23 @@
 export const askBeforeLeaving = (now: { transferring: boolean; dirty: boolean; kept: boolean }): boolean => now.transferring || (now.dirty && !now.kept);
 
 /**
- * Call before loading an image from anywhere but the stored session. Asks first
- * when this would throw away unsaved changes. True: go ahead.
+ * Call before loading an image over the open one. Asks first when this would throw away unsaved changes. True:
+ * go ahead. Copies left by other tabs are not touched by it, so they need no question.
  */
-export async function mayReplaceImage(
-  open: { loaded: boolean; dirty: boolean },
-  readSession: () => Promise<{ label: string; dirty: boolean } | null>,
-  ask: (question: string) => boolean,
-): Promise<boolean> {
-  // With an image open, the stored session is only that image's own autosave.
-  if (open.loaded) return !open.dirty || ask("You have unsaved changes. Loading another image discards them. Continue?");
-  const s = await readSession().catch(() => null); // unreadable storage: nothing we could keep
-  if (!s?.dirty) return true;
-  return ask(`Your previous session (${s.label}) has unsaved changes that you have not restored. Loading another image discards them. Continue?`);
+export function mayReplaceImage(open: { loaded: boolean; dirty: boolean }, ask: (question: string) => boolean): boolean {
+  return !open.loaded || !open.dirty || ask("You have unsaved changes. Loading another image discards them. Continue?");
+}
+
+/** How many leftover copies with unsaved changes are kept. */
+export const KEEP_SESSIONS = 10;
+
+/**
+ * Sorts the autosaved copies whose tab is gone (`openTabs` holds the ones still open) into those to offer, newest
+ * first, and those to drop. Copies with unsaved changes are kept up to a limit; of the others, which are also in a
+ * file or on a scanner, only the newest is.
+ */
+export function leftBehind<T extends { id: string; savedAt: number; dirty: boolean }>(all: readonly T[], openTabs: ReadonlySet<string>): { offer: T[]; drop: T[] } {
+  const left = all.filter((s) => !openTabs.has(s.id)).sort((a, b) => b.savedAt - a.savedAt);
+  const offer = new Set([...left.filter((s) => s.dirty).slice(0, KEEP_SESSIONS), ...left.filter((s) => !s.dirty).slice(0, 1)]);
+  return { offer: left.filter((s) => offer.has(s)), drop: left.filter((s) => !offer.has(s)) };
 }

@@ -18,8 +18,26 @@ full notes are on the [releases page](https://github.com/kgasso/openpsr/releases
 - **Recent downloads** keeps reads, backups and **Save all folders** copies under
   separate limits.
 
+- An image whose settings checksum is wrong, from a damaged file or a write that
+  was cut short, is no longer written to a scanner or a V-Scanner folder. Repair
+  it with **Repair checksum** on the Problems tab or `openpsr repair-checksum`,
+  after looking over the settings.
+- Channel names take only plain ASCII characters without control characters (such
+  as a pasted tab), as all other names already did.
+- The Problems tab and `openpsr check` warn about delay, squelch and backlight
+  values that are not known settings. **Export CSV** and `openpsr export` say so
+  too, and **Save**, `dump`, `convert` and the editing commands say when the
+  image has errors that stop a write.
+- `openpsr apply` refuses delay, squelch, backlight, dwell and ROAM values that
+  the web app does not offer. Before, it took a delay of 1.3 s, which a CSV
+  import then refused.
+
 ### Fixed
 
+- Two open tabs no longer overwrite each other's autosave. Each keeps its own,
+  and copies left by closed tabs are offered when the app opens.
+- An error during a transfer is no longer reported as "No port was chosen" when
+  its text mentions canceling.
 - **Save all folders** in a browser that cannot save into a directory could push
   its own first copies, and older backups, out of **Recent downloads**.
 - A write cut short by a loose cable now says that the scanner's memory may be

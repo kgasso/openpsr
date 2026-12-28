@@ -4,7 +4,7 @@
 `dump` gives every mapped setting and object. `apply` writes an edited copy back
 into an image: it is sparse (a missing section, object or field is left alone),
 it only changes objects that are already there (adding and deleting are separate
-operations), and the codecs keep every byte they do not map. Applying an unedited
+operations), it refuses values that the editors do not offer, and the codecs keep every byte they do not map. Applying an unedited
 dump changes nothing.
 """
 from __future__ import annotations
@@ -13,6 +13,7 @@ import dataclasses
 from typing import Dict, List
 
 from .checks import write_blockers
+from .conventional import BACKLIGHT, CTCSS_TONES, DCS_CODES, DELAY_TENTHS, SQUELCH_TYPES
 from .image import Image
 from .rules import table_for_type
 
@@ -121,6 +122,26 @@ def _merge(current, edit, path: str):
     return dataclasses.replace(current, **changes), changes
 
 
+def _check_offered(new, changes: Dict[str, object], path: str) -> None:
+    """Refuses a changed value that fits its bytes but that no editor offers. The codecs keep such a value
+    when an image already holds one, so one that is not being changed is left alone."""
+    def refuse(name, allowed):
+        raise ConfigError(f"{path}.{name}: {getattr(new, name)!r} is not {allowed}")
+    if "delay_tenths" in changes and new.delay_tenths not in DELAY_TENTHS:
+        refuse("delay_tenths", "a delay time (5 to 250 in steps of 5, which is 0.5 to 25 s)")
+    if "backlight" in changes and not 0 <= new.backlight < len(BACKLIGHT):
+        refuse("backlight", f"a backlight setting (0 to {len(BACKLIGHT) - 1})")
+    if "squelch_type" in changes and not 0 <= new.squelch_type < len(SQUELCH_TYPES):
+        refuse("squelch_type", f"a squelch type (0 to {len(SQUELCH_TYPES) - 1}: {', '.join(SQUELCH_TYPES)})")
+    if "squelch_type" in changes or "squelch_value" in changes:
+        top = {1: len(CTCSS_TONES) - 1, 2: len(DCS_CODES) - 1, 3: 0xFFF}.get(new.squelch_type)
+        if top is not None and not 0 <= new.squelch_value <= top:
+            refuse("squelch_value", f"a {SQUELCH_TYPES[new.squelch_type]} value (0 to {top})")
+    for name, top in (("cc_dwell", 200), ("roam_low", 99), ("roam_high", 99)):
+        if changes.get(name) is not None and not 0 <= getattr(new, name) <= top:
+            refuse(name, f"in the range 0 to {top}")
+
+
 def apply(image: Image, doc: dict) -> List[str]:
     """Apply `doc` to `image` in place and return the names of what changed. Nothing
     is changed if any part is refused (ConfigError)."""
@@ -164,6 +185,7 @@ def apply(image: Image, doc: dict) -> List[str]:
             new, changes = _merge(getattr(work, get)(n), edit, path)
             if not changes:
                 continue
+            _check_offered(new, changes, path)
             if section == "systems" and "system_type" in changes and "trunking_table" not in changes:
                 new = dataclasses.replace(new, trunking_table=table_for_type(new.system_type, new.trunking_table))
             put(path, lambda: getattr(work, set_)(n, new))

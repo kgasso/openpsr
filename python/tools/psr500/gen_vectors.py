@@ -157,6 +157,8 @@ def conventional():
     invalid = [
         ("tag too long", dict(tag="X" * 17)),
         ("tag not ascii", dict(tag="café")),
+        ("tag with a tab", dict(tag="A\tB")),
+        ("tag with a delete character", dict(tag="A\x7f")),
         ("frequency not multiple of 625", dict(frequencyHz=146_520_001)),
         ("mode out of range", dict(mode=4)),
         ("scan list 21", dict(scanLists=[21])),

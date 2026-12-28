@@ -13,7 +13,9 @@ from pathlib import Path
 from .csvtext import parse_csv
 from .radios.psr500 import config, csvimport, rrimport, rules, scanlists, tgcsv, welcome
 from .radios.psr500 import trunking as trunk
+from .radios.psr500.checks import image_faults
 from .radios.psr500.conventional import FREQ_STEP_HZ
+from .radios.psr500.general import general_checksum_ok
 from .radios.psr500.gr5 import Gr5Error, is_gr5, read_gr5
 from .radios.psr500.image import Image, ImageError, validate
 from .radios.psr500.objects import (copy_talkgroups, default_conventional, default_trunk_system, move_talkgroups,
@@ -60,10 +62,27 @@ def check_out(out: str, source: str, force: bool) -> None:
         raise Refused(f"{out} already exists; choose another --out or pass --force")
 
 
+def note_odd(objects) -> None:
+    """Says so when some exported objects hold a value that is no known setting (to stderr: the export may be on stdout)."""
+    n = sum(1 for o in objects if rules.odd_values(o))
+    if n:
+        what = "1 holds a value that is not a known setting" if n == 1 else f"{n} hold values that are not known settings"
+        print(f"Note: {what}, which a CSV import may refuse. See `openpsr check`.", file=sys.stderr)
+
+
+def note_errors(image: Image) -> None:
+    """Says so when what was saved could not be written to a scanner."""
+    n = len(image_faults(image.tobytes()))
+    if n:
+        print(f"Note: this image cannot be written to a scanner until {'1 error is' if n == 1 else f'{n} errors are'} "
+              "fixed. See `openpsr check`.", file=sys.stderr)
+
+
 def _save(a, image: Image, original: bytes) -> None:
     changed = sum(x != y for x, y in zip(original, image.data))
     (image.save_stream if a.stream else image.save)(a.out)
     print(f"{changed} byte(s) changed -> {a.out}")
+    note_errors(image)
 
 
 def _edit(change):
@@ -210,6 +229,14 @@ def _scanlist(a, image: Image) -> None:
         raise Refused("--names applies to copy and swap")
     changed = scanlists.apply_list_action(image, a.action, a.first, a.second, a.names)
     print(f"{changed} object(s) changed scan lists")
+
+
+def _repair_checksum(a, image: Image) -> None:
+    if general_checksum_ok(image.data):
+        raise Refused("the settings checksum is already right")
+    image.repair_checksum()
+    print("Settings checksum repaired. The settings are as they were; look them over with `openpsr general`,\n"
+          "`openpsr advanced` and `openpsr search`, in case one was damaged.")
 
 
 def _welcome(a, image: Image) -> None:
@@ -372,6 +399,7 @@ def _tg_export(a, image: Image) -> None:
         print(f"exported {text.count(chr(10)) - 1} talkgroup(s) -> {a.out}")
     else:
         sys.stdout.write(text.replace("\r\n", "\n"))
+    note_odd(tg for tg in map(image.get_talkgroup, image.talkgroups()) if tg.system_index == a.system)
 
 
 def _read_rows(path: str):
@@ -567,6 +595,7 @@ def _dump(a, image: Image) -> None:
         print(f"wrote {a.out}")
     else:
         print(text)
+    note_errors(image)
 
 
 def _apply(a, image: Image) -> None:
@@ -627,6 +656,8 @@ def register(sub) -> None:
     p.add_argument("--names", action="store_true", help="copy or swap the list names too")
     p = editing("welcome", "align the welcome text", _welcome)
     p.add_argument("align", choices=welcome.ALIGNS)
+    editing("repair-checksum", "make a wrong settings checksum match the settings, so the image can be written",
+            _repair_checksum)
     p = editing("copy-from", "copy objects from a second image file or an ARC500 .gr5 file", _copy_from)
     p.add_argument("source", help="the file to copy from (never modified)")
     p.add_argument("--channels", nargs="+", metavar="N", help="channels of SOURCE, or all")

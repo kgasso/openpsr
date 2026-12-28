@@ -3,8 +3,8 @@ import { validatedNotice } from "@openpsr/core";
 import { getPref, setPref } from "./shell/lib/prefs";
 import { imageFromFileBytes, isGr5, toStreamFile } from "@openpsr/core/psr500";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { type StoredSession, clearSession, loadSession, saveSession } from "./shell/backups";
-import { type TabId, findFixableProblems } from "./radios/psr500/lib/problems";
+import { claimTab, saveSession } from "./shell/backups";
+import { type TabId, findFixableProblems, saveNote } from "./radios/psr500/lib/problems";
 import type { GoHit, GoTarget } from "./radios/psr500/lib/goto";
 import { GoToDialog } from "./radios/psr500/ui/GoToDialog";
 import { keyLabel, onMac } from "./shell/lib/keys";
@@ -29,6 +29,7 @@ import { Weather } from "./radios/psr500/tabs/Weather";
 import { CompatibleScanners } from "./radios/psr500/ui/CompatibleScanners";
 import { BackupsDialog } from "./shell/ui/BackupsDialog";
 import { CompareDialog } from "./radios/psr500/ui/CompareDialog";
+import { EarlierSessions } from "./shell/ui/EarlierSessions";
 import { InstallButton } from "./shell/ui/InstallButton";
 import { RadioDialog } from "./shell/ui/RadioDialog";
 import { UpdateNotice, useUpdateState } from "./shell/ui/UpdateNotice";
@@ -73,7 +74,6 @@ export function App() {
   const [backupsOpen, setBackupsOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [menu, setMenu] = useState<"open" | "save" | null>(null);
-  const [restore, setRestore] = useState<StoredSession | null>(null);
   const [hidePre, setHidePre] = useState(() => getPref(NOTICE_KEY) === "1");
   const [dragging, setDragging] = useState(false);
   const [theme, toggleTheme] = useTheme();
@@ -99,10 +99,8 @@ export function App() {
     [version],
   );
 
-  // Offer the previous working copy once, on start-up.
-  useEffect(() => {
-    loadSession().then((s) => s && !store.loaded && setRestore(s), () => {});
-  }, []);
+  // Show other tabs that this one is open, so that they leave its working copy alone.
+  useEffect(() => void claimTab(), []);
 
   // The store version the autosave last kept, for the question asked when the page is left.
   const keptVersion = useRef(-1);
@@ -164,11 +162,10 @@ export function App() {
     if (isGr5(new Uint8Array(await f.slice(0, 8).arrayBuffer()))) {
       return toast(`${f.name} is an ARC500 file. Open or read your scanner's memory, then use "Copy from file" on the Conventional, Trunking, Search or Sweepers tab.`, "error");
     }
-    if (!(await mayReplaceImage(store, loadSession, confirm))) return;
+    if (!mayReplaceImage(store, confirm)) return;
     try {
       const bytes = imageFromFileBytes(new Uint8Array(await f.arrayBuffer()));
       store.load(bytes, f.name);
-      setRestore(null);
       setTab("general");
       toast(`Opened ${f.name}`);
     } catch (e) {
@@ -200,6 +197,8 @@ export function App() {
     downloadFile(kind === "stream" ? toStreamFile(b) : b, `${base}${kind === "stream" ? "_psredit" : ""}.bin`);
     store.markSaved();
     setMenu(null);
+    const note = saveNote(b);
+    if (note) toast(note, "warn");
   }
 
   const tabs: Array<{ id: AppTab; label: string; badge?: number; kind?: "warn" | "error" }> = !loaded
@@ -348,32 +347,7 @@ export function App() {
           </div>
         </section>
 
-        {restore && !loaded ? (
-          <div class="banner" role="status">
-            <div class="body">
-              Your previous session ({restore.label}, {new Date(restore.savedAt).toLocaleString()}
-              {restore.dirty ? ", with unsaved changes" : ""}) is available.
-            </div>
-            <Button
-              small
-              variant="primary"
-              onClick={() => {
-                try {
-                  store.load(new Uint8Array(restore.bytes), restore.label, { unsaved: restore.dirty });
-                  if (restore.dirty) toast("Restored with your unsaved changes. Save to a file to keep them; Undo only covers edits made from now on.");
-                } catch (e) {
-                  toast((e as Error).message, "error");
-                }
-                setRestore(null);
-              }}
-            >
-              Restore
-            </Button>
-            <Button small onClick={() => (void clearSession(), setRestore(null))}>
-              Discard
-            </Button>
-          </div>
-        ) : null}
+        {!loaded ? <EarlierSessions /> : null}
 
         {!loaded && tab !== "remote" && tab !== "vscanner" ? (
           <section class={`card welcome ${dragging ? "drag" : ""}`}>
@@ -415,7 +389,7 @@ export function App() {
               {tab === "remote" ? (
                 <Remote suspended={radioOpen || writeOpen} />
               ) : tab === "vscanner" ? (
-                <VScanner onOpened={() => (setTab("general"), setRestore(null))} />
+                <VScanner onOpened={() => setTab("general")} />
               ) : (
                 <FormContext.Provider value={tabForm} key={store.loads}>
                   {tab === "general" && <General />}
@@ -487,7 +461,7 @@ export function App() {
       </footer>
 
       {writeOpen ? <WriteDialog onClose={() => setWriteOpen(false)} review={(before, after) => <ChangeList before={before} after={after} />} /> : null}
-      {radioOpen ? <RadioDialog onClose={() => setRadioOpen(false)} onLoaded={() => (setTab("general"), setRestore(null))} /> : null}
+      {radioOpen ? <RadioDialog onClose={() => setRadioOpen(false)} onLoaded={() => setTab("general")} /> : null}
       {compareOpen && store.bytes ? <CompareDialog current={store.bytes} currentName={store.label} onClose={() => setCompareOpen(false)} /> : null}
       {goOpen && img ? <GoToDialog img={img} onPick={goToHit} onClose={() => setGoOpen(false)} /> : null}
       {backupsOpen ? <BackupsDialog onClose={() => setBackupsOpen(false)} onOpened={() => (setBackupsOpen(false), setTab("general"))} /> : null}

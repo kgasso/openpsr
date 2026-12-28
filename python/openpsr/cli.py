@@ -635,7 +635,7 @@ def cmd_general(a) -> int:
     print("Quick Text:")
     for i, text in enumerate(g.quick_text):
         print(f"  {(i + 1) % 10} {text!r}")
-    print("Checksum:", "OK" if gen.general_checksum_ok(image.data) else "BAD (will be repaired on edit)")
+    print("Checksum:", "OK" if gen.general_checksum_ok(image.data) else "BAD (see `openpsr check`)")
     return 0
 
 
@@ -719,7 +719,7 @@ def cmd_advanced(a) -> int:
         print(f"  {i:2d} {e['name']:<16s} loc {e['location']} event {e['event']} "
               f"{'enabled' if e['enabled'] else 'disabled'}"
               f"{', locked out' if e['lockedOut'] else ''}, alert {e['alert']}")
-    print("Checksum:", "OK" if gen.general_checksum_ok(image.data) else "BAD (will be repaired on edit)")
+    print("Checksum:", "OK" if gen.general_checksum_ok(image.data) else "BAD (see `openpsr check`)")
     return 0
 
 
@@ -775,6 +775,7 @@ def cmd_export(a) -> int:
         print(f"exported {n} object(s) -> {a.out}")
     else:
         export_csv(image, sys.stdout, only)
+    commands.note_odd(r for n, r in image.conventional_objects() if only is None or n in only)
     return 0
 
 

@@ -18,6 +18,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import type { GoTarget } from "../lib/goto";
 import { DELAY_TENTHS, formatDelay, formatMHz, hex } from "../lib/format";
 import { channelCsvFor, duplicateMany, nameList, pickRows, pruneChecked } from "../lib/selection";
+import { exportNote } from "../lib/problems";
 import { change, store, useImage } from "../../../shell/lib/useStore";
 import { downloadFile } from "../../../shell/lib/write";
 import { CopyFromFile } from "./CopyFromFile";
@@ -104,7 +105,8 @@ export function Conventional(props: { target?: GoTarget | null }) {
     const csv = channelCsvFor(img.toBytes(), checked);
     const n = csv.length - 1;
     downloadFile(new TextEncoder().encode(formatCsv(csv)), `${name}-channels.csv`);
-    toast(`Exported ${n} channel${n === 1 ? "" : "s"}`);
+    const note = exportNote(csv.slice(1).map((r) => img.getConventional(Number(r[0]))));
+    toast(`Exported ${n} channel${n === 1 ? "" : "s"}${note && "."}${note}`, note ? "warn" : "info");
   };
   /** The columns that can be edited in place; the scan lists, flags and alert cells open a small editor. */
   const editors: Record<ChannelCell, CellEditor<Row>> = {

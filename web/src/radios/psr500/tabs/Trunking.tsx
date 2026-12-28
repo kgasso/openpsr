@@ -30,6 +30,7 @@ import type { GoTarget } from "../lib/goto";
 import { DELAY_TENTHS, edacsAfs, formatDelay, formatMHz, ltrParts, pad2, parseIntIn, parseMHz, talkgroupIdText } from "../lib/format";
 import { clipText, getClip, setClip } from "../lib/clipboard";
 import { duplicateMany, nameList, pickRows, pruneChecked } from "../lib/selection";
+import { exportNote } from "../lib/problems";
 import { DuplicatesDialog } from "./Duplicates";
 import { formatCsv } from "@openpsr/core";
 import { downloadFile } from "../../../shell/lib/write";
@@ -223,7 +224,8 @@ export function Trunking(props: { target?: GoTarget | null }) {
     const rows = checked.size ? mine.filter((t) => checked.has(t.index)) : mine;
     const name = (cur.sys.tag || `system-${cur.head}`).trim().replace(/[^A-Za-z0-9._-]+/g, "_");
     downloadFile(new TextEncoder().encode(formatCsv(talkgroupExportRows(rows))), `${name}-talkgroups.csv`);
-    toast(`Exported ${rows.length} talkgroup${rows.length === 1 ? "" : "s"}`);
+    const note = exportNote(rows.map((r) => r.tg));
+    toast(`Exported ${rows.length} talkgroup${rows.length === 1 ? "" : "s"}${note && "."}${note}`, note ? "warn" : "info");
   };
 
   const dupSystem = () => {

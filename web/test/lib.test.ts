@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from "vitest";
-import { generalChecksumOk, setFleetBlock, systemEnables, tableForType, p25OffsetsPreset, rebanded800Preset } from "@openpsr/core/psr500";
+import { CHECKSUM_FAULT, generalChecksumOk, setFleetBlock, systemEnables, tableForType, p25OffsetsPreset, rebanded800Preset } from "@openpsr/core/psr500";
 import { DELAY_TENTHS, edacsAfs, formatMHz, ltrParts, parseIntIn, parseMHz } from "../src/radios/psr500/lib/format";
-import { findProblems } from "../src/radios/psr500/lib/problems";
+import { exportNote, findProblems, saveNote } from "../src/radios/psr500/lib/problems";
 import { draftFor } from "../src/shell/lib/numbers";
 import { ImageStore } from "../src/shell/lib/store";
 import { Validity } from "../src/shell/lib/validity";
@@ -13,6 +13,7 @@ function blank(): Uint8Array {
   const b = new Uint8Array(65408);
   b[0] = 0x01;
   b[1] = 0x05;
+  b[0x6fb] = b[0x6fc] = 0xff; // the settings checksum: 5 minus the sum of the bytes before it, 6
   b.fill(0xff, 0x980, 0x1800); // all objects free
   return b;
 }
@@ -201,8 +202,10 @@ describe("format", () => {
 describe("findProblems", () => {
   it("flags a bad image and a bad checksum", () => {
     expect(findProblems(new Uint8Array(10))[0]?.severity).toBe("error");
-    const p = findProblems(blank());
-    expect(p.some((x) => x.area === "general" && x.severity === "warning")).toBe(true);
+    const stale = blank();
+    stale[0x6fb] = 0;
+    expect(findProblems(stale)).toContainEqual({ severity: "error", area: "general", message: CHECKSUM_FAULT });
+    expect(findProblems(blank()).some((x) => x.message === CHECKSUM_FAULT)).toBe(false);
   });
 });
 
@@ -289,6 +292,23 @@ describe("findProblems for search objects and sweepers", () => {
   });
 });
 
+describe("what is said after a save or an export", () => {
+  it("names odd values that were exported", () => {
+    const fine = { delayEnabled: true, delayTenths: 20, backlight: 0 };
+    const odd = { ...fine, delayTenths: 13 };
+    expect(exportNote([fine, fine])).toBe("");
+    expect(exportNote([fine, odd])).toBe(" 1 holds a value that is not a known setting, which a CSV import may refuse. See the Problems tab.");
+    expect(exportNote([odd, { ...fine, backlight: 3 }])).toMatch(/^ 2 hold values that are not known settings/);
+  });
+
+  it("says when the saved image cannot be written to a scanner", () => {
+    expect(saveNote(blank())).toBe("");
+    const stale = blank();
+    stale[0x6fb] = 0;
+    expect(saveNote(stale)).toBe("Saved, but this image cannot be written to a scanner until the error on the Problems tab is fixed.");
+  });
+});
+
 describe("write-to-radio helpers", () => {
   it("blocks an image the checks do not recognize and lets a normal one through", async () => {
     const { writeBlockers } = await import("../src/shell/lib/write");
@@ -296,6 +316,9 @@ describe("write-to-radio helpers", () => {
     const bad = blank();
     bad[0] = 0;
     expect(writeBlockers(bad).join(" ")).toMatch(/signature/);
+    const stale = blank();
+    stale[0x6fb] = 0;
+    expect(writeBlockers(stale)).toEqual([CHECKSUM_FAULT]);
     expect(writeBlockers(blank())).toEqual([]);
   });
 

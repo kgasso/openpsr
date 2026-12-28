@@ -261,7 +261,13 @@ def refresh_checksum(out: bytearray, base) -> None:
     """Recompute the checksum in `out` if (and only if) the checksummed bytes
     differ from `base`. Shared by every codec that writes inside 0x0000-0x06FA."""
     if bytes(out[:CHECKSUM_OFF]) != bytes(base[:CHECKSUM_OFF]):
-        out[CHECKSUM_OFF:CHECKSUM_OFF + 2] = general_checksum(out).to_bytes(2, "little")
+        repair_checksum(out)
+
+
+def repair_checksum(image: bytearray) -> None:
+    """Make the checksum in `image` match its settings, as they are. It cannot tell
+    whether a setting is damaged."""
+    image[CHECKSUM_OFF:CHECKSUM_OFF + 2] = general_checksum(image).to_bytes(2, "little")
 
 
 def replace(cfg: GeneralConfig, **changes) -> GeneralConfig:

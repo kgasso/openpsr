@@ -18,6 +18,7 @@ function blank(): Uint8Array {
   const b = new Uint8Array(65408);
   b[0] = 0x01;
   b[1] = 0x05;
+  b[0x6fb] = b[0x6fc] = 0xff; // the settings checksum: 5 minus the sum of the bytes before it, 6
   b.fill(0xff, 0x980, 0x1800); // all objects free
   return b;
 }

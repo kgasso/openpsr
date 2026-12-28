@@ -8,7 +8,7 @@ import pytest
 from conftest import ROOT
 from openpsr import cli
 from openpsr.radios.psr500.image import Image
-from openpsr.radios.psr500.objects import default_conventional
+from openpsr.radios.psr500.objects import default_conventional, default_trunk_system
 from openpsr.radios.psr500.problems import find_problems
 from openpsr.radios.psr500.scanlists import apply_list_action, lists_after
 from openpsr.radios.psr500.trunking import TrunkSystem
@@ -59,17 +59,65 @@ def test_welcome_vectors(case):
 
 @pytest.fixture
 def mine(tmp_path):
-    """Four channels (SAMPLE_RECORDS) under a sound general header."""
+    """Four channels (SAMPLE_RECORDS) under a sound general header; the unknown backlight value one holds is cleared."""
     data = bytearray(build_image())
     header = general_header()
     data[:len(header)] = header
     path = tmp_path / "mine.bin"
-    path.write_bytes(bytes(data))
+    image = Image(bytes(data))
+    for n, rec in image.conventional_objects():
+        if rec.backlight == 3:
+            image.set_conventional(n, dataclasses.replace(rec, backlight=0))
+    image.save(path)
     return path
 
 
 def tags(path):
     return {n: r.tag for n, r in Image.load(path).conventional_objects()}
+
+
+def test_exports_say_when_a_value_is_no_known_setting(mine, tmp_path, capsys):
+    image = Image.load(mine)
+    first = image.used_indices()[0]
+    head = image.add_trunk_system(dataclasses.replace(default_trunk_system(), tag="SYS"))
+    image.add_talkgroup(dataclasses.replace(image.default_talkgroup(head), tag="TG", delay_tenths=13))
+    image.set_conventional(first, dataclasses.replace(image.get_conventional(first), delay_enabled=True, delay_tenths=13))
+    odd = tmp_path / "odd.bin"
+    image.save(odd)
+    for command in (["export", str(odd)], ["tg-export", str(odd), str(head)]):
+        assert cli.main(command) == 0
+        out, err = capsys.readouterr()
+        assert "1 holds a value that is not a known setting" in err and "Note" not in out
+    assert cli.main(["export", str(odd), "--objects", str(image.used_indices()[1])]) == 0
+    assert capsys.readouterr().err == ""
+    assert cli.main(["dump", str(odd)]) == 0      # nothing stops a write, so nothing is said
+    assert capsys.readouterr().err == ""
+
+
+def test_dump_and_convert_say_when_the_image_cannot_be_written(mine, tmp_path, capsys):
+    data = bytearray(mine.read_bytes())
+    data[0x0A] ^= 0x01
+    damaged = tmp_path / "damaged.bin"
+    damaged.write_bytes(bytes(data))
+    for command in ("dump", "convert"):
+        assert cli.main([command, str(damaged), "-o", str(tmp_path / command)]) == 0
+        assert "cannot be written to a scanner until 1 error is fixed" in capsys.readouterr().err
+        assert (tmp_path / command).exists()
+
+
+def test_repair_checksum_makes_a_damaged_image_writable_again(mine, tmp_path, capsys):
+    data = bytearray(mine.read_bytes())
+    data[0x0A] ^= 0x01
+    damaged, out = tmp_path / "damaged.bin", tmp_path / "repaired.bin"
+    damaged.write_bytes(bytes(data))
+    assert cli.main(["check", str(damaged)]) == 1
+    assert "checksum is wrong" in capsys.readouterr().out
+    assert cli.main(["repair-checksum", str(damaged), "-o", str(out)]) == 0
+    assert out.read_bytes()[:0x6FB] == bytes(data[:0x6FB]) and out.read_bytes()[0x6FD:] == bytes(data[0x6FD:])
+    capsys.readouterr()
+    assert cli.main(["check", str(out)]) == 0
+    assert cli.main(["repair-checksum", str(out), "-o", str(tmp_path / "again.bin")]) == 1
+    assert "already right" in capsys.readouterr().out and not (tmp_path / "again.bin").exists()
 
 
 def test_check_reports_nothing_warnings_and_errors(mine, tmp_path, capsys):

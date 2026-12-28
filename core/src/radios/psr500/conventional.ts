@@ -190,6 +190,7 @@ export function encodeConventional(rec: Conventional, base: Uint8Array): Uint8Ar
     for (let i = 0; i < 16; i++) {
       const c = padded.charCodeAt(i);
       if (c >= 0x80) throw new CodecError(`tag ${JSON.stringify(rec.tag)} must be ASCII`);
+      if (c < 0x20 || c === 0x7f) throw new CodecError(`tag ${JSON.stringify(rec.tag)} contains control characters`);
       r[4 + i] = c;
     }
   }

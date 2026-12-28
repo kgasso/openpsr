@@ -84,6 +84,12 @@ def problem_cases():
     def silent_sweeper(image):
         image.add_sweeper(dataclasses.replace(default_sweeper(), tag="OFF", sweeper_type=0, all_bands=[]))
 
+    def odd_search(image):
+        image.add_search_object(dataclasses.replace(default_limit_search(), tag="ODD SEARCH", delay_tenths=7))
+
+    def odd_sweeper(image):
+        image.add_sweeper(dataclasses.replace(default_sweeper(), tag="ODD SWEEPER", delay_tenths=255))
+
     def p(severity, area, message):
         return dict(severity=severity, area=area, message=message)
 
@@ -92,8 +98,9 @@ def problem_cases():
         ("an unrecognized header is the only report", "foreign", channels(raw_record("", 0)),
          [p("error", "general", "Image check: header 00 00 does not match the PSR-500-family signature 01 05")]),
         ("stale general checksum", "staleChecksum", empty,
-         [p("warning", "general", "The general settings checksum does not match. It is repaired automatically on the "
-                                  "first edit to those settings.")]),
+         [p("error", "general", "The settings checksum is wrong, so a setting may be damaged. Look over the General, "
+                                "Scan lists, Weather and Advanced settings and the search lockouts, then repair the "
+                                "checksum.")]),
         ("default scan list turned off", "defaultListOff", empty,
          [p("warning", "scanlists", "The default scan list (3) is not enabled.")]),
         ("channels without a frequency or a name", "good",
@@ -130,6 +137,33 @@ def problem_cases():
                                  "so it searches nothing."),
           p("info", "search", 'Service search "object 2" has every group turned off, so it searches nothing.'),
           p("info", "sweepers", 'Sweeper "OFF" has every group turned off, so it sweeps nothing.')]),
+        ("values that are no known setting", "good",
+         channels(raw_record("ODD DELAY", delay=13), raw_record("DELAY OFF", flags_a=0x02, delay=13),
+                  raw_record("TWO", mode_sq=0x83 | 6 << 4, flags_a=0x42 | 3 << 3)),
+         [p("warning", "conventional", 'Channel 0 "ODD DELAY" holds a value that is not a known setting: delay 1.3 s. '
+                                       "Choose a listed value on the Conventional tab."),
+          p("warning", "conventional", 'Channel 2 "TWO" holds values that are not known settings: squelch type 6, '
+                                       "backlight 3. Choose listed values on the Conventional tab.")]),
+        ("the last tone, code and NAC are fine and the next ones are not", "good",
+         channels(*(raw_record(f"SQ {n}", mode_sq=0x83 | kind << 4, sq_val=value) for n, (kind, value) in
+                    enumerate([(1, 50), (2, 112), (3, 0xFFF), (4, 9999), (1, 51), (2, 113), (3, 0x1000)]))),
+         [p("warning", "conventional", f'Channel {n} "SQ {n}" holds a value that is not a known setting: {value}. '
+                                       "Choose a listed value on the Conventional tab.")
+          for n, value in ((4, "CTCSS #51"), (5, "DCS #113"), (6, "NAC 1000"))]),
+        ("more than three channels with odd values are summed up in one line", "good",
+         channels(raw_record("", 146_520_000, delay=0), *(raw_record(f"ODD {n}", delay=1) for n in (1, 2, 3))),
+         [p("info", "conventional", "Channel 0 (146.5200 MHz) has no name."),
+          p("warning", "conventional", '4 channels hold values that are not known settings: 0, 1 "ODD 1", 2 "ODD 2" and '
+                                       "1 more. Choose listed values on the Conventional tab.")]),
+        ("a talkgroup's odd delay counts with the delay off too: its CSV carries it", "good",
+         scene([motorola], [talkgroup, dict(talkgroup, index=5, tag="ODD TG", delayEnabled=False, delayTenths=13)]),
+         [p("warning", "trunking", 'Talkgroup "ODD TG" (object 5) holds a value that is not a known setting: delay 1.3 s. '
+                                   "Choose a listed value on the Trunking tab.")]),
+        ("a search and a sweeper with an odd delay", "good", edited(odd_search, odd_sweeper),
+         [p("warning", "search", 'Search "ODD SEARCH" holds a value that is not a known setting: delay 0.7 s. '
+                                 "Choose a listed value on the Search tab."),
+          p("warning", "sweepers", 'Sweeper "ODD SWEEPER" holds a value that is not a known setting: delay 25.5 s. '
+                                   "Choose a listed value on the Sweepers tab.")]),
     ]
     out = []
     for name, header, image, expected in cases:

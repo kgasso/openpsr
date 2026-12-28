@@ -6,7 +6,8 @@ import {
   imageFromFolder, inFolderMode, listFolders, readAllFolders, readFolder, safeEraseFolder, safeWriteFolder,
 } from "@openpsr/core/psr500";
 import { useRef, useState } from "preact/hooks";
-import { loadSession, saveImage } from "../../../shell/backups";
+import { saveImage } from "../../../shell/backups";
+import { choosePort } from "../../../shell/lib/port";
 import { radio } from "../../../shell/lib/radio";
 import { mayReplaceImage } from "../../../shell/lib/session";
 import { type Transfer, beginTransfer } from "../../../shell/lib/transfer";
@@ -34,10 +35,7 @@ type WithLink = <T>(work: (link: SerialLink, transfer: Transfer) => Promise<T>) 
  */
 const kept: { headers: Headers | null; port: WebSerialPortLike | null } = { headers: null, port: null };
 
-const message = (e: unknown) => {
-  const msg = (e as Error).message;
-  return /No port selected|NotFound|cancel/i.test(msg) ? "No port was chosen." : msg;
-};
+const message = (e: unknown) => (e as Error).message;
 
 /**
  * The scanner's V-Scanner folders over the cable. The port is opened for each action and closed
@@ -59,7 +57,8 @@ export function VScanner(props: { onOpened: () => void }) {
 
   const withLink: WithLink = async (work) => {
     // The port picker has to follow the click directly, so nothing is awaited before it.
-    const chosen = kept.port ?? (await serial!.requestPort());
+    const chosen = kept.port ?? (await choosePort(serial!));
+    if (!chosen) throw new Error("No port was chosen.");
     const transfer = beginTransfer();
     let link: SerialLink | null = null;
     try {
@@ -104,9 +103,9 @@ export function VScanner(props: { onOpened: () => void }) {
     });
 
   /** Read one folder; `before` may call it off once the port is chosen. */
-  const fetchFolder = (folder: number, text: string, before?: () => Promise<boolean>) =>
+  const fetchFolder = (folder: number, text: string, before?: () => boolean) =>
     withLink(async (link, t) => {
-      if (before && !(await before())) return undefined;
+      if (before && !before()) return undefined;
       const io = { timing: t.timing };
       return inFolderMode(link, io, () =>
         readFolder(link, folder, { ...io, onProgress: (done, total) => setBusy({ text, done, total }) }),
@@ -120,7 +119,7 @@ export function VScanner(props: { onOpened: () => void }) {
   const open = (folder: number) => {
     const text = readingText(folder);
     return run(text, async () => {
-      const content = await fetchFolder(folder, text, () => mayReplaceImage(store, loadSession, confirm));
+      const content = await fetchFolder(folder, text, () => mayReplaceImage(store, confirm));
       if (content === undefined) return;
       if (content === null) return setHeader(folder, null);
       const { name, image } = imageFromFolder(content);

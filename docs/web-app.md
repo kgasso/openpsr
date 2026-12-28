@@ -78,7 +78,10 @@ Edits change only the copy in your browser until you write it to the scanner.
 - The status line says **Unsaved changes** until you save to a file.
 - The app keeps a working copy in the browser. After a reload or a crash it
   offers to **Restore** it. If you close or reload the page while a transfer is
-  running, or before the last change is kept, the browser asks first.
+  running, or before the last change is kept, the browser asks first. Each tab
+  keeps its own copy, so you can have two images open side by side. Copies left
+  by closed tabs are offered when you open the app; the 10 newest with unsaved
+  changes are kept, and the newest without.
 - Bytes the app does not understand are written back exactly as they were read.
 
 | Tab | What you can do there |
@@ -323,12 +326,29 @@ problem is about.
 | A channel with no frequency | **Delete channel**. |
 | A channel with no name | **Name it…** asks for the name (up to 16 characters); an empty or too long name is refused with the reason and nothing changes. |
 | A sweeper or service search with every group off | **Turn all groups on**. |
+| A delay, squelch or backlight value that is not a known setting | No button: **Show** opens the tab, where you choose a listed value. Such a value came from another program or a damaged file. It does not stop a write, but a CSV import may refuse it. |
+| The settings checksum is wrong | **Repair checksum** makes it match the settings as they are. Look over the settings first ([why](#a-wrong-settings-checksum)). |
 
 A fix is offered only where one action clearly settles the problem. The ones that give something up
 (a delete, a lockout) are drawn quietly. Nothing here is new to the scanner's memory beyond what the
 same edit does on the tab itself; the fixes use the same codecs. They were checked with made-up data in
 the in-app browser and the tests, not on a scanner. The command line has no fixes: `openpsr check` lists
 the same problems, and the editing commands make the same changes.
+
+### A wrong settings checksum
+
+The scanner's memory holds a checksum over its settings: the General, Scan lists, Weather
+and Advanced tabs and the search lockouts. When it does not match, one of those bytes was
+changed by something other than an editor, such as a damaged file, or a scanner read after
+a write that was cut short. The Problems tab lists it as an error, and the app will not write the image.
+
+The checksum cannot say which setting is wrong. If you have an undamaged backup, use that.
+Otherwise look over those tabs, correct what is wrong, and use **Repair checksum**. (Changing any
+of those settings also makes the checksum match.) Channels, systems, talkgroups, searches
+and sweepers are not covered by it. What a scanner does with a wrong checksum has not been tried.
+
+**Save ▾** still saves an image that has errors, and **Export CSV** still exports channels or
+talkgroups that hold an odd value, so you can always get your data out. Both say so when it happens.
 
 ### Programming an area from RadioReference
 

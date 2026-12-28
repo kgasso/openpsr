@@ -1,11 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * Editing rules for trunking systems and talkgroups: which settings apply to a system type, how the
- * Motorola custom fleet map blocks move together, the preset custom tables and the duplicate check.
+ * Editing rules: which settings apply to a system type, how the Motorola custom fleet map blocks move
+ * together, the preset custom tables, the duplicate check, and stored values that no editor offers.
  * They are about what an editor does, not how bytes are stored, so the codecs do not apply them by
  * themselves. Both implementations follow them (vectors: rules.json).
  */
+import { BACKLIGHT, CTCSS_TONES, DCS_CODES, DELAY_TENTHS, SQUELCH_TYPES } from "./conventional";
 import { type CustomTable, CUSTOM_TABLE_COUNT, type Talkgroup, type TrunkSystem } from "./trunking";
+
+// ---------------------------------------------------------------- odd values
+
+/**
+ * The delay, squelch and backlight values of a channel, talkgroup, search or sweeper that are no known
+ * setting, in words. The codecs keep such values as they are; no editor offers them, and a CSV import
+ * refuses most of them.
+ */
+export function oddValues(o: { delayEnabled: boolean; delayTenths: number; backlight: number; squelchType?: number; squelchValue?: number; talkgroupId?: number }): string[] {
+  const out: string[] = [];
+  // With the delay off its time does nothing; the talkgroup CSV carries it all the same.
+  if ((o.delayEnabled || o.talkgroupId !== undefined) && !DELAY_TENTHS.includes(o.delayTenths)) out.push(`delay ${o.delayTenths / 10} s`);
+  const type = o.squelchType ?? 0;
+  const value = o.squelchValue ?? 0;
+  if (type >= SQUELCH_TYPES.length) out.push(`squelch type ${type}`);
+  else if (type === 1 && value >= CTCSS_TONES.length) out.push(`CTCSS #${value}`);
+  else if (type === 2 && value >= DCS_CODES.length) out.push(`DCS #${value}`);
+  else if (type === 3 && value > 0xfff) out.push(`NAC ${value.toString(16).toUpperCase()}`);
+  if (o.backlight >= BACKLIGHT.length) out.push(`backlight ${o.backlight}`);
+  return out;
+}
 
 // ---------------------------------------------------------------- system types
 

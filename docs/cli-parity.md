@@ -66,8 +66,10 @@ package.
 | Read back and compare | on by default, can be turned off | on unless `--no-verify` | `safe_upload`: on unless `verify=False` |
 | Asks before writing, showing how many bytes differ | when a backup is taken | yes, unless `-y` | through its `confirm` callback |
 | Lists what will change (settings, added, removed and changed objects) before the confirmation | yes, when a backup is taken | `upload`, always | `changes.describe_changes` |
-| Refuses an unrecognized or broken image (a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
+| Refuses an unrecognized or broken image (a wrong settings checksum, a talkgroup whose system does not exist, an object that cannot be decoded) | yes | yes | `safe_upload` and `image_faults`; the bare `write_image` checks only the size |
+| Repair a wrong settings checksum | **Repair checksum** on the Problems tab | `repair-checksum` | `Image.repair_checksum` |
 | Warnings and notes about doubtful settings | Problems tab | `check` | `problems.find_problems` |
+| A notice when a saved image has errors or an exported value is not a known setting | after **Save** and **Export CSV** | `dump`, `convert`, editing commands, `export`, `tg-export` | `rules.odd_values`, `image_faults` |
 | Go to: jump to an object by name, frequency or talkgroup ID | yes (Ctrl+K) | no (`show` lists objects; search the output) | no |
 | Scan order of a scan list: what is scanned, in order, and why each skipped object is skipped (lockout, system locked out or without channels, list off, on no list), with fixes | yes (Scanlist mapping, View: Scan order) | no (`show` lists the objects of a list, `check` reports the problems) | no |
 | One-click fixes beside a problem (wildcard into an empty system, assign or delete an unassigned talkgroup, a talkgroup onto a list, switch on the default list, delete or name a channel, groups back on) | yes, each one step for Undo | not applicable (`check` lists them; `add`, `tg-move`, `delete` and `apply` make the same changes) | no |

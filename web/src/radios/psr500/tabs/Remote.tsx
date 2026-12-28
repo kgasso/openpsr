@@ -3,6 +3,7 @@ import { type SerialLink, type WebSerialLike, openWebSerial } from "@openpsr/cor
 import { getPref, setPref } from "../../../shell/lib/prefs";
 import { type KeyName, describeIcons, lightState } from "@openpsr/core/psr500";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { choosePort } from "../../../shell/lib/port";
 import { radio } from "../../../shell/lib/radio";
 import { Button, Segmented, toast } from "../../../shell/ui/kit";
 import { scannerKey } from "../lib/keyboard";
@@ -66,8 +67,13 @@ export function Remote(props: { suspended: boolean }) {
     setPhase("connecting");
     setMessage(null);
     try {
-      const port = await serial.requestPort();
+      const port = await choosePort(serial);
       if (abandoned()) return;
+      if (!port) {
+        setPhase("off");
+        setMessage({ text: "No port was chosen." });
+        return;
+      }
       link = await openWebSerial(port, radio.serial);
       const answered = !abandoned() && (await radio.isResponding(link));
       if (abandoned()) return;
@@ -88,9 +94,8 @@ export function Remote(props: { suspended: boolean }) {
       setPhase("on");
     } catch (e) {
       if (abandoned()) return;
-      const msg = (e as Error).message;
       setPhase("off");
-      setMessage(/No port selected|NotFound|cancel/i.test(msg) ? { text: "No port was chosen." } : { text: `Could not connect: ${msg}`, error: true });
+      setMessage({ text: `Could not connect: ${(e as Error).message}`, error: true });
     } finally {
       try {
         await link?.close();

@@ -51,7 +51,7 @@ SAMPLE_RECORDS = [
 def build_image(records=None, *, noise_seed=1) -> bytes:
     """A 65,408-byte image: header, FF FF table with `records` marked in use
     at indices 0..n-1, records at 0x1800, and seeded filler elsewhere so
-    'unknown bytes' really are non-trivial."""
+    'unknown bytes' really are non-trivial. The settings checksum is right."""
     records = SAMPLE_RECORDS if records is None else records
     rng = random.Random(noise_seed)
     img = bytearray(rng.randbytes(IMAGE_SIZE))
@@ -61,6 +61,7 @@ def build_image(records=None, *, noise_seed=1) -> bytes:
     for n, rec in enumerate(records):
         img[IN_USE_TABLE + 2 * n:IN_USE_TABLE + 2 * n + 2] = b"\xff\x0f"
         img[OBJECT_BASE + 32 * n:OBJECT_BASE + 32 * n + 32] = rec
+    img[CHECKSUM_OFF:CHECKSUM_OFF + 2] = general_checksum(img).to_bytes(2, "little")
     return bytes(img)
 
 
