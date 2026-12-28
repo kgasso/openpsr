@@ -3,7 +3,7 @@
 What changed in each release of OpenPSR, for people who use it. Downloads and
 full notes are on the [releases page](https://github.com/kgasso/openpsr/releases).
 
-## 0.6.1 (beta) - not yet released
+## 0.6.1 (beta) - 2026-12-28
 
 ### Added
 
@@ -17,7 +17,6 @@ full notes are on the [releases page](https://github.com/kgasso/openpsr/releases
   over the image it reads. **Scripts that reuse an output file need `--force`.**
 - **Recent downloads** keeps reads, backups and **Save all folders** copies under
   separate limits.
-
 - An image whose settings checksum is wrong, from a damaged file or a write that
   was cut short, is no longer written to a scanner or a V-Scanner folder. Repair
   it with **Repair checksum** on the Problems tab or `openpsr repair-checksum`,
