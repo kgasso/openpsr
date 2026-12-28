@@ -71,6 +71,22 @@
    }
   },
   {
+   "name": "a tone or code by its place in the list, up to the last",
+   "csv": "object,squelch\n0,ctcss:#50\n1,dcs:#112\n",
+   "updated": [
+    0,
+    1
+   ],
+   "added": [],
+   "deleted": [],
+   "changes": {
+    "6173": "93",
+    "6174": "32",
+    "6205": "21",
+    "6206": "70"
+   }
+  },
+  {
    "name": "a blank object adds a channel",
    "csv": "object,tag,frequency_mhz,squelch\n,NEW ONE,155.0,ctcss:146.2\n",
    "updated": [],
@@ -260,6 +276,27 @@
    "csv": "object,squelch\n0,ctcss:99.9\n",
    "problems": [
     "not in the CTCSS"
+   ]
+  },
+  {
+   "name": "tone past the end of the list",
+   "csv": "object,squelch\n0,ctcss:#51\n",
+   "problems": [
+    "past the end of the CTCSS list"
+   ]
+  },
+  {
+   "name": "code past the end of the list",
+   "csv": "object,squelch\n0,dcs:#113\n",
+   "problems": [
+    "past the end of the DCS list"
+   ]
+  },
+  {
+   "name": "a place that is no number",
+   "csv": "object,squelch\n0,ctcss:#-1\n",
+   "problems": [
+    "bad squelch index"
    ]
   },
   {

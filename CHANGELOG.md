@@ -28,6 +28,8 @@ full notes are on the [releases page](https://github.com/kgasso/openpsr/releases
   values that are not known settings. **Export CSV** and `openpsr export` say so
   too, and **Save**, `dump`, `convert` and the editing commands say when the
   image has errors that stop a write.
+- CSV import refuses a tone or code given by a place that is not in the list,
+  such as `ctcss:#200`.
 - `openpsr apply` refuses delay, squelch, backlight, dwell and ROAM values that
   the web app does not offer. Before, it took a delay of 1.3 s, which a CSV
   import then refused.

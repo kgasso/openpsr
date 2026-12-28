@@ -125,7 +125,10 @@ function squelch(s: string): { squelchType: number; squelchValue: number } {
   if (arg === "srch") return is(type, 0);
   if (arg.startsWith("#")) {
     if (!/^#\d+$/.test(arg)) throw new Error(`bad squelch index "${arg}"`);
-    return is(type, Number(arg.slice(1)));
+    const at = Number(arg.slice(1));
+    const last = (type === 1 ? CTCSS_TONES : DCS_CODES).length - 1;
+    if (at > last) throw new Error(`squelch index "${arg}" is past the end of the ${type === 1 ? "CTCSS" : "DCS"} list (#0 to #${last})`);
+    return is(type, at);
   }
   if (kind === "dcs") {
     const i = DCS_CODES.indexOf(arg);
