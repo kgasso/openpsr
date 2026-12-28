@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { type SerialLink, type WebSerialLike, openWebSerial } from "@openpsr/core";
+import { getPref, setPref } from "../../../shell/lib/prefs";
 import { type KeyName, describeIcons, lightState } from "@openpsr/core/psr500";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { choosePort } from "../../../shell/lib/port";
 import { radio } from "../../../shell/lib/radio";
 import { Button, Segmented, toast } from "../../../shell/ui/kit";
 import { scannerKey } from "../lib/keyboard";
@@ -27,7 +29,7 @@ const NOT_CONNECTED: ScreenView = {
 };
 
 const stored = <T extends string>(key: string, values: readonly T[]): T | null => {
-  const v = localStorage.getItem(key);
+  const v = getPref(key);
   return values.includes(v as T) ? (v as T) : null;
 };
 
@@ -65,8 +67,13 @@ export function Remote(props: { suspended: boolean }) {
     setPhase("connecting");
     setMessage(null);
     try {
-      const port = await serial.requestPort();
+      const port = await choosePort(serial);
       if (abandoned()) return;
+      if (!port) {
+        setPhase("off");
+        setMessage({ text: "No port was chosen." });
+        return;
+      }
       link = await openWebSerial(port, radio.serial);
       const answered = !abandoned() && (await radio.isResponding(link));
       if (abandoned()) return;
@@ -87,9 +94,8 @@ export function Remote(props: { suspended: boolean }) {
       setPhase("on");
     } catch (e) {
       if (abandoned()) return;
-      const msg = (e as Error).message;
       setPhase("off");
-      setMessage(/No port selected|NotFound|cancel/i.test(msg) ? { text: "No port was chosen." } : { text: `Could not connect: ${msg}`, error: true });
+      setMessage({ text: `Could not connect: ${(e as Error).message}`, error: true });
     } finally {
       try {
         await link?.close();
@@ -138,7 +144,7 @@ export function Remote(props: { suspended: boolean }) {
   useEffect(() => {
     if (!status) return;
     const found: Panel = status.desktop ? "desktop" : "handheld";
-    localStorage.setItem(DETECTED_PREF, found);
+    setPref(DETECTED_PREF, found);
     setDetected(found);
   }, [status?.desktop]);
 
@@ -205,7 +211,7 @@ export function Remote(props: { suspended: boolean }) {
             { value: "desktop", label: "Desktop" },
             { value: "handheld", label: "Handheld" },
           ]}
-          onChange={(v) => (localStorage.setItem(CHOICE_PREF, v), setChoice(v))}
+          onChange={(v) => (setPref(CHOICE_PREF, v), setChoice(v))}
         />
         <p class={`remote-state ${phase === "on" && !stale ? "on" : ""}`}>{state}</p>
       </div>

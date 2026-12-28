@@ -22,6 +22,8 @@ export type FixAction =
   | { kind: "deleteChannel"; index: number }
   /** the name is typed */
   | { kind: "nameChannel"; index: number }
+  /** makes the settings checksum match the settings as they are */
+  | { kind: "repairChecksum" }
   | { kind: "groupsOn"; target: "sweeper" | "search"; head: number };
 
 export interface Fix {
@@ -89,6 +91,8 @@ export function describeFix(img: ScannerImage, a: FixAction, arg?: FixArg): stri
       return `Delete channel ${a.index}`;
     case "nameChannel":
       return `Name channel ${a.index} "${String(arg ?? "").trim()}"`;
+    case "repairChecksum":
+      return "Repair the settings checksum";
     case "groupsOn":
       return a.target === "sweeper" ? `Turn every group on for sweeper ${a.head}` : `Turn every group on for search ${a.head}`;
   }
@@ -138,6 +142,9 @@ export function applyFix(i: ScannerImage, a: FixAction, arg?: FixArg): void {
       i.setConventional(a.index, rec);
       return;
     }
+    case "repairChecksum":
+      i.repairChecksum();
+      return;
     case "groupsOn":
       if (a.target === "sweeper") {
         const s = i.getSweeper(a.head);

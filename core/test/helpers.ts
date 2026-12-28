@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { type SerialLink, concat, fromHex, toHex } from "../src";
-import { BLOCK_LEN, BYTE_E, IMAGE_SIZE, buildBlocks, frame } from "../src/radios/psr500";
+import { BLOCK_LEN, BYTE_E, IMAGE_SIZE, buildBlocks, frame, repairChecksum } from "../src/radios/psr500";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -25,7 +25,7 @@ export function randomBytes(n: number, seed: number): Uint8Array {
   return out;
 }
 
-/** Synthetic scanner image: header, free table, seeded filler, given records in use. */
+/** Synthetic scanner image: header, free table, seeded filler, given records in use, and the right settings checksum. */
 export function buildImage(records: Uint8Array[], seed = 1): Uint8Array {
   const img = randomBytes(IMAGE_SIZE, seed);
   img.set(fromHex("01 05 3f 00 00 00 00 10 05 10"), 0);
@@ -34,6 +34,7 @@ export function buildImage(records: Uint8Array[], seed = 1): Uint8Array {
     img.set([0xff, 0x0f], 0x980 + 2 * n);
     img.set(r, 0x1800 + 32 * n);
   });
+  repairChecksum(img);
   return img;
 }
 

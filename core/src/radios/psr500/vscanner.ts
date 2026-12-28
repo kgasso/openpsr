@@ -13,7 +13,7 @@
  */
 import { concat } from "../../shared/bytes";
 import { ImageError } from "../../shared/errors";
-import { type Progress, type SerialLink, type Timing, TransportError, withTiming } from "../../shared/link";
+import { type Progress, type SerialLink, type Timing, TransportError, WriteInterruptedError, withTiming } from "../../shared/link";
 import { imageFaults } from "./checks";
 import { HEADER_MAGIC, validateImage } from "./image";
 import { CODE_CLONE, ETX, IMAGE_SIZE, STX, frame } from "./transport";
@@ -228,11 +228,12 @@ export async function leaveFolderMode(link: SerialLink): Promise<void> {
 
 /** Run `work` in folder mode, leaving it afterwards whatever happens. */
 export async function inFolderMode<T>(link: SerialLink, io: FolderIo, work: () => Promise<T>): Promise<T> {
-  await enterFolderMode(link, io);
   try {
+    await enterFolderMode(link, io); // inside: a scanner whose answers were lost may have entered all the same
     return await work();
   } finally {
-    await leaveFolderMode(link);
+    // What happened to the work matters more than a link that failed while leaving.
+    await leaveFolderMode(link).catch(() => {});
   }
 }
 
@@ -330,11 +331,16 @@ export async function writeFolder(
   }
   const packet = folderDataFrame(data);
   await link.discardInput();
-  for (let at = 0; at < packet.length; at += CHUNK) {
-    await link.write(packet.subarray(at, at + CHUNK));
-    io.onProgress?.(Math.min(at + CHUNK, packet.length), packet.length);
+  let reply: Uint8Array;
+  try {
+    for (let at = 0; at < packet.length; at += CHUNK) {
+      await link.write(packet.subarray(at, at + CHUNK));
+      io.onProgress?.(Math.min(at + CHUNK, packet.length), packet.length);
+    }
+    reply = await receive(link, 1, packet, STORE_WAIT_MS, STORE_WAIT_MS, t);
+  } catch (e) {
+    throw new WriteInterruptedError(`the link failed while writing folder ${folder} (${(e as Error).message}); the folder may be incomplete`);
   }
-  const reply = await receive(link, 1, packet, STORE_WAIT_MS, STORE_WAIT_MS, t);
   if (reply[0] !== ACK) throw new TransportError(`folder ${folder} was not acknowledged and may be incomplete`);
 }
 

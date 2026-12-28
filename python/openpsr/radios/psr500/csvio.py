@@ -173,10 +173,12 @@ def _parse_squelch(s: str) -> Tuple[int, int]:
     if arg == "srch":
         return (1 if kind == "ctcss" else 2), 0
     if arg.startswith("#"):
-        try:
-            return (1 if kind == "ctcss" else 2), int(arg[1:])
-        except ValueError:
-            raise CsvError(f"bad squelch index {arg!r}") from None
+        if not (arg[1:].isascii() and arg[1:].isdigit()):
+            raise CsvError(f"bad squelch index {arg!r}")
+        last = len(CTCSS_TONES if kind == "ctcss" else DCS_CODES) - 1
+        if int(arg[1:]) > last:
+            raise CsvError(f"squelch index {arg!r} is past the end of the {kind.upper()} list (#0 to #{last})")
+        return (1 if kind == "ctcss" else 2), int(arg[1:])
     if kind == "dcs":
         if arg in DCS_CODES:
             return 2, DCS_CODES.index(arg)

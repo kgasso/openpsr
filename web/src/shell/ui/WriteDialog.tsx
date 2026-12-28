@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { type SerialLink, type UploadResult, type WebSerialLike, type WebSerialPortLike, openWebSerial, safeUpload, validatedNotice } from "@openpsr/core";
+import { type SerialLink, type UploadResult, type WebSerialLike, openWebSerial, safeUpload, validatedNotice } from "@openpsr/core";
+import { getPref, setPref } from "../lib/prefs";
 import type { ComponentChildren } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { saveImage } from "../backups";
+import { choosePort } from "../lib/port";
 import { radio } from "../lib/radio";
 import { beginTransfer } from "../lib/transfer";
 import { store } from "../lib/useStore";
@@ -51,8 +53,10 @@ export function WriteDialog(props: {
   /** the scanner's memory and the image being written, kept for the review at the confirm step */
   const [compare, setCompare] = useState<{ before: Uint8Array; after: Uint8Array } | null>(null);
   const [understood, setUnderstood] = useState(false);
-  const [backup, setBackup] = useState(() => localStorage.getItem(BACKUP_PREF) !== "0");
-  const [verify, setVerify] = useState(() => localStorage.getItem(VERIFY_PREF) !== "0");
+  const [backup, setBackup] = useState(() => getPref(BACKUP_PREF) !== "0");
+  const [verify, setVerify] = useState(() => getPref(VERIFY_PREF) !== "0");
+  /** the last write was started without a backup */
+  const [startedWithout, setStartedWithout] = useState(false);
   const answer = useRef<((go: boolean) => void) | null>(null);
 
   const busy = phase !== "idle" && phase !== "finished" && phase !== "confirm";
@@ -64,9 +68,15 @@ export function WriteDialog(props: {
     let link: SerialLink | null = null;
     const transfer = beginTransfer();
     setResult(null);
+    setStartedWithout(!backup);
     setPhase("connecting");
     try {
-      const port: WebSerialPortLike = await serial.requestPort();
+      const port = await choosePort(serial);
+      if (!port) {
+        log("No port was chosen. Nothing was written.", "err");
+        setPhase("idle");
+        return;
+      }
       link = await openWebSerial(port, radio.serial, { sleep: transfer.sleep });
       log("Serial port open (115200 8N1).");
       if (!(await radio.isResponding(link, transfer.timing))) {
@@ -90,7 +100,7 @@ export function WriteDialog(props: {
               ...common,
               onBackup: async (b) => {
                 setCompare({ before: Uint8Array.from(b), after: image });
-                await persistBackup(b, { save: (label, copy) => saveImage(label, copy, { radio: radio.id }), download: downloadFile, log });
+                await persistBackup(b, { save: (label, copy) => saveImage(label, copy, { radio: radio.id, kind: "backup" }), download: downloadFile, log });
               },
               // With a backup we know how many bytes change, so this is the moment to look.
               confirm: ({ changedBytes }) => {
@@ -105,12 +115,11 @@ export function WriteDialog(props: {
       );
       setResult(res);
       if (res.status === "verified") noteWrite(true);
-      else if (res.status === "mismatch") noteWrite(false);
+      else if (res.status === "mismatch" || res.status === "incomplete") noteWrite(false);
       log(res.message, res.status === "verified" || res.status === "unchanged" || res.status === "canceled" ? "ok" : res.status === "unverified" ? "" : "err");
       setPhase("finished");
     } catch (e) {
-      const msg = (e as Error).message;
-      log(/No port selected|NotFound|cancel/i.test(msg) ? "No port was chosen. Nothing was written." : `Failed: ${msg}`, "err");
+      log(`Failed: ${(e as Error).message}`, "err");
       setPhase("idle");
     } finally {
       transfer.end();
@@ -132,6 +141,7 @@ export function WriteDialog(props: {
   const finished = phase === "finished";
   const ok = result?.status === "verified" || result?.status === "unchanged";
   const unverified = result?.status === "unverified";
+  const incomplete = finished && result?.status === "incomplete";
 
   return (
     <Modal
@@ -152,9 +162,9 @@ export function WriteDialog(props: {
             <Button onClick={props.onClose} disabled={busy}>
               {finished ? "Close" : "Cancel"}
             </Button>
-            {!finished ? (
+            {!finished || incomplete ? (
               <Button variant="danger" onClick={start} disabled={busy || !serial || blockers.length > 0 || (!backup && !understood)}>
-                {lines.length ? "Try again" : "Choose port and write"}
+                {incomplete ? "Write again" : lines.length ? "Try again" : "Choose port and write"}
               </Button>
             ) : null}
           </>
@@ -174,7 +184,7 @@ export function WriteDialog(props: {
               checked={backup}
               onChange={(e) => {
                 setBackup(e.currentTarget.checked);
-                localStorage.setItem(BACKUP_PREF, e.currentTarget.checked ? "1" : "0");
+                setPref(BACKUP_PREF, e.currentTarget.checked ? "1" : "0");
               }}
             />
             <span class="text">
@@ -193,7 +203,7 @@ export function WriteDialog(props: {
               checked={verify}
               onChange={(e) => {
                 setVerify(e.currentTarget.checked);
-                localStorage.setItem(VERIFY_PREF, e.currentTarget.checked ? "1" : "0");
+                setPref(VERIFY_PREF, e.currentTarget.checked ? "1" : "0");
               }}
             />
             <span class="text">
@@ -245,7 +255,9 @@ export function WriteDialog(props: {
               ? result.message
             : result.status === "mismatch"
               ? "The scanner read back differently from what was written. Open the backup under Recent downloads, check it, and write it back."
-              : result.message}
+              : result.status === "incomplete" && !startedWithout
+                ? `${result.message} The backup is under Recent downloads.`
+                : result.message}
         </div>
       ) : null}
       {lines.length ? (

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Faults that make an image one that must not be written to a scanner: it is not
-recognized, or it holds an object that cannot be decoded or a talkgroup whose system
-does not exist. Doubtful but well-formed settings are not faults; a talkgroup that
+recognized, its settings checksum is wrong (a damaged file, or a write that was cut
+short), or it holds an object that cannot be decoded or a talkgroup whose system does
+not exist. Doubtful but well-formed settings are not faults; a talkgroup that
 belongs to no system (NO_SYSTEM, which a scanner writes itself) is one of those, and
 the Problems list warns about it. Both implementations report the same faults
 (vectors: checks.json).
@@ -11,9 +12,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import List
 
+from .general import general_checksum_ok
 from .image import validate
 from .search import decode_search_object, decode_sweeper, list_search_objects, list_sweepers
 from .trunking import NO_SYSTEM, decode_talkgroup, decode_trunk_system, list_talkgroups, list_trunk_systems
+
+
+# Nothing says which byte is wrong, so this asks for a look at everything the checksum covers.
+CHECKSUM_FAULT = ("The settings checksum is wrong, so a setting may be damaged. Look over the General, Scan lists, "
+                  "Weather and Advanced settings and the search lockouts, then repair the checksum.")
 
 
 @dataclass(frozen=True)
@@ -27,6 +34,9 @@ def image_faults(data) -> List[ImageFault]:
     out = [ImageFault("general", f"Image check: {p}") for p in validate(data)]
     if out:
         return out  # nothing below means anything in an unrecognized image
+
+    if not general_checksum_ok(data):
+        out.append(ImageFault("general", CHECKSUM_FAULT))
 
     def decoding(area: str, what: str, decode):
         try:

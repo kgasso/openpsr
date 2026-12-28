@@ -123,6 +123,48 @@ describe("safeUpload", () => {
     expect(r.status).not.toBe("verified");
   });
 
+  /** a scanner whose cable comes loose after `blocks` blocks of a write */
+  const unplugged = (blocks: number) => {
+    const s = new FakeScanner(current());
+    const [write, read] = [s.write.bind(s), s.read.bind(s)];
+    let sent = 0;
+    const lost = () => sent >= blocks;
+    s.write = async (d) => {
+      if (lost()) throw new Error("The device has been lost.");
+      await write(d);
+      if (d.length === BLOCK_LEN) sent++;
+    };
+    s.read = async (ms) => {
+      if (lost()) throw new Error("The device has been lost.");
+      return read(ms);
+    };
+    return s;
+  };
+
+  it("says the memory may be incomplete when the link fails partway through the write", async () => {
+    const onBackup = vi.fn();
+    const r = await safeUpload(PSR500, unplugged(100), wanted(), { onBackup, timing: fastTiming() });
+    expect(r.status).toBe("incomplete");
+    expect(r.message).toMatch(/block 101 of 511/);
+    expect(r.message).toMatch(/may be incomplete.*or write the backup back/);
+    expect(onBackup).toHaveBeenCalledOnce();
+    const without = await safeUpload(PSR500, unplugged(100), wanted(), { skipBackup: true, timing: fastTiming() });
+    expect(without.status).toBe("incomplete");
+    expect(without.message).not.toMatch(/backup/);
+  });
+
+  it("is unverified, not failed, when the link fails after the last block", async () => {
+    const r = await safeUpload(PSR500, unplugged(511), wanted(), { onBackup: () => {}, timing: fastTiming() });
+    expect(r.status).toBe("unverified");
+    expect(r.message).toMatch(/read-back failed/);
+  });
+
+  it("passes on a scanner that never got ready: nothing was written", async () => {
+    const s = new FakeScanner(current());
+    s.readyForUpload = false;
+    await expect(safeUpload(PSR500, s, wanted(), { skipBackup: true, timing: fastTiming() })).rejects.toThrow(/nothing was written/);
+  });
+
   it("refuses to run with neither a backup handler nor an explicit skip", async () => {
     const s = new FakeScanner(current());
     await expect(safeUpload(PSR500, s, wanted(), { timing: fastTiming() })).rejects.toThrow(/no backup handler/);

@@ -23,6 +23,7 @@ const GROUPS: { title: string; keys: Row[] }[] = [
       ["Any character", "Start editing with that character (a number starts the scan lists)"],
       ["Space", "Open the editor of a Lists, Flags or Alert cell"],
       ["Enter, Tab", "Save, then edit the cell below or beside it (Shift reverses the direction)"],
+      ["Enter on the bottom row", "Save, then start a blank new row (not in the systems table); it is added once you type in it"],
       ["Esc", "Cancel the edit; the cell stays selected"],
       ["Delete, Backspace", "Empty the cell (or set it to its default)", "delete, Fn+delete"],
     ],

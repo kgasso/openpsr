@@ -8,6 +8,7 @@ import {
   FLEET_PRESET_CUSTOM,
   LED_COLORS,
   MULTI_SITE_MODES,
+  ScannerImage,
   SYSTEM_TYPES,
   TABLE_STEP_MAX_HZ,
   type Talkgroup,
@@ -29,6 +30,7 @@ import type { GoTarget } from "../lib/goto";
 import { DELAY_TENTHS, edacsAfs, formatDelay, formatMHz, ltrParts, pad2, parseIntIn, parseMHz, talkgroupIdText } from "../lib/format";
 import { clipText, getClip, setClip } from "../lib/clipboard";
 import { duplicateMany, nameList, pickRows, pruneChecked } from "../lib/selection";
+import { exportNote } from "../lib/problems";
 import { DuplicatesDialog } from "./Duplicates";
 import { formatCsv } from "@openpsr/core";
 import { downloadFile } from "../../../shell/lib/write";
@@ -222,7 +224,8 @@ export function Trunking(props: { target?: GoTarget | null }) {
     const rows = checked.size ? mine.filter((t) => checked.has(t.index)) : mine;
     const name = (cur.sys.tag || `system-${cur.head}`).trim().replace(/[^A-Za-z0-9._-]+/g, "_");
     downloadFile(new TextEncoder().encode(formatCsv(talkgroupExportRows(rows))), `${name}-talkgroups.csv`);
-    toast(`Exported ${rows.length} talkgroup${rows.length === 1 ? "" : "s"}`);
+    const note = exportNote(rows.map((r) => r.tg));
+    toast(`Exported ${rows.length} talkgroup${rows.length === 1 ? "" : "s"}${note && "."}${note}`, note ? "warn" : "info");
   };
 
   const dupSystem = () => {
@@ -304,7 +307,8 @@ export function Trunking(props: { target?: GoTarget | null }) {
             const r = applyTgCell(x.tg, col, text, sysType);
             if (!r.ok) return r.error;
             try {
-              encodeTalkgroup(r.tg, img.toBytes(), x.index);
+              if (x.index < 0) new ScannerImage(img.toBytes()).addTalkgroup(r.tg);
+              else encodeTalkgroup(r.tg, img.toBytes(), x.index);
               return null;
             } catch (e) {
               return e instanceof Error ? e.message : String(e);
@@ -326,7 +330,34 @@ export function Trunking(props: { target?: GoTarget | null }) {
           },
         }
       : undefined;
-  const tgSheet = cur ? sheetFor(cur.sys.systemType) : undefined;
+  const mineSheet = cur ? sheetFor(cur.sys.systemType) : undefined;
+  /** The system's own talkgroups also take new rows. */
+  const tgSheet: SheetProps<TgRow> | undefined =
+    cur && mineSheet
+      ? {
+          ...mineSheet,
+          newRows: {
+            blank: () => ({ index: -1, tg: img.defaultTalkgroup(cur.head) }),
+            what: () => "talkgroup",
+            add: (row, edits) => {
+              let made = -1;
+              const error = change("Add talkgroup", (i) => {
+                let tg: Talkgroup = { ...row.tg, systemIndex: cur.head };
+                for (const e of edits) {
+                  if (!isTgCell(e.col)) throw new Error("That column is edited in the dialog.");
+                  const res = applyTgCell(tg, e.col, e.text, cur.sys.systemType);
+                  if (!res.ok) throw new Error(res.error);
+                  tg = res.tg;
+                }
+                made = i.addTalkgroup(tg);
+              });
+              if (error) return { error };
+              setTgSel(made);
+              return { key: made };
+            },
+          },
+        }
+      : undefined;
   /** The checked unassigned talkgroups, or the clicked row when none are checked. */
   const orphanPicked = pickRows(orphans.map((t) => t.index), orphanChecked, orphanSel);
   const assignOrphans = (target: number) => {

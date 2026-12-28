@@ -141,6 +141,39 @@ def test_write_image_not_ready_writes_nothing():
     assert fake.received == b""
 
 
+class Unplugged(FakeScanner):
+    """The cable comes loose after `blocks` blocks of a write."""
+
+    def __init__(self, image, blocks):
+        super().__init__(image)
+        self.blocks = blocks
+
+    def _check(self):
+        if len(self.received) >= 128 * self.blocks:
+            raise OSError("the device is gone")
+
+    def write(self, data):
+        self._check()
+        super().write(data)
+
+    def read(self, n=1):
+        self._check()
+        return super().read(n)
+
+
+def test_a_write_cut_short_is_incomplete_and_one_that_ended_is_unverified(image_file):
+    from openpsr.radios.psr500.radio import PSR500
+    from openpsr.upload import safe_upload
+    target = image_file.read_bytes()
+    backups = []
+    cut = safe_upload(PSR500, Unplugged(target[:-1] + b"\x55", 100), target, on_backup=backups.append, gap=0)
+    assert cut.status == "incomplete" and "block 101 of 511" in cut.message and "write the backup back" in cut.message
+    assert len(backups) == 1
+    assert "backup" not in safe_upload(PSR500, Unplugged(target, 100), target, skip_backup=True, gap=0).message
+    ended = safe_upload(PSR500, Unplugged(target, 511), target, skip_backup=True, gap=0)
+    assert ended.status == "unverified" and "Written" in ended.message
+
+
 def test_write_image_rejects_wrong_size_before_touching_radio():
     fake = FakeScanner(b"")
     with pytest.raises(ValueError):

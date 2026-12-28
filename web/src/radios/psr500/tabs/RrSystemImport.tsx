@@ -82,6 +82,15 @@ export function RrSystemImport(props: {
   const freqs = useMemo(() => systemFrequencies(chosen), [chosen]);
   const found = usesLcnPositions(type) && !perSite ? (chosen[0] ? usableFrequencies(chosen[0]) : 0) : freqs.frequenciesHz.filter((v) => v > 0).length;
 
+  const takeTalkgroups = (text: string, fileName: string) => {
+    try {
+      parseCsv(text);
+    } catch (e) {
+      return setError(`${fileName}: ${(e as Error).message}`);
+    }
+    setError(null);
+    setTgSource({ text, name: fileName });
+  };
   const talkgroupRows = useMemo(() => (tgSource ? parseCsv(tgSource.text) : null), [tgSource]);
   const modeFilter = !!talkgroupRows?.[0] && hasModeColumn(talkgroupRows[0]);
   const tgModes = useMemo(() => (talkgroupRows ? modeCounts(talkgroupRows, startSettings("talkgroups", talkgroupRows)) : null), [talkgroupRows]);
@@ -257,7 +266,7 @@ export function RrSystemImport(props: {
               ) : null}
             </>
           )}
-          <CsvSource label="This system's talkgroups file (CSV), optional" onText={(text, nameOf) => (setError(null), setTgSource({ text, name: nameOf }))} onError={setError} />
+          <CsvSource label="This system's talkgroups file (CSV), optional" onText={takeTalkgroups} onError={setError} />
           {allTdma ? (
             <div class="banner warn" role="note">
               All {tgModes!.total} talkgroups in this file are TDMA (P25 Phase 2), which this scanner cannot decode.{" "}

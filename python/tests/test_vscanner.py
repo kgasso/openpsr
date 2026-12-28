@@ -321,6 +321,38 @@ def test_erase():
     assert v.safe_erase_folder(s, 7, skip_backup=True).status == "unchanged"
 
 
+def test_the_outcome_survives_a_link_that_fails_while_leaving(monkeypatch):
+    def gone(s):
+        raise OSError("the device is gone")
+    monkeypatch.setattr(v, "leave", gone)
+    with v.session(FakeVScanner()):
+        pass
+    with pytest.raises(v.TransportError, match="folder 3 may be incomplete"):
+        with v.session(FakeVScanner()):
+            raise v.TransportError("folder 3 may be incomplete")
+
+
+def test_giving_up_on_entering_still_leaves(monkeypatch):
+    monkeypatch.setattr(v, "ENTER_TRIES", 2)
+    monkeypatch.setattr(v, "ENTER_WAIT_S", 0.01)
+    s = FakeVScanner()
+    s.miss_enters = 1000
+    with pytest.raises(v.TransportError, match="did not answer"):
+        with v.session(s):
+            pass
+    assert s.log[-1] == v.leave_frame()
+
+
+def test_a_folder_write_cut_short_says_so():
+    class Unplugged(FakeVScanner):
+        def write(self, data):
+            if self._writing is not None and len(self._incoming) > 1000:
+                raise OSError("the device is gone")
+            super().write(data)
+    with pytest.raises(v.TransportError, match="folder 3 .*may be incomplete"):
+        v.safe_write_folder(Unplugged(), 3, build_image(), "NEW", skip_backup=True)
+
+
 # ---------------------------------------------------------------- commands
 
 @pytest.fixture

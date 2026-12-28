@@ -145,6 +145,8 @@ class Conventional:
                 tag_bytes = self.tag.ljust(16).encode("ascii")
             except UnicodeEncodeError:
                 raise ValueError(f"tag {self.tag!r} must be ASCII") from None
+            if any(b < 0x20 or b == 0x7F for b in tag_bytes):
+                raise ValueError(f"tag {self.tag!r} contains control characters")
             if len(tag_bytes) > 16:
                 raise ValueError(f"tag {self.tag!r} is longer than 16 characters")
             r[4:0x14] = tag_bytes

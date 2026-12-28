@@ -13,7 +13,9 @@ from pathlib import Path
 from .csvtext import parse_csv
 from .radios.psr500 import config, csvimport, rrimport, rules, scanlists, tgcsv, welcome
 from .radios.psr500 import trunking as trunk
+from .radios.psr500.checks import image_faults
 from .radios.psr500.conventional import FREQ_STEP_HZ
+from .radios.psr500.general import general_checksum_ok
 from .radios.psr500.gr5 import Gr5Error, is_gr5, read_gr5
 from .radios.psr500.image import Image, ImageError, validate
 from .radios.psr500.objects import (copy_talkgroups, default_conventional, default_trunk_system, move_talkgroups,
@@ -52,18 +54,42 @@ def _load(path: str) -> Image:
         raise Refused(f"{path}: {e}") from None
 
 
+def check_out(out: str, source: str, force: bool) -> None:
+    """Refuses an output file that is the image being read, or that is already there (unless `force`)."""
+    if Path(out).resolve() == Path(source).resolve():
+        raise Refused("refusing to overwrite the input image; choose a different --out")
+    if Path(out).exists() and not force:
+        raise Refused(f"{out} already exists; choose another --out or pass --force")
+
+
+def note_odd(objects) -> None:
+    """Says so when some exported objects hold a value that is no known setting (to stderr: the export may be on stdout)."""
+    n = sum(1 for o in objects if rules.odd_values(o))
+    if n:
+        what = "1 holds a value that is not a known setting" if n == 1 else f"{n} hold values that are not known settings"
+        print(f"Note: {what}, which a CSV import may refuse. See `openpsr check`.", file=sys.stderr)
+
+
+def note_errors(image: Image) -> None:
+    """Says so when what was saved could not be written to a scanner."""
+    n = len(image_faults(image.tobytes()))
+    if n:
+        print(f"Note: this image cannot be written to a scanner until {'1 error is' if n == 1 else f'{n} errors are'} "
+              "fixed. See `openpsr check`.", file=sys.stderr)
+
+
 def _save(a, image: Image, original: bytes) -> None:
     changed = sum(x != y for x, y in zip(original, image.data))
     (image.save_stream if a.stream else image.save)(a.out)
     print(f"{changed} byte(s) changed -> {a.out}")
+    note_errors(image)
 
 
 def _edit(change):
     """A command that changes a copy of the image `a.file` and writes it to `a.out`."""
     def run(a) -> int:
         try:
-            if Path(a.out).resolve() == Path(a.file).resolve():
-                raise Refused("refusing to overwrite the input image; choose a different --out")
+            check_out(a.out, a.file, a.force)
             image = _load(a.file)
             original = image.tobytes()
             change(a, image)
@@ -203,6 +229,14 @@ def _scanlist(a, image: Image) -> None:
         raise Refused("--names applies to copy and swap")
     changed = scanlists.apply_list_action(image, a.action, a.first, a.second, a.names)
     print(f"{changed} object(s) changed scan lists")
+
+
+def _repair_checksum(a, image: Image) -> None:
+    if general_checksum_ok(image.data):
+        raise Refused("the settings checksum is already right")
+    image.repair_checksum()
+    print("Settings checksum repaired. The settings are as they were; look them over with `openpsr general`,\n"
+          "`openpsr advanced` and `openpsr search`, in case one was damaged.")
 
 
 def _welcome(a, image: Image) -> None:
@@ -357,12 +391,15 @@ def _convert(a, image: Image) -> None:
 
 
 def _tg_export(a, image: Image) -> None:
+    if a.out:
+        check_out(a.out, a.file, a.force)
     text = tgcsv.export_talkgroups_csv(image, a.system)
     if a.out:
         Path(a.out).write_bytes(text.encode("utf-8"))
         print(f"exported {text.count(chr(10)) - 1} talkgroup(s) -> {a.out}")
     else:
         sys.stdout.write(text.replace("\r\n", "\n"))
+    note_odd(tg for tg in map(image.get_talkgroup, image.talkgroups()) if tg.system_index == a.system)
 
 
 def _read_rows(path: str):
@@ -550,12 +587,15 @@ def _system_import(a, image: Image) -> None:
 
 
 def _dump(a, image: Image) -> None:
+    if a.out:
+        check_out(a.out, a.file, a.force)
     text = json.dumps(config.dump(image), indent=1)
     if a.out:
         Path(a.out).write_text(text + "\n", encoding="utf-8")
         print(f"wrote {a.out}")
     else:
         print(text)
+    note_errors(image)
 
 
 def _apply(a, image: Image) -> None:
@@ -582,8 +622,12 @@ def register(sub) -> None:
         output(p, required=True)
         return p
 
+    def forcing(p):
+        p.add_argument("--force", action="store_true", help="overwrite an existing --out file (never the input)")
+
     def output(p, required):
         p.add_argument("-o", "--out", required=required, help="new image to write")
+        forcing(p)
         p.add_argument("--psredit", dest="stream", action="store_true",
                        help="write a PSREdit500-compatible .bin instead of a plain image")
 
@@ -612,6 +656,8 @@ def register(sub) -> None:
     p.add_argument("--names", action="store_true", help="copy or swap the list names too")
     p = editing("welcome", "align the welcome text", _welcome)
     p.add_argument("align", choices=welcome.ALIGNS)
+    editing("repair-checksum", "make a wrong settings checksum match the settings, so the image can be written",
+            _repair_checksum)
     p = editing("copy-from", "copy objects from a second image file or an ARC500 .gr5 file", _copy_from)
     p.add_argument("source", help="the file to copy from (never modified)")
     p.add_argument("--channels", nargs="+", metavar="N", help="channels of SOURCE, or all")
@@ -643,6 +689,8 @@ def register(sub) -> None:
     p = command("tg-export", "write one system's talkgroups to CSV", _read(_tg_export))
     p.add_argument("system", type=int)
     p.add_argument("-o", "--out", help="CSV file (default: stdout)")
+    forcing(p)
+
     def csv_options(p, kind):
         p.add_argument("--format", default="auto", choices=["auto"] + [f for f, _ in csvimport.FORMATS],
                        help="how to read the file (default: worked out from its header)")
@@ -699,5 +747,6 @@ def register(sub) -> None:
     p.add_argument("--skip-tdma", action="store_true", help=argparse.SUPPRESS)  # the default; older scripts pass it
     p = command("dump", "write every setting and object as JSON", _read(_dump))
     p.add_argument("-o", "--out", help="JSON file (default: stdout)")
+    forcing(p)
     p = editing("apply", "apply an edited JSON dump to an image", _apply)
     p.add_argument("json")

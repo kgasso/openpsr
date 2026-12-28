@@ -223,7 +223,7 @@ function sweeper(c: Cells): Sweeper {
 export function readGr5(bytes: Uint8Array): Gr5Read {
   const lines = new TextDecoder("latin1").decode(bytes).split(/\r?\n/);
   if (!lines[0]?.startsWith(TITLE)) throw new Gr5Error(`not a .gr5 file this app understands (it must start with "${TITLE}")`);
-  const rows = lines.map((text, i) => ({ cells: (text.startsWith("[") && !text.startsWith("[BIN") ? parseCsv(text)[0] : undefined) ?? [], line: i + 1 }));
+  const rows = lines.map((text, i) => ({ cells: (text.startsWith("[") && !text.startsWith("[BIN") ? parseCsv(text, true)[0] : undefined) ?? [], line: i + 1 }));
   if (!rows.some((r) => r.cells[0] === "[MDL]" && r.cells[1] === "500")) throw new Gr5Error("this .gr5 file is not for the PSR-500 scanner family");
 
   let image: Uint8Array = new Uint8Array(IMAGE_SIZE);

@@ -247,9 +247,21 @@ def cmd_upload(a) -> int:
     except (TransportError, OSError) as e:
         print(f"Backup failed ({e}); not writing anything." if phase == "backup" else f"\n{e}")
         return 1
+    except KeyboardInterrupt:
+        if phase == "backup":
+            raise  # nothing has been sent
+        if phase == "verify":
+            print("\nInterrupted. The image was written but not checked; download and compare.")
+        else:
+            print("\nInterrupted while writing. The scanner's memory may be incomplete. Write the image again, "
+                  f"or write your backup back: {backup}")
+        return 130
     finally:
         s.close()
 
+    if result.status == "incomplete":
+        print(f"\n{result.message}\nYour backup is {backup}.")
+        return 1
     if result.status in ("unchanged", "canceled"):
         print(result.message)
         return 0 if result.status == "unchanged" else 1
@@ -444,6 +456,11 @@ def cmd_vs_upload(a) -> int:
     except (TransportError, OSError) as e:
         print(f"{e}" if phase in ("write", "verify") else f"{e}; nothing was written.")
         return 1
+    except KeyboardInterrupt:
+        if phase not in ("write", "verify"):
+            raise
+        print(f"\nInterrupted. Folder {a.folder:02d} may be incomplete. Write it again.")
+        return 130
     finally:
         s.close()
     print(result.message)
@@ -474,6 +491,11 @@ def cmd_vs_erase(a) -> int:
     except (TransportError, OSError) as e:
         print(f"{e}" if phase in ("erase", "verify") else f"{e}; nothing was erased.")
         return 1
+    except KeyboardInterrupt:
+        if phase not in ("erase", "verify"):
+            raise
+        print(f"\nInterrupted. Folder {a.folder:02d} may have been erased; look with vs-list.")
+        return 130
     finally:
         s.close()
     print(result.message)
@@ -613,7 +635,7 @@ def cmd_general(a) -> int:
     print("Quick Text:")
     for i, text in enumerate(g.quick_text):
         print(f"  {(i + 1) % 10} {text!r}")
-    print("Checksum:", "OK" if gen.general_checksum_ok(image.data) else "BAD (will be repaired on edit)")
+    print("Checksum:", "OK" if gen.general_checksum_ok(image.data) else "BAD (see `openpsr check`)")
     return 0
 
 
@@ -697,7 +719,7 @@ def cmd_advanced(a) -> int:
         print(f"  {i:2d} {e['name']:<16s} loc {e['location']} event {e['event']} "
               f"{'enabled' if e['enabled'] else 'disabled'}"
               f"{', locked out' if e['lockedOut'] else ''}, alert {e['alert']}")
-    print("Checksum:", "OK" if gen.general_checksum_ok(image.data) else "BAD (will be repaired on edit)")
+    print("Checksum:", "OK" if gen.general_checksum_ok(image.data) else "BAD (see `openpsr check`)")
     return 0
 
 
@@ -742,7 +764,9 @@ def cmd_export(a) -> int:
         return 1
     try:
         only = _chosen_channels(image, a)  # before the output file is opened
-    except ValueError as e:
+        if a.out:
+            commands.check_out(a.out, a.file, a.force)
+    except (ValueError, commands.Refused) as e:
         print(f"nothing written: {e}")
         return 1
     if a.out:
@@ -751,6 +775,7 @@ def cmd_export(a) -> int:
         print(f"exported {n} object(s) -> {a.out}")
     else:
         export_csv(image, sys.stdout, only)
+    commands.note_odd(r for n, r in image.conventional_objects() if only is None or n in only)
     return 0
 
 
@@ -870,6 +895,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("export", help="write conventional objects to CSV")
     p.add_argument("file")
     p.add_argument("-o", "--out", help="CSV file (default: stdout)")
+    p.add_argument("--force", action="store_true", help="overwrite an existing --out file (never the input)")
     which = p.add_mutually_exclusive_group()
     which.add_argument("--objects", type=int, nargs="+", metavar="N", help="only these channels")
     which.add_argument("--list", help="only the channels on this scan list: 1-20, fav or sky")

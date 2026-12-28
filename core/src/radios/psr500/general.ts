@@ -306,11 +306,13 @@ export function encodeGeneral(cfg: GeneralConfig, base: Uint8Array): Uint8Array 
  */
 export function refreshChecksum(out: Uint8Array, base: Uint8Array): void {
   for (let i = 0; i < CHECKSUM_OFFSET; i++) {
-    if (out[i] !== base[i]) {
-      const cs = generalChecksum(out);
-      out[CHECKSUM_OFFSET] = cs & 0xff;
-      out[CHECKSUM_OFFSET + 1] = cs >> 8;
-      return;
-    }
+    if (out[i] !== base[i]) return repairChecksum(out);
   }
+}
+
+/** Make the checksum in `image` match its settings, as they are. It cannot tell whether a setting is damaged. */
+export function repairChecksum(image: Uint8Array): void {
+  const cs = generalChecksum(image);
+  image[CHECKSUM_OFFSET] = cs & 0xff;
+  image[CHECKSUM_OFFSET + 1] = cs >> 8;
 }

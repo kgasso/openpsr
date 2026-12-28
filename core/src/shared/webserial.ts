@@ -60,11 +60,17 @@ export async function openWebSerial(
     flowControl: settings.flowControl,
     bufferSize: 1 << 16, // a full PSR-500-family download is ~67 KB arriving in ~7.6 s
   });
-  await port.setSignals({ dataTerminalReady: settings.dataTerminalReady, requestToSend: settings.requestToSend });
-  if (!port.readable || !port.writable) throw new Error("serial port has no streams");
-
-  const reader = port.readable.getReader();
-  const writer = port.writable.getWriter();
+  let reader: ReadableStreamDefaultReader<Uint8Array>;
+  let writer: WritableStreamDefaultWriter<Uint8Array>;
+  try {
+    await port.setSignals({ dataTerminalReady: settings.dataTerminalReady, requestToSend: settings.requestToSend });
+    if (!port.readable || !port.writable) throw new Error("serial port has no streams");
+    reader = port.readable.getReader();
+    writer = port.writable.getWriter();
+  } catch (e) {
+    await port.close().catch(() => {}); // left open, the next try would be refused as "already open"
+    throw e;
+  }
   let queue: Uint8Array[] = [];
   let wake: Array<() => void> = [];
   let failure: unknown = null;

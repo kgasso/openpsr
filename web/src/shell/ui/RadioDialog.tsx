@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { type SerialLink, type WebSerialLike, type WebSerialPortLike, openWebSerial } from "@openpsr/core";
+import { type SerialLink, type WebSerialLike, openWebSerial } from "@openpsr/core";
 import { useRef, useState } from "preact/hooks";
-import { loadSession, saveImage } from "../backups";
+import { saveImage } from "../backups";
+import { choosePort } from "../lib/port";
 import { radio } from "../lib/radio";
 import { mayReplaceImage } from "../lib/session";
 import { beginTransfer } from "../lib/transfer";
@@ -39,9 +40,10 @@ export function RadioDialog(props: { onClose: () => void; onLoaded: () => void }
     let tried = false;
     const transfer = beginTransfer();
     try {
-      const port: WebSerialPortLike = await serial.requestPort();
+      const port = await choosePort(serial);
+      if (!port) return log("No port was chosen.", "err");
       // Asked after the port picker, which has to follow the click directly.
-      if (!(await mayReplaceImage(store, loadSession, confirm))) {
+      if (!mayReplaceImage(store, confirm)) {
         log("Nothing was read. Your unsaved changes are kept.");
         return;
       }
@@ -55,7 +57,7 @@ export function RadioDialog(props: { onClose: () => void; onLoaded: () => void }
       log("The scanner answered. Downloading its memory (about 8 seconds)…", "ok");
       const bytes = await radio.readImage(link, { timing: transfer.timing, onProgress: (d, t) => setProgress({ done: d, total: t }) });
       const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 19);
-      await saveImage(`download ${stamp}`, bytes, { radio: radio.id }).catch(() => log("Could not keep a local backup copy (browser storage unavailable).", "err"));
+      await saveImage(`download ${stamp}`, bytes, { radio: radio.id, kind: "read" }).catch(() => log("Could not keep a local backup copy (browser storage unavailable).", "err"));
       store.load(bytes, `download ${stamp}`);
       store.markSaved();
       log(`Done: ${bytes.length} bytes. A copy is kept in this browser.`, "ok");
@@ -63,8 +65,7 @@ export function RadioDialog(props: { onClose: () => void; onLoaded: () => void }
       setDone(true);
       props.onLoaded();
     } catch (e) {
-      const msg = (e as Error).message;
-      log(/No port selected|NotFound|cancel/i.test(msg) ? "No port was chosen." : `Failed: ${msg}`, "err");
+      log(`Failed: ${(e as Error).message}`, "err");
     } finally {
       if (tried) noteRead(said.current, read);
       transfer.end();

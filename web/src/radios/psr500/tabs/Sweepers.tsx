@@ -116,6 +116,26 @@ export function Sweepers(props: { target?: GoTarget | null }) {
               for (const [h, o] of made) i.setSweeper(h, o);
             });
           },
+          newRows: {
+            blank: () => ({ h: -1, o: { ...defaultSweeper(), tag: "" } }),
+            what: () => "sweeper",
+            add: (row, edits) => {
+              let made = -1;
+              const error = change("Add sweeper", (i) => {
+                let obj = row.o;
+                for (const e of edits) {
+                  if (!isSweepCell(e.col)) throw new Error("That column is edited in the dialog.");
+                  const res = applySweepCell(obj, e.col, e.text);
+                  if (!res.ok) throw new Error(res.error);
+                  obj = res.obj;
+                }
+                made = i.addSweeper(obj);
+              });
+              if (error) return { error };
+              setSel(made);
+              return { key: made };
+            },
+          },
         }
       : undefined;
 

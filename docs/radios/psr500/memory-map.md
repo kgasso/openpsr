@@ -62,7 +62,8 @@ Bytes `0x06FB..0x06FC` are a **16-bit little-endian checksum**:
 images checked (every research image and every experiment file). This is what
 used to look like "`++F `/`++G `"; it is not a tag and not a counter. Any tool
 that changes a byte in `0x0000..0x06FA` **must recompute it**, or the scanner
-(or the vendor editor) may reject or reset the configuration. Object records
+(or the vendor editor) may reject or reset the configuration (not tried; OpenPSR refuses
+to write an image whose checksum is wrong). Object records
 (0x1800 and up) are outside it.
 
 ### Settings

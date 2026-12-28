@@ -1,4 +1,114 @@
 {
+ "csvText": [
+  {
+   "text": "a,\"b, c\",\"d \"\"e\"\"\"\r\n\r\n1,2,\r\n",
+   "rows": [
+    [
+     "a",
+     "b, c",
+     "d \"e\""
+    ],
+    [
+     "1",
+     "2",
+     ""
+    ]
+   ]
+  },
+  {
+   "text": "Name,Frequency\nTower 5\" mast,155.02\nBravo,155.03\n",
+   "rows": [
+    [
+     "Name",
+     "Frequency"
+    ],
+    [
+     "Tower 5\" mast",
+     "155.02"
+    ],
+    [
+     "Bravo",
+     "155.03"
+    ]
+   ]
+  },
+  {
+   "text": "Frequency,Name\n155.02,Tower 5\"\n155.03,Bravo\n",
+   "rows": [
+    [
+     "Frequency",
+     "Name"
+    ],
+    [
+     "155.02",
+     "Tower 5\""
+    ],
+    [
+     "155.03",
+     "Bravo"
+    ]
+   ]
+  },
+  {
+   "text": "a;\"b\nc\"\rd;e",
+   "rows": [
+    [
+     "a",
+     "b\nc"
+    ],
+    [
+     "d",
+     "e"
+    ]
+   ]
+  },
+  {
+   "text": "\"a\"b\"c,d",
+   "rows": [
+    [
+     "ab\"c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "text": "a, \"b\",c",
+   "rows": [
+    [
+     "a",
+     " \"b\"",
+     "c"
+    ]
+   ]
+  },
+  {
+   "text": "a\t\"b\"\t\n\"\"\n",
+   "rows": [
+    [
+     "a",
+     "b",
+     ""
+    ]
+   ]
+  },
+  {
+   "text": "\ufeffa,b",
+   "rows": [
+    [
+     "a",
+     "b"
+    ]
+   ]
+  },
+  {
+   "text": "",
+   "rows": []
+  },
+  {
+   "text": "a,b\n\"c,d\ne,f\n",
+   "rows": null
+  }
+ ],
  "baseHex": {
   "0": "0001000053494d504c455820324d202020202020004200140000c09303830000",
   "1": "0003000054455354205245504541544552202020004b00140000a09803110d00",
@@ -3638,6 +3748,96 @@
     "6300": "02",
     "6301": "83"
    }
+  },
+  {
+   "name": "a channel deleted and added again by the same file",
+   "rows": [
+    [
+     "Object",
+     "Name",
+     "Freq",
+     "Delete"
+    ],
+    [
+     "0",
+     "",
+     "",
+     "yes"
+    ],
+    [
+     "",
+     "AGAIN",
+     "146.52",
+     ""
+    ],
+    [
+     "",
+     "TWICE",
+     "146.52",
+     ""
+    ]
+   ],
+   "settings": {
+    "format": "custom",
+    "header": true,
+    "mapping": [
+     "object",
+     "tag",
+     "frequency_mhz",
+     "delete"
+    ],
+    "skipRepeats": true,
+    "inputs": false,
+    "txTone": false,
+    "scanList": null,
+    "skipEncrypted": true,
+    "skipTdma": true
+   },
+   "planned": [
+    {
+     "line": 2,
+     "action": "delete",
+     "object": 0,
+     "reason": null,
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 3,
+     "action": "add",
+     "object": 0,
+     "reason": null,
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 4,
+     "action": "skip",
+     "object": null,
+     "reason": "the scanner already has a channel on this frequency with this tone, or an earlier row adds one",
+     "errors": 0,
+     "warnings": 0
+    }
+   ],
+   "changed": [],
+   "unchanged": [],
+   "deleted": [
+    0
+   ],
+   "added": [
+    0
+   ],
+   "changes": {
+    "6148": "41",
+    "6149": "47",
+    "6150": "41",
+    "6151": "49",
+    "6152": "4e",
+    "6153": "20",
+    "6154": "20",
+    "6156": "20",
+    "6157": "20"
+   }
   }
  ],
  "talkgroups": [
@@ -4364,6 +4564,107 @@
     "6315": "45",
     "6316": "57",
     "6332": "66"
+   },
+   "system": 1851
+  },
+  {
+   "name": "a talkgroup deleted and added again by the same file, repeats skipped",
+   "rows": [
+    [
+     "Object",
+     "ID",
+     "Name",
+     "Delete"
+    ],
+    [
+     "4",
+     "",
+     "",
+     "yes"
+    ],
+    [
+     "",
+     "100",
+     "AGAIN",
+     ""
+    ],
+    [
+     "",
+     "100",
+     "TWICE",
+     ""
+    ],
+    [
+     "",
+     "101",
+     "STILL THERE",
+     ""
+    ]
+   ],
+   "settings": {
+    "format": "custom",
+    "header": true,
+    "mapping": [
+     "object",
+     "id",
+     "tag",
+     "delete"
+    ],
+    "skipRepeats": true,
+    "inputs": false,
+    "txTone": false,
+    "scanList": null,
+    "skipEncrypted": true,
+    "skipTdma": true
+   },
+   "planned": [
+    {
+     "line": 2,
+     "action": "delete",
+     "object": 4,
+     "reason": null,
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 3,
+     "action": "add",
+     "object": 4,
+     "reason": null,
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 4,
+     "action": "skip",
+     "object": null,
+     "reason": "this system already has ID 100, or an earlier row adds it",
+     "errors": 0,
+     "warnings": 0
+    },
+    {
+     "line": 5,
+     "action": "skip",
+     "object": null,
+     "reason": "this system already has ID 101, or an earlier row adds it",
+     "errors": 0,
+     "warnings": 0
+    }
+   ],
+   "changed": [],
+   "unchanged": [],
+   "deleted": [
+    4
+   ],
+   "added": [
+    4
+   ],
+   "changes": {
+    "6276": "41",
+    "6277": "47",
+    "6278": "41",
+    "6279": "49",
+    "6280": "4e"
    },
    "system": 1851
   }

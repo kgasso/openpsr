@@ -18,7 +18,7 @@ from .objects import (add_conventional, add_search_object, add_sweeper, add_talk
                       duplicate_sweeper, duplicate_talkgroup, duplicate_trunk_system, move_object)
 from .search import (decode_search_object, decode_sweeper, encode_search_object, encode_sweeper,
                      list_search_objects, list_sweepers)
-from .general import GeneralConfig, decode_general, encode_general
+from .general import GeneralConfig, decode_general, encode_general, repair_checksum
 from .trunking import (Talkgroup, TrunkSystem, decode_talkgroup, decode_trunk_system, encode_talkgroup,
                        encode_trunk_system, list_talkgroups, list_trunk_systems)
 from .transport import BLOCK_LEN, EXPECTED_BLOCKS, IMAGE_SIZE, build_blocks, parse_blocks
@@ -141,6 +141,10 @@ class Image:
     def set_general(self, cfg: GeneralConfig) -> None:
         """Write settings back, preserving unmapped bytes; fixes the checksum."""
         self.data[:] = encode_general(cfg, bytes(self.data))
+
+    def repair_checksum(self) -> None:
+        """Make the settings checksum match the settings as they are (see checks.image_faults)."""
+        repair_checksum(self.data)
 
     # Adding, duplicating and deleting objects. Each changes this image in place and returns the
     # index of the new object (or nothing for a delete). They raise when the codec refuses.

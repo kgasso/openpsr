@@ -3,6 +3,60 @@
 What changed in each release of OpenPSR, for people who use it. Downloads and
 full notes are on the [releases page](https://github.com/kgasso/openpsr/releases).
 
+## 0.6.1 (beta) - 2026-12-28
+
+### Added
+
+- Spreadsheet editing: **Enter** on the bottom row starts a new, blank row for
+  channels, talkgroups, searches and sweepers. It is added once you type in it.
+
+### Changed
+
+- The command line no longer replaces an existing file without asking: every
+  command that writes one with `-o` now needs `--force` for that, and never writes
+  over the image it reads. **Scripts that reuse an output file need `--force`.**
+- **Recent downloads** keeps reads, backups and **Save all folders** copies under
+  separate limits.
+- An image whose settings checksum is wrong, from a damaged file or a write that
+  was cut short, is no longer written to a scanner or a V-Scanner folder. Repair
+  it with **Repair checksum** on the Problems tab or `openpsr repair-checksum`,
+  after looking over the settings.
+- Channel names take only plain ASCII characters without control characters (such
+  as a pasted tab), as all other names already did.
+- The Problems tab and `openpsr check` warn about delay, squelch and backlight
+  values that are not known settings. **Export CSV** and `openpsr export` say so
+  too, and **Save**, `dump`, `convert` and the editing commands say when the
+  image has errors that stop a write.
+- CSV import refuses a tone or code given by a place that is not in the list,
+  such as `ctcss:#200`.
+- `openpsr apply` refuses delay, squelch, backlight, dwell and ROAM values that
+  the web app does not offer. Before, it took a delay of 1.3 s, which a CSV
+  import then refused.
+
+### Fixed
+
+- Two open tabs no longer overwrite each other's autosave. Each keeps its own,
+  and copies left by closed tabs are offered when the app opens.
+- An error during a transfer is no longer reported as "No port was chosen" when
+  its text mentions canceling.
+- **Save all folders** in a browser that cannot save into a directory could push
+  its own first copies, and older backups, out of **Recent downloads**.
+- A write cut short by a loose cable now says that the scanner's memory may be
+  incomplete and how to recover, in the app and on the command line, also after
+  Ctrl+C.
+- The browser asks before the page is closed during a transfer, or before the
+  last change is kept.
+- CSV files: a quote mark inside a cell (`Tower 5" mast`) no longer swallows the
+  rows after it, and a quote that is never closed is reported.
+- CSV import: a channel or talkgroup deleted by a file can be added again by a
+  later row of the same file.
+- Ctrl+Z no longer changes the image behind an open dialog, and a file dropped on
+  the page while a dialog is open is not opened.
+- V-Scanner: a link that fails at the end no longer hides the real error or
+  turns a finished write into a failure.
+- A port that could not be set up is closed again, so trying again works.
+- The app opens when the browser blocks site storage; it then forgets your choices.
+
 ## 0.6.0 (beta) - 2026-12-22
 
 OpenPSR is now **beta**.

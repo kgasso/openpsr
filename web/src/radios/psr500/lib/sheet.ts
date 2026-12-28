@@ -253,6 +253,8 @@ export function cellText(col: ChannelCell, r: Conventional): string {
     case "tag":
       return r.tag;
     case "f":
+      // A channel named before it has a frequency holds 0, which is no frequency: the cell is empty.
+      if (!r.frequencyHz) return "";
       return (r.frequencyHz / 1e6).toFixed(5).replace(/0{1,2}$/, "");
     case "m":
       return MODES[r.mode] ?? "";

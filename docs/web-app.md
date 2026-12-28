@@ -77,7 +77,11 @@ Edits change only the copy in your browser until you write it to the scanner.
   fit: correct it, or use **Undo**.
 - The status line says **Unsaved changes** until you save to a file.
 - The app keeps a working copy in the browser. After a reload or a crash it
-  offers to **Restore** it.
+  offers to **Restore** it. If you close or reload the page while a transfer is
+  running, or before the last change is kept, the browser asks first. Each tab
+  keeps its own copy, so you can have two images open side by side. Copies left
+  by closed tabs are offered when you open the app; the 10 newest with unsaved
+  changes are kept, and the newest without.
 - Bytes the app does not understand are written back exactly as they were read.
 
 | Tab | What you can do there |
@@ -152,13 +156,29 @@ your computer.
 |---|---|
 | Arrow keys | Move between cells. **Shift** with up or down selects a block down the column. |
 | Enter, F2, or any character | Start editing the selected cell. A character starts it with that character. In a Lists, Flags or Alert cell, Enter, F2 and **Space** open its editor (see below), and a digit also starts the scan lists with that digit. |
-| Enter | Save and keep editing the cell below. **Shift**+Enter goes up. At the last row the cell stays selected. |
+| Enter | Save and keep editing the cell below. **Shift**+Enter goes up. On the bottom row it starts a new one (see below). |
 | Tab | Save and keep editing the next cell to the right; after the last column it continues in the first column of the next row. **Shift**+Tab goes back. When you are only selecting (not editing), Tab moves the selection the same way. |
 | Esc | Cancel the edit and keep what the cell held. The cell stays selected, so the arrow keys carry on from there. |
 | Delete | Empty the selected cells: a name becomes blank, a squelch becomes none, a delay becomes off, scan lists become none, flags and alert settings go back to their defaults. A frequency or mode cannot be empty. |
 | Ctrl+D | Fill down: copy the cell above into the selected cell, or the top cell of a block into the rest of it. What is there is replaced, as in a spreadsheet. |
 | Ctrl+C, Ctrl+V | Copy cells and paste them. Pasted text from a spreadsheet fills a block, starting at the selected cell and running right through the editable columns and down the rows. |
 | ? | Show this list of keys. |
+
+**Enter on the bottom row starts a new, blank row.** It works for channels,
+talkgroups, searches (a limit or a service search, like the row above it) and
+sweepers. The new row opens in the column you began typing in, so you can enter a
+column of frequencies, or fill one row with **Tab** and press **Enter** for the next.
+
+- Nothing is added to the image until you type a value. **Esc**, or **Enter** with
+  nothing typed, leaves the new row out.
+- Once you do, the other settings start as they do with **Add channel**. A channel
+  with no frequency yet shows an empty MHz cell, and the Problems tab lists it.
+- The object goes into the first free slot, as it does with **Add channel**. If
+  there are gaps in the numbers, the row moves up to its place when it is added.
+- In an empty table, click it and press **Enter** for the first row.
+
+New trunking systems are still made with **Add system**, because the type has
+to be chosen first. The Unassigned talkgroups table takes no new rows.
 
 Mode, Squelch and Delay offer a list of choices that narrows as you type; **Enter**
 takes the marked choice. You can also type what the list does not hold, such as
@@ -306,12 +326,29 @@ problem is about.
 | A channel with no frequency | **Delete channel**. |
 | A channel with no name | **Name it…** asks for the name (up to 16 characters); an empty or too long name is refused with the reason and nothing changes. |
 | A sweeper or service search with every group off | **Turn all groups on**. |
+| A delay, squelch or backlight value that is not a known setting | No button: **Show** opens the tab, where you choose a listed value. Such a value came from another program or a damaged file. It does not stop a write, but a CSV import may refuse it. |
+| The settings checksum is wrong | **Repair checksum** makes it match the settings as they are. Look over the settings first ([why](#a-wrong-settings-checksum)). |
 
 A fix is offered only where one action clearly settles the problem. The ones that give something up
 (a delete, a lockout) are drawn quietly. Nothing here is new to the scanner's memory beyond what the
 same edit does on the tab itself; the fixes use the same codecs. They were checked with made-up data in
 the in-app browser and the tests, not on a scanner. The command line has no fixes: `openpsr check` lists
 the same problems, and the editing commands make the same changes.
+
+### A wrong settings checksum
+
+The scanner's memory holds a checksum over its settings: the General, Scan lists, Weather
+and Advanced tabs and the search lockouts. When it does not match, one of those bytes was
+changed by something other than an editor, such as a damaged file, or a scanner read after
+a write that was cut short. The Problems tab lists it as an error, and the app will not write the image.
+
+The checksum cannot say which setting is wrong. If you have an undamaged backup, use that.
+Otherwise look over those tabs, correct what is wrong, and use **Repair checksum**. (Changing any
+of those settings also makes the checksum match.) Channels, systems, talkgroups, searches
+and sweepers are not covered by it. What a scanner does with a wrong checksum has not been tried.
+
+**Save ▾** still saves an image that has errors, and **Export CSV** still exports channels or
+talkgroups that hold an odd value, so you can always get your data out. Both say so when it happens.
 
 ### Programming an area from RadioReference
 
@@ -682,6 +719,7 @@ command line refuses the same ones).
 | Scanner already matches | There was nothing to change, so nothing was written. |
 | Written, but not verified | You turned the read-back off, or it could not be done. Read the scanner and compare before relying on it. |
 | Read back differently | The scanner does not hold what was sent. Put your backup back. |
+| The write did not finish | The cable came loose or the port was lost partway, so the scanner may hold only part of the image. Check the cable, then **Write again**, or put your backup back. |
 
 ### Getting your old programming back
 
@@ -690,7 +728,8 @@ command line refuses the same ones).
 - Or **Open ▾**, then **Open file…** on the backup file that was downloaded, then
   write it.
 
-**Recent downloads** keeps the 20 newest reads and backups. It lives in the
+**Recent downloads** keeps the 20 newest reads, the 20 newest backups and the 63
+newest copies from **Save all folders…** (three full runs). It lives in the
 browser's storage, which can be cleared, so files you save yourself are the only
 copy you can count on.
 

@@ -8,7 +8,7 @@
  * kept what it was sent; without it the result is "unverified".
  */
 import { ImageError } from "./errors";
-import { type Progress, type SerialLink, type Timing, withTiming } from "./link";
+import { type Progress, type SerialLink, type Timing, WriteInterruptedError, withTiming } from "./link";
 import type { RadioDefinition } from "./radio";
 
 export type UploadStatus =
@@ -16,7 +16,8 @@ export type UploadStatus =
   | "canceled" // caller declined at the confirm step; nothing written
   | "verified" // written and read back identical
   | "mismatch" // written, but read-back differs
-  | "unverified"; // written, but the scanner could not be read back
+  | "unverified" // written, but the scanner could not be read back
+  | "incomplete"; // the link failed partway through the write
 
 export interface UploadResult {
   status: UploadStatus;
@@ -90,21 +91,30 @@ export async function safeUpload(
   await t.sleep(1000);
 
   opts.onPhase?.("write");
-  await radio.writeImage(link, image, { onProgress: opts.onProgress, timing: opts.timing });
+  try {
+    await radio.writeImage(link, image, { onProgress: opts.onProgress, timing: opts.timing });
+  } catch (e) {
+    if (!(e instanceof WriteInterruptedError)) throw e; // the scanner never said ready: nothing written
+    return {
+      status: "incomplete",
+      changedBytes,
+      message: `The write did not finish: ${e.message}. The scanner's memory may be incomplete. Check the cable, then write the image again${opts.skipBackup ? "" : " or write the backup back"}.`,
+    };
+  }
 
   if (opts.verify === false) {
     return { status: "unverified", changedBytes, message: "Written, but not read back (verification was turned off), so nothing confirms the scanner kept it." };
   }
   opts.onPhase?.("verify");
-  if (!(await radio.waitForScanner(link, 20000, opts.timing))) {
-    return {
-      status: "unverified",
-      changedBytes,
-      message: "Written, but the scanner is not answering yet. Download again later and compare.",
-    };
-  }
   let after: Uint8Array;
   try {
+    if (!(await radio.waitForScanner(link, 20000, opts.timing))) {
+      return {
+        status: "unverified",
+        changedBytes,
+        message: "Written, but the scanner is not answering yet. Download again later and compare.",
+      };
+    }
     after = await radio.readImage(link, { timing: opts.timing });
   } catch (e) {
     return {

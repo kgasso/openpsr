@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { ALARMS, BACKLIGHT, listsText } from "@openpsr/core/psr500";
+import { getPref, setPref } from "../../../shell/lib/prefs";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { formatDelimited } from "@openpsr/core";
@@ -51,10 +52,10 @@ const VIEW_KEY = "openpsr-listing-view";
 /** The Scanlist mapping tab: the table of every object, or the Scan order of one list. The choice is remembered. */
 export function Listing(props: { jump?: ScanOrderJump | null }) {
   const g = useImage().getGeneral();
-  const [view, setViewState] = useState<ListingView>(() => (props.jump ? "order" : localStorage.getItem(VIEW_KEY) === "order" ? "order" : "table"));
+  const [view, setViewState] = useState<ListingView>(() => (props.jump ? "order" : getPref(VIEW_KEY) === "order" ? "order" : "table"));
   const [scope, setScope] = useState<Scope>(() => props.jump?.scope ?? (g.defaultScanList >= 1 && g.defaultScanList <= 20 ? String(g.defaultScanList) : "1"));
   const setView = (v: ListingView) => {
-    localStorage.setItem(VIEW_KEY, v);
+    setPref(VIEW_KEY, v);
     setViewState(v);
   };
   const viewSwitch = (

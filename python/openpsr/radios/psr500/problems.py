@@ -10,13 +10,13 @@ from typing import List
 
 from .checks import image_faults
 from .formatting import fixed
-from .general import general_checksum_ok
 from .image import Image, validate
+from .rules import odd_values
 from .search import SERVICE_GROUPS
 from .trunking import NO_SYSTEM
 
 
-# Up to this many talkgroups with no system get a line each; more are summed up in one.
+# Up to this many objects with the same problem get a line each; more are summed up in one.
 IDLE_LISTED = 3
 
 
@@ -40,16 +40,18 @@ def find_problems(data) -> List[Problem]:
     if validate(data):
         return out
 
-    if not general_checksum_ok(data):
-        add("warning", "general", "The general settings checksum does not match. It is repaired automatically "
-                                  "on the first edit to those settings.")
-
     image = Image(data)
     g = image.get_general()
     if 1 <= g.default_scan_list <= 20 and not g.scan_list_enabled[g.default_scan_list - 1]:
         add("warning", "scanlists", f"The default scan list ({g.default_scan_list}) is not enabled.")
 
+    # (kind, area, tab), then the name and odd values of each such object; reported last
+    odd = {("Channel", "conventional", "Conventional"): [], ("Talkgroup", "trunking", "Trunking"): [],
+           ("Search", "search", "Search"): [], ("Sweeper", "sweepers", "Sweepers"): []}
+    odd_channels, odd_talkgroups, odd_searches, odd_sweepers = odd.values()
+
     for n, rec in image.conventional_objects():
+        odd_channels.append((f'{n} "{rec.tag.strip()}"' if rec.tag.strip() else str(n), odd_values(rec)))
         if rec.frequency_hz == 0:
             add("warning", "conventional", f"Channel {n} has no frequency.")
         elif not rec.tag.strip():
@@ -79,6 +81,7 @@ def find_problems(data) -> List[Problem]:
         if tg is None:
             continue
         with_talkgroup.add(tg.system_index)
+        odd_talkgroups.append((f'"{tg.tag}" (object {t})', odd_values(tg)))
         if tg.system_index == NO_SYSTEM:
             unassigned.append((t, tg.tag))
         if tg.system_index in heads and not tg.scan_lists and not tg.favorites and not tg.skywarn:
@@ -109,6 +112,7 @@ def find_problems(data) -> List[Problem]:
         if search is None:
             continue
         name = search.tag.strip() or f"object {h}"
+        odd_searches.append((f'"{name}"', odd_values(search)))
         if search.type == "limit":
             if search.low_hz >= search.high_hz:
                 add("warning", "search", f'Limit search "{name}" has its low frequency at or above its high '
@@ -122,6 +126,20 @@ def find_problems(data) -> List[Problem]:
         if sweeper is None:
             continue
         name = sweeper.tag.strip() or f"object {h}"
+        odd_sweepers.append((f'"{name}"', odd_values(sweeper)))
         if not (sweeper.public_safety if sweeper.sweeper_type == 1 else sweeper.all_bands):
             add("info", "sweepers", f'Sweeper "{name}" has every group turned off, so it sweeps nothing.')
+    # Kept as they are and written as they are: a scanner or another program may have made them.
+    for (kind, area, tab), objects in odd.items():
+        objects = [(name, values) for name, values in objects if values]
+        if len(objects) > IDLE_LISTED:
+            names = ", ".join(name for name, _ in objects[:IDLE_LISTED])
+            kinds = "searches" if kind == "Search" else f"{kind.lower()}s"
+            add("warning", area, f"{len(objects)} {kinds} hold values that are not known settings: {names} and "
+                                 f"{len(objects) - IDLE_LISTED} more. Choose listed values on the {tab} tab.")
+            continue
+        for name, values in objects:
+            what = "a value that is not a known setting" if len(values) == 1 else "values that are not known settings"
+            add("warning", area, f"{kind} {name} holds {what}: {', '.join(values)}. Choose "
+                                 f"{'a listed value' if len(values) == 1 else 'listed values'} on the {tab} tab.")
     return out

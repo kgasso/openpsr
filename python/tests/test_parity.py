@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Channel CSV, talkgroup CSV and editing rule vectors, and the command line's
 editing commands, on made-up images."""
+import dataclasses
 import io
 import json
 
@@ -8,6 +9,7 @@ import pytest
 
 from conftest import ROOT
 from openpsr import cli
+from openpsr.csvtext import CsvTextError, parse_csv
 from openpsr.radios.psr500 import config, rules, tgcsv
 from openpsr.radios.psr500.csvio import CsvError, export_csv, import_csv
 from openpsr.radios.psr500.image import Image
@@ -255,6 +257,13 @@ def test_apply_edits_settings_and_objects(built):
     (dict(nonsense={}), "unknown section"),
     (dict(channels={"1500": {}}), "there is no conventional channel 1500"),
     (dict(channels={"0": dict(tag="X" * 17)}), "channels.0"),
+    (dict(channels={"0": dict(delay_tenths=13)}), "delay_tenths: 13 is not a delay time"),
+    (dict(channels={"0": dict(delay_tenths=0)}), "not a delay time"),
+    (dict(channels={"0": dict(squelch_type=5)}), "not a squelch type"),
+    (dict(channels={"0": dict(squelch_type=3, squelch_value=0x1000)}), "4096 is not a NAC value"),
+    (dict(channels={"0": dict(squelch_type=1, squelch_value=51)}), "not a CTCSS value"),
+    (dict(channels={"0": dict(squelch_type=2, squelch_value=113)}), "not a DCS value"),
+    (dict(channels={"0": dict(backlight=3)}), "not a backlight setting"),
     (dict(channels={"0": dict(tag="OK")}, systems={"5": {}}), "there is no trunking system 5"),
 ])
 def test_apply_refuses_and_changes_nothing(start, edit, why):
@@ -263,6 +272,31 @@ def test_apply_refuses_and_changes_nothing(start, edit, why):
     with pytest.raises(config.ConfigError, match=why):
         config.apply(image, dict(format="openpsr-config", version=1, **edit))
     assert image.tobytes() == before
+
+
+def test_apply_refuses_odd_values_in_every_kind_of_object(built):
+    c, one, two, a, b = built
+    c.run("add", "limit-search")
+    c.run("add", "sweeper")
+    image = c.image
+    before = image.tobytes()
+    for section, n, edit in (("talkgroups", a, dict(delay_tenths=251)), ("searches", image.search_objects()[0], dict(delay_tenths=7)),
+                             ("sweepers", image.sweepers()[0], dict(delay_tenths=255)), ("systems", one, dict(cc_dwell=201)),
+                             ("systems", one, dict(roam_high=100))):
+        with pytest.raises(config.ConfigError, match=f"{section}.{n}.{next(iter(edit))}"):
+            config.apply(image, dict(format="openpsr-config", version=1, **{section: {str(n): edit}}))
+    assert image.tobytes() == before
+
+
+def test_apply_leaves_an_odd_value_alone_that_the_image_already_holds(start):
+    image = Image.load(start)
+    image.set_conventional(0, dataclasses.replace(image.get_conventional(0), delay_tenths=13, squelch_type=6))
+    held = config.dump(image)["channels"]["0"]
+    assert config.apply(image, dict(format="openpsr-config", version=1, channels={"0": {**held, "tag": "NEW"}})) == ["channels.0"]
+    now = image.get_conventional(0)
+    assert (now.tag, now.delay_tenths, now.squelch_type) == ("NEW", 13, 6)
+    config.apply(image, dict(format="openpsr-config", version=1, channels={"0": dict(delay_tenths=250, squelch_type=0)}))
+    assert image.get_conventional(0).delay_tenths == 250
 
 
 def test_apply_will_not_orphan_a_talkgroup(built):
@@ -297,6 +331,12 @@ def test_csv_import_vectors():
         image[:len(header)] = header
         return image
 
+    for c in v["csvText"]:
+        if c["rows"] is None:
+            with pytest.raises(CsvTextError):
+                parse_csv(c["text"])
+        else:
+            assert parse_csv(c["text"]) == c["rows"], c["text"]
     for c in v["frequencies"]:
         assert ci.loose_frequency(c["text"])[0] == c["hz"], c
     for c in v["squelch"]:

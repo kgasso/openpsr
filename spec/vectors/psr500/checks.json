@@ -3,6 +3,7 @@
   {
    "name": "empty memory",
    "header": "0105",
+   "checksum": "ffff",
    "table": {},
    "objects": {},
    "faults": []
@@ -10,6 +11,7 @@
   {
    "name": "sound systems and talkgroups",
    "header": "0105",
+   "checksum": "ffff",
    "table": {
     "2": "0320",
     "3": "0420",
@@ -53,8 +55,43 @@
    "faults": []
   },
   {
+   "name": "wrong settings checksum",
+   "header": "0105",
+   "checksum": "feff",
+   "table": {},
+   "objects": {},
+   "faults": [
+    {
+     "area": "general",
+     "message": "The settings checksum is wrong, so a setting may be damaged. Look over the General, Scan lists, Weather and Advanced settings and the search lockouts, then repair the checksum."
+    }
+   ]
+  },
+  {
+   "name": "a wrong settings checksum comes before faulty objects",
+   "header": "0105",
+   "checksum": "0000",
+   "table": {
+    "5": "ff1f"
+   },
+   "objects": {
+    "5": "010000004c4f5354202020202020202020202020000000000000dc0500000000"
+   },
+   "faults": [
+    {
+     "area": "general",
+     "message": "The settings checksum is wrong, so a setting may be damaged. Look over the General, Scan lists, Weather and Advanced settings and the search lockouts, then repair the checksum."
+    },
+    {
+     "area": "trunking",
+     "message": "Talkgroup \"LOST\" (object 5) belongs to system 1500, which does not exist."
+    }
+   ]
+  },
+  {
    "name": "unrecognized header",
    "header": "0000",
+   "checksum": "0500",
    "table": {
     "5": "ff1f"
    },
@@ -71,6 +108,7 @@
   {
    "name": "talkgroup whose system does not exist",
    "header": "0105",
+   "checksum": "ffff",
    "table": {
     "5": "ff1f"
    },
@@ -87,6 +125,7 @@
   {
    "name": "talkgroup that belongs to no system is not a fault",
    "header": "0105",
+   "checksum": "ffff",
    "table": {
     "5": "ff1f"
    },
@@ -98,6 +137,7 @@
   {
    "name": "system of one object",
    "header": "0105",
+   "checksum": "ffff",
    "table": {
     "10": "ff2f"
    },
@@ -114,6 +154,7 @@
   {
    "name": "system linking past the last object",
    "header": "0105",
+   "checksum": "ffff",
    "table": {
     "10": "6c2f"
    },
@@ -130,6 +171,7 @@
   {
    "name": "search object of one object",
    "header": "0105",
+   "checksum": "ffff",
    "table": {
     "20": "ff3f"
    },
@@ -146,6 +188,7 @@
   {
    "name": "search object of an unknown type",
    "header": "0105",
+   "checksum": "ffff",
    "table": {
     "20": "1538",
     "21": "ff37"
@@ -163,6 +206,7 @@
   {
    "name": "sweeper holding another kind",
    "header": "0105",
+   "checksum": "ffff",
    "table": {
     "30": "1f48",
     "31": "ff47"
@@ -178,6 +222,7 @@
   {
    "name": "several faults, listed by kind",
    "header": "0105",
+   "checksum": "ffff",
    "table": {
     "5": "ff1f",
     "10": "ff2f",

@@ -72,7 +72,12 @@ export function CsvImport(props: {
 
   const take = (text: string, name: string) => {
     setError(null);
-    const parsed = parseCsv(text);
+    let parsed: string[][];
+    try {
+      parsed = parseCsv(text);
+    } catch (e) {
+      return setError((e as Error).message);
+    }
     if (parsed.length === 0) return setError("There are no rows in that.");
     if (kind === "talkgroups" && props.onSites && isRrSitesFile(parsed[0]!)) return props.onSites({ text, name });
     const elsewhere = misplacedFile(kind, parsed);

@@ -405,7 +405,6 @@ export function planChannelCsv(data: Uint8Array, rows: readonly (readonly string
   const first = s.header ? 2 : 1;
   const out: ImportPlan = { rows: [], image: null, changed: [], unchanged: [], deleted: [], added: [] };
   const seen = new Set<number>();
-  const have = new Set(work.conventionalObjects().map(([, c]) => squelchKey(c)));
   const adds: Array<{ row: PlannedRow; cells: Record<string, string>; input: number | null }> = [];
 
   (s.header ? rows.slice(1) : rows).forEach((raw, i) => {
@@ -485,6 +484,8 @@ export function planChannelCsv(data: Uint8Array, rows: readonly (readonly string
     adds.push({ row, cells: csv, input: s.inputs ? input : null });
   });
 
+  // after the file's own changes and deletions, so that a deleted channel can be added again
+  const have = new Set(work.conventionalObjects().map(([, c]) => squelchKey(c)));
   for (const { row, cells, input } of adds) {
     try {
       const rec = applyChannelRow(defaultConventional(), cells);
@@ -546,8 +547,6 @@ export function planTalkgroupCsv(data: Uint8Array, system: number, rows: readonl
   const first = s.header ? 2 : 1;
   const out: ImportPlan = { rows: [], image: null, changed: [], unchanged: [], deleted: [], added: [] };
   const mine = new Set(work.talkgroups().filter((i) => work.getTalkgroup(i).systemIndex === system));
-  const ids = new Set([...mine].map((i) => work.getTalkgroup(i)).filter((t) => !t.wildcard).map((t) => t.talkgroupId));
-  let wildcard = [...mine].some((i) => work.getTalkgroup(i).wildcard);
   const seen = new Set<number>();
   // RadioReference writes an LTR talkgroup as one decimal number with area, home repeater and user run
   // together (1050 is home repeater 1, user 50; 19001 is home repeater 19, user 1); the scanner's own
@@ -595,18 +594,23 @@ export function planTalkgroupCsv(data: Uint8Array, system: number, rows: readonl
       return;
     }
     if (patch.wildcard === undefined) return void Object.assign(row, { action: "bad", errors: ["a new talkgroup needs an ID"] });
-    if (s.skipRepeats) {
-      if (patch.wildcard ? wildcard : ids.has(patch.talkgroupId!)) {
-        return void Object.assign(row, { action: "skip", reason: patch.wildcard ? "this system already has a wildcard, or an earlier row adds one" : `this system already has ID ${patch.talkgroupId}, or an earlier row adds it` });
-      }
-      if (patch.wildcard) wildcard = true;
-      else ids.add(patch.talkgroupId!);
-    }
     if (s.scanList !== null && patch.scanLists === undefined) Object.assign(patch, { scanLists: s.scanList ? [s.scanList] : [], favorites: false, skywarn: false });
     adds.push({ row, patch });
   });
 
+  // after the file's own changes and deletions, so that a deleted talkgroup can be added again
+  const here = work.talkgroups().map((i) => work.getTalkgroup(i)).filter((t) => t.systemIndex === system);
+  const ids = new Set(here.filter((t) => !t.wildcard).map((t) => t.talkgroupId));
+  let wildcard = here.some((t) => t.wildcard);
   for (const { row, patch } of adds) {
+    if (s.skipRepeats) {
+      if (patch.wildcard ? wildcard : ids.has(patch.talkgroupId!)) {
+        Object.assign(row, { action: "skip", reason: patch.wildcard ? "this system already has a wildcard, or an earlier row adds one" : `this system already has ID ${patch.talkgroupId}, or an earlier row adds it` });
+        continue;
+      }
+      if (patch.wildcard) wildcard = true;
+      else ids.add(patch.talkgroupId!);
+    }
     try {
       const base = work.defaultTalkgroup(system);
       const tg: Talkgroup = { ...base, ...patch, systemIndex: system, scanLists: [...(patch.scanLists ?? base.scanLists)] };

@@ -7,7 +7,7 @@ implementation; the bytes each import changes are taken from it. Every row is ma
 """
 import dataclasses
 
-from openpsr.csvtext import parse_csv
+from openpsr.csvtext import CsvTextError, parse_csv
 from openpsr.radios.psr500 import csvimport as ci
 from openpsr.radios.psr500 import rrimport as rr
 from openpsr.radios.psr500.rules import with_system_type
@@ -29,6 +29,22 @@ def chirp(loc, name, freq, duplex, offset, tone, r, c, dtcs, pol, rx, cross, mod
 def rows(*lines):
     return parse_csv("\n".join(lines) + "\n")
 
+
+# CSV text and the rows both implementations read from it, None where it is refused (a quote never closed)
+CSV_TEXT = [
+    ('a,"b, c","d ""e"""\r\n\r\n1,2,\r\n', [["a", "b, c", 'd "e"'], ["1", "2", ""]]),
+    ('Name,Frequency\nTower 5" mast,155.02\nBravo,155.03\n', [["Name", "Frequency"], ['Tower 5" mast', "155.02"],
+                                                              ["Bravo", "155.03"]]),
+    ('Frequency,Name\n155.02,Tower 5"\n155.03,Bravo\n', [["Frequency", "Name"], ["155.02", 'Tower 5"'],
+                                                          ["155.03", "Bravo"]]),
+    ('a;"b\nc"\rd;e', [["a", "b\nc"], ["d", "e"]]),
+    ('"a"b"c,d', [['ab"c', "d"]]),
+    ('a, "b",c', [["a", ' "b"', "c"]]),
+    ('a\t"b"\t\n""\n', [["a", "b", ""]]),
+    ("\ufeffa,b", [["a", "b"]]),
+    ("", []),
+    ('a,b\n"c,d\ne,f\n', None),
+]
 
 FREQUENCIES = [
     ("462.5625", 462_562_500), ("155", 155_000_000), ("155370", 155_370_000), ("851012500", 851_012_500),
@@ -268,7 +284,16 @@ def talkgroup_case(name, table, expected, system_key="head", **over):
     return out
 
 
+def csv_text(text):
+    try:
+        return parse_csv(text)
+    except CsvTextError:
+        return None
+
+
 def csvimport_vectors():
+    for text, result in CSV_TEXT:
+        assert csv_text(text) == result, text
     for text, hz in FREQUENCIES:
         assert ci.loose_frequency(text)[0] == hz, text
     for text, result, n in SQUELCH:
@@ -332,6 +357,9 @@ def csvimport_vectors():
         channel_case("a custom file read as custom, with an unchanged row", rows(
             "Object,Name,Freq", f"0,{SAMPLE_RECORDS[0][4:20].decode().rstrip()},", ",HUNDRED,100000"),
             [(2, "change", 0, None), (3, "add", n, None)]),
+        channel_case("a channel deleted and added again by the same file", rows(
+            "Object,Name,Freq,Delete", "0,,,yes", ",AGAIN,146.52,", ",TWICE,146.52,"),
+            [(2, "delete", 0, None), (3, "add", 0, None), (4, "skip", None, added)]),
     ]
     talkgroup = [
         talkgroup_case("RadioReference talkgroups, TDMA and encrypted left out by default", RR_TALKGROUPS, [
@@ -349,8 +377,14 @@ def csvimport_vectors():
         talkgroup_case("object numbers change and delete this system's talkgroups only", rr_tg, [
             (2, "change", a, None), (3, "delete", b, None), (4, "bad", None), (5, "add", b, None),
             (6, "bad", None)]),
+        talkgroup_case("a talkgroup deleted and added again by the same file, repeats skipped", rows(
+            "Object,ID,Name,Delete", f"{a},,,yes", ",100,AGAIN,", ",100,TWICE,", ",101,STILL THERE,"), [
+            (2, "delete", a, None), (3, "add", a, None),
+            (4, "skip", "this system already has ID 100, or an earlier row adds it"),
+            (5, "skip", "this system already has ID 101, or an earlier row adds it")], skip_repeats=True),
     ]
-    return dict(baseHex={str(i): r.hex() for i, r in enumerate(SAMPLE_RECORDS)}, header=HEADER.hex(),
+    return dict(csvText=[dict(text=t, rows=r) for t, r in CSV_TEXT],
+                baseHex={str(i): r.hex() for i, r in enumerate(SAMPLE_RECORDS)}, header=HEADER.hex(),
                 trunkChanges=changes(csvio_base(), trunk), system=head, otherSystem=other, ltrSystem=ltr,
                 rrSystems=rr_systems(), rrHelpers=rr_helpers(),
                 frequencies=[dict(text=t, hz=hz) for t, hz in FREQUENCIES],
