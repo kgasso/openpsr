@@ -95,6 +95,7 @@ input[type="color"].input { padding: 0.15rem; min-height: 2.25rem; width: 3.2rem
 
 .lists-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: 0.15rem 0.5rem; }
 .lists-grid .check { padding: 0.1rem 0; }
+.quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0.35rem 0.75rem; }
 .lists-grid.wide { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
 
 /* ---------------------------------------------------------------- tables */

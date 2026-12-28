@@ -90,7 +90,7 @@ Edits change only the copy in your browser until you write it to the scanner.
 | Scan lists | Name and enable the 20 scan lists, and choose the default list. |
 | Weather | Weather channel options and the SAME alert entries. |
 | Advanced | Signal bar levels, timers and thresholds, ZeroMatic ranges. These change how the radio behaves internally; leave them alone unless you know why you are changing them. |
-| Conventional | Add, edit, duplicate and delete channels, one or several at a time, or add, change and delete them from a [CSV file](#importing-a-csv-file) (an OpenPSR export, a RadioReference or CHIRP file, or any table), or copy them from [another file](#copying-from-another-file). |
+| Conventional | Add, edit, duplicate and delete channels, one or several at a time, add [common channels](#quick-add-common-channels) from a list, or add, change and delete them from a [CSV file](#importing-a-csv-file) (an OpenPSR export, a RadioReference or CHIRP file, or any table), or copy them from [another file](#copying-from-another-file). |
 | Trunking | Systems (frequencies, options, fleet maps, custom tables) and their talkgroups; talkgroups can come from a [CSV file](#importing-a-csv-file), and a system can be made from RadioReference files or copied from another file. |
 | Search | Limit and service searches, which can also be copied from another file, and the lockout list shared by searches and sweepers. |
 | Sweepers | Add, edit, duplicate and delete sweepers, or copy them from another file. |
@@ -370,6 +370,38 @@ gave you:
 A file chosen on the wrong tab is not read: the dialog says which tab it belongs on. How
 the sites become systems, and how TDMA and encrypted talkgroups are handled, is
 [below](#a-system-from-radioreference).
+
+### Quick add: common channels
+
+**Quick add…** on the Conventional tab adds channels from a built-in list, for
+putting them on a scan list of your choice:
+
+| Set | Channels | Mode |
+|---|---|---|
+| FRS/GMRS | 1 to 22, and the inputs of the repeater channels (not checked at first) | FM; 08 to 14 NFM |
+| MURS | 1 to 5 | NFM; 4 and 5 FM |
+| CB | 1 to 40 | AM |
+| Amateur calling | FM calling frequencies from 10 m to 23 cm, and the space station's voice downlink | FM |
+| Business | The "color dot" and "star" channels, and other itinerant frequencies (not checked at first) | NFM |
+
+Choose a set, check the channels you want and the scan lists they go on, and press
+**Add**. A channel whose frequency the image already has is marked **already have**
+and starts unchecked. The new channels are otherwise the same as those from **Add
+channel**, they are left checked in the table, and one **Undo** takes them all back.
+
+**Squelch** is what the scanner does about tones. You hear everything either way:
+
+- **Search** (the default) shows the CTCSS tone or DCS code the scanner finds, if
+  there is one. It can show a P25 channel's NAC too, if you set that channel's
+  mode to AUTO afterward.
+- **None** does not look for a tone or code.
+
+CB has no such choice, because AM does not use them. The choice is remembered in
+the browser.
+
+The sets are US channels, and a set is not a promise that your model can receive
+all of it. To hear a whole service without using a channel for each frequency, add
+a service search on the Search tab instead.
 
 ### Importing a CSV file
 

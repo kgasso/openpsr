@@ -3,6 +3,14 @@
 What changed in each release of OpenPSR, for people who use it. Downloads and
 full notes are on the [releases page](https://github.com/kgasso/openpsr/releases).
 
+## 0.7.0 (beta) - not yet released
+
+### Added
+
+- **Quick add…** on the Conventional tab adds common US channels: FRS/GMRS, MURS,
+  CB, amateur calling and business. Choose which ones, their scan lists, and
+  whether the scanner shows the tone or code it hears (it does by default).
+
 ## 0.6.1 (beta) - 2026-12-28
 
 ### Added

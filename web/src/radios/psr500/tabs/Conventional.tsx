@@ -26,9 +26,11 @@ import { CsvImport } from "./CsvImport";
 import { HitCount } from "../ui/HitCount";
 import { LedSelect } from "../ui/LedSelect";
 import { AlertCell, AlertPopover, FlagChips, FlagsPopover, ListsPopover } from "../ui/CellPopovers";
+import { QuickAddDialog } from "../ui/QuickAddDialog";
 import { SheetShortcuts } from "../ui/SheetShortcuts";
 import { useEditView } from "../ui/useEditView";
 import { ledOptions, type ColorOption } from "../lib/led";
+import { quickAdd } from "../lib/quickAdd";
 import { alertParts, alertText, applyCell, cellText, checkCell, clearedText, flagList, isChannelCell, listsShort, listsText, suggestions, withNac, type ChannelCell } from "../lib/sheet";
 import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
 import { Button, Check, ConfirmDialog, DataTable, ListsPicker, MHzInput, MenuButton, Modal, Pill, Segmented, Select, TextInput, toast, SubmitButton } from "../../../shell/ui/kit";
@@ -63,6 +65,7 @@ export function Conventional(props: { target?: GoTarget | null }) {
   const [confirmDel, setConfirmDel] = useState(false);
   const [importing, setImporting] = useState(false);
   const [copying, setCopying] = useState(false);
+  const [quick, setQuick] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   const [view, chooseView] = useEditView();
   useEffect(() => setChecked((c) => pruneChecked(c, rows.map((x) => x.n))), [img]);
@@ -218,6 +221,9 @@ export function Conventional(props: { target?: GoTarget | null }) {
             <Button variant="primary" small onClick={() => setDlg({ kind: "add" })}>
               Add channel
             </Button>
+            <Button small onClick={() => setQuick(true)} title="Add common channels: FRS/GMRS, MURS, CB, amateur calling and business">
+              Quick add…
+            </Button>
             <Button small disabled={!picked.length} onClick={duplicate} title="Copy the checked channels, or the selected one, into free slots">
               Duplicate
             </Button>
@@ -283,6 +289,19 @@ export function Conventional(props: { target?: GoTarget | null }) {
           onImport={(image, summary) => {
             const err = change("Copy from another file", (i) => i.data.set(image));
             if (!err) (setSel(null), setChecked(new Set()), toast(`Copied ${summary} from the other file. Undo takes it all back.`));
+            return err;
+          }}
+        />
+      ) : null}
+      {quick ? (
+        <QuickAddDialog
+          listNames={lists}
+          onClose={() => setQuick(false)}
+          onAdd={(channels, options, setName) => {
+            let made: number[] = [];
+            const what = `${channels.length} ${setName} channel${channels.length === 1 ? "" : "s"}`;
+            const err = change(`Quick add ${what}`, (i) => void (made = quickAdd(i, channels, options)));
+            if (!err) (setSel(null), setChecked(new Set(made)), toast(`Added ${what}. The new ones are checked; Undo takes them back.`));
             return err;
           }}
         />

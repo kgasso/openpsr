@@ -20,6 +20,7 @@ package.
 | Type into a search's or sweeper's name, range or service, groups, mode, delay, flags, scan lists or alert settings, or into a trunking system's name, dwell, multi site mode, ROAM thresholds, tables, LCNs or lockout, in the table (Spreadsheet mode) | yes | not applicable (the command line edits a whole file, with `apply` or CSV) | no |
 | Type into a talkgroup's ID, name, type, delay, flags, scan lists or alert settings in the table (Spreadsheet mode) | yes | not applicable (the command line edits a whole file, with `apply` or CSV) | no |
 | Show, edit, assign to a system and delete talkgroups that belong to no system | yes (the Unassigned talkgroups table) | `check` reports them; `tg-move` assigns and `delete` removes (by object number) | no |
+| Add common US channels (FRS/GMRS, MURS, CB, amateur calling, business) from a built-in list | yes, Quick add | no; `add` or a CSV | no |
 | Duplicate several channels or talkgroups at once | yes | `duplicate`, any kind | one call per object |
 | Delete several objects at once | channels and talkgroups | `delete`, any kind | one call per object |
 | Channels to and from CSV | yes | `export`, `import` | `csvio`, `csvimport` |
