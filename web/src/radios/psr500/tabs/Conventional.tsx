@@ -17,7 +17,7 @@ import { formatCsv } from "@openpsr/core";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import type { GoTarget } from "../lib/goto";
 import { DELAY_TENTHS, formatDelay, formatMHz, hex } from "../lib/format";
-import { channelCsvFor, duplicateMany, nameList, pickRows, pruneChecked } from "../lib/selection";
+import { channelCsvFor, duplicateMany, nameList, needRoomFor, pickRows, pruneChecked } from "../lib/selection";
 import { exportNote } from "../lib/problems";
 import { change, store, useImage } from "../../../shell/lib/useStore";
 import { downloadFile } from "../../../shell/lib/write";
@@ -143,7 +143,7 @@ export function Conventional(props: { target?: GoTarget | null }) {
             });
           },
           newRows: {
-            blank: () => ({ n: -1, r: defaultConventional() }),
+            blank: () => (needRoomFor(img, "channel"), { n: -1, r: defaultConventional() }),
             what: () => "channel",
             add: (row, edits) => {
               let made = -1;

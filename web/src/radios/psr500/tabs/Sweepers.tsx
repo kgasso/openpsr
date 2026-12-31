@@ -16,6 +16,7 @@ import { AlertCell, AlertPopover, FlagChips, ListsPopover, SearchFlagsPopover, S
 import { SheetShortcuts } from "../ui/SheetShortcuts";
 import { useEditView } from "../ui/useEditView";
 import { ledOptions } from "../lib/led";
+import { needRoomFor } from "../lib/selection";
 import { alertText, listsShort, listsText } from "../lib/sheet";
 import { applySweepCell, checkSweepCell, isSweepCell, searchFlagList, sweepCellText, sweepClearedText, sweepSuggestions, type SweepCell } from "../lib/searchSheet";
 import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
@@ -117,7 +118,7 @@ export function Sweepers(props: { target?: GoTarget | null }) {
             });
           },
           newRows: {
-            blank: () => ({ h: -1, o: { ...defaultSweeper(), tag: "" } }),
+            blank: () => (needRoomFor(img, "sweeper"), { h: -1, o: { ...defaultSweeper(), tag: "" } }),
             what: () => "sweeper",
             add: (row, edits) => {
               let made = -1;

@@ -35,6 +35,17 @@ export function channelCsvFor(data: Uint8Array, checked: ReadonlySet<number>): s
   return [header!, ...(ticked.length ? ticked : rows)];
 }
 
+/** Objects the scanner has room for, taken by one new channel, search object or sweeper. */
+const SLOTS = { channel: 1, "search object": 2, sweeper: 2 } as const;
+
+/** Throws when there is no room for one more: checked before a blank row is opened, not once it is typed in. */
+export function needRoomFor(img: ScannerImage, kind: keyof typeof SLOTS): void {
+  const need = SLOTS[kind];
+  const free = img.freeObjectIndexes().length;
+  if (free >= need) return;
+  throw new Error(free === 0 ? `There is no room for another ${kind}: the memory is full.` : `There is no room for another ${kind}: it needs ${need} free object slots and ${free} is free.`);
+}
+
 /**
  * Duplicates channels or talkgroups into free slots, in the order given, and returns the copies.
  * Throws before changing anything if they do not all fit.

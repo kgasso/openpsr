@@ -87,6 +87,9 @@ export interface SheetEditorProps {
   onDone: (how: "commit" | "cancel" | "blur", text: string, dr: number, dc: number) => boolean | void;
 }
 
+/** The most of the suggestion list to show at once, in pixels; the rest scrolls. */
+const LIST_MAX = 224;
+
 export function SheetEditor(p: SheetEditorProps) {
   const ref = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -111,11 +114,17 @@ export function SheetEditor(p: SheetEditorProps) {
   useLayoutEffect(() => {
     if (!open || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
-    setBox((b) => (b && b.left === r.left && b.bottom === r.bottom && b.width === r.width ? b : r));
+    setBox((b) => (b && b.left === r.left && b.top === r.top && b.bottom === r.bottom && b.width === r.width ? b : r));
   });
   useLayoutEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [hl, open]);
+
+  // Under the box, or above it where that leaves more to see (a cell near the bottom of the window).
+  const below = box ? innerHeight - box.bottom - 8 : 0;
+  const above = box ? box.top - 8 : 0;
+  const up = below < LIST_MAX && above > below;
+  const place = !box ? {} : up ? { bottom: `${innerHeight - box.top}px`, maxHeight: `${Math.min(LIST_MAX, above)}px` } : { top: `${box.bottom}px`, maxHeight: `${Math.min(LIST_MAX, below)}px` };
 
   /** What the cell gets: the suggestion that is marked, or else what was typed. */
   const resolved = (): string => (hl >= 0 && shown[hl] ? shown[hl]!.value : text);
@@ -175,7 +184,7 @@ export function SheetEditor(p: SheetEditorProps) {
           class="sheet-options"
           role="listbox"
           aria-label={`${p.label}: suggestions`}
-          style={{ left: `${box.left}px`, top: `${box.bottom}px`, minWidth: `${box.width}px` }}
+          style={{ left: `${box.left}px`, minWidth: `${box.width}px`, ...place }}
           onMouseDown={(e) => e.preventDefault()}
         >
           {shown.map((s, i) => (

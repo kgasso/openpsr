@@ -11,6 +11,28 @@ full notes are on the [releases page](https://github.com/kgasso/openpsr/releases
   CB, amateur calling and business. Choose which ones, their scan lists, and
   whether the scanner shows the tone or code it hears (it does by default).
 
+### Changed
+
+- The arrow keys in a spreadsheet table now select the row too, so **Duplicate**
+  and **Delete** act on the row you moved to.
+- **Go to…** puts the keyboard on the row it finds, ready to edit.
+- Working on the code now needs Node 22.12 or newer (Vite 8 and Vitest 5).
+
+### Fixed
+
+- Using the app without a mouse:
+  - In a spreadsheet table, Enter and Space now work on the column headings, row
+    checkboxes and pencils. They edited the selected cell instead.
+  - **Esc** leaves the cells, so Tab can go on to the rest of the page.
+  - Tab stays inside an open dialog instead of going to the page behind it.
+  - The Open, Save and CSV menus work with the arrow keys, and Esc closes them.
+- Moving up a table with the arrow keys no longer hides the cell behind the bar
+  at the top of the page.
+- The suggestions for a cell near the bottom of the window open above it, where
+  they can be seen.
+- With the scanner's memory full, Enter on the bottom row says so right away
+  instead of opening a blank row that could not be kept.
+
 ## 0.6.1 (beta) - 2026-12-28
 
 ### Added

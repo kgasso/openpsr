@@ -112,7 +112,9 @@ export function Trunking(props: { target?: GoTarget | null }) {
     if (!target) return;
     if (target.kind === "system") {
       setSel(target.index);
-      document.querySelector(`.sys-item[data-key="${target.index}"]`)?.scrollIntoView({ block: "center" });
+      const item = document.querySelector<HTMLElement>(`.sys-item[data-key="${target.index}"]`);
+      item?.scrollIntoView({ block: "center" });
+      item?.focus({ preventScroll: true });
     } else if (target.system !== undefined) {
       setSel(target.system);
       setTgSel(target.index);

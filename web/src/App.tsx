@@ -35,7 +35,7 @@ import { RadioDialog } from "./shell/ui/RadioDialog";
 import { UpdateNotice, useUpdateState } from "./shell/ui/UpdateNotice";
 import { WriteDialog } from "./shell/ui/WriteDialog";
 import { ChangeList } from "./radios/psr500/ui/ChangeList";
-import { Button, FormContext, Icon, Toasts, toast, useInvalid, useTheme } from "./shell/ui/kit";
+import { Button, FormContext, Icon, MenuButton, Toasts, toast, useInvalid, useTheme } from "./shell/ui/kit";
 
 const NOTICE_KEY = "openpsr-hide-prealpha"; // named when the app was pre-alpha; kept so a dismissal lasts
 
@@ -73,15 +73,12 @@ export function App() {
   const [writeOpen, setWriteOpen] = useState(false);
   const [backupsOpen, setBackupsOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
-  const [menu, setMenu] = useState<"open" | "save" | null>(null);
   const [hidePre, setHidePre] = useState(() => getPref(NOTICE_KEY) === "1");
   const [dragging, setDragging] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const updateState = useUpdateState();
   const [updateLater, setUpdateLater] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const openMenu = useRef<HTMLDivElement>(null);
-  const saveMenu = useRef<HTMLDivElement>(null);
   // The fields of the open tab. While one holds an unusable entry, saving, writing and leaving the tab wait.
   const tabForm = useMemo(() => new Validity(), []);
   const invalid = useInvalid(tabForm);
@@ -147,15 +144,6 @@ export function App() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // Close the open menu or the save menu on outside click.
-  useEffect(() => {
-    if (!menu) return;
-    const ref = menu === "open" ? openMenu : saveMenu;
-    const off = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setMenu(null);
-    document.addEventListener("mousedown", off);
-    return () => document.removeEventListener("mousedown", off);
-  }, [menu]);
-
   async function openFile(f: File | undefined) {
     if (!f) return;
     // an ARC500 file holds no complete image, so it is copied from rather than opened
@@ -196,7 +184,6 @@ export function App() {
     const base = safeName(store.label);
     downloadFile(kind === "stream" ? toStreamFile(b) : b, `${base}${kind === "stream" ? "_psredit" : ""}.bin`);
     store.markSaved();
-    setMenu(null);
     const note = saveNote(b);
     if (note) toast(note, "warn");
   }
@@ -280,44 +267,31 @@ export function App() {
         <section class="card command-bar" aria-label="File and radio commands">
           <div class="command-row">
             <input ref={fileInput} type="file" accept=".bin,.img" hidden onChange={(e) => (void openFile(e.currentTarget.files?.[0]), (e.currentTarget.value = ""))} />
-            <div class="menu" ref={openMenu}>
-              <Button icon={Icon.open()} onClick={() => setMenu((m) => (m === "open" ? null : "open"))}>
-                Open ▾
-              </Button>
-              {menu === "open" ? (
-                <div class="menu-list" role="menu">
-                  <button role="menuitem" onClick={() => (setMenu(null), fileInput.current?.click())}>
-                    Open file…
-                    <small>An image or a PSREdit500 file (or drag one onto the page)</small>
-                  </button>
-                  <button role="menuitem" onClick={() => (setMenu(null), setBackupsOpen(true))}>
-                    Recent downloads…
-                    <small>Copies kept in this browser from your reads</small>
-                  </button>
-                  <button role="menuitem" disabled={!loaded || invalid} title={invalid ? FIX_FIRST : loaded ? undefined : "Open an image first"} onClick={() => (setMenu(null), setCompareOpen(true))}>
-                    Compare with another file…
-                    <small>See what differs from this image</small>
-                  </button>
-                </div>
-              ) : null}
-            </div>
-            <div class="menu" ref={saveMenu}>
-              <Button icon={Icon.save()} disabled={!loaded || invalid} title={invalid ? FIX_FIRST : undefined} onClick={() => setMenu((m) => (m === "save" ? null : "save"))}>
-                Save ▾
-              </Button>
-              {menu === "save" && !invalid ? (
-                <div class="menu-list" role="menu">
-                  <button role="menuitem" onClick={() => saveAs("image")}>
-                    Image file (.bin)
-                    <small>Plain 65,408-byte image</small>
-                  </button>
-                  <button role="menuitem" onClick={() => saveAs("stream")}>
-                    PSREdit500 file (.bin)
-                    <small>Opens in PSREdit500</small>
-                  </button>
-                </div>
-              ) : null}
-            </div>
+            <MenuButton
+              label="Open"
+              icon={Icon.open()}
+              items={[
+                { label: "Open file…", hint: "An image or a PSREdit500 file (or drag one onto the page)", onClick: () => fileInput.current?.click() },
+                { label: "Recent downloads…", hint: "Copies kept in this browser from your reads", onClick: () => setBackupsOpen(true) },
+                {
+                  label: "Compare with another file…",
+                  hint: "See what differs from this image",
+                  disabled: !loaded || invalid,
+                  title: invalid ? FIX_FIRST : loaded ? undefined : "Open an image first",
+                  onClick: () => setCompareOpen(true),
+                },
+              ]}
+            />
+            <MenuButton
+              label="Save"
+              icon={Icon.save()}
+              disabled={!loaded || invalid}
+              title={invalid ? FIX_FIRST : undefined}
+              items={[
+                { label: "Image file (.bin)", hint: "Plain 65,408-byte image", onClick: () => saveAs("image") },
+                { label: "PSREdit500 file (.bin)", hint: "Opens in PSREdit500", onClick: () => saveAs("stream") },
+              ]}
+            />
             <span class="divider" />
             <Button variant="primary" icon={Icon.radio()} onClick={() => setRadioOpen(true)}>
               Read from radio
@@ -376,7 +350,19 @@ export function App() {
         ) : (
           <div class="workspace">
             <nav class="card sidebar" aria-label="Sections">
-              <div class="tablist" role="tablist" aria-orientation="vertical">
+              <div
+                class="tablist"
+                role="tablist"
+                aria-orientation="vertical"
+                onKeyDown={(e) => {
+                  const all = [...e.currentTarget.querySelectorAll<HTMLElement>("[role=tab]")];
+                  const at = all.indexOf(document.activeElement as HTMLElement);
+                  const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
+                  if (to === undefined) return;
+                  e.preventDefault();
+                  all[(to + all.length) % all.length]?.focus();
+                }}
+              >
                 {tabs.map((t) => (
                   <button key={t.id} role="tab" class="tab" aria-selected={tab === t.id} onClick={() => goTab(t.id)}>
                     <span>{t.label}</span>

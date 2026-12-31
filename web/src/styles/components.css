@@ -125,7 +125,7 @@ table.data { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
 .sheet-input.num { text-align: right; font-family: var(--mono); }
 .sheet-input.invalid { background: var(--danger-soft); }
 .sheet-options {
-  position: fixed; z-index: 40; max-height: 14rem; overflow-y: auto; margin: 0; padding: 0.2rem; list-style: none;
+  position: fixed; z-index: 40; overflow-y: auto; margin: 0; padding: 0.2rem; list-style: none;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-modal);
 }
 .sheet-options li { padding: 0.3rem 0.6rem; border-radius: 6px; cursor: pointer; white-space: nowrap; }

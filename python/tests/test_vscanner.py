@@ -435,6 +435,57 @@ def test_cli_erase(plugged, tmp_path, monkeypatch):
     assert cli.main(args + ["-y"]) == 0  # already empty
 
 
+def _ctrl_c(*args, **kwargs):
+    raise KeyboardInterrupt
+
+
+@pytest.mark.parametrize("at", ["write", "verify"])
+def test_ctrl_c_during_a_folder_write_says_it_may_be_incomplete(plugged, image_path, tmp_path, monkeypatch, capsys, at):
+    if at == "write":
+        monkeypatch.setattr(v, "write_folder", _ctrl_c)
+    else:
+        sent = v.write_folder
+
+        def write_then_stop(*args, **kwargs):
+            sent(*args, **kwargs)
+            monkeypatch.setattr(v, "read_range", _ctrl_c)
+        monkeypatch.setattr(v, "write_folder", write_then_stop)
+    args = ["vs-upload", "COM9", "20", str(image_path), "--name", "FROM FILE", "--backup-dir", str(tmp_path), "-y"]
+    assert cli.main(args) == 130
+    said = capsys.readouterr().out
+    assert "Folder 20 may be incomplete. Write it again." in said
+    assert list(tmp_path.glob("openpsr_folder20_backup_*.bin"))  # kept before the write began
+    assert not plugged.in_mode  # the scanner is let go
+
+
+@pytest.mark.parametrize("at", ["erase", "verify"])
+def test_ctrl_c_during_an_erase_says_it_may_have_been_erased(plugged, tmp_path, monkeypatch, capsys, at):
+    if at == "erase":
+        monkeypatch.setattr(v, "erase_folder", _ctrl_c)
+    else:
+        erase = v.erase_folder
+
+        def erase_then_stop(*args, **kwargs):
+            erase(*args, **kwargs)
+            monkeypatch.setattr(v, "read_range", _ctrl_c)
+        monkeypatch.setattr(v, "erase_folder", erase_then_stop)
+    assert cli.main(["vs-erase", "COM9", "20", "--backup-dir", str(tmp_path), "-y"]) == 130
+    said = capsys.readouterr().out
+    assert "Folder 20 may have been erased; look with vs-list." in said
+    assert not plugged.in_mode
+
+
+def test_ctrl_c_before_anything_is_sent_only_says_interrupted(plugged, image_path, tmp_path, monkeypatch, capsys):
+    before = dict(plugged.folders)
+    monkeypatch.setattr("builtins.input", _ctrl_c)  # at the question
+    kept = ["--backup-dir", str(tmp_path)]
+    assert cli.main(["vs-upload", "COM9", "20", str(image_path), "--name", "FROM FILE", *kept]) == 130
+    assert cli.main(["vs-erase", "COM9", "20", *kept]) == 130
+    said = capsys.readouterr().out
+    assert said.count("Interrupted.") == 2 and "may" not in said
+    assert plugged.folders == before and not plugged.in_mode
+
+
 def test_cli_refuses_a_folder_number_out_of_range(plugged):
     with pytest.raises(SystemExit):
         cli.main(["vs-erase", "COM9", "21"])

@@ -101,7 +101,7 @@ on the PRO-652 only.
 
 ## Development
 
-Requires Node 20+ (and Python 3.9+ for the command line tool and reference
+Requires Node 22.12 or newer (and Python 3.9+ for the command line tool and reference
 implementation).
 
 ```powershell

@@ -21,6 +21,7 @@ import { AlertCell, AlertPopover, FlagChips, ListsPopover, RangePopover, SearchF
 import { SheetShortcuts } from "../ui/SheetShortcuts";
 import { useEditView } from "../ui/useEditView";
 import { ledOptions } from "../lib/led";
+import { needRoomFor } from "../lib/selection";
 import { alertText, listsShort, listsText } from "../lib/sheet";
 import { applySearchCell, checkSearchCell, isSearchCell, searchCellText, searchClearedText, searchFlagList, searchSuggestions, type SearchCell } from "../lib/searchSheet";
 import type { CellEditor, SheetProps } from "../../../shell/ui/sheet";
@@ -131,7 +132,7 @@ export function Search(props: { target?: GoTarget | null }) {
           },
           newRows: {
             // The same kind of search as the row it follows; the name is left for the user to type.
-            blank: (like) => ({ h: -1, o: { ...(like?.o.type === "service" ? defaultServiceSearch() : defaultLimitSearch()), tag: "" } }),
+            blank: (like) => (needRoomFor(img, "search object"), { h: -1, o: { ...(like?.o.type === "service" ? defaultServiceSearch() : defaultLimitSearch()), tag: "" } }),
             what: (row) => (row.o.type === "service" ? "service search" : "limit search"),
             add: (row, edits) => {
               let made = -1;

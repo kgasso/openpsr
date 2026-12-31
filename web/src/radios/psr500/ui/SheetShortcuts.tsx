@@ -14,6 +14,7 @@ const GROUPS: { title: string; keys: Row[] }[] = [
       ["Arrow keys", "Move between cells"],
       ["Shift+Up, Shift+Down", "Select several rows of a column"],
       ["Tab, Shift+Tab", "Next or previous cell; at the end of a row it goes to the next row"],
+      ["Esc", "Leave the cells: Tab then goes to the headings and row buttons, Shift+Tab to the toolbar; an arrow key goes back"],
     ],
   },
   {
@@ -24,7 +25,7 @@ const GROUPS: { title: string; keys: Row[] }[] = [
       ["Space", "Open the editor of a Lists, Flags or Alert cell"],
       ["Enter, Tab", "Save, then edit the cell below or beside it (Shift reverses the direction)"],
       ["Enter on the bottom row", "Save, then start a blank new row (not in the systems table); it is added once you type in it"],
-      ["Esc", "Cancel the edit; the cell stays selected"],
+      ["Esc while editing", "Cancel the edit; the cell stays selected"],
       ["Delete, Backspace", "Empty the cell (or set it to its default)", "delete, Fn+delete"],
     ],
   },

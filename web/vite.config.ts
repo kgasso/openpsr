@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
-import { serviceWorker } from "./pwa/plugin";
+import { serviceWorker } from "./pwa/plugin.ts";
 
 /** The commit being built: from CI if it says, else from git, else nothing (a copy without history). */
 function commit(): string {
@@ -22,5 +22,4 @@ export default defineConfig({
   // Shown at the foot of the page, for bug and compatibility reports.
   define: { __APP_VERSION__: JSON.stringify(hash ? `${version} (${hash})` : version) },
   plugins: [serviceWorker()],
-  esbuild: { jsx: "automatic", jsxImportSource: "preact" },
 });

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { defaultConventional, importChannelsCsv } from "@openpsr/core/psr500";
+import { ScannerImage, defaultConventional, defaultServiceSearch, defaultSweeper, importChannelsCsv } from "@openpsr/core/psr500";
 import { formatCsv } from "@openpsr/core";
 import { describe, expect, it } from "vitest";
-import { channelCsvFor, duplicateMany, nameList, pickRows, pruneChecked } from "../src/radios/psr500/lib/selection";
+import { channelCsvFor, duplicateMany, nameList, needRoomFor, pickRows, pruneChecked } from "../src/radios/psr500/lib/selection";
 import { ImageStore } from "../src/shell/lib/store";
 
 function blank(): Uint8Array {
@@ -82,6 +82,30 @@ describe("exporting channels", () => {
     expect([plan.updated, plan.added, plan.deleted]).toEqual([[picked[1]], [], []]);
     expect(plan.image).toEqual(store.bytes);
   });
+});
+
+describe("room for a blank row", () => {
+  // The answer must match what adding the object says, for a full memory and for the last slots.
+  for (const left of [0, 1, 2]) {
+    it(`agrees with adding one when ${left} slots are free`, () => {
+      const img = new ScannerImage(blank());
+      while (img.freeObjectIndexes().length > left) img.addConventional(defaultConventional());
+      const refuses = (f: () => unknown) => {
+        try {
+          f();
+          return false;
+        } catch {
+          return true;
+        }
+      };
+      const copy = () => new ScannerImage(img.toBytes());
+      expect(refuses(() => needRoomFor(img, "channel"))).toBe(refuses(() => copy().addConventional(defaultConventional())));
+      expect(refuses(() => needRoomFor(img, "search object"))).toBe(refuses(() => copy().addSearchObject(defaultServiceSearch())));
+      expect(refuses(() => needRoomFor(img, "sweeper"))).toBe(refuses(() => copy().addSweeper({ ...defaultSweeper(), tag: "S" })));
+      expect(refuses(() => needRoomFor(img, "channel"))).toBe(left === 0);
+      expect(refuses(() => needRoomFor(img, "sweeper"))).toBe(left < 2);
+    });
+  }
 });
 
 describe("naming the rows in a question", () => {

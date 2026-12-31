@@ -109,6 +109,8 @@ export function MenuButton(props: {
   label: string;
   title?: string;
   small?: boolean;
+  icon?: JSX.Element;
+  disabled?: boolean;
   /** The list lines up with the button's right edge, for a button at the right of the page. */
   right?: boolean;
   items: ReadonlyArray<{ label: string; hint?: string; onClick: () => void; disabled?: boolean; title?: string }>;
@@ -118,20 +120,56 @@ export function MenuButton(props: {
   useEffect(() => {
     if (!open) return;
     const away = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", esc);
-    return () => (document.removeEventListener("mousedown", away), document.removeEventListener("keydown", esc));
+    return () => document.removeEventListener("mousedown", away);
   }, [open]);
+  const button = () => ref.current?.querySelector<HTMLElement>("button[aria-haspopup]");
+  /** The arrow key that opened the menu, which then puts the focus on a command once the list is there. */
+  const opening = useRef<string | null>(null);
+  /** Moves the focus among the commands that can be used. */
+  const go = (key: string) => {
+    const items = [...ref.current!.querySelectorAll<HTMLElement>("[role=menuitem]:not(:disabled)")];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const to = key === "Home" ? 0 : key === "End" ? items.length - 1 : key === "ArrowDown" ? at + 1 : at < 0 ? items.length - 1 : at - 1;
+    items[(to + items.length) % items.length]!.focus();
+  };
+  useLayoutEffect(() => {
+    if (open && opening.current) go(opening.current);
+    opening.current = null;
+  }, [open]);
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape" && open) {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      button()?.focus();
+      return;
+    }
+    if (!["ArrowDown", "ArrowUp"].includes(e.key) && !(open && ["Home", "End"].includes(e.key))) return;
+    e.preventDefault();
+    if (open) return go(e.key);
+    opening.current = e.key;
+    setOpen(true);
+  };
   return (
-    <div class={`menu ${props.right ? "right" : ""}`} ref={ref}>
-      <Button small={props.small} title={props.title} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+    <div
+      class={`menu ${props.right ? "right" : ""}`}
+      ref={ref}
+      onKeyDown={onKeyDown}
+      onFocusOut={(e) => {
+        // Tab went on to something else on the page
+        const to = e.relatedTarget as Node | null;
+        if (to && !ref.current?.contains(to)) setOpen(false);
+      }}
+    >
+      <Button small={props.small} icon={props.icon} disabled={props.disabled} title={props.title} aria-haspopup="menu" aria-expanded={open && !props.disabled} onClick={() => setOpen((o) => !o)}>
         {props.label} ▾
       </Button>
-      {open ? (
+      {open && !props.disabled ? (
         <div class="menu-list" role="menu">
           {props.items.map((i) => (
-            <button key={i.label} type="button" role="menuitem" disabled={i.disabled} title={i.title} onClick={() => (setOpen(false), i.onClick())}>
+            <button key={i.label} type="button" role="menuitem" disabled={i.disabled} title={i.title} onClick={() => (setOpen(false), button()?.focus(), i.onClick())}>
               {i.label}
               {i.hint ? <small>{i.hint}</small> : null}
             </button>
@@ -183,6 +221,15 @@ function FormNote() {
 
 // ------------------------------------------------------------------ modal
 
+/** What Tab stops at inside `root`, in order. Of a group of radio buttons only the chosen one is a stop. */
+function tabStops(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, summary, iframe, [tabindex]")].filter((el) => {
+    if (el.tabIndex < 0 || el.matches(":disabled") || !el.getClientRects().length) return false;
+    if (!(el instanceof HTMLInputElement) || el.type !== "radio" || el.checked || !el.name) return true;
+    return ![...root.querySelectorAll<HTMLInputElement>("input[type=radio]")].some((r) => r.name === el.name && r.checked);
+  });
+}
+
 export function Modal(props: {
   title: string;
   onClose: () => void;
@@ -193,15 +240,24 @@ export function Modal(props: {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const form = useMemo(() => new Validity(), []);
-  useEffect(() => {
+  // Before the dialog is drawn, so that what is typed right after a shortcut opened it lands in it.
+  useLayoutEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
-    const first = ref.current?.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea, button.primary");
-    first?.focus();
+    const root = ref.current!;
+    (tabStops(root).find((el) => el.matches("input, select, textarea, button.primary")) ?? root).focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
         props.onClose();
       }
+      if (e.key !== "Tab" || e.defaultPrevented) return;
+      // Tab goes round inside the dialog: the page behind it cannot be used while it is open.
+      const stops = tabStops(root);
+      const at = stops.indexOf(document.activeElement as HTMLElement);
+      const leaving = !root.contains(document.activeElement) || (e.shiftKey ? at === 0 || document.activeElement === root : at === stops.length - 1);
+      if (!leaving) return;
+      e.preventDefault();
+      (stops[e.shiftKey ? stops.length - 1 : 0] ?? root).focus();
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -214,7 +270,7 @@ export function Modal(props: {
   }, []);
   return (
     <div class="scrim">
-      <div class={`modal ${props.size ?? ""}`} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref}>
+      <div class={`modal ${props.size ?? ""}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} ref={ref}>
         <header>
           <h2 id={titleId}>{props.title}</h2>
           <Button variant="ghost" small onClick={props.onClose} aria-label="Close">
@@ -718,7 +774,16 @@ export function DataTable<T>(props: {
       return;
     }
     revealed.current = r.n;
-    body.current?.querySelector(`tr[data-key="${r.key}"]`)?.scrollIntoView({ block: "center" });
+    const tr = body.current?.querySelector<HTMLElement>(`tr[data-key="${r.key}"]`);
+    tr?.scrollIntoView({ block: "center" });
+    // The keyboard carries on from there: in the row's first cell, or on its edit button.
+    const first = props.sheet && props.columns.find((c) => c.editor)?.id;
+    if (first) {
+      setCell({ key: r.key, col: first });
+      setAnchor(r.key);
+      runCol.current = first;
+      wrap.current?.focus({ preventScroll: true });
+    } else tr?.querySelector<HTMLElement>("td.actions button")?.focus({ preventScroll: true });
   }, [props.reveal?.n, rows]);
 
   // ---- spreadsheet-style editing
@@ -762,6 +827,8 @@ export function DataTable<T>(props: {
   const made = useRef<Key | null>(null);
   /** The column last chosen other than by Tab; a new row starts there, as Enter after Tab does in a spreadsheet. */
   const runCol = useRef<string | null>(null);
+  /** The cell that Esc left, for going back to it. */
+  const left = useRef<{ key: Key; col: string } | null>(null);
 
   const at = (key: Key | null | undefined): number => (key == null ? -1 : all.findIndex((r) => props.rowKey(r) === key));
   const colOf = (id: string) => editable.findIndex((c) => c.id === id);
@@ -786,12 +853,18 @@ export function DataTable<T>(props: {
     const target = editable[c];
     return row && target ? { key: props.rowKey(row), col: target.id } : null;
   };
+  /** Selects a cell's row too, as a click does, for the commands that act on the selected row. */
+  const selectRow = (key: Key) => {
+    const row = rows.find((r) => props.rowKey(r) === key);
+    if (row && props.selectedKey !== key) props.onSelect?.(row);
+  };
   /** Moves the selected cell by rows and columns, staying among the cells that can be edited. */
   const moveFrom = (key: Key, col: string, dr: number, dc: number, extend = false, wrapCols = false) => {
     const t = targetOf(key, col, dr, dc, wrapCols);
     if (!t) return;
     if (!wrapCols) runCol.current = t.col;
     setCell(t);
+    selectRow(t.key);
     if (!extend) setAnchor(t.key);
   };
   /** What a cell's popover opens holding: the character that opened it, or else the cell's own text. */
@@ -871,6 +944,7 @@ export function DataTable<T>(props: {
         if (dr !== 0) runCol.current = next.col;
         setCell(next);
         setAnchor(next.key);
+        selectRow(next.key);
         // A cell with a popover is only selected on the way past, so that tabbing across a row does not open it.
         if (props.columns.find((c) => c.id === next.col)?.editor?.popover) {
           setEdit(null);
@@ -1002,13 +1076,22 @@ export function DataTable<T>(props: {
     const k = e.key;
     const mod = e.ctrlKey || e.metaKey;
     if (k === "?" && sheet.onHelp) return (e.preventDefault(), sheet.onHelp());
+    if (e.target !== wrap.current) {
+      // On a heading, checkbox or pencil inside the table: its own keys (Enter, Space, Tab) are left to it.
+      if (!k.startsWith("Arrow") && !(mod && k.toLowerCase() === "d")) return;
+      wrap.current?.focus({ preventScroll: true });
+    }
     if (!here) {
       if (k === "Enter" && !props.rows.length && newRows) return (e.preventDefault(), void openBlank(null));
       if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Enter", "F2"].includes(k) && rows.length && editable.length) {
         e.preventDefault();
-        runCol.current = editable[0]!.id;
-        setCell({ key: props.rowKey(rows[0]!), col: editable[0]!.id });
-        setAnchor(props.rowKey(rows[0]!));
+        // Back to the cell that Esc left, or else the first one.
+        const back = left.current && at(left.current.key) >= 0 && colOf(left.current.col) >= 0 ? left.current : { key: props.rowKey(rows[0]!), col: editable[0]!.id };
+        runCol.current = back.col;
+        setCell(back);
+        setAnchor(back.key);
+        selectRow(back.key);
+        setNote(null);
       }
       return;
     }
@@ -1023,7 +1106,15 @@ export function DataTable<T>(props: {
     }
     if (k === "Enter" || k === "F2") return (e.preventDefault(), startEdit(null));
     if (k === "Delete" || k === "Backspace") return (e.preventDefault(), clearCells());
-    if (k === "Escape") return drafting ? closeBlank() : (setAnchor(here.key), setNote(null));
+    if (k === "Escape") {
+      if (drafting) return closeBlank();
+      if (range && range[0] !== range[1]) return (setAnchor(here.key), setNote(null));
+      // Out of the cells, so that Tab goes on through the rest of the page.
+      left.current = here;
+      setCell(null);
+      setAnchor(null);
+      return say("Left the cells. Tab goes on to the headings and row buttons, Shift+Tab to the toolbar; an arrow key goes back to the cell.");
+    }
     const ed = props.columns.find((c) => c.id === here.col)?.editor;
     if (ed?.popover) {
       // Space opens a popover; a character does too where it can start the draft (the scan lists).
